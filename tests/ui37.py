@@ -11,7 +11,7 @@ with sync_playwright() as p:
     ctx=b.new_context(viewport={'width':1600,'height':900},offline=True); pg=ctx.new_page()
     errs=[]; pg.on('pageerror',lambda e: errs.append(str(e))); pg.on('dialog',lambda d: d.accept())
     pg.goto('file://'+os.path.abspath(PAGE))
-    ok('Version 1.8.2',pg.evaluate("document.getElementById('appVer').textContent")=='v1.8.2')
+    ok('Version 1.8.3',pg.evaluate("document.getElementById('appVer').textContent")=='v1.8.3')
     pg.set_input_files('#file',[S+'/steps.stl',S+'/boss.stl',S+'/m_peg.stl',S+'/cyl.stl']); pg.wait_for_function("__mrt.S.bodies.length==4"); pg.wait_for_timeout(300)
     # ---- SLA
     M="JSON.stringify(__mrt.S.bodies.map(b=>b.matrix.map(v=>+v.toFixed(6))))"

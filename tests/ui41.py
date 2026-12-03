@@ -8,13 +8,13 @@ def ok(n,c,x=''):
     global fails
     print(('ok   ' if c else 'FAIL ')+n+('  '+str(x) if x!='' else '')); fails+=(not c)
 V="JSON.stringify(['supAng','supD','supBD','supBO','supMinA','supLowI','supLowR','supTip','supPen','supHead','supHeadW','supBotPen','supBotTip','supRot','supBodyT','supBodyB','supDW','supDA','supDE','supRatio','supFootH','supShort'].map(i=>+document.getElementById(i).value).concat([supShape.value,supLen.value,supFootOn.checked,supPerf.checked,supReinf.checked,supShortOn.checked,supOnPart.checked,supBraceOn.checked]))"
-VD=[35,2.8,1.5,0.125,1,2,1.5,0.25,0.1,2,1,0.1,0.25,15,1,1.3,6,45,1,5,2,1,'x','2',True,True,True,True,True,True]
+VD=[35,2.8,1.5,0.125,1,2,1.5,0.25,0.1,2,1,0.1,0.25,15,1,1.3,6,45,1,5,2,1,'q','2',True,True,True,True,True,True]
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
     ctx=b.new_context(viewport={'width':1600,'height':900},offline=True); pg=ctx.new_page()
     errs=[]; pg.on('pageerror',lambda e: errs.append(str(e)))
     pg.goto('file://'+os.path.abspath(PAGE))
-    ok('Version 1.8.2',pg.evaluate("document.getElementById('appVer').textContent")=='v1.8.2')
+    ok('Version 1.8.3',pg.evaluate("document.getElementById('appVer').textContent")=='v1.8.3')
     import json
     ok('Defaults are Smart Support for SLA - Default',json.loads(pg.evaluate(V))==VD,pg.evaluate(V))
     ok('Drawing hidden while the panel is closed',pg.evaluate("getComputedStyle(supFig).display")=='none')
@@ -39,13 +39,14 @@ with sync_playwright() as p:
     ok('Hover lights its part of the drawing',n1>n0+2 and pg.evaluate("__mrt.S.sla.figK")=='bodyb',(n0,n1))
     pg.mouse.move(900,500); pg.wait_for_timeout(100)
     ok('Leaving the section clears the highlight',pg.evaluate("__mrt.S.sla.figK")=='')
-    pg.select_option('#supShape','q'); pg.wait_for_timeout(100)
-    ok('Square contour drawn as a square',pg.evaluate("supFig.textContent").find('vuông 15°')>=0)
+    ok('Default contour: square cells with X faces (Voxeldance "Cross")',pg.evaluate("supShape.value")=='q' and pg.evaluate("supFig.textContent").find('vuông 15°')>=0)
+    pg.select_option('#supShape','x'); pg.wait_for_timeout(100)
+    ok('Plus contour drawn as a plus',pg.evaluate("supFig.textContent").find('chữ thập 15°')>=0)
     if SHOT:
         pg.hover('#supDA'); pg.wait_for_timeout(100); pg.screenshot(path=SHOT)
     # remembered after reload
     pg.fill('#supD','4'); pg.dispatch_event('#supD','change'); pg.reload(); pg.wait_for_timeout(500)
-    ok('Settings remembered',pg.evaluate("supD.value")=='4' and pg.evaluate("supShape.value")=='q' and pg.evaluate("supHead.value")=='6')
+    ok('Settings remembered',pg.evaluate("supD.value")=='4' and pg.evaluate("supShape.value")=='x' and pg.evaluate("supHead.value")=='6')
     # load the Voxeldance file
     pg.click('.popb[data-pop=sla]'); pg.wait_for_timeout(200); pg.click('.slaTabs [data-t=sup]'); 
     pg.set_input_files('#supVdFile',S+'/sla_default.vdssf'); pg.wait_for_timeout(500)
@@ -62,8 +63,8 @@ with sync_playwright() as p:
     st=pg.evaluate("(()=>{const s=__mrt.S.bodies.find(b=>/^SLA_sup_/.test(b.name)), P=s.geo.positions; let z0=1e9,z1=-1e9; for(let i=2;i<P.length;i+=3){z0=Math.min(z0,P[i]);z1=Math.max(z1,P[i]);} return [z0,z1];})()")
     ok('Bowl supports from the plate up to the high rim',abs(st[0])<1e-4 and st[1]>40,st)
     T="__mrt.S.bodies.filter(b=>/^SLA_sup_/.test(b.name)).reduce((s,b)=>s+b.geo.indices.length/3,0)"
-    tx=pg.evaluate(T); pg.select_option('#supShape','q'); pg.click('#supGo'); pg.wait_for_timeout(8000); tq=pg.evaluate(T)
-    ok('Square contour also builds',tq>0 and tq!=tx,(tx,tq))
+    tx=pg.evaluate(T); pg.select_option('#supShape','x'); pg.click('#supGo'); pg.wait_for_timeout(8000); tq=pg.evaluate(T)
+    ok('Plus contour also builds',tq>0 and tq!=tx,(tx,tq))
     pg.click('#supReset'); pg.wait_for_timeout(100)
     ok('Defaults button',json.loads(pg.evaluate(V))==VD)
     ok('No page errors',not errs,errs)

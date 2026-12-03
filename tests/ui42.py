@@ -25,7 +25,7 @@ with sync_playwright() as p:
     ctx=b.new_context(viewport={'width':1600,'height':900},offline=True,accept_downloads=True); pg=ctx.new_page()
     errs=[]; pg.on('pageerror',lambda e: errs.append(str(e)))
     pg.goto('file://'+os.path.abspath(PAGE))
-    ok('Version 1.8.2',pg.evaluate("document.getElementById('appVer').textContent")=='v1.8.2')
+    ok('Version 1.8.3',pg.evaluate("document.getElementById('appVer').textContent")=='v1.8.3')
     pg.set_input_files('#file',[S+'/sla_bowl.stl']); pg.wait_for_function("__mrt.S.bodies.length==1"); pg.wait_for_timeout(300)
     pg.click('.popb[data-pop=sla]'); pg.wait_for_timeout(200)
     ok('SLC export section with a layer slider',pg.evaluate("slcTR.type=='range' && slcT.value=='0.1' && slcBeam.value=='0'"))
@@ -64,11 +64,11 @@ with sync_playwright() as p:
     lens=collections.Counter(round(((c[2]-c[0])**2+(c[3]-c[1])**2)**0.5,2) for c in sc)
     ok('Support: diamond strips cut as 1.41 mm lines (1 mm strip at 45°), like Voxeldance',lens[1.41]>100,lens.most_common(4))
     # the columns stand on a regular grid: near the plate the walls of neighbouring columns meet end to end
-    base=min(LS,key=lambda l:abs(l[0]-1.0))[1]; ends={}
-    for _,c in base:
-        for e in ((round(c[0],2),round(c[1],2)),(round(c[2],2),round(c[3],2))): ends[e]=ends.get(e,0)+1
-    shared=sum(1 for _,c in base if ends[(round(c[0],2),round(c[1],2))]>1 or ends[(round(c[2],2),round(c[3],2))]>1)
-    ok('Columns tied together at the foot (walls meeting end to end), like Voxeldance',shared>0.3*len(base),(shared,len(base)))
+    base=min(LS,key=lambda l:abs(l[0]-1.0))[1]
+    longl=[((c[2]-c[0])**2+(c[3]-c[1])**2)**0.5 for _,c in base]
+    ok('Foot grid: the walls of neighbouring cells joined into long unbroken lines (12 mm and more), like Voxeldance',sum(1 for x in longl if x>11.9)>=10 and max(longl)>30,(len(base),sorted(longl)[-5:]))
+    mid=min(LS,key=lambda l:abs(l[0]-20))[1]
+    ok('No line lies over another one (overlapping walls joined)',len(set((round(c[0],3),round(c[1],3),round(c[2],3),round(c[3],3)) for _,c in mid))==len(mid))
     ok('Package remembered',pg.evaluate("localStorage.getItem('mx.slcPkg')")=='TestPkg 1.0')
     ok('No page errors',not errs,errs)
     b.close()
