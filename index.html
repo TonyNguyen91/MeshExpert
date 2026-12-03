@@ -409,8 +409,12 @@ button.primary:hover:not(:disabled), button.on:hover:not(:disabled) {
   #v6Ed .v6edb { display: flex; gap: 4px; justify-content: flex-end; margin-top: 4px; }
   #pop_v6 #v6PMat { max-width: 120px; }
   #pop_v6 #v6Seg { margin: 2px 0 6px; } #pop_v6 #v6Seg button { padding: 3px 6px; }
-  #pop_sla { position: absolute; left: 10px; top: 90px; width: 330px; z-index: 8; max-height: calc(100% - 100px); overflow-y: auto; }
+  #pop_sla { position: absolute; left: 10px; top: 90px; width: 360px; z-index: 8; max-height: calc(100% - 100px); overflow-y: auto; }
   #pop_sla .pophd { cursor: move; user-select: none; }
+  #supFig { display: none; position: absolute; z-index: 8; width: 336px; background: var(--popover); border: 1px solid var(--line); border-radius: 6px; padding: 8px; box-shadow: 0 6px 18px rgba(0,0,0,.4); pointer-events: none; }
+  #supFig svg { display: block; }
+  #supSec .supsub { margin: 8px 0 2px; color: var(--muted, #8b98a8); font-size: 11px; text-transform: uppercase; letter-spacing: .04em; border-bottom: 1px solid var(--line); padding-bottom: 2px; }
+  #supSec .row .lbl, #supSec .row label { flex: 1; }
   .pophd { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
   .pophd b { color: var(--accent); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
   .pophd .grow { flex: 1; }
@@ -733,6 +737,8 @@ html.light #v6Sheet .v6hd { border-bottom: 1px solid #bfc8d5; }
 html.light #v6Sheet .v6hint { color: #576678; }
 html.light #v6Sheet .v6body { background: #b0b9c5; }
 html.light #v6Ed { background: #d4dbe4; border: 1px solid #2f8cff; box-shadow: 0 4px 14px rgba(0,0,0,0.175); }
+html.light #supFig { box-shadow: 0 6px 18px rgba(0,0,0,0.14); }
+html.light #supSec .supsub { color: var(--muted, #576474); }
 html.light button.popb.on { background: rgba(240,160,48,0.16); }
 html.light label.tg:has(input:checked) { background: #c4ced9; border-color: #a8b5c5; }
 html.light .mtab b { color: #000000; }
@@ -1202,22 +1208,41 @@ html.light .dwsNode .eye { color: #3f74ad; } html.light .dwsNode .eye.off { colo
     <div class="row"><span class="lbl" data-en="Edge margin">Lề mép bàn</span><input type="number" id="slaMargin" class="s" value="30" min="0" step="1"><span class="unit">mm</span></div>
     <div class="btns"><button id="slaGo" data-en="Orient + lay out">Xoay tối ưu + dàn đều</button><button id="slaGoA" data-en="Lay out only">Chỉ dàn đều</button></div>
     <details id="supSec" open><summary data-en="Supports">Support</summary><div class="c">
-      <div class="row"><span class="lbl" data-en="Support angle">Góc cần đỡ</span><input type="range" id="supAngR" min="1" max="89" step="1" value="45" style="width:110px"><input type="number" id="supAng" class="s" value="45" min="1" step="1"><span class="unit">°</span></div>
-      <div class="row"><span class="lbl" data-en="Spacing">Khoảng cách</span><input type="range" id="supDR" min="0.5" max="10" step="0.1" value="3" style="width:110px"><input type="number" id="supD" class="s" value="3" min="0.5" step="0.1"><span class="unit">mm</span></div>
-      <div class="row"><span class="lbl" data-en="Contact tip Ø">Đầu tiếp xúc Ø</span><input type="range" id="supTipR" min="0.1" max="1.5" step="0.05" value="0.4" style="width:110px"><input type="number" id="supTip" class="s" value="0.4" min="0.1" step="0.05"><span class="unit">mm</span></div>
-      <div class="row"><span class="lbl" data-en="Tip depth">Ngập vào part</span><input type="range" id="supPenR" min="0" max="1" step="0.05" value="0.2" style="width:110px"><input type="number" id="supPen" class="s" value="0.2" min="0" step="0.05"><span class="unit">mm</span></div>
-      <div class="row"><span class="lbl" data-en="Head length">Dài đầu côn</span><input type="range" id="supHeadR" min="0.5" max="10" step="0.1" value="2.5" style="width:110px"><input type="number" id="supHead" class="s" value="2.5" min="0.5" step="0.1"><span class="unit">mm</span></div>
-      <div class="row"><span class="lbl" data-en="Body Ø">Thân Ø</span><input type="range" id="supBodyR" min="0.3" max="4" step="0.05" value="1" style="width:110px"><input type="number" id="supBody" class="s" value="1" min="0.3" step="0.05"><span class="unit">mm</span></div>
-      <div class="row"><span class="lbl" data-en="Foot Ø">Chân Ø</span><input type="range" id="supFootR" min="0.5" max="8" step="0.1" value="2.5" style="width:110px"><input type="number" id="supFoot" class="s" value="2.5" min="0.5" step="0.1"><span class="unit">mm</span></div>
-      <div class="row"><label><input type="checkbox" id="supRaftOn" checked> <span data-en="Raft">Raft</span></label><input type="range" id="supRaftTR" min="0.2" max="3" step="0.1" value="1" style="width:110px"><input type="number" id="supRaftT" class="s" value="1" min="0.2" step="0.1"><span class="unit">mm</span></div>
-      <div class="row"><span class="lbl" data-en="Raft margin">Lề raft</span><input type="range" id="supRaftMR" min="0" max="10" step="0.5" value="2" style="width:110px"><input type="number" id="supRaftM" class="s" value="2" min="0" step="0.5"><span class="unit">mm</span></div>
-      <div class="row"><label><input type="checkbox" id="supBraceOn" checked> <span data-en="Braces, span">Giằng chéo, nhịp</span></label><input type="range" id="supSpanR" min="2" max="20" step="0.5" value="8" style="width:110px"><input type="number" id="supSpan" class="s" value="8" min="1" step="0.5"><span class="unit">mm</span></div>
-      <div class="row"><label><input type="checkbox" id="supOnPart"> <span data-en="Allow supports standing on the part">Cho phép support tựa lên part</span></label></div>
+      <div class="btns"><button id="supVd" title="Nạp file cấu hình support của Voxeldance" data-en-title="Load a Voxeldance support settings file" data-en="Load Voxeldance (.vdssf)">Nạp cấu hình Voxeldance (.vdssf)</button><button id="supReset" data-en="Defaults">Mặc định</button><input type="file" id="supVdFile" accept=".vdssf" style="display:none"></div>
+      <div class="supsub" data-en="Areas to support">Vùng cần đỡ</div>
+      <div class="row" data-fig="ang"><span class="lbl" data-en="Support angle">Góc cần đỡ</span><input type="range" id="supAngR" min="1" max="89" step="1" value="35" style="width:100px"><input type="number" id="supAng" class="s" value="35" min="0" step="1"><span class="unit">°</span></div>
+      <div class="row" data-fig="sp"><span class="lbl" data-en="Spacing">Khoảng cách</span><input type="range" id="supDR" min="0.5" max="10" step="0.1" value="2.8" style="width:100px"><input type="number" id="supD" class="s" value="2.8" min="0" step="0.1"><span class="unit">mm</span></div>
+      <div class="row" data-fig="bd"><span class="lbl" data-en="Edge spacing">Cách nhau ở mép</span><input type="range" id="supBDR" min="0.3" max="10" step="0.05" value="1.5" style="width:100px"><input type="number" id="supBD" class="s" value="1.5" min="0" step="0.05"><span class="unit">mm</span></div>
+      <div class="row" data-fig="bo"><span class="lbl" data-en="Edge inset">Lùi vào từ mép</span><input type="range" id="supBOR" min="0" max="2" step="0.025" value="0.125" style="width:100px"><input type="number" id="supBO" class="s" value="0.125" min="0" step="0.025"><span class="unit">mm</span></div>
+      <div class="row" data-fig="mina"><span class="lbl" data-en="Smallest area">Diện tích tối thiểu</span><input type="range" id="supMinAR" min="0" max="20" step="0.1" value="1" style="width:100px"><input type="number" id="supMinA" class="s" value="1" min="0" step="0.1"><span class="unit">mm²</span></div>
+      <div class="row" data-fig="lowi"><span class="lbl" data-en="Lowest pts apart">Điểm thấp nhất cách</span><input type="range" id="supLowIR" min="0.2" max="10" step="0.1" value="2" style="width:100px"><input type="number" id="supLowI" class="s" value="2" min="0" step="0.1"><span class="unit">mm</span></div>
+      <div class="row" data-fig="lowr"><label><input type="checkbox" id="supReinf" checked> <span data-en="Reinforce, radius">Tăng cường, R</span></label><input type="range" id="supLowRR" min="0" max="10" step="0.1" value="1.5" style="width:100px"><input type="number" id="supLowR" class="s" value="1.5" min="0" step="0.1"><span class="unit">mm</span></div>
+      <div class="supsub" data-en="Contact tip">Đầu tiếp xúc</div>
+      <div class="row" data-fig="tip"><span class="lbl" data-en="Tip Ø">Đầu tiếp xúc Ø</span><input type="range" id="supTipR" min="0.05" max="1.5" step="0.05" value="0.25" style="width:100px"><input type="number" id="supTip" class="s" value="0.25" min="0" step="0.05"><span class="unit">mm</span></div>
+      <div class="row" data-fig="pen"><span class="lbl" data-en="Tip depth">Ngập vào part</span><input type="range" id="supPenR" min="0" max="1" step="0.05" value="0.1" style="width:100px"><input type="number" id="supPen" class="s" value="0.1" min="0" step="0.05"><span class="unit">mm</span></div>
+      <div class="row" data-fig="head"><span class="lbl" data-en="Tip length">Dài đầu côn</span><input type="range" id="supHeadR" min="0.5" max="10" step="0.1" value="2" style="width:100px"><input type="number" id="supHead" class="s" value="2" min="0" step="0.1"><span class="unit">mm</span></div>
+      <div class="row" data-fig="headw"><span class="lbl" data-en="Tip base Ø">Đáy đầu côn Ø</span><input type="range" id="supHeadWR" min="0.2" max="4" step="0.05" value="1" style="width:100px"><input type="number" id="supHeadW" class="s" value="1" min="0" step="0.05"><span class="unit">mm</span></div>
+      <div class="supsub" data-en="Body">Thân</div>
+      <div class="row" data-fig="shape"><span class="lbl" data-en="Section">Tiết diện</span><select id="supShape" style="width:84px"><option value="4" data-en="Square">Vuông</option><option value="0" data-en="Round">Tròn</option></select><input type="range" id="supRotR" min="0" max="90" step="1" value="15" style="width:60px"><input type="number" id="supRot" class="s" value="15" min="0" step="1"><span class="unit">°</span></div>
+      <div class="row" data-fig="bodyt"><span class="lbl" data-en="Body top Ø">Thân trên Ø</span><input type="range" id="supBodyTR" min="0.2" max="4" step="0.05" value="1" style="width:100px"><input type="number" id="supBodyT" class="s" value="1" min="0" step="0.05"><span class="unit">mm</span></div>
+      <div class="row" data-fig="bodyb"><span class="lbl" data-en="Body bottom Ø">Thân dưới Ø</span><input type="range" id="supBodyBR" min="0.2" max="6" step="0.05" value="1.3" style="width:100px"><input type="number" id="supBodyB" class="s" value="1.3" min="0" step="0.05"><span class="unit">mm</span></div>
+      <div class="row" data-fig="dw"><label><input type="checkbox" id="supBraceOn" checked> <span data-en="Diamond ≤">Giằng ≤</span></label><input type="range" id="supDWR" min="1" max="20" step="0.5" value="6" style="width:100px"><input type="number" id="supDW" class="s" value="6" min="0" step="0.5"><span class="unit">mm</span></div>
+      <div class="row" data-fig="da"><span class="lbl" data-en="Brace angle">Góc giằng</span><input type="range" id="supDAR" min="10" max="80" step="1" value="45" style="width:100px"><input type="number" id="supDA" class="s" value="45" min="0" step="1"><span class="unit">°</span></div>
+      <div class="row" data-fig="de"><span class="lbl" data-en="Brace bar">Thanh giằng</span><input type="range" id="supDER" min="0.2" max="3" step="0.05" value="1" style="width:100px"><input type="number" id="supDE" class="s" value="1" min="0" step="0.05"><span class="unit">mm</span></div>
+      <div class="supsub" data-en="Base">Chân đế</div>
+      <div class="row" data-fig="footr"><label><input type="checkbox" id="supFootOn" checked> <span data-en="Foot pad R">Chân đế R</span></label><input type="range" id="supFootRR" min="0.5" max="10" step="0.1" value="4" style="width:100px"><input type="number" id="supFootR" class="s" value="4" min="0" step="0.1"><span class="unit">mm</span></div>
+      <div class="row" data-fig="footh"><span class="lbl" data-en="Foot pad height">Chân đế cao</span><input type="range" id="supFootHR" min="0.2" max="10" step="0.1" value="2" style="width:100px"><input type="number" id="supFootH" class="s" value="2" min="0" step="0.1"><span class="unit">mm</span></div>
+      <div class="row" data-fig="raft"><label><input type="checkbox" id="supRaftOn"> <span data-en="Raft">Raft</span></label><input type="range" id="supRaftTR" min="0.2" max="3" step="0.1" value="1" style="width:100px"><input type="number" id="supRaftT" class="s" value="1" min="0" step="0.1"><span class="unit">mm</span></div>
+      <div class="row" data-fig="raft"><span class="lbl" data-en="Raft margin">Lề raft</span><input type="range" id="supRaftMR" min="0" max="10" step="0.5" value="2" style="width:100px"><input type="number" id="supRaftM" class="s" value="2" min="0" step="0.5"><span class="unit">mm</span></div>
+      <div class="supsub" data-en="Filter">Lọc</div>
+      <div class="row" data-fig="short"><label><input type="checkbox" id="supShortOn" checked> <span data-en="Drop shorter than">Bỏ support ngắn</span></label><input type="range" id="supShortR" min="0" max="10" step="0.1" value="1" style="width:100px"><input type="number" id="supShort" class="s" value="1" min="0" step="0.1"><span class="unit">mm</span></div>
+      <div class="row" data-fig="onpart"><label><input type="checkbox" id="supOnPart" checked> <span data-en="Allow supports standing on the part">Cho phép support tựa lên part</span></label></div>
       <div class="btns"><button id="supGo" data-en="Generate supports">Tạo support</button><button id="supDel" data-en="Remove supports">Xóa support</button></div>
       <div class="btns"><button id="supZip" title="Part, support và khối chắn trên bàn, mỗi body một file" data-en-title="Parts, supports and guard blocks on the plate, one file each" data-en="Plate (.zip)">Bàn in (.zip)</button><button id="supMerge" title="Part, support và khối chắn trên bàn gộp 1 file" data-en-title="Parts, supports and guard blocks on the plate in one file" data-en="Plate as 1 STL">Bàn in gộp 1 STL</button></div>
     </div></details>
     <div class="box" id="slaRes"></div>
   </div></div>
+   <div id="supFig"></div>
    <div class="pop" id="pop_compare"><div class="pophd"><b data-en="Compare meshes">So sánh mesh</b><span class="grow"></span><button class="popx" data-pop="compare">✕</button></div><div class="c">
     <div class="btns">
       <button class="primary" id="bCmpStart" data-en="Start">Bắt đầu</button>
@@ -6369,7 +6394,7 @@ var wasm_bindgen = (function(exports) {
   // body list columns: drag the edge of a header cell to widen / narrow it (double-click: default width)
   // version of the app: shown next to the name, in the Drawing Workspace header and the window title; raised with every
   // published fix (patch number) or feature set (minor number)
-  const APP_VER = '1.7.0';
+  const APP_VER = '1.7.1';
   (function () { const v = 'v' + APP_VER; $('appVer').textContent = v; document.title = 'MeshExpert ' + v; })();
   const BL_DEF = { cn: 200, ct: 58, cm: 58 };
   let blCols = Object.assign({}, BL_DEF);
@@ -11255,18 +11280,30 @@ var wasm_bindgen = (function(exports) {
     const t = P(o.W + 4, -6); ctx.font = '11px Arial'; ctx.fillText(L('Dao gạt → Y', 'Blade → Y'), t[0] + 4, t[1] + 4);
   }
   // ================= SLA supports: for the parts laid out on the plate =================
-  // Contact points: a hex grid over the faces that look down more steeply than the support angle, one point for every
-  // overhang patch the grid misses, and every local lowest point (islands). Each point gets a support straight down:
-  // a cone head that dips into the part, a round body, a cone foot on the raft (or the plate). A point whose way down
-  // meets the part itself is dropped, or (when allowed) stands on the part with a second cone tip. Neighbouring tall
-  // supports are tied with zig-zag braces. One body per part, named SLA_sup_<part>.
+  // The settings follow Voxeldance's "Smart Support for SLA" (a .vdssf file can be loaded). Contact points: points along
+  // the edge of every overhang patch (inset a little), a hex grid inside it, one point for a patch both missed, and the
+  // local lowest points (islands). Patches smaller than the minimum area get no area points. Each point gets a support
+  // straight down: a cone tip that dips into the part, a square (or round) body that widens downwards, a cone foot pad on
+  // the plate (or a raft). A point whose way down meets the part again is dropped, or stands on the part with a second
+  // tip. Neighbouring supports are tied with crossing (diamond) braces. One body per part, named SLA_sup_<part>.
   const slaIsSup = function (b) { return /^SLA_sup_/.test(b.name); };
   const slaIsAux = function (b) { return slaIsGuard(b) || slaIsSup(b); };
+  // [input id, Voxeldance key, default (Smart Support for SLA - Default), min, max]
+  const SUP_NUM = [['supAng', 'area.criticalAngle', 35, 1, 89], ['supD', 'anchorDis', 2.8, 0.3, 50], ['supBD', 'anchorDisBorder', 1.5, 0.2, 50], ['supBO', 'borderOffset', 0.125, 0, 5],
+    ['supMinA', 'area.minArea', 1, 0, 1000], ['supLowI', 'lowestPtsInterval', 2, 0.2, 50], ['supLowR', 'lowestPointinfluenceRadius', 1.5, 0, 50],
+    ['supTip', 'structure.connect.topConnect.topWidth', 0.25, 0.05, 5], ['supPen', 'structure.connect.topConnect.distanceInPart', 0.1, 0, 3], ['supHead', 'structure.connect.topConnect.tipLength', 2, 0.2, 30],
+    ['supHeadW', 'structure.connect.topConnect.bottomWidth', 1, 0.1, 10], ['supBodyT', 'structure.structure.cluster.topWidth', 1, 0.1, 10], ['supBodyB', 'structure.structure.cluster.bottomWidth', 1.3, 0.1, 10],
+    ['supRot', 'structure.structure.rotateAngle', 15, 0, 90], ['supDW', 'structure.structure.diamond.diamondWidth', 6, 0.5, 50], ['supDA', 'structure.structure.diamond.diamondAngle', 45, 10, 80],
+    ['supDE', 'structure.structure.diamond.edgeWidth', 1, 0.1, 5], ['supFootR', 'structure.connect.platConnect.radius', 4, 0.2, 20], ['supFootH', 'structure.connect.platConnect.height', 2, 0.1, 20],
+    ['supShort', 'structure.filter.shortSupLength', 1, 0, 50], ['supRaftT', '', 1, 0.1, 10], ['supRaftM', '', 2, 0, 30]];
+  const SUP_BOOL = [['supBraceOn', '', true], ['supFootOn', 'structure.connect.platConnect.hasPlatConnect', true], ['supReinf', 'bReinforceLowestPts', true], ['supShortOn', 'structure.filter.filterShort', true],
+    ['supOnPart', 'structure.structure.locateOnNeightbor', true], ['supRaftOn', '', false]];
   function supOpt() {
-    const c = function (id, d, lo, hi) { return Math.max(lo, Math.min(hi, slaNum(id, d))); };
-    return { ang: c('supAng', 45, 1, 89), d: c('supD', 3, 0.5, 50), tip: c('supTip', 0.4, 0.05, 5), pen: c('supPen', 0.2, 0, 3), head: c('supHead', 2.5, 0.2, 30),
-      body: c('supBody', 1, 0.1, 10), foot: c('supFoot', 2.5, 0.1, 20), raft: $('supRaftOn').checked, raftT: c('supRaftT', 1, 0.1, 10), raftM: c('supRaftM', 2, 0, 30),
-      brace: $('supBraceOn').checked, span: c('supSpan', 8, 1, 50), onPart: $('supOnPart').checked, seg: 8 };
+    const o = {};
+    for (const r of SUP_NUM) o[r[0]] = Math.max(r[3], Math.min(r[4], slaNum(r[0], r[2])));
+    for (const r of SUP_BOOL) o[r[0]] = $(r[0]).checked;
+    o.square = $('supShape').value === '4';
+    return o;
   }
   // a growing triangle list with the primitives the supports are made of (all outward facing)
   function supMesh() {
@@ -11274,20 +11311,19 @@ var wasm_bindgen = (function(exports) {
     const vtx = function (x, y, z) { p.push(x, y, z); return p.length / 3 - 1; };
     return {
       p: p, ix: ix,
-      // a closed frustum from a (radius ra) to b (radius rb)
-      cone: function (a, ra, b, rb, n) {
+      // a closed frustum from a (width wa) to b (width wb); n sides, the flats are wa / wb apart; ph = turn about a vertical axis (degrees)
+      cone: function (a, wa, b, wb, n, ph) {
         const ax = V.sub(b, a), L0 = V.len(ax); if (!(L0 > 1e-6)) return;
-        const w = V.mul(ax, 1 / L0), h = Math.abs(w[0]) < 0.9 ? [1, 0, 0] : [0, 1, 0], u = V.norm(V.cross(h, w)), v = V.cross(w, u);
-        const r0 = [], r1 = [];
+        const w = V.mul(ax, 1 / L0); let u, v;
+        if (Math.abs(w[2]) > 0.999) { const t = (ph || 0) * Math.PI / 180; u = [Math.cos(t), Math.sin(t), 0]; v = V.cross(w, u); }
+        else { const h = Math.abs(w[0]) < 0.9 ? [1, 0, 0] : [0, 1, 0]; u = V.norm(V.cross(h, w)); v = V.cross(w, u); }
+        const k = 0.5 / Math.cos(Math.PI / n), ra = wa * k, rb = wb * k, r0 = [], r1 = [];
         for (let i = 0; i < n; i++) {
-          const t = 2 * Math.PI * i / n, cs = Math.cos(t), sn = Math.sin(t), q = [u[0] * cs + v[0] * sn, u[1] * cs + v[1] * sn, u[2] * cs + v[2] * sn];
+          const t = 2 * Math.PI * (i + 0.5) / n, cs = Math.cos(t), sn = Math.sin(t), q = [u[0] * cs + v[0] * sn, u[1] * cs + v[1] * sn, u[2] * cs + v[2] * sn];
           r0.push(vtx(a[0] + q[0] * ra, a[1] + q[1] * ra, a[2] + q[2] * ra)); r1.push(vtx(b[0] + q[0] * rb, b[1] + q[1] * rb, b[2] + q[2] * rb));
         }
         const c0 = vtx(a[0], a[1], a[2]), c1 = vtx(b[0], b[1], b[2]);
-        for (let i = 0; i < n; i++) {
-          const j = (i + 1) % n;
-          ix.push(r0[i], r0[j], r1[j], r0[i], r1[j], r1[i], c0, r0[j], r0[i], c1, r1[i], r1[j]);
-        }
+        for (let i = 0; i < n; i++) { const j = (i + 1) % n; ix.push(r0[i], r0[j], r1[j], r0[i], r1[j], r1[i], c0, r0[j], r0[i], c1, r1[i], r1[j]); }
       },
       // a prism over a counter-clockwise XY polygon, from z0 to z1
       prism: function (poly, z0, z1) {
@@ -11299,36 +11335,67 @@ var wasm_bindgen = (function(exports) {
       }
     };
   }
-  // contact points on one part (world coordinates): [{p, n}]
+  // contact points on one part (world coordinates): [{p, k}]  k: 0 grid, 1 patch fallback, 2 lowest point, 3 edge
   function supPoints(wm, o, zFloor) {
-    const P = wm.positions, I = wm.indices, nt = I.length / 3, nv = P.length / 3, ca = Math.cos(o.ang * Math.PI / 180);
-    const d = o.d, dy = d * Math.sqrt(3) / 2, grid = new Map(), pts = [];
-    const over = new Uint8Array(nt), tn = new Float64Array(nt * 3);
+    const P = wm.positions, I = wm.indices, nt = I.length / 3, nv = P.length / 3, ca = Math.cos(o.supAng * Math.PI / 180);
+    const d = o.supD, dy = d * Math.sqrt(3) / 2, cs = Math.max(d, o.supBD, o.supLowI, o.supLowR, 0.5), grid = new Map(), pts = [];
+    const over = new Uint8Array(nt), tn = new Float64Array(nt * 3), ta = new Float64Array(nt);
     for (let t = 0; t < nt; t++) {
       const a = I[t * 3] * 3, b = I[t * 3 + 1] * 3, c = I[t * 3 + 2] * 3;
       const ux = P[b] - P[a], uy = P[b + 1] - P[a + 1], uz = P[b + 2] - P[a + 2], vx = P[c] - P[a], vy = P[c + 1] - P[a + 1], vz = P[c + 2] - P[a + 2];
       let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; const l = Math.hypot(nx, ny, nz); if (!(l > 0)) continue;
-      nx /= l; ny /= l; nz /= l; tn[t * 3] = nx; tn[t * 3 + 1] = ny; tn[t * 3 + 2] = nz;
+      ta[t] = l / 2; nx /= l; ny /= l; nz /= l; tn[t * 3] = nx; tn[t * 3 + 1] = ny; tn[t * 3 + 2] = nz;
       if (-nz <= ca) continue;
       if (Math.min(P[a + 2], P[b + 2], P[c + 2]) <= zFloor + 1e-3) continue;      // already standing on the plate
       over[t] = 1;
     }
-    const tooClose = function (x, y, z) {
-      const gi = Math.floor(x / d), gj = Math.floor(y / d);
+    const near = function (x, y, z, r, kind) {
+      const gi = Math.floor(x / cs), gj = Math.floor(y / cs);
       for (let i = gi - 1; i <= gi + 1; i++) for (let j = gj - 1; j <= gj + 1; j++) {
         const l = grid.get(i + ',' + j); if (!l) continue;
-        for (const q of l) if (Math.hypot(q.p[0] - x, q.p[1] - y) < d * 0.7 && Math.abs(q.p[2] - z) < d) return true;
+        for (const q of l) if ((kind === undefined || q.k === kind) && Math.hypot(q.p[0] - x, q.p[1] - y) < r && Math.abs(q.p[2] - z) < Math.max(r, 1)) return true;
       }
       return false;
     };
-    const add = function (x, y, z, n, kind) {
-      const q = { p: [x, y, z], n: n, k: kind }, key = Math.floor(x / d) + ',' + Math.floor(y / d);
+    const add = function (x, y, z, kind) {
+      const q = { p: [x, y, z], k: kind }, key = Math.floor(x / cs) + ',' + Math.floor(y / cs);
       pts.push(q); let l = grid.get(key); if (!l) grid.set(key, l = []); l.push(q); return q;
     };
-    // 1. the hex grid over the overhang faces (one point per grid node and surface layer)
-    const cells = new Map(), hit = new Uint8Array(nt);
+    // overhang patches (joined across shared edges), their area and their outline edges
+    const par = new Int32Array(nt); for (let t = 0; t < nt; t++) par[t] = t;
+    const fd = function (x) { while (par[x] !== x) { par[x] = par[par[x]]; x = par[x]; } return x; };
+    const em = new Map();
     for (let t = 0; t < nt; t++) {
       if (!over[t]) continue;
+      for (let e = 0; e < 3; e++) {
+        const v0 = I[t * 3 + e], v1 = I[t * 3 + (e + 1) % 3], key = v0 < v1 ? v0 * nv + v1 : v1 * nv + v0, u = em.get(key);
+        if (u === undefined) em.set(key, [t, e, 1]); else { u[2]++; const ra = fd(u[0]), rb = fd(t); if (ra !== rb) par[ra] = rb; }
+      }
+    }
+    const comp = new Map();
+    for (let t = 0; t < nt; t++) {
+      if (!over[t]) continue;
+      const r = fd(t); let c = comp.get(r); if (!c) comp.set(r, c = { area: 0, hit: false, v: -1, z: Infinity });
+      c.area += ta[t] * -tn[t * 3 + 2];                                           // area seen from below
+      for (let e = 0; e < 3; e++) { const v = I[t * 3 + e]; if (P[v * 3 + 2] < c.z) { c.z = P[v * 3 + 2]; c.v = v; } }
+    }
+    const big = function (t) { return comp.get(fd(t)).area >= o.supMinA; };
+    // 1. along the outline of each patch, every "edge spacing", inset by the edge offset
+    for (const u of em.values()) {
+      if (u[2] !== 1 || !big(u[0])) continue;
+      const t = u[0], e = u[1], i0 = I[t * 3 + e] * 3, i1 = I[t * 3 + (e + 1) % 3] * 3, i2 = I[t * 3 + (e + 2) % 3] * 3;
+      const A = [P[i0], P[i0 + 1], P[i0 + 2]], B = [P[i1], P[i1 + 1], P[i1 + 2]], C = [P[i2], P[i2 + 1], P[i2 + 2]], ev = V.sub(B, A), len = V.len(ev);
+      if (!(len > 1e-9)) continue;
+      let inw = V.norm(V.cross([tn[t * 3], tn[t * 3 + 1], tn[t * 3 + 2]], ev)); if (V.dot(inw, V.sub(C, A)) < 0) inw = V.mul(inw, -1);
+      const k = Math.max(1, Math.round(len / o.supBD));
+      for (let s = 0; s <= k; s++) {
+        const q = V.add(V.add(A, V.mul(ev, s / k)), V.mul(inw, o.supBO));
+        if (!near(q[0], q[1], q[2], o.supBD * 0.7)) { add(q[0], q[1], q[2], 3); comp.get(fd(t)).hit = true; }
+      }
+    }
+    // 2. the hex grid inside the patches
+    for (let t = 0; t < nt; t++) {
+      if (!over[t] || !big(t)) continue;
       const a = I[t * 3] * 3, b = I[t * 3 + 1] * 3, c = I[t * 3 + 2] * 3;
       const x0 = Math.min(P[a], P[b], P[c]), x1 = Math.max(P[a], P[b], P[c]), y0 = Math.min(P[a + 1], P[b + 1], P[c + 1]), y1 = Math.max(P[a + 1], P[b + 1], P[c + 1]);
       const den = (P[b + 1] - P[c + 1]) * (P[a] - P[c]) + (P[c] - P[b]) * (P[a + 1] - P[c + 1]); if (Math.abs(den) < 1e-12) continue;
@@ -11338,113 +11405,101 @@ var wasm_bindgen = (function(exports) {
           const x = i * d + sh;
           const l1 = ((P[b + 1] - P[c + 1]) * (x - P[c]) + (P[c] - P[b]) * (y - P[c + 1])) / den, l2 = ((P[c + 1] - P[a + 1]) * (x - P[c]) + (P[a] - P[c]) * (y - P[c + 1])) / den, l3 = 1 - l1 - l2;
           if (l1 < -1e-9 || l2 < -1e-9 || l3 < -1e-9) continue;
-          const z = l1 * P[a + 2] + l2 * P[b + 2] + l3 * P[c + 2], key = i + ',' + j;
-          let l = cells.get(key); if (!l) cells.set(key, l = []);
-          if (l.some(function (q) { return Math.abs(q - z) < d * 0.5; })) { hit[t] = 1; continue; }
-          l.push(z); hit[t] = 1; add(x, y, z, [tn[t * 3], tn[t * 3 + 1], tn[t * 3 + 2]], 0);
+          const z = l1 * P[a + 2] + l2 * P[b + 2] + l3 * P[c + 2];
+          comp.get(fd(t)).hit = true;
+          if (!near(x, y, z, d * 0.6)) add(x, y, z, 0);
         }
       }
     }
-    // 2. overhang patches the grid missed (narrow strips, small islands): one point at the patch's lowest corner
+    // 3. a patch with no point yet: one at its lowest corner
+    for (const c of comp.values()) if (!c.hit && c.area >= o.supMinA && c.v >= 0 && !near(P[c.v * 3], P[c.v * 3 + 1], c.z, d * 0.6)) add(P[c.v * 3], P[c.v * 3 + 1], c.z, 1);
+    // 4. local lowest points (a corner lower than every neighbour), at least "lowest interval" apart; reinforced ones only
+    //    give way to a point inside the influence radius
     {
-      const par = new Int32Array(nt); for (let t = 0; t < nt; t++) par[t] = t;
-      const fd = function (x) { while (par[x] !== x) { par[x] = par[par[x]]; x = par[x]; } return x; };
-      const em = new Map();
-      for (let t = 0; t < nt; t++) {
-        if (!over[t]) continue;
-        for (let e = 0; e < 3; e++) {
-          const v0 = I[t * 3 + e], v1 = I[t * 3 + (e + 1) % 3], key = v0 < v1 ? v0 * nv + v1 : v1 * nv + v0, u = em.get(key);
-          if (u === undefined) em.set(key, t); else { const ra = fd(u), rb = fd(t); if (ra !== rb) par[ra] = rb; }
-        }
-      }
-      const comp = new Map();
-      for (let t = 0; t < nt; t++) {
-        if (!over[t]) continue;
-        const r = fd(t); let c = comp.get(r); if (!c) comp.set(r, c = { hit: false, v: -1, z: Infinity, t: t });
-        if (hit[t]) c.hit = true;
-        for (let e = 0; e < 3; e++) { const v = I[t * 3 + e]; if (P[v * 3 + 2] < c.z) { c.z = P[v * 3 + 2]; c.v = v; c.t = t; } }
-      }
-      for (const c of comp.values()) if (!c.hit && c.v >= 0 && !tooClose(P[c.v * 3], P[c.v * 3 + 1], c.z)) add(P[c.v * 3], P[c.v * 3 + 1], c.z, [tn[c.t * 3], tn[c.t * 3 + 1], tn[c.t * 3 + 2]], 1);
-    }
-    // 3. local lowest points (a corner lower than every neighbour): the first layer of an island starts there
-    {
-      const nb = new Float64Array(nv).fill(Infinity), used = new Uint8Array(nv);
+      const nb = new Float64Array(nv).fill(Infinity), used = new Uint8Array(nv), cand = [];
       for (let t = 0; t < nt; t++) for (let e = 0; e < 3; e++) {
         const v0 = I[t * 3 + e], v1 = I[t * 3 + (e + 1) % 3]; used[v0] = 1;
         if (P[v1 * 3 + 2] < nb[v0]) nb[v0] = P[v1 * 3 + 2]; if (P[v0 * 3 + 2] < nb[v1]) nb[v1] = P[v0 * 3 + 2];
       }
-      for (let v = 0; v < nv; v++) {
-        const z = P[v * 3 + 2];
-        if (!used[v] || !(z < nb[v] - 1e-6) || z <= zFloor + 1e-3) continue;
-        if (!tooClose(P[v * 3], P[v * 3 + 1], z)) add(P[v * 3], P[v * 3 + 1], z, [0, 0, -1], 2);
+      for (let v = 0; v < nv; v++) { const z = P[v * 3 + 2]; if (used[v] && z < nb[v] - 1e-6 && z > zFloor + 1e-3) cand.push(v); }
+      cand.sort(function (a, b) { return P[a * 3 + 2] - P[b * 3 + 2]; });
+      for (const v of cand) {
+        const x = P[v * 3], y = P[v * 3 + 1], z = P[v * 3 + 2];
+        if (near(x, y, z, o.supLowI, 2)) continue;
+        if (near(x, y, z, o.supReinf ? o.supLowR : d * 0.6)) continue;
+        add(x, y, z, 2);
       }
     }
     return pts;
   }
-  // build the supports of one part; returns {mesh, n, dropped} or null
+  // build the supports of one part; returns {mesh, n, dropped, short} or null
   function supBuild(b, o) {
-    const wm = worldMesh(b), base = o.raft ? o.raftT : 0, footH = Math.max(0.4, o.foot / 2 - o.body / 2), footTop = base + footH;
+    const wm = worldMesh(b), base = o.supRaftOn ? o.supRaftT : 0, footH = o.supFootOn ? o.supFootH : 0, footTop = base + footH;
     const pts = supPoints(wm, o, footTop + 0.05);
-    if (!pts.length) return { mesh: null, n: 0, dropped: 0 };
-    const bvh = core.buildBVH(wm.positions, wm.indices), m = supMesh(), rT = o.tip / 2, rB = o.body / 2, rF = Math.max(rB, o.foot / 2), n = o.seg;
+    if (!pts.length) return { mesh: null, n: 0, dropped: 0, short: 0 };
+    const bvh = core.buildBVH(wm.positions, wm.indices), m = supMesh(), n = o.square ? 4 : 12, ph = o.square ? o.supRot : 0;
+    const wT = o.supTip, wH = o.supHeadW, w1 = o.supBodyT, w0 = o.supBodyB, wF = 2 * o.supFootR;
     const legs = [], feet = [];
-    let dropped = 0;
+    let dropped = 0, short = 0;
     for (const q of pts) {
       const p = q.p;
       // way down: the first time the vertical line under the contact meets the part again
       const h = core.raycast(bvh, [p[0], p[1], p[2] - 1e-3], [0, 0, -1], 0, Math.max(0, p[2] - base));
       let zLow = base, onPart = false;
       if (h) {
-        const zh = p[2] - 1e-3 - h.t;
-        if (!o.onPart || p[2] - zh < 2 * o.head + 0.5) { dropped++; continue; }
-        zLow = zh; onPart = true;
+        if (!o.supOnPart) { dropped++; continue; }
+        zLow = p[2] - 1e-3 - h.t; onPart = true;
       }
-      const top = [p[0], p[1], p[2] + o.pen];
+      if (o.supShortOn && p[2] - zLow < o.supShort) { short++; continue; }
+      const top = [p[0], p[1], p[2] + o.supPen];
       if (!onPart) {
-        const hz = Math.max(footTop, p[2] - o.head);
-        m.cone([p[0], p[1], hz], rB, top, rT, n);                                   // head
-        if (hz > footTop + 1e-6) m.cone([p[0], p[1], footTop], rB, [p[0], p[1], hz], rB, n);   // body
-        m.cone([p[0], p[1], base], rF, [p[0], p[1], footTop], rB, n);               // foot
-        if (o.raft) feet.push([p[0], p[1]]);
-        legs.push({ x: p[0], y: p[1], lo: footTop, hi: hz });
+        const hz = Math.max(footTop, p[2] - o.supHead), bw = function (z) { return hz - footTop > 1e-9 ? w0 + (w1 - w0) * (z - footTop) / (hz - footTop) : w1; };
+        m.cone([p[0], p[1], hz], wH, top, wT, n, ph);                                // tip
+        if (hz > footTop + 1e-6) m.cone([p[0], p[1], footTop], w0, [p[0], p[1], hz], w1, n, ph);   // body, wider at the bottom
+        if (footH > 0) m.cone([p[0], p[1], base], wF, [p[0], p[1], footTop], w0, n, ph);       // foot pad
+        if (o.supRaftOn) feet.push([p[0], p[1]]);
+        legs.push({ x: p[0], y: p[1], lo: footTop, hi: hz, w: bw });
       } else {
-        const bot = [p[0], p[1], zLow - o.pen], hz = p[2] - o.head, lz = zLow + o.head;
-        m.cone([p[0], p[1], hz], rB, top, rT, n);
-        if (hz > lz + 1e-6) m.cone([p[0], p[1], lz], rB, [p[0], p[1], hz], rB, n);
-        m.cone(bot, rT, [p[0], p[1], lz], rB, n);                                   // second tip, standing on the part
-        legs.push({ x: p[0], y: p[1], lo: lz, hi: hz });
+        const bot = [p[0], p[1], zLow - o.supPen], hz = p[2] - o.supHead, lz = zLow + o.supHead;
+        if (hz < lz) {                                                               // too short for two full tips: meet in the middle
+          const mz = (p[2] + zLow) / 2; m.cone([p[0], p[1], mz], wH, top, wT, n, ph); m.cone(bot, wT, [p[0], p[1], mz], wH, n, ph); continue;
+        }
+        m.cone([p[0], p[1], hz], wH, top, wT, n, ph);
+        if (hz > lz + 1e-6) m.cone([p[0], p[1], lz], w1, [p[0], p[1], hz], w1, n, ph);
+        m.cone(bot, wT, [p[0], p[1], lz], wH, n, ph);                               // second tip, standing on the part
+        legs.push({ x: p[0], y: p[1], lo: lz, hi: hz, w: function () { return w1; } });
       }
     }
-    // braces: each leg to its two nearest neighbours within the span, zig-zag at 45°
-    if (o.brace && legs.length > 1) {
-      const cs = o.span, g = new Map(), rb = Math.max(0.1, rB * 0.6), done = new Set();
-      legs.forEach(function (l, i) { const k = Math.floor(l.x / cs) + ',' + Math.floor(l.y / cs); let a = g.get(k); if (!a) g.set(k, a = []); a.push(i); });
+    // diamond braces: each leg to its two nearest neighbours within the diamond width, two bars crossing at the diamond angle
+    if (o.supBraceOn && legs.length > 1) {
+      const span = o.supDW, g = new Map(), done = new Set(), tg = Math.tan(o.supDA * Math.PI / 180);
+      legs.forEach(function (l, i) { const k = Math.floor(l.x / span) + ',' + Math.floor(l.y / span); let a = g.get(k); if (!a) g.set(k, a = []); a.push(i); });
       legs.forEach(function (l, i) {
-        const near = [], gi = Math.floor(l.x / cs), gj = Math.floor(l.y / cs);
+        const nn = [], gi = Math.floor(l.x / span), gj = Math.floor(l.y / span);
         for (let a = gi - 1; a <= gi + 1; a++) for (let c = gj - 1; c <= gj + 1; c++) for (const j of g.get(a + ',' + c) || []) {
-          if (j === i) continue; const dd = Math.hypot(legs[j].x - l.x, legs[j].y - l.y); if (dd > 3 * rB && dd <= cs) near.push([dd, j]);
+          if (j === i) continue; const dd = Math.hypot(legs[j].x - l.x, legs[j].y - l.y); if (dd > 1.5 * w0 && dd <= span) nn.push([dd, j]);
         }
-        near.sort(function (x, y) { return x[0] - y[0]; });
-        for (const e of near.slice(0, 2)) {
+        nn.sort(function (x, y) { return x[0] - y[0]; });
+        for (const e of nn.slice(0, 2)) {
           const j = e[1], key = Math.min(i, j) + ',' + Math.max(i, j); if (done.has(key)) continue; done.add(key);
-          const k = legs[j], lo = Math.max(l.lo, k.lo) + rB, hi = Math.min(l.hi, k.hi) - rB, dd = e[0];
-          if (hi - lo < dd) continue;
-          let z = lo, s = 0;
-          while (z + dd <= hi + 1e-9) {
-            const A = s ? k : l, B = s ? l : k;
-            m.cone([A.x, A.y, z], rb, [B.x, B.y, z + dd], rb, 6); z += dd; s ^= 1;
+          const k = legs[j], dd = e[0], dz = dd * tg, lo = Math.max(l.lo, k.lo) + o.supDE, hi = Math.min(l.hi, k.hi) - o.supDE;
+          if (hi - lo < dz) continue;
+          const z0 = lo + ((hi - lo) % dz) / 2;                                      // centre the diamonds in the free height
+          for (let z = z0; z + dz <= hi + 1e-9; z += dz) {
+            m.cone([l.x, l.y, z], o.supDE, [k.x, k.y, z + dz], o.supDE, 4, 0);
+            m.cone([k.x, k.y, z], o.supDE, [l.x, l.y, z + dz], o.supDE, 4, 0);
           }
         }
       });
     }
     // raft: the convex hull of every foot, widened by the raft margin
-    if (o.raft && feet.length) {
-      const r = rF + o.raftM, ring = [];
+    if (o.supRaftOn && feet.length) {
+      const r = (footH > 0 ? o.supFootR : w0 / 2) + o.supRaftM, ring = [];
       for (const f of feet) for (let i = 0; i < 8; i++) { const t = i * Math.PI / 4; ring.push([f[0] + r * Math.cos(t), f[1] + r * Math.sin(t)]); }
       m.prism(slaHull2(ring), 0, base);
     }
-    if (!m.ix.length) return { mesh: null, n: 0, dropped: dropped };
-    return { mesh: makeGeo(new Float32Array(m.p), new Uint32Array(m.ix)), n: legs.length, dropped: dropped };
+    if (!m.ix.length) return { mesh: null, n: 0, dropped: dropped, short: short };
+    return { mesh: makeGeo(new Float32Array(m.p), new Uint32Array(m.ix)), n: legs.length, dropped: dropped, short: short };
   }
   function slaClearSup() { const l = S.bodies.filter(slaIsSup); for (const b of l) removeBody(b); return l.length; }
   function supTargets() {
@@ -11462,15 +11517,15 @@ var wasm_bindgen = (function(exports) {
         pushUndo();
         const names = new Set(list.map(function (b) { return 'SLA_sup_' + b.name; }));
         for (const b of S.bodies.filter(function (b) { return slaIsSup(b) && names.has(b.name); })) removeBody(b);
-        let n = 0, dr = 0, np = 0; const made = [];
+        let n = 0, dr = 0, sh = 0, np = 0; const made = [];
         for (const b of list) {
-          const r = supBuild(b, o); dr += r.dropped;
+          const r = supBuild(b, o); dr += r.dropped; sh += r.short;
           if (!r.mesh) continue;
           n += r.n; np++;
           made.push(addBody('SLA_sup_' + b.name, r.mesh, { color: [176, 180, 190] }));
         }
         commitTransform(made);
-        $('slaRes').textContent = L('Đã tạo ', 'Generated ') + n + L(' support cho ', ' supports for ') + np + ' part' + (dr ? L(' · bỏ ', ' · skipped ') + dr + L(' điểm bị chính part che', ' points blocked by the part') : '');
+        $('slaRes').textContent = L('Đã tạo ', 'Generated ') + n + L(' support cho ', ' supports for ') + np + ' part' + (dr ? L(' · bỏ ', ' · skipped ') + dr + L(' điểm bị chính part che', ' points blocked by the part') : '') + (sh ? L(' · lọc ', ' · filtered ') + sh + L(' support ngắn', ' short supports') : '');
         dirty = true;
       } catch (e) { showError(e); }
       setBusy(false);
@@ -11486,9 +11541,159 @@ var wasm_bindgen = (function(exports) {
   }
   $('supZip').addEventListener('click', function () { const l = slaPlateBodies(); if (!l.length) return; try { zipBodies(l, 'sla_plate.zip'); } catch (e) { showError(e); } });
   $('supMerge').addEventListener('click', function () { const l = slaPlateBodies(); if (!l.length) return; try { download([core.writeSTL(concatMeshes(l), 'sla_plate')], 'sla_plate.stl'); } catch (e) { showError(e); } });
-  [['supAngR', 'supAng'], ['supDR', 'supD'], ['supTipR', 'supTip'], ['supPenR', 'supPen'], ['supHeadR', 'supHead'], ['supBodyR', 'supBody'], ['supFootR', 'supFoot'], ['supRaftTR', 'supRaftT'], ['supRaftMR', 'supRaftM'], ['supSpanR', 'supSpan']].forEach(function (p) {
-    const r = $(p[0]), nn = $(p[1]); r.addEventListener('input', function () { nn.value = r.value; }); nn.addEventListener('input', function () { r.value = nn.value; });
+
+  // ---------- the settings: sliders, remembered between sessions, loaded from a Voxeldance .vdssf file ----------
+  function supSave() {
+    const s = {}; for (const r of SUP_NUM) s[r[0]] = $(r[0]).value; for (const r of SUP_BOOL) s[r[0]] = $(r[0]).checked; s.supShape = $('supShape').value;
+    try { localStorage.setItem('mx.supOpt', JSON.stringify(s)); } catch (e) { }
+  }
+  function supSet(s) {
+    for (const r of SUP_NUM) if (s[r[0]] !== undefined && isFinite(+s[r[0]])) { $(r[0]).value = +(+s[r[0]]).toFixed(4); if ($(r[0] + 'R')) $(r[0] + 'R').value = $(r[0]).value; }
+    for (const r of SUP_BOOL) if (s[r[0]] !== undefined) $(r[0]).checked = !!s[r[0]];
+    if (s.supShape !== undefined) $('supShape').value = String(s.supShape) === '4' ? '4' : '0';
+    supFig();
+  }
+  function supDefaults() { const s = { supShape: '4' }; for (const r of SUP_NUM) s[r[0]] = r[2]; for (const r of SUP_BOOL) s[r[0]] = r[2]; return s; }
+  // .vdssf = Qt QDataStream of a QMap<QString, QVariant>: count, then (UTF-16 key, type, null flag, value) pairs
+  function vdssfRead(buf) {
+    const dv = new DataView(buf), out = {}; let p = 0;
+    const u32 = function () { const v = dv.getUint32(p); p += 4; return v; };
+    const qs = function () { const n = u32(); if (n === 0xffffffff) return null; let s = ''; for (let i = 0; i < n; i += 2) s += String.fromCharCode(dv.getUint16(p + i)); p += n; return s; };
+    const n = u32(); if (n > 100000) throw new Error('bad file');
+    for (let i = 0; i < n; i++) {
+      const k = qs(), t = u32(); p++;
+      let v;
+      if (t === 1) { v = !!dv.getUint8(p); p += 1; } else if (t === 2 || t === 3) { v = dv.getInt32(p); p += 4; } else if (t === 4 || t === 5) { v = Number(dv.getBigInt64(p)); p += 8; }
+      else if (t === 6 || t === 38) { v = dv.getFloat64(p); p += 8; } else if (t === 10) v = qs(); else throw new Error('type ' + t);
+      const j = k.indexOf('/Script/'); out[j >= 0 ? k.slice(k.indexOf('/', j + 8) + 1) : k] = v;
+    }
+    return out;
+  }
+  function supLoadVd(buf, name) {
+    let m; try { m = vdssfRead(buf); } catch (e) { flash(L('File không phải cấu hình support Voxeldance (.vdssf)', 'Not a Voxeldance support settings file (.vdssf)')); return 0; }
+    const s = {}; let k = 0;
+    for (const r of SUP_NUM.concat(SUP_BOOL)) if (r[1] && m[r[1]] !== undefined) { s[r[0]] = m[r[1]]; k++; }
+    if (m['structure.structure.polyEdgeNum'] !== undefined) { s.supShape = m['structure.structure.polyEdgeNum'] === 4 ? '4' : '0'; k++; }
+    if (!k) { flash(L('Không thấy thông số support trong file', 'No support settings found in the file')); return 0; }
+    if (s.supFootOn) s.supRaftOn = false;
+    supSet(s); supSave();
+    $('slaRes').textContent = L('Đã nạp ', 'Loaded ') + k + L(' thông số từ ', ' settings from ') + name;
+    return k;
+  }
+  $('supVd').addEventListener('click', function () { $('supVdFile').value = ''; $('supVdFile').click(); });
+  $('supVdFile').addEventListener('change', function () {
+    const f = this.files && this.files[0]; if (!f) return;
+    f.arrayBuffer().then(function (buf) { supLoadVd(buf, f.name); });
   });
+  $('supReset').addEventListener('click', function () { supSet(supDefaults()); supSave(); $('slaRes').textContent = L('Về thông số mặc định (Smart Support for SLA - Default)', 'Back to the defaults (Smart Support for SLA - Default)'); });
+  SUP_NUM.forEach(function (r) {
+    const nn = $(r[0]), rr = $(r[0] + 'R'); if (!nn) return;
+    if (rr) { rr.addEventListener('input', function () { nn.value = rr.value; supFig(); }); rr.addEventListener('change', supSave); }
+    nn.addEventListener('input', function () { if (rr) rr.value = nn.value; supFig(); }); nn.addEventListener('change', supSave);
+  });
+  SUP_BOOL.forEach(function (r) { $(r[0]).addEventListener('change', function () { supSave(); supFig(); }); });
+  $('supShape').addEventListener('change', function () { supSave(); supFig(); });
+
+  // ---------- the drawing beside the panel: a side view of two supports drawn from the numbers, and a view from below
+  // of an overhang patch; the part of the drawing that belongs to the setting under the mouse (or being typed in) lights up
+  S.sla.figK = '';
+  function supFig() {
+    const box = $('supFig'); if (!box) return;
+    const o = supOpt(), lt = isLight(), hk = S.sla.figK;
+    const C = { ink: lt ? '#2b3440' : '#c9d4e0', dim: lt ? '#6b7785' : '#7f8c9a', part: lt ? '#c9d3de' : '#3b4a5c', partE: lt ? '#7d8a99' : '#7d93ab', sup: lt ? '#9aa5b2' : '#8d99a8', hl: '#f0a030', plate: lt ? '#3f74ad' : '#9cc4ee' };
+    const on = function (k) { return hk && k.split(' ').indexOf(hk) >= 0; };
+    const col = function (k, c) { return on(k) ? C.hl : c; }, op = function (k) { return hk && !on(k) ? 0.45 : 1; };
+    const fmt = function (v) { return String(+(+v).toFixed(3)); };
+    const sx = 13, sz = 16;                                     // px per mm: widths, heights (exaggerated, the layout is schematic)
+    const Wd = 320, plateY = 352, fh = o.supFootOn ? Math.min(60, o.supFootH * sz) : 0, rt = o.supRaftOn ? Math.min(20, o.supRaftT * sz) : 0;
+    const footTop = plateY - rt - fh, contY = 92, headY = contY + Math.min(80, o.supHead * sz), penY = contY - Math.min(16, o.supPen * sz * 2);
+    const X1 = 92, X2 = 196, w = function (mm) { return Math.max(1.2, mm * sx); };
+    let s = '<svg viewBox="0 0 ' + Wd + ' 470" width="' + Wd + '" height="470" xmlns="http://www.w3.org/2000/svg" font-family="Arial" font-size="10.5">';
+    s += '<defs><marker id="sfA" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L8 4L0 8z" fill="context-stroke"/></marker>'
+      + '<pattern id="sfH" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="' + C.partE + '" stroke-width="1" opacity=".5"/></pattern></defs>';
+    const dimH = function (x1, x2, y, k, t) { const c = col(k, C.dim); return '<g opacity="' + op(k) + '"><line x1="' + x1 + '" y1="' + y + '" x2="' + x2 + '" y2="' + y + '" stroke="' + c + '" stroke-width="1" marker-start="url(#sfA)" marker-end="url(#sfA)"/><text x="' + (x1 + x2) / 2 + '" y="' + (y - 4) + '" fill="' + col(k, C.ink) + '" text-anchor="middle">' + t + '</text></g>'; };
+    const dimV = function (x, y1, y2, k, t, side) { const c = col(k, C.dim), tx = side < 0 ? x - 5 : x + 5; return '<g opacity="' + op(k) + '"><line x1="' + x + '" y1="' + y1 + '" x2="' + x + '" y2="' + y2 + '" stroke="' + c + '" stroke-width="1" marker-start="url(#sfA)" marker-end="url(#sfA)"/><text x="' + tx + '" y="' + ((y1 + y2) / 2 + 4) + '" fill="' + col(k, C.ink) + '" text-anchor="' + (side < 0 ? 'end' : 'start') + '">' + t + '</text></g>'; };
+    const lab = function (x, y, k, t, anc) { return '<text x="' + x + '" y="' + y + '" fill="' + col(k, C.ink) + '" opacity="' + op(k) + '" text-anchor="' + (anc || 'start') + '">' + t + '</text>'; };
+    const trap = function (x, yTop, wTop, yBot, wBot, k, fill) { return '<polygon points="' + (x - wTop / 2) + ',' + yTop + ' ' + (x + wTop / 2) + ',' + yTop + ' ' + (x + wBot / 2) + ',' + yBot + ' ' + (x - wBot / 2) + ',' + yBot + '" fill="' + col(k, fill) + '" opacity="' + op(k) + '"/>'; };
+    // the part: flat underside on the left, rising at the support angle on the right
+    const ang = o.supAng * Math.PI / 180, rx = 248, ry = contY - Math.min(70, (300 - rx) * Math.tan(ang));
+    s += '<g opacity="' + op('ang') + '"><polygon points="20,' + contY + ' ' + rx + ',' + contY + ' 300,' + ry + ' 300,24 20,24" fill="url(#sfH)" stroke="' + C.partE + '"/><rect x="20" y="24" width="280" height="' + (contY - 24) + '" fill="' + C.part + '" opacity=".35"/></g>';
+    s += '<text x="30" y="40" fill="' + C.dim + '">Part</text>';
+    { const c = col('ang', C.dim), r = 34, ex = rx + r * Math.cos(ang), ey = contY - r * Math.sin(ang);
+      s += '<g opacity="' + op('ang') + '"><line x1="' + rx + '" y1="' + contY + '" x2="' + (rx + 50) + '" y2="' + contY + '" stroke="' + c + '" stroke-dasharray="3 3"/><path d="M' + (rx + r) + ' ' + contY + ' A' + r + ' ' + r + ' 0 0 0 ' + ex + ' ' + ey + '" fill="none" stroke="' + c + '" stroke-width="1.4"/></g>' + lab(rx + 38, contY - 6, 'ang', fmt(o.supAng) + '°'); }
+    // two supports
+    for (const X of [X1, X2]) {
+      s += trap(X, penY, w(o.supTip), headY, w(o.supHeadW), 'tip pen head headw', C.sup);
+      if (footTop > headY) s += trap(X, headY, w(o.supBodyT), footTop, w(o.supBodyB), 'bodyt bodyb shape', C.sup);
+      if (fh) s += trap(X, footTop, w(o.supBodyB), plateY - rt, w(2 * o.supFootR), 'footr footh', C.sup);
+    }
+    if (rt) s += '<rect x="' + (X1 - o.supFootR * sx - o.supRaftM * sx) + '" y="' + (plateY - rt) + '" width="' + (X2 - X1 + 2 * (o.supFootR + o.supRaftM) * sx) + '" height="' + rt + '" fill="' + col('raft', C.sup) + '" opacity="' + op('raft') + '"/>';
+    // diamond braces between them
+    if (o.supBraceOn) {
+      const dz = Math.min(220, (X2 - X1) * Math.tan(o.supDA * Math.PI / 180)), lo = headY + 8, hi = footTop - 8, c = col('dw da de', C.sup), sw = Math.max(1, o.supDE * sx * 0.45);
+      if (hi - lo >= dz) { const z0 = lo + ((hi - lo) % dz) / 2; for (let z = z0; z + dz <= hi + 0.01; z += dz) s += '<g opacity="' + op('dw da de') + '" stroke="' + c + '" stroke-width="' + sw + '"><line x1="' + X1 + '" y1="' + (z + dz) + '" x2="' + X2 + '" y2="' + z + '"/><line x1="' + X1 + '" y1="' + z + '" x2="' + X2 + '" y2="' + (z + dz) + '"/></g>';
+        const zm = z0 + dz; s += lab((X1 + X2) / 2, zm - dz / 2 - 6, 'da', fmt(o.supDA) + '°', 'middle'); }
+      s += lab((X1 + X2) / 2, footTop - 12, 'dw de', L('giằng ≤ ', 'brace ≤ ') + fmt(o.supDW) + ' · ' + L('thanh ', 'bar ') + fmt(o.supDE), 'middle');
+    }
+    // the plate
+    s += '<line x1="12" y1="' + plateY + '" x2="308" y2="' + plateY + '" stroke="' + C.plate + '" stroke-width="2"/>' + '<text x="300" y="' + (plateY + 13) + '" fill="' + C.plate + '" text-anchor="end">' + L('Bàn in', 'Plate') + '</text>';
+    // dimensions
+    s += dimH(X1 + 8, X2 - 8, contY + 26, 'sp', L('khoảng cách ', 'spacing ') + fmt(o.supD));
+    s += dimV(X1 - 18, penY, contY, 'pen', L('ngập ', 'depth ') + fmt(o.supPen), -1);
+    s += dimV(X1 - 18, contY, headY, 'head', L('đầu ', 'tip ') + fmt(o.supHead), -1);
+    s += lab(X2 + w(o.supHeadW) / 2 + 8, contY + 12, 'tip', 'Ø ' + fmt(o.supTip));
+    s += lab(X2 + w(o.supHeadW) / 2 + 8, headY + 2, 'headw', 'Ø ' + fmt(o.supHeadW));
+    if (footTop > headY) { s += lab(X2 + w(o.supBodyT) / 2 + 8, headY + 18, 'bodyt', L('thân ', 'body ') + fmt(o.supBodyT)); s += lab(X2 + w(o.supBodyB) / 2 + 8, footTop - 4, 'bodyb', L('thân ', 'body ') + fmt(o.supBodyB)); }
+    if (fh) { s += dimV(X2 + 70, footTop, plateY - rt, 'footh', fmt(o.supFootH), 1); s += dimH(X1 - o.supFootR * sx, X1, plateY + 14, 'footr', 'R ' + fmt(o.supFootR)); }
+    if (rt) s += lab(20, plateY - rt - 3, 'raft', 'raft ' + fmt(o.supRaftT));
+    // the body section
+    { const cx = 270, cy = 200, r = 15, c = col('shape', C.sup); let pts = '';
+      if (o.square) { for (let i = 0; i < 4; i++) { const t = (i * 90 + 45 + o.supRot) * Math.PI / 180; pts += (cx + r * 1.2 * Math.cos(t)) + ',' + (cy - r * 1.2 * Math.sin(t)) + ' '; } s += '<polygon points="' + pts + '" fill="' + c + '" opacity="' + op('shape') + '"/>'; }
+      else s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="' + c + '" opacity="' + op('shape') + '"/>';
+      s += lab(cx, cy + 32, 'shape', o.square ? L('vuông ', 'square ') + fmt(o.supRot) + '°' : L('tròn', 'round'), 'middle'); }
+    // view from below: an overhang patch with the edge points (inset) and the grid inside
+    { const y0 = 384, x0 = 20, ww = 280, hh = 70, c = C.partE;
+      s += '<text x="' + x0 + '" y="' + (y0 - 4) + '" fill="' + C.dim + '">' + L('Nhìn từ dưới lên: vùng overhang', 'Seen from below: an overhang patch') + '</text>';
+      s += '<rect x="' + x0 + '" y="' + y0 + '" width="' + ww + '" height="' + hh + '" fill="' + C.part + '" opacity=".5" stroke="' + c + '"/>';
+      const pxm = 9, bo = Math.min(10, o.supBO * pxm * 3), cb = col('bd bo', C.hl), cg = col('sp', C.sup);
+      const st = Math.max(6, o.supBD * pxm), ex = function (a, b, n) { const r = []; for (let i = 0; i <= n; i++) r.push(a + (b - a) * i / n); return r; };
+      const nx = Math.max(1, Math.round((ww - 2 * bo) / st)), ny = Math.max(1, Math.round((hh - 2 * bo) / st));
+      let dots = '';
+      for (const x of ex(x0 + bo, x0 + ww - bo, nx)) { dots += '<circle cx="' + x + '" cy="' + (y0 + bo) + '" r="2"/><circle cx="' + x + '" cy="' + (y0 + hh - bo) + '" r="2"/>'; }
+      for (const y of ex(y0 + bo, y0 + hh - bo, ny).slice(1, -1)) { dots += '<circle cx="' + (x0 + bo) + '" cy="' + y + '" r="2"/><circle cx="' + (x0 + ww - bo) + '" cy="' + y + '" r="2"/>'; }
+      s += '<g fill="' + cb + '" opacity="' + op('bd bo') + '">' + dots + '</g>';
+      const gs = Math.max(8, o.supD * pxm), gy = gs * 0.866; let gd = '';
+      for (let j = 1; y0 + bo + j * gy < y0 + hh - bo - gs * 0.3; j++) for (let x = x0 + bo + (j & 1 ? gs / 2 : gs); x < x0 + ww - bo - gs * 0.3; x += gs) gd += '<circle cx="' + x + '" cy="' + (y0 + bo + j * gy) + '" r="2.2"/>';
+      s += '<g fill="' + cg + '" opacity="' + op('sp') + '">' + gd + '</g>';
+      s += lab(x0 + ww, y0 + hh + 13, 'bd bo', L('mép: cách ', 'edge: every ') + fmt(o.supBD) + L(', lùi ', ', inset ') + fmt(o.supBO), 'end');
+      s += lab(x0, y0 + hh + 13, 'sp', L('lưới ', 'grid ') + fmt(o.supD), 'start'); }
+    s += '<text x="300" y="16" fill="' + C.dim + '" text-anchor="end">mm</text></svg>';
+    box.innerHTML = s;
+  }
+  // place the drawing just right of the panel (or left when there is no room), show it while the support section is open
+  function supFigPlace() {
+    const box = $('supFig'), p = $('pop_sla'); if (!box) return;
+    const show = p.classList.contains('on') && $('supSec').open;
+    box.style.display = show ? 'block' : 'none'; if (!show) return;
+    const par = p.offsetParent, W = par ? par.clientWidth : innerWidth, bw = box.offsetWidth || 336;
+    let x = p.offsetLeft + p.offsetWidth + 6; if (x + bw > W) x = Math.max(0, p.offsetLeft - bw - 6);
+    box.style.left = x + 'px'; box.style.top = p.offsetTop + 'px';
+  }
+  (function () {
+    const p = $('pop_sla'), box = $('supFig');
+    p.parentNode.appendChild(box);
+    new MutationObserver(supFigPlace).observe(p, { attributes: true, attributeFilter: ['class', 'style'] });
+    $('supSec').addEventListener('toggle', supFigPlace);
+    window.addEventListener('resize', supFigPlace);
+    const pick = function (e) { const r = e.target.closest && e.target.closest('[data-fig]'); const k = r ? r.dataset.fig : ''; if (k !== S.sla.figK) { S.sla.figK = k; supFig(); } };
+    $('supSec').addEventListener('mouseover', pick); $('supSec').addEventListener('focusin', pick);
+    const focusK = function () { const a = document.activeElement, r = a && a.closest && a.closest('#supSec [data-fig]'); return r ? r.dataset.fig : ''; };
+    $('supSec').addEventListener('mouseleave', function () { const k = focusK(); if (k !== S.sla.figK) { S.sla.figK = k; supFig(); } });
+    $('supSec').addEventListener('focusout', function () { setTimeout(function () { if (!$('supSec').matches(':hover')) { S.sla.figK = ''; supFig(); } }, 0); });
+    new MutationObserver(supFig).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    let s = null; try { s = JSON.parse(localStorage.getItem('mx.supOpt') || 'null'); } catch (e) { }
+    supSet(Object.assign(supDefaults(), s || {}));
+  })();
   // ================= Reverse Design: Basic Surface Recognition =================
   // Pick mesh triangles (a click grows over the smooth patch, or paint with a brush; picked triangles turn red),
   // fit a plane / sphere / cylinder / cone (or let the app choose), then build it as a B-rep solid (exact, STEP)

@@ -1,4 +1,4 @@
-# Browser test (v1.7.0): SLA supports for the parts laid out on the plate.
+# Browser test (v1.7.1): SLA supports for the parts laid out on the plate.
 # Run: python3 ui40.py <fixtures folder> [path to index.html]
 import sys,os
 from playwright.sync_api import sync_playwright
@@ -12,11 +12,12 @@ with sync_playwright() as p:
     ctx=b.new_context(viewport={'width':1600,'height':900},offline=True,accept_downloads=True); pg=ctx.new_page()
     errs=[]; pg.on('pageerror',lambda e: errs.append(str(e))); pg.on('dialog',lambda d: d.accept())
     pg.goto('file://'+os.path.abspath(PAGE))
-    ok('Version 1.7.0',pg.evaluate("document.getElementById('appVer').textContent")=='v1.7.0')
+    ok('Version 1.7.1',pg.evaluate("document.getElementById('appVer').textContent")=='v1.7.1')
     pg.set_input_files('#file',[S+'/cshape.stl',S+'/rd_sphere.stl',S+'/boss.stl']); pg.wait_for_function("__mrt.S.bodies.length==3"); pg.wait_for_timeout(300)
     M="JSON.stringify(__mrt.S.bodies.map(b=>b.matrix.map(v=>+v.toFixed(6))))"; m0=pg.evaluate(M)
     pg.click('.popb[data-pop=sla]'); pg.wait_for_timeout(300)
-    ok('Support section with a slider for every number',pg.evaluate("['supAng','supD','supTip','supPen','supHead','supBody','supFoot','supRaftT','supRaftM','supSpan'].every(i=>document.getElementById(i+'R') && document.getElementById(i+'R').type=='range')"))
+    ok('Support section with a slider for every number',pg.evaluate("['supAng','supD','supBD','supBO','supMinA','supLowI','supLowR','supTip','supPen','supHead','supHeadW','supRot','supBodyT','supBodyB','supDW','supDA','supDE','supFootR','supFootH','supRaftT','supRaftM','supShort'].every(i=>document.getElementById(i+'R') && document.getElementById(i+'R').type=='range')"))
+    pg.click('#supRaftOn'); pg.click('#supOnPart')   # raft on, nothing standing on the part (checks below)
     pg.evaluate("__mrt.S.bodies.forEach(b=>__mrt.S.sel.add(b))"); pg.click('#slaGo'); pg.wait_for_timeout(1500)
     pg.evaluate("__mrt.S.sel.clear(); __mrt.S.bodies.filter(b=>!/^SLA_/.test(b.name)).forEach(b=>__mrt.S.sel.add(b))")
     pg.click('#supGo'); pg.wait_for_function("__mrt.S.bodies.some(b=>/^SLA_sup_/.test(b.name))",timeout=60000); pg.wait_for_timeout(300)
@@ -42,7 +43,7 @@ with sync_playwright() as p:
     pg.click('#supOnPart')
     # denser spacing gives more supports
     n1=pg.evaluate("__mrt.S.bodies.filter(b=>/^SLA_sup_/.test(b.name)).reduce((s,b)=>s+b.geo.indices.length,0)")
-    pg.fill('#supD','1.5'); pg.click('#supGo'); pg.wait_for_timeout(2500)
+    pg.fill('#supD','1.2'); pg.click('#supGo'); pg.wait_for_timeout(2500)
     n2=pg.evaluate("__mrt.S.bodies.filter(b=>/^SLA_sup_/.test(b.name)).reduce((s,b)=>s+b.geo.indices.length,0)")
     ok('Smaller spacing: more supports, old ones replaced',n2>n1 and pg.evaluate("__mrt.S.bodies.filter(b=>/^SLA_sup_/.test(b.name)).length")==3,(n1,n2))
     with pg.expect_download() as d: pg.click('#supMerge')

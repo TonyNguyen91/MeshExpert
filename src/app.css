@@ -269,8 +269,12 @@
   #v6Ed .v6edb { display: flex; gap: 4px; justify-content: flex-end; margin-top: 4px; }
   #pop_v6 #v6PMat { max-width: 120px; }
   #pop_v6 #v6Seg { margin: 2px 0 6px; } #pop_v6 #v6Seg button { padding: 3px 6px; }
-  #pop_sla { position: absolute; left: 10px; top: 90px; width: 330px; z-index: 8; max-height: calc(100% - 100px); overflow-y: auto; }
+  #pop_sla { position: absolute; left: 10px; top: 90px; width: 360px; z-index: 8; max-height: calc(100% - 100px); overflow-y: auto; }
   #pop_sla .pophd { cursor: move; user-select: none; }
+  #supFig { display: none; position: absolute; z-index: 8; width: 336px; background: var(--popover); border: 1px solid var(--line); border-radius: 6px; padding: 8px; box-shadow: 0 6px 18px rgba(0,0,0,.4); pointer-events: none; }
+  #supFig svg { display: block; }
+  #supSec .supsub { margin: 8px 0 2px; color: var(--muted, #8b98a8); font-size: 11px; text-transform: uppercase; letter-spacing: .04em; border-bottom: 1px solid var(--line); padding-bottom: 2px; }
+  #supSec .row .lbl, #supSec .row label { flex: 1; }
   .pophd { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
   .pophd b { color: var(--accent); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
   .pophd .grow { flex: 1; }
