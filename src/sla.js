@@ -678,10 +678,17 @@
     };
     clusters(free, false); clusters(freeP, true);
     if (!Q.length) return { mesh: null, n: 0, dropped: dropped, short: short, cols: 0 };
-    const geo = supSlabs(new Float32Array(Q), o.supWall);
+    const geo = supSurface(new Float32Array(Q));
     return { mesh: geo, n: n, dropped: dropped, short: short, cols: cols };
   }
-  // walls (quads) → a mesh of thin slabs, 8 corners and 12 triangles per wall; the quads stay on the geometry
+  // walls (quads) → the support as it is shown: surfaces with no thickness (as Voxeldance shows them), 2 triangles per
+  // wall; the quads stay on the geometry for the SLC export
+  function supSurface(W) {
+    const nq = W.length / 12, I = new Uint32Array(nq * 6);
+    for (let q = 0; q < nq; q++) { const v = q * 4; I.set([v, v + 1, v + 2, v, v + 2, v + 3], q * 6); }
+    const g = makeGeo(new Float32Array(W), I); g.walls = W; return g;
+  }
+  // walls (quads) → thin slabs (8 corners, 12 triangles per wall) of the given thickness: a closed mesh for STL files
   function supSlabs(W, th) {
     const nq = W.length / 12, P = new Float32Array(nq * 24), I = new Uint32Array(nq * 36), hw = th / 2;
     const F = [0, 1, 2, 0, 2, 3, 4, 6, 5, 4, 7, 6], SD = [];
@@ -698,20 +705,31 @@
       for (let k = 0; k < 12; k++) I[q * 36 + k] = q * 8 + F[k];
       for (let k = 0; k < 24; k++) I[q * 36 + 12 + k] = q * 8 + SD[k];
     }
-    const g = makeGeo(P, I); g.walls = W; return g;
+    return { positions: P, indices: I };
   }
-  // the walls of a support body in world coordinates (from geo.walls, or rebuilt from the slab layout, e.g. after a session load)
+  // the walls of a support body in world coordinates (from geo.walls, or rebuilt from the mesh, e.g. after a session load:
+  // 4 corners / 2 triangles per wall, or the slab layout of earlier versions)
   function supWalls(b) {
     const g = b.geo, m = b.matrix; let W = g.walls;
     if (!W) {
-      const P = g.positions, nq = P.length / 24; if (P.length % 24 || g.indices.length !== nq * 36) return null;
-      W = new Float32Array(nq * 12);
-      for (let q = 0; q < nq; q++) for (let k = 0; k < 12; k++) W[q * 12 + k] = (P[q * 24 + k] + P[q * 24 + 12 + k]) / 2;
+      const P = g.positions;
+      if (P.length % 12 === 0 && g.indices.length === P.length / 2) W = P;
+      else {
+        const nq = P.length / 24; if (P.length % 24 || g.indices.length !== nq * 36) return null;
+        W = new Float32Array(nq * 12);
+        for (let q = 0; q < nq; q++) for (let k = 0; k < 12; k++) W[q * 12 + k] = (P[q * 24 + k] + P[q * 24 + 12 + k]) / 2;
+      }
+      g.walls = W;
     }
     if (M.isIdent(m)) return W;
     const out = new Float32Array(W.length);
     for (let i = 0; i < W.length; i += 3) { const p = M.point(m, [W[i], W[i + 1], W[i + 2]]); out[i] = p[0]; out[i + 1] = p[1]; out[i + 2] = p[2]; }
     return out;
+  }
+  // the mesh written to STL files: a support body as closed thin slabs (wall thickness), any other body as it is
+  function exportMesh(b) {
+    if (slaIsSup(b)) { const W = supWalls(b); if (W) return supSlabs(W, Math.max(0.02, slaNum('supWall', 0.15))); }
+    return worldMesh(b);
   }
   function slaClearSup() { const l = S.bodies.filter(slaIsSup); for (const b of l) removeBody(b); return l.length; }
   function supTargets() {

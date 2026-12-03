@@ -1250,7 +1250,7 @@ html.light .dwsNode .eye { color: #3f74ad; } html.light .dwsNode .eye.off { colo
       <div class="row" data-fig="footh"><label><input type="checkbox" id="supFootOn" checked> <span data-en="Foot height">Chân cột cao</span></label><input type="range" id="supFootHR" min="0.2" max="10" step="0.1" value="2" style="width:100px"><input type="number" id="supFootH" class="s" value="2" min="0" step="0.1"><span class="unit">mm</span></div>
       <div class="row" data-fig="perf"><label><input type="checkbox" id="supPerf" checked> <span data-en="Enable perforation (drain slots)">Đục lỗ thoát resin</span></label></div>
       <div class="row" data-fig="footr"><span class="lbl" data-en="Simple support foot R">Chân support đơn R</span><input type="range" id="supFootRR" min="0.2" max="5" step="0.1" value="1" style="width:100px"><input type="number" id="supFootR" class="s" value="1" min="0" step="0.1"><span class="unit">mm</span></div>
-      <div class="row" data-fig="wall"><span class="lbl" data-en="Wall thickness (view / STL)">Bề dày vách (hiển thị / STL)</span><input type="range" id="supWallR" min="0.02" max="1" step="0.01" value="0.15" style="width:100px"><input type="number" id="supWall" class="s" value="0.15" min="0" step="0.01"><span class="unit">mm</span></div>
+      <div class="row" data-fig="wall"><span class="lbl" data-en="Wall thickness in STL files">Bề dày vách khi xuất STL</span><input type="range" id="supWallR" min="0.02" max="1" step="0.01" value="0.15" style="width:100px"><input type="number" id="supWall" class="s" value="0.15" min="0" step="0.01"><span class="unit">mm</span></div>
       <div class="supsub" data-en="Filter">Lọc</div>
       <div class="row" data-fig="short"><label><input type="checkbox" id="supShortOn" checked> <span data-en="Filter out short supports">Bỏ support ngắn</span></label><input type="range" id="supShortR" min="0" max="10" step="0.1" value="1" style="width:100px"><input type="number" id="supShort" class="s" value="1" min="0" step="0.1"><span class="unit">mm</span></div>
       <div class="row" data-fig="onpart"><label><input type="checkbox" id="supOnPart" checked> <span data-en="Locate on the part when needed">Cho phép support tựa lên part</span></label></div>
@@ -5429,6 +5429,7 @@ var wasm_bindgen = (function(exports) {
   // open borders of a geometry: edge list, number of holes, GL buffer for drawing them
   function holesOf(g) {
     if (g.holes) return g.holes;
+    if (g.walls) return (g.holes = { E: new Uint32Array(0), edges: 0, loops: 0, vao: null, buf: null });   // SLA support walls: open surfaces on purpose
     const L = core.borderLoops(g.positions, g.indices), E = core.borderEdges(g.positions, g.indices);
     return (g.holes = { E: E, edges: E.length / 2, loops: L.loops.length, vao: null, buf: null });
   }
@@ -6417,7 +6418,7 @@ var wasm_bindgen = (function(exports) {
   // body list columns: drag the edge of a header cell to widen / narrow it (double-click: default width)
   // version of the app: shown next to the name, in the Drawing Workspace header and the window title; raised with every
   // published fix (patch number) or feature set (minor number)
-  const APP_VER = '1.8.1';
+  const APP_VER = '1.8.2';
   (function () { const v = 'v' + APP_VER; $('appVer').textContent = v; document.title = 'MeshExpert ' + v; })();
   const BL_DEF = { cn: 200, ct: 58, cm: 58 };
   let blCols = Object.assign({}, BL_DEF);
@@ -7518,7 +7519,7 @@ var wasm_bindgen = (function(exports) {
 
   function concatMeshes(list) {
     let nv = 0, ni = 0;
-    const ms = list.map(worldMesh);
+    const ms = list.map(exportMesh);
     for (const m of ms) { nv += m.positions.length; ni += m.indices.length; }
     const pos = new Float32Array(nv), idx = new Uint32Array(ni);
     let vo = 0, io = 0;
@@ -7810,12 +7811,12 @@ var wasm_bindgen = (function(exports) {
   }
   function safe(n) { return n.replace(/[\\/:*?"<>|]/g, '_'); }
   function zipBodies(list, name) {
-    download(core.zipStore(list.map(function (b) { return { name: safe(b.name) + '.stl', data: core.writeSTL(worldMesh(b), b.name) }; })), name);
+    download(core.zipStore(list.map(function (b) { return { name: safe(b.name) + '.stl', data: core.writeSTL(exportMesh(b), b.name) }; })), name);
   }
   $('bStl').addEventListener('click', function () {
     const l = needSel();
     try {
-      if (l.length === 1) download([core.writeSTL(worldMesh(l[0]), l[0].name)], safe(l[0].name) + '.stl');
+      if (l.length === 1) download([core.writeSTL(exportMesh(l[0]), l[0].name)], safe(l[0].name) + '.stl');
       else if (l.length) zipBodies(l, 'bodies_selected.zip');
     } catch (e) { showError(e); }
   });
@@ -11688,10 +11689,17 @@ var wasm_bindgen = (function(exports) {
     };
     clusters(free, false); clusters(freeP, true);
     if (!Q.length) return { mesh: null, n: 0, dropped: dropped, short: short, cols: 0 };
-    const geo = supSlabs(new Float32Array(Q), o.supWall);
+    const geo = supSurface(new Float32Array(Q));
     return { mesh: geo, n: n, dropped: dropped, short: short, cols: cols };
   }
-  // walls (quads) → a mesh of thin slabs, 8 corners and 12 triangles per wall; the quads stay on the geometry
+  // walls (quads) → the support as it is shown: surfaces with no thickness (as Voxeldance shows them), 2 triangles per
+  // wall; the quads stay on the geometry for the SLC export
+  function supSurface(W) {
+    const nq = W.length / 12, I = new Uint32Array(nq * 6);
+    for (let q = 0; q < nq; q++) { const v = q * 4; I.set([v, v + 1, v + 2, v, v + 2, v + 3], q * 6); }
+    const g = makeGeo(new Float32Array(W), I); g.walls = W; return g;
+  }
+  // walls (quads) → thin slabs (8 corners, 12 triangles per wall) of the given thickness: a closed mesh for STL files
   function supSlabs(W, th) {
     const nq = W.length / 12, P = new Float32Array(nq * 24), I = new Uint32Array(nq * 36), hw = th / 2;
     const F = [0, 1, 2, 0, 2, 3, 4, 6, 5, 4, 7, 6], SD = [];
@@ -11708,20 +11716,31 @@ var wasm_bindgen = (function(exports) {
       for (let k = 0; k < 12; k++) I[q * 36 + k] = q * 8 + F[k];
       for (let k = 0; k < 24; k++) I[q * 36 + 12 + k] = q * 8 + SD[k];
     }
-    const g = makeGeo(P, I); g.walls = W; return g;
+    return { positions: P, indices: I };
   }
-  // the walls of a support body in world coordinates (from geo.walls, or rebuilt from the slab layout, e.g. after a session load)
+  // the walls of a support body in world coordinates (from geo.walls, or rebuilt from the mesh, e.g. after a session load:
+  // 4 corners / 2 triangles per wall, or the slab layout of earlier versions)
   function supWalls(b) {
     const g = b.geo, m = b.matrix; let W = g.walls;
     if (!W) {
-      const P = g.positions, nq = P.length / 24; if (P.length % 24 || g.indices.length !== nq * 36) return null;
-      W = new Float32Array(nq * 12);
-      for (let q = 0; q < nq; q++) for (let k = 0; k < 12; k++) W[q * 12 + k] = (P[q * 24 + k] + P[q * 24 + 12 + k]) / 2;
+      const P = g.positions;
+      if (P.length % 12 === 0 && g.indices.length === P.length / 2) W = P;
+      else {
+        const nq = P.length / 24; if (P.length % 24 || g.indices.length !== nq * 36) return null;
+        W = new Float32Array(nq * 12);
+        for (let q = 0; q < nq; q++) for (let k = 0; k < 12; k++) W[q * 12 + k] = (P[q * 24 + k] + P[q * 24 + 12 + k]) / 2;
+      }
+      g.walls = W;
     }
     if (M.isIdent(m)) return W;
     const out = new Float32Array(W.length);
     for (let i = 0; i < W.length; i += 3) { const p = M.point(m, [W[i], W[i + 1], W[i + 2]]); out[i] = p[0]; out[i + 1] = p[1]; out[i + 2] = p[2]; }
     return out;
+  }
+  // the mesh written to STL files: a support body as closed thin slabs (wall thickness), any other body as it is
+  function exportMesh(b) {
+    if (slaIsSup(b)) { const W = supWalls(b); if (W) return supSlabs(W, Math.max(0.02, slaNum('supWall', 0.15))); }
+    return worldMesh(b);
   }
   function slaClearSup() { const l = S.bodies.filter(slaIsSup); for (const b of l) removeBody(b); return l.length; }
   function supTargets() {

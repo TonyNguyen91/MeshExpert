@@ -14,7 +14,7 @@ with sync_playwright() as p:
     ctx=b.new_context(viewport={'width':1600,'height':900},offline=True); pg=ctx.new_page()
     errs=[]; pg.on('pageerror',lambda e: errs.append(str(e)))
     pg.goto('file://'+os.path.abspath(PAGE))
-    ok('Version 1.8.1',pg.evaluate("document.getElementById('appVer').textContent")=='v1.8.1')
+    ok('Version 1.8.2',pg.evaluate("document.getElementById('appVer').textContent")=='v1.8.2')
     import json
     ok('Defaults are Smart Support for SLA - Default',json.loads(pg.evaluate(V))==VD,pg.evaluate(V))
     ok('Drawing hidden while the panel is closed',pg.evaluate("getComputedStyle(supFig).display")=='none')

@@ -425,6 +425,7 @@
   // open borders of a geometry: edge list, number of holes, GL buffer for drawing them
   function holesOf(g) {
     if (g.holes) return g.holes;
+    if (g.walls) return (g.holes = { E: new Uint32Array(0), edges: 0, loops: 0, vao: null, buf: null });   // SLA support walls: open surfaces on purpose
     const L = core.borderLoops(g.positions, g.indices), E = core.borderEdges(g.positions, g.indices);
     return (g.holes = { E: E, edges: E.length / 2, loops: L.loops.length, vao: null, buf: null });
   }
@@ -1413,7 +1414,7 @@
   // body list columns: drag the edge of a header cell to widen / narrow it (double-click: default width)
   // version of the app: shown next to the name, in the Drawing Workspace header and the window title; raised with every
   // published fix (patch number) or feature set (minor number)
-  const APP_VER = '1.8.1';
+  const APP_VER = '1.8.2';
   (function () { const v = 'v' + APP_VER; $('appVer').textContent = v; document.title = 'MeshExpert ' + v; })();
   const BL_DEF = { cn: 200, ct: 58, cm: 58 };
   let blCols = Object.assign({}, BL_DEF);
@@ -2514,7 +2515,7 @@
 
   function concatMeshes(list) {
     let nv = 0, ni = 0;
-    const ms = list.map(worldMesh);
+    const ms = list.map(exportMesh);
     for (const m of ms) { nv += m.positions.length; ni += m.indices.length; }
     const pos = new Float32Array(nv), idx = new Uint32Array(ni);
     let vo = 0, io = 0;
@@ -2806,12 +2807,12 @@
   }
   function safe(n) { return n.replace(/[\\/:*?"<>|]/g, '_'); }
   function zipBodies(list, name) {
-    download(core.zipStore(list.map(function (b) { return { name: safe(b.name) + '.stl', data: core.writeSTL(worldMesh(b), b.name) }; })), name);
+    download(core.zipStore(list.map(function (b) { return { name: safe(b.name) + '.stl', data: core.writeSTL(exportMesh(b), b.name) }; })), name);
   }
   $('bStl').addEventListener('click', function () {
     const l = needSel();
     try {
-      if (l.length === 1) download([core.writeSTL(worldMesh(l[0]), l[0].name)], safe(l[0].name) + '.stl');
+      if (l.length === 1) download([core.writeSTL(exportMesh(l[0]), l[0].name)], safe(l[0].name) + '.stl');
       else if (l.length) zipBodies(l, 'bodies_selected.zip');
     } catch (e) { showError(e); }
   });
