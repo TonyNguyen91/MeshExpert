@@ -1,4 +1,4 @@
-# Browser test (v1.7.1): SLA supports for the parts laid out on the plate.
+# Browser test (v1.7.3): SLA supports for the parts laid out on the plate.
 # Run: python3 ui40.py <fixtures folder> [path to index.html]
 import sys,os
 from playwright.sync_api import sync_playwright
@@ -12,12 +12,12 @@ with sync_playwright() as p:
     ctx=b.new_context(viewport={'width':1600,'height':900},offline=True,accept_downloads=True); pg=ctx.new_page()
     errs=[]; pg.on('pageerror',lambda e: errs.append(str(e))); pg.on('dialog',lambda d: d.accept())
     pg.goto('file://'+os.path.abspath(PAGE))
-    ok('Version 1.7.2',pg.evaluate("document.getElementById('appVer').textContent")=='v1.7.2')
+    ok('Version 1.7.3',pg.evaluate("document.getElementById('appVer').textContent")=='v1.7.3')
     pg.set_input_files('#file',[S+'/cshape.stl',S+'/rd_sphere.stl',S+'/boss.stl']); pg.wait_for_function("__mrt.S.bodies.length==3"); pg.wait_for_timeout(300)
     M="JSON.stringify(__mrt.S.bodies.map(b=>b.matrix.map(v=>+v.toFixed(6))))"; m0=pg.evaluate(M)
     pg.click('.popb[data-pop=sla]'); pg.wait_for_timeout(300)
-    ok('Support section with a slider for every number',pg.evaluate("['supAng','supD','supBD','supBO','supMinA','supLowI','supLowR','supTip','supPen','supHead','supHeadW','supRot','supBodyT','supBodyB','supDW','supDA','supDE','supFootR','supFootH','supRaftT','supRaftM','supShort'].every(i=>document.getElementById(i+'R') && document.getElementById(i+'R').type=='range')"))
-    pg.click('#supRaftOn'); pg.click('#supOnPart')   # raft on, nothing standing on the part (checks below)
+    ok('Support section with a slider for every number',pg.evaluate("['supAng','supD','supBD','supBO','supMinA','supLowI','supLowR','supTip','supPen','supHead','supHeadW','supBotPen','supBotTip','supRot','supBodyT','supBodyB','supDW','supDA','supDE','supRatio','supFootR','supFootH','supWall','supShort'].every(i=>document.getElementById(i+'R') && document.getElementById(i+'R').type=='range')"))
+    pg.click('#supOnPart')   # nothing standing on the part (checks below)
     pg.evaluate("__mrt.S.bodies.forEach(b=>__mrt.S.sel.add(b))"); pg.click('#slaGo'); pg.wait_for_timeout(1500)
     pg.evaluate("__mrt.S.sel.clear(); __mrt.S.bodies.filter(b=>!/^SLA_/.test(b.name)).forEach(b=>__mrt.S.sel.add(b))")
     pg.click('#supGo'); pg.wait_for_function("__mrt.S.bodies.some(b=>/^SLA_sup_/.test(b.name))",timeout=60000); pg.wait_for_timeout(300)
@@ -26,7 +26,7 @@ with sync_playwright() as p:
         let pz0=1e9; const Q=part.geo.positions, m=part.matrix; for(let i=0;i<Q.length;i+=3){const z=m[2]*Q[i]+m[6]*Q[i+1]+m[10]*Q[i+2]+m[14]; pz0=Math.min(pz0,z);}
         return {name:s.name, nt:s.geo.indices.length/3, z0:z0, z1:z1, pz0:pz0};});})()""")
     ok('One support body per part',len(info)==3,[i['name'] for i in info])
-    ok('Supports stand on the plate (raft from z = 0)',all(abs(i['z0'])<1e-4 for i in info),[round(i['z0'],4) for i in info])
+    ok('Supports stand on the plate (from z = 0)',all(abs(i['z0'])<1e-4 for i in info),[round(i['z0'],4) for i in info])
     ok('Supports reach up to the parts',all(i['z1']>i['pz0'] for i in info),[(round(i['pz0'],2),round(i['z1'],2)) for i in info])
     res=pg.evaluate("slaRes.textContent"); ok('Result line',res.startswith('Đã tạo') and ' support cho 3 part' in res,res)
     if SHOT: pg.screenshot(path=SHOT)

@@ -1239,13 +1239,18 @@ html.light .dwsNode .eye { color: #3f74ad; } html.light .dwsNode .eye.off { colo
       <div class="row" data-fig="footh"><label><input type="checkbox" id="supFootOn" checked> <span data-en="Foot height">Chân cột cao</span></label><input type="range" id="supFootHR" min="0.2" max="10" step="0.1" value="2" style="width:100px"><input type="number" id="supFootH" class="s" value="2" min="0" step="0.1"><span class="unit">mm</span></div>
       <div class="row" data-fig="perf"><label><input type="checkbox" id="supPerf" checked> <span data-en="Enable perforation (drain slots)">Đục lỗ thoát resin</span></label></div>
       <div class="row" data-fig="footr"><span class="lbl" data-en="Simple support foot R">Chân support đơn R</span><input type="range" id="supFootRR" min="0.2" max="5" step="0.1" value="1" style="width:100px"><input type="number" id="supFootR" class="s" value="1" min="0" step="0.1"><span class="unit">mm</span></div>
-      <div class="row" data-fig="raft"><label><input type="checkbox" id="supRaftOn"> <span data-en="Raft">Raft</span></label><input type="range" id="supRaftTR" min="0.2" max="3" step="0.1" value="1" style="width:100px"><input type="number" id="supRaftT" class="s" value="1" min="0" step="0.1"><span class="unit">mm</span></div>
-      <div class="row" data-fig="raft"><span class="lbl" data-en="Raft margin">Lề raft</span><input type="range" id="supRaftMR" min="0" max="10" step="0.5" value="2" style="width:100px"><input type="number" id="supRaftM" class="s" value="2" min="0" step="0.5"><span class="unit">mm</span></div>
+      <div class="row" data-fig="wall"><span class="lbl" data-en="Wall thickness (view / STL)">Bề dày vách (hiển thị / STL)</span><input type="range" id="supWallR" min="0.02" max="1" step="0.01" value="0.15" style="width:100px"><input type="number" id="supWall" class="s" value="0.15" min="0" step="0.01"><span class="unit">mm</span></div>
       <div class="supsub" data-en="Filter">Lọc</div>
       <div class="row" data-fig="short"><label><input type="checkbox" id="supShortOn" checked> <span data-en="Filter out short supports">Bỏ support ngắn</span></label><input type="range" id="supShortR" min="0" max="10" step="0.1" value="1" style="width:100px"><input type="number" id="supShort" class="s" value="1" min="0" step="0.1"><span class="unit">mm</span></div>
       <div class="row" data-fig="onpart"><label><input type="checkbox" id="supOnPart" checked> <span data-en="Locate on the part when needed">Cho phép support tựa lên part</span></label></div>
       <div class="btns"><button id="supGo" data-en="Generate supports">Tạo support</button><button id="supDel" data-en="Remove supports">Xóa support</button></div>
       <div class="btns"><button id="supZip" title="Part, support và khối chắn trên bàn, mỗi body một file" data-en-title="Parts, supports and guard blocks on the plate, one file each" data-en="Plate (.zip)">Bàn in (.zip)</button><button id="supMerge" title="Part, support và khối chắn trên bàn gộp 1 file" data-en-title="Parts, supports and guard blocks on the plate in one file" data-en="Plate as 1 STL">Bàn in gộp 1 STL</button></div>
+    </div></details>
+    <details id="slcSec" open><summary data-en="SLC export (printer)">Xuất SLC (máy in)</summary><div class="c">
+      <div class="row"><span class="lbl" data-en="Layer thickness">Bề dày lớp</span><input type="range" id="slcTR" min="0.025" max="0.3" step="0.005" value="0.1" style="width:100px"><input type="number" id="slcT" class="s" value="0.1" min="0.005" step="0.005"><span class="unit">mm</span></div>
+      <div class="row"><span class="lbl" data-en="Beam compensation">Bù tia laser</span><input type="number" id="slcBeam" class="s" value="0" step="0.005"><span class="unit">mm</span></div>
+      <div class="row"><span class="lbl" data-en="Package (header)">Package (tiêu đề)</span><input type="text" id="slcPkg" placeholder="MeshExpert" style="width:150px"></div>
+      <div class="btns"><button id="slcGo" title="Mỗi part: tên.slc (part) + tên_s.slc (support)" data-en-title="Each part: name.slc (part) + name_s.slc (support)" data-en="Export SLC">Xuất SLC</button></div>
     </div></details>
     <div class="box" id="slaRes"></div>
   </div></div>
@@ -6401,7 +6406,7 @@ var wasm_bindgen = (function(exports) {
   // body list columns: drag the edge of a header cell to widen / narrow it (double-click: default width)
   // version of the app: shown next to the name, in the Drawing Workspace header and the window title; raised with every
   // published fix (patch number) or feature set (minor number)
-  const APP_VER = '1.7.2';
+  const APP_VER = '1.7.3';
   (function () { const v = 'v' + APP_VER; $('appVer').textContent = v; document.title = 'MeshExpert ' + v; })();
   const BL_DEF = { cn: 200, ct: 58, cm: 58 };
   let blCols = Object.assign({}, BL_DEF);
@@ -11299,9 +11304,9 @@ var wasm_bindgen = (function(exports) {
     ['supHeadW', 'structure.connect.topConnect.bottomWidth', 1, 0.1, 10], ['supBotPen', 'structure.connect.botConnect.distanceInPart', 0.1, 0, 3], ['supBotTip', 'structure.connect.botConnect.topWidth', 0.25, 0.05, 5], ['supBodyT', 'structure.structure.cluster.topWidth', 1, 0.1, 10], ['supBodyB', 'structure.structure.cluster.bottomWidth', 1.3, 0.1, 10],
     ['supRot', 'structure.structure.rotateAngle', 15, 0, 90], ['supDW', 'structure.structure.diamond.diamondWidth', 6, 1, 50], ['supDA', 'structure.structure.diamond.diamondAngle', 45, 15, 75],
     ['supDE', 'structure.structure.diamond.edgeWidth', 1, 0.1, 5], ['supRatio', 'structure.structure.h2wRatio', 5, 1, 50], ['supFootH', 'structure.connect.platConnect.height', 2, 0.1, 20], ['supFootR', '', 1, 0.2, 10],
-    ['supShort', 'structure.filter.shortSupLength', 1, 0, 50], ['supRaftT', '', 1, 0.1, 10], ['supRaftM', '', 2, 0, 30]];
+    ['supShort', 'structure.filter.shortSupLength', 1, 0, 50], ['supWall', '', 0.15, 0.02, 1]];
   const SUP_BOOL = [['supBraceOn', '', true], ['supFootOn', 'structure.connect.platConnect.hasPlatConnect', true], ['supPerf', 'structure.connect.platConnect.enablePerforation', true], ['supReinf', 'bReinforceLowestPts', true],
-    ['supShortOn', 'structure.filter.filterShort', true], ['supOnPart', 'structure.structure.locateOnNeightbor', true], ['supRaftOn', '', false]];
+    ['supShortOn', 'structure.filter.filterShort', true], ['supOnPart', 'structure.structure.locateOnNeightbor', true]];
   // selects: [id, Voxeldance key, default, file value → option]
   const SUP_SEL = [['supShape', 'structure.contourType', 'x', function (v) { return v === 0 ? 'x' : 'q'; }], ['supLen', 'structure.structure.cluster.clusterLengthLevel', '2', function (v) { return String(Math.max(0, Math.min(2, v | 0))); }]];
   function supOpt() {
@@ -11310,36 +11315,6 @@ var wasm_bindgen = (function(exports) {
     for (const r of SUP_BOOL) o[r[0]] = $(r[0]).checked;
     o.cross = $('supShape').value !== 'q'; o.len = +$('supLen').value || 0;
     return o;
-  }
-  // a growing triangle list with the primitives the supports are made of (all outward facing)
-  function supMesh() {
-    const p = [], ix = [];
-    const vtx = function (x, y, z) { p.push(x, y, z); return p.length / 3 - 1; };
-    return {
-      p: p, ix: ix,
-      // a closed frustum from a (width wa) to b (width wb); n sides, the flats are wa / wb apart; ph = turn about a vertical axis (degrees)
-      cone: function (a, wa, b, wb, n, ph) {
-        const ax = V.sub(b, a), L0 = V.len(ax); if (!(L0 > 1e-6)) return;
-        const w = V.mul(ax, 1 / L0); let u, v;
-        if (Math.abs(w[2]) > 0.999) { const t = (ph || 0) * Math.PI / 180; u = [Math.cos(t), Math.sin(t), 0]; v = V.cross(w, u); }
-        else { const h = Math.abs(w[0]) < 0.9 ? [1, 0, 0] : [0, 1, 0]; u = V.norm(V.cross(h, w)); v = V.cross(w, u); }
-        const k = 0.5 / Math.cos(Math.PI / n), ra = wa * k, rb = wb * k, r0 = [], r1 = [];
-        for (let i = 0; i < n; i++) {
-          const t = 2 * Math.PI * (i + 0.5) / n, cs = Math.cos(t), sn = Math.sin(t), q = [u[0] * cs + v[0] * sn, u[1] * cs + v[1] * sn, u[2] * cs + v[2] * sn];
-          r0.push(vtx(a[0] + q[0] * ra, a[1] + q[1] * ra, a[2] + q[2] * ra)); r1.push(vtx(b[0] + q[0] * rb, b[1] + q[1] * rb, b[2] + q[2] * rb));
-        }
-        const c0 = vtx(a[0], a[1], a[2]), c1 = vtx(b[0], b[1], b[2]);
-        for (let i = 0; i < n; i++) { const j = (i + 1) % n; ix.push(r0[i], r0[j], r1[j], r0[i], r1[j], r1[i], c0, r0[j], r0[i], c1, r1[i], r1[j]); }
-      },
-      // a prism over a counter-clockwise XY polygon, from z0 to z1
-      prism: function (poly, z0, z1) {
-        const n = poly.length; if (n < 3) return;
-        const bo = poly.map(function (q) { return vtx(q[0], q[1], z0); }), to = poly.map(function (q) { return vtx(q[0], q[1], z1); });
-        let cx = 0, cy = 0; for (const q of poly) { cx += q[0]; cy += q[1]; } cx /= n; cy /= n;
-        const cb = vtx(cx, cy, z0), ct = vtx(cx, cy, z1);
-        for (let i = 0; i < n; i++) { const j = (i + 1) % n; ix.push(bo[i], bo[j], to[j], bo[i], to[j], to[i], cb, bo[j], bo[i], ct, to[i], to[j]); }
-      }
-    };
   }
   // contact points on one part (world coordinates): [{p, k}]  k: 0 grid, 1 patch fallback, 2 lowest point, 3 edge
   function supPoints(wm, o, zFloor) {
@@ -11438,87 +11413,87 @@ var wasm_bindgen = (function(exports) {
     }
     return pts;
   }
-  // ---------- the support structure (as Voxeldance "Smart Support"): contact points are grouped into clusters; each
-  // cluster stands on one lattice column (a cross or a square of flat lattices with diamond cells, pointed at the top);
-  // from the column's apex one branch goes up to every contact, which ends in a vertical cone tip dipping into the part.
-  // Contacts whose column or branch would run into the part get a simple support of their own (straight down, or
-  // standing on the part when allowed).
+  // ---------- the support structure (as Voxeldance "Smart Support"): flat walls with no thickness, the way the laser
+  // draws them (one line per wall in each slice). Contact points are grouped into clusters; each cluster stands on one
+  // lattice column: two crossing walls (or a square of four) made of strips one edge width wide (verticals and diamond
+  // diagonals), pointed at the top. From the column's apex a branch (two crossing strips) goes up to every contact,
+  // which ends in a vertical cross-shaped tip dipping into the part. Contacts whose column or branch would run into the
+  // part get a simple support of their own. The walls are kept as quads (geo.walls, 12 numbers each) for the SLC export;
+  // the mesh shows them as thin slabs (wall thickness).
   function supBuild(b, o) {
-    const wm = worldMesh(b), base = o.supRaftOn ? o.supRaftT : 0, platH = o.supFootOn ? o.supFootH : 0;
+    const wm = worldMesh(b), base = 0, platH = o.supFootOn ? o.supFootH : 0;
     const pts = supPoints(wm, o, base + Math.max(platH, 0.3));
     if (!pts.length) return { mesh: null, n: 0, dropped: 0, short: 0, cols: 0 };
-    const bvh = core.buildBVH(wm.positions, wm.indices), m = supMesh(), rot = o.supRot, ns = 4;
+    const bvh = core.buildBVH(wm.positions, wm.indices), rot = o.supRot, Q = [];
     const ta = Math.tan(o.supDA * Math.PI / 180), wT = o.supTip, wH = o.supHeadW, wbT = o.supBodyT, wbB = o.supBodyB, e = o.supDE;
     const d1 = [Math.cos(rot * Math.PI / 180), Math.sin(rot * Math.PI / 180)], d2 = [-d1[1], d1[0]];
     const blocked = function (a, bb) { const v = V.sub(bb, a), l = V.len(v); if (!(l > 1e-6)) return false; return !!core.raycast(bvh, a, V.mul(v, 1 / l), 1e-3, l - 1e-3); };
     const down = function (x, y, z) { const h = core.raycast(bvh, [x, y, z - 1e-3], [0, 0, -1], 0, Math.max(0, z - base)); return h ? z - 1e-3 - h.t : null; };
     let dropped = 0, short = 0, cols = 0, n = 0;
-    const feet = [];
-    const tip = function (p) { m.cone([p[0], p[1], p[2] - o.supHead], wH, [p[0], p[1], p[2] + o.supPen], wT, ns, rot); };
-    // a simple support: tip, a strut straight down, a small foot (or a second tip on the part)
+    const quad = function (a, bb, c, d) { Q.push(a[0], a[1], a[2], bb[0], bb[1], bb[2], c[0], c[1], c[2], d[0], d[1], d[2]); };
+    // a strip of width w along a → b inside the vertical plane with horizontal direction t
+    const strip = function (a, bb, w, t) {
+      const nn = [-t[1], t[0], 0], q = V.norm(V.cross(nn, V.sub(bb, a))), hw = w / 2;
+      quad(V.sub(a, V.mul(q, hw)), V.sub(bb, V.mul(q, hw)), V.add(bb, V.mul(q, hw)), V.add(a, V.mul(q, hw)));
+    };
+    // two crossing strips along a → b (width wa at a, wb at b): a cross in every slice
+    const cross = function (a, wa, bb, wb) {
+      const ax = V.sub(bb, a); if (!(V.len(ax) > 1e-6)) return;
+      let u, v;
+      if (Math.hypot(ax[0], ax[1]) < 1e-6 * V.len(ax)) { u = [d1[0], d1[1], 0]; v = [d2[0], d2[1], 0]; }
+      else { const w = V.norm(ax); u = V.norm(V.cross(w, [0, 0, 1])); v = V.norm(V.cross(w, u)); }
+      for (const s of [u, v]) quad(V.sub(a, V.mul(s, wa / 2)), V.add(a, V.mul(s, wa / 2)), V.add(bb, V.mul(s, wb / 2)), V.sub(bb, V.mul(s, wb / 2)));
+    };
+    const tip = function (p) { cross([p[0], p[1], p[2] - o.supHead], wH, [p[0], p[1], p[2] + o.supPen], wT); };
+    // a simple support: tip, a body straight down, a cross foot (or a second tip on the part)
     const simple = function (p, zLow, onPart) {
       const tb = p[2] - o.supHead;
       if (!onPart) {
         const ft = base + (platH ? Math.min(platH, Math.max(0, tb - base)) : 0);
         tip(p);
-        if (tb > ft + 1e-6) m.cone([p[0], p[1], ft], wbB, [p[0], p[1], tb], wbT, ns, rot);
-        if (ft > base) m.cone([p[0], p[1], base], Math.max(wbB, 2 * o.supFootR), [p[0], p[1], ft], wbB, ns, rot);
-        feet.push([p[0], p[1], Math.max(o.supFootR, wbB / 2)]);
+        if (tb > ft + 1e-6) cross([p[0], p[1], ft], wbB, [p[0], p[1], tb], wbT);
+        if (ft > base) cross([p[0], p[1], base], Math.max(wbB, 2 * o.supFootR), [p[0], p[1], ft], wbB);
       } else {
         const lz = zLow + o.supHead, bot = [p[0], p[1], zLow - o.supBotPen];
-        if (tb < lz) { const mz = (p[2] + zLow) / 2; m.cone([p[0], p[1], mz], wH, [p[0], p[1], p[2] + o.supPen], wT, ns, rot); m.cone(bot, o.supBotTip, [p[0], p[1], mz], wH, ns, rot); }
-        else { tip(p); if (tb > lz + 1e-6) m.cone([p[0], p[1], lz], wbT, [p[0], p[1], tb], wbT, ns, rot); m.cone(bot, o.supBotTip, [p[0], p[1], lz], wH, ns, rot); }
+        if (tb < lz) { const mz = (p[2] + zLow) / 2; cross([p[0], p[1], mz], wH, [p[0], p[1], p[2] + o.supPen], wT); cross(bot, o.supBotTip, [p[0], p[1], mz], wH); }
+        else { tip(p); if (tb > lz + 1e-6) cross([p[0], p[1], lz], wbT, [p[0], p[1], tb], wbT); cross(bot, o.supBotTip, [p[0], p[1], lz], wH); }
       }
       n++;
     };
-    // one flat lattice: the line from c - t*h to c + t*h, from z0 up to zTop, then pointed up to the apex at zA.
-    // edges: draw its two outer verticals; mid: also a vertical through the middle (cross contour)
-    const bar = function (a, bb, w) { m.cone(a, w, bb, w, 4, rot); };
-    const vbar = function (x, y, z0, z1, w) { if (z1 > z0 + 1e-6) m.cone([x, y, z0], w, [x, y, z1], w, 4, rot); };
-    const lattice = function (c, t, h, z0, zD, zTop, zA, edges) {
-      const P0 = [c[0] - t[0] * h, c[1] - t[1] * h], P1 = [c[0] + t[0] * h, c[1] + t[1] * h];
-      if (edges) { vbar(P0[0], P0[1], z0, zTop, e); vbar(P1[0], P1[1], z0, zTop, e); }
-      bar([P0[0], P0[1], zTop], [c[0], c[1], zA], e); bar([P1[0], P1[1], zTop], [c[0], c[1], zA], e);
-      if (!o.supBraceOn) return;
-      const dz = h * ta * (edges ? 2 : 1), we = e * 0.75;
-      if (zTop - zD < dz * 0.5) return;
-      const k = Math.max(1, Math.round((zTop - zD) / dz)), st = (zTop - zD) / k;
-      for (let i = 0; i < k; i++) {
-        const za = zD + i * st, zb = za + st;
-        if (edges) { bar([P0[0], P0[1], za], [P1[0], P1[1], zb], we); bar([P1[0], P1[1], za], [P0[0], P0[1], zb], we); }
-        else { bar([P0[0], P0[1], za], [c[0], c[1], zb], we); bar([c[0], c[1], za], [P0[0], P0[1], zb], we); bar([P1[0], P1[1], za], [c[0], c[1], zb], we); bar([c[0], c[1], za], [P1[0], P1[1], zb], we); }
+    // one lattice wall: the line from c - t*h to c + t*h, verticals at both ends (edges) and/or in the middle,
+    // diamond diagonals between them, pointed up to the apex; a solid foot band on the plate (slotted when perforated)
+    const lattice = function (c, t, h, zb, zD, zTop, zA, edges, mid, foot) {
+      const P = function (sv, z) { return [c[0] + t[0] * sv, c[1] + t[1] * sv, z]; }, he = h - e / 2;
+      if (mid) strip(P(0, zb), P(0, zA), e, t);
+      if (edges) { strip(P(-he, zb), P(-he, zTop), e, t); strip(P(he, zb), P(he, zTop), e, t); }
+      if (zA > zTop + 1e-6) { strip(P(-he, zTop), P(0, zA), e, t); strip(P(he, zTop), P(0, zA), e, t); }
+      if (o.supBraceOn && zTop - zD > 1e-6) {
+        const full = !mid, dz = (full ? 2 * he : he) * ta, k = Math.max(1, Math.round((zTop - zD) / dz)), st = (zTop - zD) / k;
+        for (let i = 0; i < k; i++) {
+          const za = zD + i * st, zc = za + st;
+          if (full) { strip(P(-he, za), P(he, zc), e, t); strip(P(he, za), P(-he, zc), e, t); }
+          else { strip(P(-he, za), P(0, zc), e, t); strip(P(0, za), P(-he, zc), e, t); strip(P(he, za), P(0, zc), e, t); strip(P(0, za), P(he, zc), e, t); }
+        }
+      }
+      if (foot && platH > 0) {
+        const seg = o.supPerf && h > 3 * e ? [[-h, -h / 3 - e / 2], [-h / 3 + e / 2, h / 3 - e / 2], [h / 3 + e / 2, h]] : [[-h, h]];
+        for (const sg of seg) quad(P(sg[0], zb), P(sg[1], zb), P(sg[1], zb + platH), P(sg[0], zb + platH));
       }
     };
-    // the solid strip at the foot of a lattice (the platform connection), with drain slots when perforated
-    const plate = function (c, t, h, w) {
-      const nn = [-t[1], t[0]], seg = o.supPerf && h > 3 * e ? [[-h, -h / 3 - e / 2], [-h / 3 + e / 2, h / 3 - e / 2], [h / 3 + e / 2, h]] : [[-h, h]];
-      for (const s of seg) {
-        const a = [c[0] + t[0] * s[0], c[1] + t[1] * s[0]], bb = [c[0] + t[0] * s[1], c[1] + t[1] * s[1]];
-        m.prism([[a[0] - nn[0] * w / 2, a[1] - nn[1] * w / 2], [bb[0] - nn[0] * w / 2, bb[1] - nn[1] * w / 2], [bb[0] + nn[0] * w / 2, bb[1] + nn[1] * w / 2], [a[0] + nn[0] * w / 2, a[1] + nn[1] * w / 2]], base, base + platH);
-      }
-    };
-    // a lattice column from zb up to the apex zA. On the plate: the solid foot strip; on the part: every vertical gets a
-    // small cone tip down into the part below it (the bottom part connection)
     const column = function (c, W, zA, zb, onPart) {
       const h = W / 2, zTop = zA - h * ta, zD = zb + (onPart ? 0 : platH), legs = [];
       if (o.cross) {
-        vbar(c[0], c[1], zb, zA, e); legs.push(c);
-        for (const t of [d1, d2]) { lattice(c, t, h, zb, zD, zTop, zA, false); if (platH && !onPart) plate(c, t, h, e); }
-        for (const t of [d1, d2]) for (const sg of [-1, 1]) { const q = [c[0] + t[0] * h * sg, c[1] + t[1] * h * sg]; vbar(q[0], q[1], zb, zTop, e); legs.push(q); }
+        for (const t of [d1, d2]) lattice(c, t, h, zb, zD, zTop, zA, true, true, !onPart);
+        legs.push(c); for (const t of [d1, d2]) for (const sg of [-1, 1]) legs.push([c[0] + t[0] * (h - e / 2) * sg, c[1] + t[1] * (h - e / 2) * sg]);
       } else {
-        for (const s1 of [-1, 1]) for (const s2 of [-1, 1]) {
-          const q = [c[0] + (d1[0] * s1 + d2[0] * s2) * h, c[1] + (d1[1] * s1 + d2[1] * s2) * h];
-          vbar(q[0], q[1], zb, zTop, e); bar([q[0], q[1], zTop], [c[0], c[1], zA], e); legs.push(q);
-        }
         for (const t of [d1, d2]) for (const sg of [-1, 1]) {
           const nn = t === d1 ? d2 : d1, fc = [c[0] + nn[0] * h * sg, c[1] + nn[1] * h * sg];
-          if (o.supBraceOn) { const dz = 2 * h * ta, k = Math.max(1, Math.round((zTop - zD) / dz)), st = (zTop - zD) / k;
-            if (zTop - zD > dz * 0.5) for (let i = 0; i < k; i++) { const za = zD + i * st, zc = za + st; bar([fc[0] - t[0] * h, fc[1] - t[1] * h, za], [fc[0] + t[0] * h, fc[1] + t[1] * h, zc], e * 0.75); bar([fc[0] + t[0] * h, fc[1] + t[1] * h, za], [fc[0] - t[0] * h, fc[1] - t[1] * h, zc], e * 0.75); } }
-          if (platH && !onPart) plate(fc, t, h, e);
+          lattice(fc, t, h, zb, zD, zTop, zTop, true, false, !onPart);
+          strip([fc[0] - t[0] * (h - e / 2), fc[1] - t[1] * (h - e / 2), zTop], [c[0], c[1], zA], e, t);
         }
+        for (const s1 of [-1, 1]) for (const s2 of [-1, 1]) legs.push([c[0] + (d1[0] * s1 + d2[0] * s2) * (h - e / 2), c[1] + (d1[1] * s1 + d2[1] * s2) * (h - e / 2)]);
       }
-      if (onPart) for (const q of legs) { const zl = down(q[0], q[1], zb); if (zl !== null) m.cone([q[0], q[1], zl - o.supBotPen], o.supBotTip, [q[0], q[1], zb], e, ns, rot); }
-      else feet.push([c[0], c[1], h * Math.SQRT2]);
+      if (onPart) for (const q of legs) { const zl = down(q[0], q[1], zb); if (zl !== null) cross([q[0], q[1], zl - o.supBotPen], o.supBotTip, [q[0], q[1], zb], e); }
       cols++;
     };
     // 1. every contact: blocked straight down? (simple support on the part, or dropped); too short? (filtered)
@@ -11596,19 +11571,46 @@ var wasm_bindgen = (function(exports) {
         }
         const A = [best.c[0], best.c[1], best.zA];
         column(best.c, best.W, best.zA, best.zb, onPart);
-        for (const q of best.keep) { const p = q[0], tb = [p[0], p[1], p[2] - o.supHead]; m.cone(A, wbB, tb, wbT, ns, rot); tip(p); n++; }
+        for (const q of best.keep) { const p = q[0], tb = [p[0], p[1], p[2] - o.supHead]; cross(A, wbB, tb, wbT); tip(p); n++; }
       };
       for (const grp of cells.values()) group(grp);
     };
     clusters(free, false); clusters(freeP, true);
-    // raft: the convex hull of every foot, widened by the raft margin
-    if (o.supRaftOn && feet.length) {
-      const ring = [];
-      for (const f of feet) { const r = f[2] + o.supRaftM; for (let i = 0; i < 8; i++) { const t = i * Math.PI / 4; ring.push([f[0] + r * Math.cos(t), f[1] + r * Math.sin(t)]); } }
-      m.prism(slaHull2(ring), 0, base);
+    if (!Q.length) return { mesh: null, n: 0, dropped: dropped, short: short, cols: 0 };
+    const geo = supSlabs(new Float32Array(Q), o.supWall);
+    return { mesh: geo, n: n, dropped: dropped, short: short, cols: cols };
+  }
+  // walls (quads) → a mesh of thin slabs, 8 corners and 12 triangles per wall; the quads stay on the geometry
+  function supSlabs(W, th) {
+    const nq = W.length / 12, P = new Float32Array(nq * 24), I = new Uint32Array(nq * 36), hw = th / 2;
+    const F = [0, 1, 2, 0, 2, 3, 4, 6, 5, 4, 7, 6], SD = [];
+    for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; SD.push(i, 4 + i, 4 + j, i, 4 + j, j); }
+    for (let q = 0; q < nq; q++) {
+      const o = q * 12, ax = W[o + 3] - W[o], ay = W[o + 4] - W[o + 1], az = W[o + 5] - W[o + 2], bx = W[o + 9] - W[o], by = W[o + 10] - W[o + 1], bz = W[o + 11] - W[o + 2];
+      const cx = W[o + 6] - W[o], cy = W[o + 7] - W[o + 1], cz = W[o + 8] - W[o + 2];
+      let nx = (ay * cz - az * cy) + (cy * bz - cz * by), ny = (az * cx - ax * cz) + (cz * bx - cx * bz), nz = (ax * cy - ay * cx) + (cx * by - cy * bx);
+      const l = Math.hypot(nx, ny, nz) || 1; nx *= hw / l; ny *= hw / l; nz *= hw / l;
+      for (let i = 0; i < 4; i++) {
+        P[q * 24 + i * 3] = W[o + i * 3] + nx; P[q * 24 + i * 3 + 1] = W[o + i * 3 + 1] + ny; P[q * 24 + i * 3 + 2] = W[o + i * 3 + 2] + nz;
+        P[q * 24 + 12 + i * 3] = W[o + i * 3] - nx; P[q * 24 + 12 + i * 3 + 1] = W[o + i * 3 + 1] - ny; P[q * 24 + 12 + i * 3 + 2] = W[o + i * 3 + 2] - nz;
+      }
+      for (let k = 0; k < 12; k++) I[q * 36 + k] = q * 8 + F[k];
+      for (let k = 0; k < 24; k++) I[q * 36 + 12 + k] = q * 8 + SD[k];
     }
-    if (!m.ix.length) return { mesh: null, n: 0, dropped: dropped, short: short, cols: 0 };
-    return { mesh: makeGeo(new Float32Array(m.p), new Uint32Array(m.ix)), n: n, dropped: dropped, short: short, cols: cols };
+    const g = makeGeo(P, I); g.walls = W; return g;
+  }
+  // the walls of a support body in world coordinates (from geo.walls, or rebuilt from the slab layout, e.g. after a session load)
+  function supWalls(b) {
+    const g = b.geo, m = b.matrix; let W = g.walls;
+    if (!W) {
+      const P = g.positions, nq = P.length / 24; if (P.length % 24 || g.indices.length !== nq * 36) return null;
+      W = new Float32Array(nq * 12);
+      for (let q = 0; q < nq; q++) for (let k = 0; k < 12; k++) W[q * 12 + k] = (P[q * 24 + k] + P[q * 24 + 12 + k]) / 2;
+    }
+    if (M.isIdent(m)) return W;
+    const out = new Float32Array(W.length);
+    for (let i = 0; i < W.length; i += 3) { const p = M.point(m, [W[i], W[i + 1], W[i + 2]]); out[i] = p[0]; out[i + 1] = p[1]; out[i + 2] = p[2]; }
+    return out;
   }
   function slaClearSup() { const l = S.bodies.filter(slaIsSup); for (const b of l) removeBody(b); return l.length; }
   function supTargets() {
@@ -11684,7 +11686,6 @@ var wasm_bindgen = (function(exports) {
     for (const r of SUP_NUM.concat(SUP_BOOL)) if (r[1] && m[r[1]] !== undefined) { s[r[0]] = m[r[1]]; k++; }
     for (const r of SUP_SEL) if (m[r[1]] !== undefined) { s[r[0]] = r[3](m[r[1]]); k++; }
     if (!k) { flash(L('Không thấy thông số support trong file', 'No support settings found in the file')); return 0; }
-    if (s.supFootOn) s.supRaftOn = false;
     supSet(s); supSave();
     $('slaRes').textContent = L('Đã nạp ', 'Loaded ') + k + L(' thông số từ ', ' settings from ') + name;
     return k;
@@ -11731,7 +11732,7 @@ var wasm_bindgen = (function(exports) {
     const cx = 128, plateY = 404, tipL = Math.min(60, o.supHead * 14), tbY = contY + tipL, penY = contY - Math.min(10, o.supPen * 30);
     const lm = [0.6, 1, 1.5][o.len] || 1, spread = Math.min(70, 26 + 22 * lm), xs = [cx - spread, cx, cx + spread];
     const W = Math.min(140, Math.max(40, o.supDW * 11)), h = W / 2, ta = Math.tan(o.supDA * Math.PI / 180), bang = [30, 35, 40][o.len] || 35;
-    const apexY = Math.min(tbY + spread / Math.tan(bang * Math.PI / 180) + 8, 200), topY = apexY + h * ta, fH = o.supFootOn ? Math.min(40, o.supFootH * 12) : 0, fY = plateY - (o.supRaftOn ? 12 : 0) - fH;
+    const apexY = Math.min(tbY + spread / Math.tan(bang * Math.PI / 180) + 8, 200), topY = apexY + h * ta, fH = o.supFootOn ? Math.min(40, o.supFootH * 12) : 0, fY = plateY - fH;
     for (const x of xs) s += trap(x, penY, Math.max(1.5, o.supTip * sx), tbY, Math.max(2, o.supHeadW * sx), 'tip pen head headw');
     for (const x of xs) s += '<polygon points="' + (x - o.supBodyT * sx / 2) + ',' + tbY + ' ' + (x + o.supBodyT * sx / 2) + ',' + tbY + ' ' + (cx + o.supBodyB * sx / 2) + ',' + apexY + ' ' + (cx - o.supBodyB * sx / 2) + ',' + apexY + '" fill="' + col('len bodyt bodyb', C.sup) + '" opacity="' + op('len bodyt bodyb') + '"/>';
     const ew = Math.max(1.4, o.supDE * 3), k0 = 'dw da de shape ratio';
@@ -11751,10 +11752,9 @@ var wasm_bindgen = (function(exports) {
       s += dimV(cx + h + 12, fY, fY + fH, 'footh', fmt(o.supFootH), 1);
       if (o.supPerf) s += lab(cx - h - 6, fY + fH / 2 + 4, 'perf', L('lỗ thoát', 'drains'), 'end');
     }
-    if (o.supRaftOn) s += '<rect x="' + (cx - h - 14) + '" y="' + (plateY - 12) + '" width="' + (W + 28) + '" height="12" fill="' + col('raft', C.sup) + '" opacity="' + op('raft') + '"/>' + lab(cx - h - 14, plateY - 15, 'raft', 'raft ' + fmt(o.supRaftT));
     s += '<line x1="12" y1="' + plateY + '" x2="308" y2="' + plateY + '" stroke="' + C.plate + '" stroke-width="2"/><text x="16" y="' + (plateY + 13) + '" fill="' + C.plate + '" text-anchor="start">' + L('Bàn in', 'Plate') + '</text>';
     // a simple support on the right (no room for a column)
-    { const x = 262, k = 'footr', yb = plateY - (o.supRaftOn ? 12 : 0), y0s = 214; s += trap(x, y0s, Math.max(1.5, o.supTip * sx), y0s + tipL, Math.max(2, o.supHeadW * sx), 'tip head headw');
+    { const x = 262, k = 'footr', yb = plateY, y0s = 214; s += trap(x, y0s, Math.max(1.5, o.supTip * sx), y0s + tipL, Math.max(2, o.supHeadW * sx), 'tip head headw');
       s += trap(x, y0s + tipL, o.supBodyT * sx, yb - Math.min(fH, 24), o.supBodyB * sx, 'bodyt bodyb');
       if (fH) s += trap(x, yb - Math.min(fH, 24), o.supBodyB * sx, yb, Math.max(o.supBodyB, 2 * o.supFootR) * sx, k);
       s += lab(x, y0s - 8, 'footr', L('support đơn', 'simple'), 'middle') + lab(x + 14, yb - 4, 'footr', 'R ' + fmt(o.supFootR), 'start'); }
@@ -11816,6 +11816,125 @@ var wasm_bindgen = (function(exports) {
     let s = null; try { s = JSON.parse(localStorage.getItem('mx.supOpt') || 'null'); } catch (e) { }
     supSet(Object.assign(supDefaults(), s || {}));
   })();
+  // ================= SLC export (the slice files the laser printer reads, as Voxeldance writes them) =================
+  // File: text header ending in CR LF EOF(0x1A), 256 reserved bytes, a one-entry sampling table (lowest z, layer
+  // thickness, beam compensation, 0), then for every layer: z (float32), number of boundaries (uint32), and for every
+  // boundary: number of points, number of gaps (0), points (x, y float32). After the last layer: z + thickness and
+  // 0xFFFFFFFF. Little endian. The part file holds closed outlines (first point repeated, outer anticlockwise, holes
+  // clockwise); the support file (name_s.slc) holds the walls as 2-point lines.
+  function slcLayers(z0, z1, t) { const n = Math.max(1, Math.floor((z1 - z0) / t + 1e-6) + 1), out = []; for (let k = 0; k < n; k++) out.push(z0 + k * t); return out; }
+  function slcWrite(type, ext, t, beam, layers, pkg) {
+    let size = 0; for (const L of layers) { size += 8; for (const c of L.c) size += 8 + c.length * 4; }
+    const hdr = '-SLCVER 2.0 -UNIT MM -TYPE ' + type + ' -PACKAGE ' + pkg + ' -EXTENTS ' + ext[0].toFixed(12) + ',' + ext[1].toFixed(12) + ' ' + ext[2].toFixed(12) + ',' + ext[3].toFixed(12) + ' ' + ext[4].toFixed(12) + ',' + ext[5].toFixed(12);
+    const hb = new TextEncoder().encode(hdr), total = hb.length + 3 + 256 + 1 + 16 + size + 8, buf = new ArrayBuffer(total), u8 = new Uint8Array(buf), dv = new DataView(buf);
+    u8.set(hb, 0); let p = hb.length; u8[p++] = 13; u8[p++] = 10; u8[p++] = 26;
+    u8[p] = 32; p += 256;                                     // reserved (Voxeldance writes a space, then zeros)
+    u8[p++] = 1; dv.setFloat32(p, layers.length ? layers[0].z : 0, true); dv.setFloat32(p + 4, t, true); dv.setFloat32(p + 8, beam, true); dv.setFloat32(p + 12, 0, true); p += 16;
+    for (const L of layers) {
+      dv.setFloat32(p, L.z, true); dv.setUint32(p + 4, L.c.length, true); p += 8;
+      for (const c of L.c) { dv.setUint32(p, c.length / 2, true); dv.setUint32(p + 4, 0, true); p += 8; for (let i = 0; i < c.length; i++) { dv.setFloat32(p, c[i], true); p += 4; } }
+    }
+    dv.setFloat32(p, (layers.length ? layers[layers.length - 1].z : 0) + t, true); dv.setUint32(p + 4, 0xFFFFFFFF, true);
+    return u8;
+  }
+  // closed outlines of a (welded, closed) mesh at every layer; the slice is taken at the layer's z, kept just inside
+  // the part at the first and last layer and moved off any corner lying exactly on it
+  function slcPart(mesh, t) {
+    const P = mesh.positions, I = mesh.indices, nt = I.length / 3, nv = P.length / 3;
+    let z0 = Infinity, z1 = -Infinity, x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    for (let i = 0; i < P.length; i += 3) { x0 = Math.min(x0, P[i]); x1 = Math.max(x1, P[i]); y0 = Math.min(y0, P[i + 1]); y1 = Math.max(y1, P[i + 1]); z0 = Math.min(z0, P[i + 2]); z1 = Math.max(z1, P[i + 2]); }
+    const tz0 = new Float64Array(nt), ord = new Uint32Array(nt);
+    for (let k = 0; k < nt; k++) { tz0[k] = Math.min(P[I[k * 3] * 3 + 2], P[I[k * 3 + 1] * 3 + 2], P[I[k * 3 + 2] * 3 + 2]); ord[k] = k; }
+    ord.sort(function (a, b) { return tz0[a] - tz0[b]; });
+    let next = 0, act = [];
+    const layers = [];
+    for (const zl of slcLayers(z0, z1, t)) {
+      let zs = Math.min(Math.max(zl, z0 + 1e-4), z1 - 1e-4);
+      while (next < nt && tz0[ord[next]] <= zs + 1e-3) act.push(ord[next++]);
+      act = act.filter(function (k) { return Math.max(P[I[k * 3] * 3 + 2], P[I[k * 3 + 1] * 3 + 2], P[I[k * 3 + 2] * 3 + 2]) >= zs - 1e-3; });
+      for (let tries = 0; tries < 8; tries++) {                // no corner exactly on the plane
+        let hit = false; for (const k of act) for (let j = 0; j < 3; j++) if (Math.abs(P[I[k * 3 + j] * 3 + 2] - zs) < 1e-7) hit = true;
+        if (!hit) break; zs += 1.3e-6;
+      }
+      // segments from edge to edge, directed so the part lies on their left (outer outlines anticlockwise)
+      const from = new Map(), pts = new Map();
+      const ep = function (a, b) { const key = a < b ? a * nv + b : b * nv + a; if (!pts.has(key)) { const za = P[a * 3 + 2], zb = P[b * 3 + 2], s = (zs - za) / (zb - za); pts.set(key, [P[a * 3] + s * (P[b * 3] - P[a * 3]), P[a * 3 + 1] + s * (P[b * 3 + 1] - P[a * 3 + 1])]); } return key; };
+      for (const k of act) {
+        const v = [I[k * 3], I[k * 3 + 1], I[k * 3 + 2]], cr = [];
+        for (let j = 0; j < 3; j++) { const a = v[j], b = v[(j + 1) % 3]; if ((P[a * 3 + 2] - zs) * (P[b * 3 + 2] - zs) < 0) cr.push(ep(a, b)); }
+        if (cr.length !== 2) continue;
+        const a = P.subarray(v[0] * 3, v[0] * 3 + 3), b = P.subarray(v[1] * 3, v[1] * 3 + 3), c = P.subarray(v[2] * 3, v[2] * 3 + 3);
+        const nx = (b[1] - a[1]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[1] - a[1]), ny = (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]);
+        const p0 = pts.get(cr[0]), p1 = pts.get(cr[1]), dx = p1[0] - p0[0], dy = p1[1] - p0[1];
+        if (dy * nx - dx * ny >= 0) from.set(cr[0], cr[1]); else from.set(cr[1], cr[0]);
+      }
+      // chain them into closed outlines
+      const out = [], used = new Set();
+      for (const st of from.keys()) {
+        if (used.has(st)) continue;
+        const c = []; let k = st;
+        while (k !== undefined && !used.has(k)) { used.add(k); const q = pts.get(k); c.push(q[0], q[1]); k = from.get(k); }
+        if (c.length >= 6) { c.push(c[0], c[1]); out.push(c); }
+      }
+      layers.push({ z: zl, c: out });
+    }
+    return { layers: layers, ext: [x0, x1, y0, y1, z0, z1] };
+  }
+  // the support walls cut at every layer: one 2-point line per wall
+  function slcSupport(W, t) {
+    const nq = W.length / 12, qz0 = new Float64Array(nq), qz1 = new Float64Array(nq), ord = new Uint32Array(nq);
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+    for (let q = 0; q < nq; q++) {
+      let a = Infinity, b = -Infinity;
+      for (let i = 0; i < 4; i++) { const o = q * 12 + i * 3; a = Math.min(a, W[o + 2]); b = Math.max(b, W[o + 2]); x0 = Math.min(x0, W[o]); x1 = Math.max(x1, W[o]); y0 = Math.min(y0, W[o + 1]); y1 = Math.max(y1, W[o + 1]); }
+      qz0[q] = a; qz1[q] = b; ord[q] = q; z0 = Math.min(z0, a); z1 = Math.max(z1, b);
+    }
+    ord.sort(function (a, b) { return qz0[a] - qz0[b]; });
+    let next = 0, act = []; const layers = [];
+    const zStart = Math.max(0, z0);
+    for (const zl of slcLayers(zStart, z1, t)) {
+      const zs = Math.min(Math.max(zl, z0 + 1e-4), z1 - 1e-4) + 1.7e-6;
+      while (next < nq && qz0[ord[next]] <= zs) act.push(ord[next++]);
+      act = act.filter(function (q) { return qz1[q] >= zs; });
+      const out = [];
+      for (const q of act) {
+        const s = [];
+        for (let i = 0; i < 4; i++) {
+          const a = q * 12 + i * 3, b = q * 12 + ((i + 1) % 4) * 3, za = W[a + 2], zb = W[b + 2];
+          if ((za - zs) * (zb - zs) < 0) { const f = (zs - za) / (zb - za); s.push(W[a] + f * (W[b] - W[a]), W[a + 1] + f * (W[b + 1] - W[a + 1])); }
+        }
+        if (s.length === 4 && Math.hypot(s[2] - s[0], s[3] - s[1]) > 1e-4) out.push(s);
+      }
+      layers.push({ z: zl, c: out });
+    }
+    return { layers: layers, ext: [x0, x1, y0, y1, Math.max(0, z0), z1] };
+  }
+  function slcExport() {
+    const parts = (S.sla.last || []).filter(function (b) { return S.bodies.indexOf(b) >= 0 && b.visible && !slaIsAux(b); });
+    const list = slaBodies().length ? slaBodies() : (parts.length ? parts : S.bodies.filter(function (b) { return b.visible && !slaIsAux(b); }));
+    if (!list.length) { flash(L('Chưa có part nào trên bàn in', 'No part on the plate')); return; }
+    const t = Math.max(0.005, slaNum('slcT', 0.1)), beam = slaNum('slcBeam', 0), pkg = ($('slcPkg').value || ('MeshExpert ' + APP_VER)).replace(/\s+-/g, ' ').trim();
+    setBusy(true, L('Đang cắt lớp SLC…', 'Slicing to SLC…'));
+    setTimeout(function () {
+      try {
+        const files = []; let nl = 0, ns = 0;
+        for (const b of list) {
+          const nm = safe(b.name), r = slcPart(worldMesh(b), t);
+          files.push({ name: nm + '.slc', data: slcWrite('PART', r.ext, t, beam, r.layers, pkg) }); nl += r.layers.length;
+          const sb = S.bodies.find(function (x) { return x.name === 'SLA_sup_' + b.name && x.visible; }), W = sb ? supWalls(sb) : null;
+          if (W && W.length) { const q = slcSupport(W, t); files.push({ name: nm + '_s.slc', data: slcWrite('SUPPORT', q.ext, t, beam, q.layers, pkg) }); ns++; }
+        }
+        if (files.length === 1) download([files[0].data], files[0].name); else download(core.zipStore(files), list.length === 1 ? safe(list[0].name) + '_slc.zip' : 'sla_plate_slc.zip');
+        S.sla.lastSlc = files;
+        $('slaRes').textContent = L('Đã xuất SLC: ', 'SLC written: ') + list.length + ' part' + L(', ', ', ') + ns + L(' file support · lớp ', ' support files · layer ') + t + ' mm' + (ns < list.length ? L(' · part chưa có support: chỉ có file part', ' · parts without supports: part file only') : '');
+      } catch (e) { showError(e); }
+      setBusy(false);
+    }, 20);
+  }
+  $('slcGo').addEventListener('click', slcExport);
+  [['slcTR', 'slcT']].forEach(function (p) { const r = $(p[0]), nn = $(p[1]); r.addEventListener('input', function () { nn.value = r.value; }); nn.addEventListener('input', function () { r.value = nn.value; }); });
+  try { const v = localStorage.getItem('mx.slcPkg'); if (v) $('slcPkg').value = v; } catch (e) { }
+  $('slcPkg').addEventListener('change', function () { try { localStorage.setItem('mx.slcPkg', $('slcPkg').value); } catch (e) { } });
   // ================= Reverse Design: Basic Surface Recognition =================
   // Pick mesh triangles (a click grows over the smooth patch, or paint with a brush; picked triangles turn red),
   // fit a plane / sphere / cylinder / cone (or let the app choose), then build it as a B-rep solid (exact, STEP)

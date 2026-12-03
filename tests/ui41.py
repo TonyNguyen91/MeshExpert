@@ -1,4 +1,4 @@
-# Browser test (v1.7.2): support settings loaded from a Voxeldance .vdssf file, remembered, and the drawing beside the panel.
+# Browser test (v1.7.3): support settings loaded from a Voxeldance .vdssf file, remembered, and the drawing beside the panel.
 # Run: python3 ui41.py <fixtures folder> [path to index.html]
 import sys,os
 from playwright.sync_api import sync_playwright
@@ -7,14 +7,14 @@ SHOT=os.environ.get('SHOT','')
 def ok(n,c,x=''):
     global fails
     print(('ok   ' if c else 'FAIL ')+n+('  '+str(x) if x!='' else '')); fails+=(not c)
-V="JSON.stringify(['supAng','supD','supBD','supBO','supMinA','supLowI','supLowR','supTip','supPen','supHead','supHeadW','supBotPen','supBotTip','supRot','supBodyT','supBodyB','supDW','supDA','supDE','supRatio','supFootH','supShort'].map(i=>+document.getElementById(i).value).concat([supShape.value,supLen.value,supFootOn.checked,supPerf.checked,supRaftOn.checked,supReinf.checked,supShortOn.checked,supOnPart.checked,supBraceOn.checked]))"
-VD=[35,2.8,1.5,0.125,1,2,1.5,0.25,0.1,2,1,0.1,0.25,15,1,1.3,6,45,1,5,2,1,'x','2',True,True,False,True,True,True,True]
+V="JSON.stringify(['supAng','supD','supBD','supBO','supMinA','supLowI','supLowR','supTip','supPen','supHead','supHeadW','supBotPen','supBotTip','supRot','supBodyT','supBodyB','supDW','supDA','supDE','supRatio','supFootH','supShort'].map(i=>+document.getElementById(i).value).concat([supShape.value,supLen.value,supFootOn.checked,supPerf.checked,supReinf.checked,supShortOn.checked,supOnPart.checked,supBraceOn.checked]))"
+VD=[35,2.8,1.5,0.125,1,2,1.5,0.25,0.1,2,1,0.1,0.25,15,1,1.3,6,45,1,5,2,1,'x','2',True,True,True,True,True,True]
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
     ctx=b.new_context(viewport={'width':1600,'height':900},offline=True); pg=ctx.new_page()
     errs=[]; pg.on('pageerror',lambda e: errs.append(str(e)))
     pg.goto('file://'+os.path.abspath(PAGE))
-    ok('Version 1.7.2',pg.evaluate("document.getElementById('appVer').textContent")=='v1.7.2')
+    ok('Version 1.7.3',pg.evaluate("document.getElementById('appVer').textContent")=='v1.7.3')
     import json
     ok('Defaults are Smart Support for SLA - Default',json.loads(pg.evaluate(V))==VD,pg.evaluate(V))
     ok('Drawing hidden while the panel is closed',pg.evaluate("getComputedStyle(supFig).display")=='none')
