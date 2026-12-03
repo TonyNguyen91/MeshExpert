@@ -271,6 +271,13 @@
   #pop_v6 #v6Seg { margin: 2px 0 6px; } #pop_v6 #v6Seg button { padding: 3px 6px; }
   #pop_sla { position: absolute; left: 10px; top: 90px; width: 360px; z-index: 8; max-height: calc(100% - 100px); overflow-y: auto; }
   #pop_sla .pophd { cursor: move; user-select: none; }
+  #pop_sla .slaTabs { display: flex; gap: 2px; margin: 0 0 8px; border-bottom: 1px solid var(--line); position: sticky; top: -8px; z-index: 2; background: var(--popover); }
+  #pop_sla .slaTabs button { flex: 1; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; padding: 6px 4px; color: var(--muted); font-weight: 600; }
+  #pop_sla .slaTabs button.on { color: var(--accent); border-bottom-color: var(--accent); }
+  #pop_sla .slaPane { display: none; } #pop_sla .slaPane.on { display: block; }
+  body.sla-on #ribbon .rgrp:not(.sla-ok) { opacity: .32; pointer-events: none; filter: grayscale(1); }
+  #slaBadge { display: none; align-self: center; margin-left: 10px; padding: 2px 10px; border-radius: 10px; background: #f0a030; color: #1b1f24; font-size: 11px; font-weight: 700; letter-spacing: .04em; }
+  body.sla-on #slaBadge { display: inline-block; }
   #supFig { display: none; position: absolute; z-index: 8; width: 336px; background: var(--popover); border: 1px solid var(--line); border-radius: 6px; padding: 8px; box-shadow: 0 6px 18px rgba(0,0,0,.4); pointer-events: none; }
   #supFig svg { display: block; }
   #supSec .supsub { margin: 8px 0 2px; color: var(--muted, #8b98a8); font-size: 11px; text-transform: uppercase; letter-spacing: .04em; border-bottom: 1px solid var(--line); padding-bottom: 2px; }

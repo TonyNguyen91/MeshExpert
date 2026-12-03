@@ -364,7 +364,9 @@
     <div class="btns"><button class="primary" id="v6Save" data-en="Save">Lưu ảnh</button><button id="v6Copy" data-en="Copy">Chép ảnh</button><button class="popx" data-pop="v6" data-en="Close">Đóng</button></div>
   </div></div>
    <div id="v6Sheet"><div class="v6hd"><b id="v6ShT">6 view</b><span class="grow"></span><span class="v6hint" id="v6Zoom"></span><input type="range" id="v6VzR" min="25" max="1200" step="5" value="100" title="Phóng to / thu nhỏ bản xem trước (lăn chuột trên bản vẽ; giữ chuột giữa hoặc Space + kéo để dời; kéo chỗ trống để quét chọn; bấm đúp chỗ trống để vừa khung)" data-en-title="Zoom the preview (mouse wheel on the sheet; middle button or Space + drag to pan; drag an empty spot to box-pick; double-click an empty spot to fit)"><input type="number" id="v6Vz" value="100" min="25" max="1200" step="5"><span class="v6hint">%</span><button id="v6VzFit" class="v6zb" title="Vừa khung" data-en-title="Fit">⤢</button></div><div class="v6body"><canvas id="v6Prev"></canvas><div id="v6Ed"><div id="v6EdN" style="display:none"></div><textarea id="v6EdT" rows="2"></textarea><select id="v6EdM"></select><div class="v6edb"><button id="v6EdOk" class="primary">OK</button><button id="v6EdNo" data-en="Cancel">Huỷ</button></div></div></div></div>
-   <div class="pop" id="pop_sla"><div class="pophd"><b data-en="SLA print plate">Bàn in SLA</b><span class="grow"></span><button class="popx" data-pop="sla">✕</button></div><div class="c">
+   <div class="pop" id="pop_sla"><div class="pophd"><b data-en="SLA environment">Môi trường SLA</b><span class="grow"></span><button class="popx" data-pop="sla" title="Thoát môi trường SLA (giữ nguyên bàn in cho lần sau)" data-en-title="Leave the SLA environment (the plate is kept for next time)">✕</button></div><div class="c">
+    <div class="slaTabs"><button data-t="plate" class="on" data-en="Plate">Bàn in</button><button data-t="sup" data-en="Supports">Support</button><button data-t="slc" data-en="Export SLC">Xuất SLC</button></div>
+    <div class="slaPane on" data-t="plate" id="slaPlate">
     <div class="row"><span class="lbl" data-en="Plate X × Y">Bàn X × Y</span><input type="number" id="slaW" class="s" value="450" min="10" step="1"> × <input type="number" id="slaD" class="s" value="450" min="10" step="1"><span class="unit">mm</span></div>
     <div class="row"><span class="lbl" data-en="Spread">Độ dàn đều</span><input type="range" id="slaSpreadR" min="0" max="100" step="1" value="30" style="width:120px"><input type="number" id="slaSpread" class="s" value="30" min="0" step="1"><span class="unit">%</span></div>
     <div class="row"><span class="lbl" data-en="Smallest gap">Khe tối thiểu</span><input type="range" id="slaGapR" min="0" max="30" step="0.5" value="10" style="width:120px"><input type="number" id="slaGap" class="s" value="10" min="0" step="0.5"><span class="unit">mm</span></div>
@@ -375,7 +377,8 @@
     <div class="row"><span class="lbl" data-en="Guard distance">Cách part ngoài cùng</span><input type="range" id="slaGDR" min="0" max="100" step="1" value="30" style="width:120px"><input type="number" id="slaGD" class="s" value="30" min="0" step="1"><span class="unit">mm</span></div>
     <div class="row"><span class="lbl" data-en="Edge margin">Lề mép bàn</span><input type="number" id="slaMargin" class="s" value="30" min="0" step="1"><span class="unit">mm</span></div>
     <div class="btns"><button id="slaGo" data-en="Orient + lay out">Xoay tối ưu + dàn đều</button><button id="slaGoA" data-en="Lay out only">Chỉ dàn đều</button></div>
-    <details id="supSec" open><summary data-en="Supports">Support</summary><div class="c">
+    </div>
+    <div class="slaPane" data-t="sup" id="supSec">
       <div class="btns"><button id="supVd" title="Nạp file cấu hình support của Voxeldance" data-en-title="Load a Voxeldance support settings file" data-en="Load Voxeldance (.vdssf)">Nạp cấu hình Voxeldance (.vdssf)</button><button id="supReset" data-en="Defaults">Mặc định</button><input type="file" id="supVdFile" accept=".vdssf" style="display:none"></div>
       <div class="supsub" data-en="Support area">Vùng cần đỡ</div>
       <div class="row" data-fig="ang"><span class="lbl" data-en="Critical angle">Góc cần đỡ</span><input type="range" id="supAngR" min="1" max="89" step="1" value="35" style="width:100px"><input type="number" id="supAng" class="s" value="35" min="0" step="1"><span class="unit">°</span></div>
@@ -413,13 +416,13 @@
       <div class="row" data-fig="onpart"><label><input type="checkbox" id="supOnPart" checked> <span data-en="Locate on the part when needed">Cho phép support tựa lên part</span></label></div>
       <div class="btns"><button id="supGo" data-en="Generate supports">Tạo support</button><button id="supDel" data-en="Remove supports">Xóa support</button></div>
       <div class="btns"><button id="supZip" title="Part, support và khối chắn trên bàn, mỗi body một file" data-en-title="Parts, supports and guard blocks on the plate, one file each" data-en="Plate (.zip)">Bàn in (.zip)</button><button id="supMerge" title="Part, support và khối chắn trên bàn gộp 1 file" data-en-title="Parts, supports and guard blocks on the plate in one file" data-en="Plate as 1 STL">Bàn in gộp 1 STL</button></div>
-    </div></details>
-    <details id="slcSec" open><summary data-en="SLC export (printer)">Xuất SLC (máy in)</summary><div class="c">
+        </div>
+    <div class="slaPane" data-t="slc" id="slcSec">
       <div class="row"><span class="lbl" data-en="Layer thickness">Bề dày lớp</span><input type="range" id="slcTR" min="0.025" max="0.3" step="0.005" value="0.1" style="width:100px"><input type="number" id="slcT" class="s" value="0.1" min="0.005" step="0.005"><span class="unit">mm</span></div>
       <div class="row"><span class="lbl" data-en="Beam compensation">Bù tia laser</span><input type="number" id="slcBeam" class="s" value="0" step="0.005"><span class="unit">mm</span></div>
       <div class="row"><span class="lbl" data-en="Package (header)">Package (tiêu đề)</span><input type="text" id="slcPkg" placeholder="MeshExpert" style="width:150px"></div>
       <div class="btns"><button id="slcGo" title="Mỗi part: tên.slc (part) + tên_s.slc (support)" data-en-title="Each part: name.slc (part) + name_s.slc (support)" data-en="Export SLC">Xuất SLC</button></div>
-    </div></details>
+        </div>
     <div class="box" id="slaRes"></div>
   </div></div>
    <div id="supFig"></div>

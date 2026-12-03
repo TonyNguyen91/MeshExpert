@@ -411,6 +411,13 @@ button.primary:hover:not(:disabled), button.on:hover:not(:disabled) {
   #pop_v6 #v6Seg { margin: 2px 0 6px; } #pop_v6 #v6Seg button { padding: 3px 6px; }
   #pop_sla { position: absolute; left: 10px; top: 90px; width: 360px; z-index: 8; max-height: calc(100% - 100px); overflow-y: auto; }
   #pop_sla .pophd { cursor: move; user-select: none; }
+  #pop_sla .slaTabs { display: flex; gap: 2px; margin: 0 0 8px; border-bottom: 1px solid var(--line); position: sticky; top: -8px; z-index: 2; background: var(--popover); }
+  #pop_sla .slaTabs button { flex: 1; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; padding: 6px 4px; color: var(--muted); font-weight: 600; }
+  #pop_sla .slaTabs button.on { color: var(--accent); border-bottom-color: var(--accent); }
+  #pop_sla .slaPane { display: none; } #pop_sla .slaPane.on { display: block; }
+  body.sla-on #ribbon .rgrp:not(.sla-ok) { opacity: .32; pointer-events: none; filter: grayscale(1); }
+  #slaBadge { display: none; align-self: center; margin-left: 10px; padding: 2px 10px; border-radius: 10px; background: #f0a030; color: #1b1f24; font-size: 11px; font-weight: 700; letter-spacing: .04em; }
+  body.sla-on #slaBadge { display: inline-block; }
   #supFig { display: none; position: absolute; z-index: 8; width: 336px; background: var(--popover); border: 1px solid var(--line); border-radius: 6px; padding: 8px; box-shadow: 0 6px 18px rgba(0,0,0,.4); pointer-events: none; }
   #supFig svg { display: block; }
   #supSec .supsub { margin: 8px 0 2px; color: var(--muted, #8b98a8); font-size: 11px; text-transform: uppercase; letter-spacing: .04em; border-bottom: 1px solid var(--line); padding-bottom: 2px; }
@@ -737,6 +744,7 @@ html.light #v6Sheet .v6hd { border-bottom: 1px solid #bfc8d5; }
 html.light #v6Sheet .v6hint { color: #576678; }
 html.light #v6Sheet .v6body { background: #b0b9c5; }
 html.light #v6Ed { background: #d4dbe4; border: 1px solid #2f8cff; box-shadow: 0 4px 14px rgba(0,0,0,0.175); }
+html.light #slaBadge { background: #f0a030; color: #5c697a; }
 html.light #supFig { box-shadow: 0 6px 18px rgba(0,0,0,0.14); }
 html.light #supSec .supsub { color: var(--muted, #576474); }
 html.light button.popb.on { background: rgba(240,160,48,0.16); }
@@ -1196,7 +1204,9 @@ html.light .dwsNode .eye { color: #3f74ad; } html.light .dwsNode .eye.off { colo
     <div class="btns"><button class="primary" id="v6Save" data-en="Save">Lưu ảnh</button><button id="v6Copy" data-en="Copy">Chép ảnh</button><button class="popx" data-pop="v6" data-en="Close">Đóng</button></div>
   </div></div>
    <div id="v6Sheet"><div class="v6hd"><b id="v6ShT">6 view</b><span class="grow"></span><span class="v6hint" id="v6Zoom"></span><input type="range" id="v6VzR" min="25" max="1200" step="5" value="100" title="Phóng to / thu nhỏ bản xem trước (lăn chuột trên bản vẽ; giữ chuột giữa hoặc Space + kéo để dời; kéo chỗ trống để quét chọn; bấm đúp chỗ trống để vừa khung)" data-en-title="Zoom the preview (mouse wheel on the sheet; middle button or Space + drag to pan; drag an empty spot to box-pick; double-click an empty spot to fit)"><input type="number" id="v6Vz" value="100" min="25" max="1200" step="5"><span class="v6hint">%</span><button id="v6VzFit" class="v6zb" title="Vừa khung" data-en-title="Fit">⤢</button></div><div class="v6body"><canvas id="v6Prev"></canvas><div id="v6Ed"><div id="v6EdN" style="display:none"></div><textarea id="v6EdT" rows="2"></textarea><select id="v6EdM"></select><div class="v6edb"><button id="v6EdOk" class="primary">OK</button><button id="v6EdNo" data-en="Cancel">Huỷ</button></div></div></div></div>
-   <div class="pop" id="pop_sla"><div class="pophd"><b data-en="SLA print plate">Bàn in SLA</b><span class="grow"></span><button class="popx" data-pop="sla">✕</button></div><div class="c">
+   <div class="pop" id="pop_sla"><div class="pophd"><b data-en="SLA environment">Môi trường SLA</b><span class="grow"></span><button class="popx" data-pop="sla" title="Thoát môi trường SLA (giữ nguyên bàn in cho lần sau)" data-en-title="Leave the SLA environment (the plate is kept for next time)">✕</button></div><div class="c">
+    <div class="slaTabs"><button data-t="plate" class="on" data-en="Plate">Bàn in</button><button data-t="sup" data-en="Supports">Support</button><button data-t="slc" data-en="Export SLC">Xuất SLC</button></div>
+    <div class="slaPane on" data-t="plate" id="slaPlate">
     <div class="row"><span class="lbl" data-en="Plate X × Y">Bàn X × Y</span><input type="number" id="slaW" class="s" value="450" min="10" step="1"> × <input type="number" id="slaD" class="s" value="450" min="10" step="1"><span class="unit">mm</span></div>
     <div class="row"><span class="lbl" data-en="Spread">Độ dàn đều</span><input type="range" id="slaSpreadR" min="0" max="100" step="1" value="30" style="width:120px"><input type="number" id="slaSpread" class="s" value="30" min="0" step="1"><span class="unit">%</span></div>
     <div class="row"><span class="lbl" data-en="Smallest gap">Khe tối thiểu</span><input type="range" id="slaGapR" min="0" max="30" step="0.5" value="10" style="width:120px"><input type="number" id="slaGap" class="s" value="10" min="0" step="0.5"><span class="unit">mm</span></div>
@@ -1207,7 +1217,8 @@ html.light .dwsNode .eye { color: #3f74ad; } html.light .dwsNode .eye.off { colo
     <div class="row"><span class="lbl" data-en="Guard distance">Cách part ngoài cùng</span><input type="range" id="slaGDR" min="0" max="100" step="1" value="30" style="width:120px"><input type="number" id="slaGD" class="s" value="30" min="0" step="1"><span class="unit">mm</span></div>
     <div class="row"><span class="lbl" data-en="Edge margin">Lề mép bàn</span><input type="number" id="slaMargin" class="s" value="30" min="0" step="1"><span class="unit">mm</span></div>
     <div class="btns"><button id="slaGo" data-en="Orient + lay out">Xoay tối ưu + dàn đều</button><button id="slaGoA" data-en="Lay out only">Chỉ dàn đều</button></div>
-    <details id="supSec" open><summary data-en="Supports">Support</summary><div class="c">
+    </div>
+    <div class="slaPane" data-t="sup" id="supSec">
       <div class="btns"><button id="supVd" title="Nạp file cấu hình support của Voxeldance" data-en-title="Load a Voxeldance support settings file" data-en="Load Voxeldance (.vdssf)">Nạp cấu hình Voxeldance (.vdssf)</button><button id="supReset" data-en="Defaults">Mặc định</button><input type="file" id="supVdFile" accept=".vdssf" style="display:none"></div>
       <div class="supsub" data-en="Support area">Vùng cần đỡ</div>
       <div class="row" data-fig="ang"><span class="lbl" data-en="Critical angle">Góc cần đỡ</span><input type="range" id="supAngR" min="1" max="89" step="1" value="35" style="width:100px"><input type="number" id="supAng" class="s" value="35" min="0" step="1"><span class="unit">°</span></div>
@@ -1245,13 +1256,13 @@ html.light .dwsNode .eye { color: #3f74ad; } html.light .dwsNode .eye.off { colo
       <div class="row" data-fig="onpart"><label><input type="checkbox" id="supOnPart" checked> <span data-en="Locate on the part when needed">Cho phép support tựa lên part</span></label></div>
       <div class="btns"><button id="supGo" data-en="Generate supports">Tạo support</button><button id="supDel" data-en="Remove supports">Xóa support</button></div>
       <div class="btns"><button id="supZip" title="Part, support và khối chắn trên bàn, mỗi body một file" data-en-title="Parts, supports and guard blocks on the plate, one file each" data-en="Plate (.zip)">Bàn in (.zip)</button><button id="supMerge" title="Part, support và khối chắn trên bàn gộp 1 file" data-en-title="Parts, supports and guard blocks on the plate in one file" data-en="Plate as 1 STL">Bàn in gộp 1 STL</button></div>
-    </div></details>
-    <details id="slcSec" open><summary data-en="SLC export (printer)">Xuất SLC (máy in)</summary><div class="c">
+        </div>
+    <div class="slaPane" data-t="slc" id="slcSec">
       <div class="row"><span class="lbl" data-en="Layer thickness">Bề dày lớp</span><input type="range" id="slcTR" min="0.025" max="0.3" step="0.005" value="0.1" style="width:100px"><input type="number" id="slcT" class="s" value="0.1" min="0.005" step="0.005"><span class="unit">mm</span></div>
       <div class="row"><span class="lbl" data-en="Beam compensation">Bù tia laser</span><input type="number" id="slcBeam" class="s" value="0" step="0.005"><span class="unit">mm</span></div>
       <div class="row"><span class="lbl" data-en="Package (header)">Package (tiêu đề)</span><input type="text" id="slcPkg" placeholder="MeshExpert" style="width:150px"></div>
       <div class="btns"><button id="slcGo" title="Mỗi part: tên.slc (part) + tên_s.slc (support)" data-en-title="Each part: name.slc (part) + name_s.slc (support)" data-en="Export SLC">Xuất SLC</button></div>
-    </div></details>
+        </div>
     <div class="box" id="slaRes"></div>
   </div></div>
    <div id="supFig"></div>
@@ -6406,7 +6417,7 @@ var wasm_bindgen = (function(exports) {
   // body list columns: drag the edge of a header cell to widen / narrow it (double-click: default width)
   // version of the app: shown next to the name, in the Drawing Workspace header and the window title; raised with every
   // published fix (patch number) or feature set (minor number)
-  const APP_VER = '1.7.3';
+  const APP_VER = '1.8.0';
   (function () { const v = 'v' + APP_VER; $('appVer').textContent = v; document.title = 'MeshExpert ' + v; })();
   const BL_DEF = { cn: 200, ct: 58, cm: 58 };
   let blCols = Object.assign({}, BL_DEF);
@@ -7826,9 +7837,12 @@ var wasm_bindgen = (function(exports) {
     const meta = { app: 'MeshExpert', format: 2, view: { R: mainCam.R, target: mainCam.target, zoom: mainCam.zoom }, explode: S.explode, sketches: S.sketches, skSeq: S.skSeq, geos: S.geos, geoSeq: S.geoSeq,
       section: { on: S.sec.on, flip: S.sec.flip, axis: S.sec.axis, s: S.sec.s, nView: S.sec.nView, nPick: S.sec.nPick }, measures: S.measures, bodies: [] };
     meta.drawing = v6Dump(); meta.drawDoc = dwDump();
-    const blobs = [], geos = new Map();
+    const blobs = [], geos = new Map(), SL = slaSession();     // the SLA environment: its helper bodies and positions
+    if (SL) { meta.sla = SL.meta; if (SL.meta.open) meta.view = { R: S.sla.env.cam.R, target: S.sla.env.cam.t, zoom: S.sla.env.cam.z }; }
     let off = 0;
-    for (const b of S.bodies) {
+    const all = SL ? S.bodies.filter(function (b) { return !slaIsAux(b); }).concat(SL.aux) : S.bodies;
+    for (const b of all) {
+      const aux = !!SL && SL.aux.indexOf(b) >= 0, mq = SL && SL.main.get(b);
       let g = geos.get(b.geo);
       if (!g) {
         g = { pos: off, nv: b.geo.positions.length / 3, idx: off + b.geo.positions.byteLength, nt: b.geo.indices.length / 3 };
@@ -7836,8 +7850,8 @@ var wasm_bindgen = (function(exports) {
         off += b.geo.positions.byteLength + b.geo.indices.byteLength;
         geos.set(b.geo, g);
       }
-      meta.bodies.push({ name: b.name, color: b.color, opacity: b.opacity, visible: vis && vis.has(b) ? vis.get(b) : b.visible, matrix: b.matrix, matrix0: b.matrix0,
-        material: b.material, density: b.density, solid: b.solid || null, sel: S.sel.has(b), uid: b.uid, pos: g.pos, nv: g.nv, idx: g.idx, nt: g.nt });
+      meta.bodies.push({ name: b.name, color: b.color, opacity: b.opacity, visible: vis && vis.has(b) ? vis.get(b) : b.visible, matrix: mq ? mq.matrix : b.matrix, matrix0: mq ? mq.matrix0 : b.matrix0,
+        material: b.material, density: b.density, solid: b.solid || null, sel: !aux && S.sel.has(b), uid: b.uid, pos: g.pos, nv: g.nv, idx: g.idx, nt: g.nt, sla: aux ? 1 : undefined });
     }
     let json = JSON.stringify(meta);
     let bytes = new TextEncoder().encode(json);
@@ -7852,7 +7866,7 @@ var wasm_bindgen = (function(exports) {
     if (buf.byteLength < 12 || dv.getUint32(0, false) !== 0x4D52544C) throw new Error(L('File .mrtl không hợp lệ', 'Invalid .mrtl file'));
     const len = dv.getUint32(8, true), meta = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 12, len))), base = 12 + len;
     clearAll();
-    const geos = new Map();
+    const geos = new Map(), slaAux = [];
     for (const o of meta.bodies) {
       const gk = o.pos + ':' + o.nv + ':' + o.nt;      // empty geometries share an offset with the next one
       let g = geos.get(gk);
@@ -7861,8 +7875,10 @@ var wasm_bindgen = (function(exports) {
         geos.set(gk, g);
       }
       const b = addBody(o.name, g, o);
+      if (o.sla) { S.bodies.splice(S.bodies.indexOf(b), 1); slaAux.push(b); continue; }
       if (o.sel) S.sel.add(b);
     }
+    slaSessionLoad(meta.sla || null, slaAux);
     S.explode = meta.explode || 0; $('expl').value = Math.round(S.explode * 100); $('explV').textContent = $('expl').value + '%';
     if (meta.section) { Object.assign(S.sec, meta.section); $('secOn').checked = S.sec.on; $('secFlip').checked = S.sec.flip; $('secAx').value = S.sec.axis; $('secPos').value = Math.round(S.sec.s * 1000); }
     S.measures = (meta.measures || []).filter(function (m) { return m.v !== undefined || m.r !== undefined; });
@@ -7875,6 +7891,7 @@ var wasm_bindgen = (function(exports) {
     if (meta.drawDoc) dwLoad(meta.drawDoc); else { v6Load(meta.drawing || null); dwLoad(null); }
   }
   function clearAll() {
+    slaReset();
     for (const b of S.bodies.slice()) removeBody(b);
     S.measures = []; S.tmp = []; S.clip = []; S.colorSeq = 0; S.col = null; S.spl = null; S.sketches = []; S.skSel = null; S.geos = []; S.geoSel = null; S.geoSeq = 1;
     resetBox('colRes'); resetBox('splitRes'); resetBox('holeRes'); updateMeasList();
@@ -11131,7 +11148,7 @@ var wasm_bindgen = (function(exports) {
     const old = S.bodies.filter(slaIsGuard), o = slaOpt();
     for (const b of old) removeBody(b);
     if (!o.guard) return null;
-    const last = (S.sla.last || []).filter(function (b) { return S.bodies.indexOf(b) >= 0 && b.visible; });
+    const last = slaLast().filter(function (b) { return b.visible; });
     const parts = last.length ? last : slaBodies(); if (!parts.length) return null;
     const bb = parts.map(tightBox);
     const y0 = Math.min.apply(null, bb.map(function (t) { return t.min[1]; })), y1 = Math.max.apply(null, bb.map(function (t) { return t.max[1]; })), h = Math.max.apply(null, bb.map(function (t) { return t.max[2]; }));
@@ -11167,25 +11184,65 @@ var wasm_bindgen = (function(exports) {
     window.addEventListener('mouseup', function () { if (dr) { dr = null; try { localStorage.setItem('mx.slaPop', JSON.stringify({ l: p.style.left, t: p.style.top })); } catch (e) { } } });
     hd.addEventListener('dblclick', function (e) { if (e.target.closest('button')) return; p.style.left = ''; p.style.top = ''; try { localStorage.removeItem('mx.slaPop'); } catch (er) { } });
   })();
-  // ---------- the SLA panel is a temporary workspace ----------
-  // Opening it remembers where every body is (and the undo history); inside, bodies may be oriented, laid out and moved
-  // anywhere. Closing it puts every body back where it was, removes the guard blocks and drops the undo steps made
-  // inside, so the model is exactly as before the panel was opened.
-  S.sla.env = null;
+  // ---------- the SLA workspace: its own environment, like the drawing workspace ----------
+  // Opening the panel switches to the SLA environment: the model's positions, undo history and view are put aside and
+  // the SLA environment's own come back (where every part stands on the plate, the supports, the guard blocks, the SLA
+  // undo history and view). Closing it puts the SLA environment aside (kept until the next opening, and saved in the
+  // session file) and brings the model back exactly as it was. A part whose geometry was changed meanwhile keeps its
+  // place on the plate but loses its supports.
+  S.sla.env = null; S.sla.ws = null;
+  const slaUidKey = function () { return S.bodies.filter(function (b) { return !slaIsAux(b); }).map(function (b) { return b.uid + ':' + b.geo.positions.length; }).join('|'); };
+  function slaLast() { const u = S.sla.last || []; return u.map(function (id) { return S.bodies.find(function (b) { return b.uid === id; }); }).filter(Boolean); }
+  const camGet = function () { return { R: mainCam.R.slice(), t: mainCam.target.slice(), z: mainCam.zoom, c: mainCam.center.slice(), r: mainCam.radius }; };
+  const camSet = function (c) { mainCam.R = c.R.slice(); mainCam.target = c.t.slice(); mainCam.zoom = c.z; mainCam.center = c.c.slice(); mainCam.radius = c.r; };
+  function slaFitPlate() { const o = slaOpt(); let zt = 10; for (const b of S.bodies) if (b.visible) zt = Math.max(zt, tightBox(b).max[2]); fitCam(mainCam, { min: [-10, -16, 0], max: [o.W + 10, o.D + 10, zt] }); }
+  // the bodies' state in the model and in the SLA environment, without changing anything (used by the session file too)
+  function slaPlaceOf(b) { return { matrix: b.matrix.slice(), matrix0: b.matrix0.slice(), off: (b.off || [0, 0, 0]).slice() }; }
   function slaEnter() {
     if (S.sla.env) return;
     const pos = new Map();
-    for (const b of S.bodies) if (!slaIsAux(b)) pos.set(b.id, { matrix: b.matrix.slice(), matrix0: b.matrix0.slice(), off: (b.off || [0, 0, 0]).slice() });
-    S.sla.env = { pos: pos, undo: hist.undo.slice(), redo: hist.redo.slice(), cam: { R: mainCam.R.slice(), t: mainCam.target.slice(), z: mainCam.zoom, c: mainCam.center.slice(), r: mainCam.radius } };
+    for (const b of S.bodies) if (!slaIsAux(b)) pos.set(b.id, slaPlaceOf(b));
+    S.sla.env = { pos: pos, undo: hist.undo.slice(), redo: hist.redo.slice(), cam: camGet() };
+    const ws = S.sla.ws; let note = '';
+    hist.undo.length = 0; hist.redo.length = 0;
     S.sla.last = null; S.sla.armed = true;
-    $('slaRes').textContent = '';
-    { const o = slaOpt(); let zt = 10; for (const b of S.bodies) if (b.visible) zt = Math.max(zt, tightBox(b).max[2]); fitCam(mainCam, { min: [-10, -16, 0], max: [o.W + 10, o.D + 10, zt] }); }
+    if (ws) {
+      const moved = [], changed = new Set();
+      for (const b of S.bodies) {
+        const q = ws.pos.get(b.uid); if (!q || slaIsAux(b)) continue;
+        if (ws.geo.get(b.uid) !== b.geo) changed.add(b.name);
+        b.matrix = q.matrix.slice(); b.matrix0 = q.matrix0.slice(); b.off = q.off.slice(); moved.push(b);
+      }
+      const names = new Set(S.bodies.map(function (b) { return b.name; }));
+      let lost = 0;
+      for (const a of ws.aux) {
+        if (slaIsSup(a)) { const owner = a.name.slice(8); if (!names.has(owner) || changed.has(owner)) { lost++; continue; } }
+        a.stats = null; S.bodies.push(a);
+      }
+      S.sla.last = (ws.last || []).filter(function (u) { return S.bodies.some(function (b) { return b.uid === u; }); });
+      if (ws.key === slaUidKey() && !changed.size) { Array.prototype.push.apply(hist.undo, ws.undo); Array.prototype.push.apply(hist.redo, ws.redo); }
+      if (ws.opt) slaSetOpt(ws.opt);
+      commitTransform(moved);
+      if (ws.cam) camSet(ws.cam); else slaFitPlate();
+      if (lost) note = L('Part đã sửa hoặc đã xóa: bỏ ', 'Parts changed or removed: dropped ') + lost + L(' support, cần tạo lại', ' supports, generate them again');
+    } else slaFitPlate();
+    updateHistBtns();
+    document.body.classList.add('sla-on');
+    $('slaRes').textContent = note;
     dirty = true;
+  }
+  // put the SLA environment aside: returns it (and takes the helper bodies off the model)
+  function slaStash() {
+    const pos = new Map(), geo = new Map();
+    for (const b of S.bodies) if (!slaIsAux(b)) { pos.set(b.uid, slaPlaceOf(b)); geo.set(b.uid, b.geo); }
+    const aux = S.bodies.filter(slaIsAux);
+    for (const a of aux) { const i = S.bodies.indexOf(a); S.bodies.splice(i, 1); S.sel.delete(a); freeAna(a); }
+    return { pos: pos, geo: geo, aux: aux, last: (S.sla.last || []).slice(), undo: hist.undo.slice(), redo: hist.redo.slice(), cam: camGet(), key: slaUidKey(), opt: slaGetOpt() };
   }
   function slaLeave() {
     const env = S.sla.env; if (!env) return;
     S.sla.env = null;
-    for (const b of S.bodies.filter(slaIsAux)) removeBody(b);
+    S.sla.ws = slaStash();
     const moved = [];
     for (const b of S.bodies) {
       const q = env.pos.get(b.id); if (!q) continue;
@@ -11197,9 +11254,40 @@ var wasm_bindgen = (function(exports) {
     S.sla.last = null; $('slaRes').textContent = '';
     if (S.tool === 'move' || S.tool === 'rotate') setTool('select');
     commitTransform(moved);
-    mainCam.R = env.cam.R; mainCam.target = env.cam.t; mainCam.zoom = env.cam.z; mainCam.center = env.cam.c; mainCam.radius = env.cam.r;
+    camSet(env.cam);
+    document.body.classList.remove('sla-on');
+    supFigShow(false);
     dirty = true;
   }
+  // the plate settings travel with the environment
+  const SLA_OPT_IDS = ['slaW', 'slaD', 'slaSpread', 'slaGap', 'slaLift', 'slaTilt', 'slaGX', 'slaGY', 'slaGT', 'slaGD', 'slaMargin'];
+  function slaGetOpt() { const s = {}; for (const id of SLA_OPT_IDS) s[id] = $(id).value; s.slaTiltOn = $('slaTiltOn').checked; s.slaGuardOn = $('slaGuardOn').checked; return s; }
+  function slaSetOpt(s) {
+    for (const id of SLA_OPT_IDS) if (s[id] !== undefined) { $(id).value = s[id]; const r = $(id + 'R'); if (r) r.value = s[id]; }
+    if (s.slaTiltOn !== undefined) $('slaTiltOn').checked = s.slaTiltOn; if (s.slaGuardOn !== undefined) $('slaGuardOn').checked = s.slaGuardOn;
+  }
+  // ---- session file: the model's positions for every body, plus the SLA environment (positions by uid, helper bodies)
+  function slaSession() {
+    if (!S.sla.env && !S.sla.ws) return null;
+    const open = !!S.sla.env, main = new Map();
+    let pos, aux, last, cam, opt;
+    if (open) {
+      for (const b of S.bodies) if (!slaIsAux(b)) { const q = S.sla.env.pos.get(b.id); if (q) main.set(b, q); }
+      pos = new Map(); for (const b of S.bodies) if (!slaIsAux(b)) pos.set(b.uid, slaPlaceOf(b));
+      aux = S.bodies.filter(slaIsAux); last = (S.sla.last || []).slice(); cam = camGet(); opt = slaGetOpt();
+    } else { const w = S.sla.ws; pos = w.pos; aux = w.aux; last = w.last; cam = w.cam; opt = w.opt; }
+    const P = {}; pos.forEach(function (q, u) { P[u] = q; });
+    return { main: main, aux: aux, meta: { pos: P, last: last, cam: cam, opt: opt, open: open } };
+  }
+  function slaSessionLoad(meta, aux) {
+    if (S.sla.env) { S.sla.env = null; document.body.classList.remove('sla-on'); }
+    S.sla.ws = null;
+    if (!meta) return;
+    const pos = new Map(), geo = new Map();
+    for (const u in meta.pos) { pos.set(u, meta.pos[u]); const b = S.bodies.find(function (x) { return x.uid === u; }); if (b) geo.set(u, b.geo); }
+    S.sla.ws = { pos: pos, geo: geo, aux: aux || [], last: meta.last || [], undo: [], redo: [], cam: meta.cam || null, key: '', opt: meta.opt || null };
+  }
+  function slaReset() { if (S.sla.env) { S.sla.env = null; document.body.classList.remove('sla-on'); $('pop_sla').classList.remove('on'); document.querySelectorAll('.popb[data-pop=sla]').forEach(function (b) { b.classList.remove('on'); }); } S.sla.ws = null; S.sla.last = null; }
   new MutationObserver(function () { if ($('pop_sla').classList.contains('on')) slaEnter(); else slaLeave(); }).observe($('pop_sla'), { attributes: true, attributeFilter: ['class'] });
   // only the selected (ticked) bodies take part in the SLA plate tools
   function slaBodies() { return selBodies().filter(function (b) { return b.visible && !slaIsAux(b); }); }
@@ -11217,7 +11305,7 @@ var wasm_bindgen = (function(exports) {
         const items = list.map(function (b) { const t = tightBox(b); return { w: t.max[0] - t.min[0], d: t.max[1] - t.min[1], h: t.max[2] - t.min[2], t: t }; });
         const L1 = slaLayout(items, o);
         list.forEach(function (b, i) { const it = items[i]; b.matrix = M.mul(M.trans([L1.pos[i][0] - it.t.min[0], L1.pos[i][1] - it.t.min[1], o.lift - it.t.min[2]]), b.matrix); b.off = [0, 0, 0]; });
-        S.sla.last = list; S.sla.gap = L1.gap;
+        S.sla.last = list.map(function (b) { return b.uid; }); S.sla.gap = L1.gap;
         const gd = slaGuards() || [];
         commitTransform(list.concat(gd));
         { const c = mainCam.center, r = mainCam.radius, zt = Math.max.apply(null, list.map(function (b) { return tightBox(b).max[2]; })); fitCam(mainCam, { min: [-10, -16, 0], max: [o.W + 10, o.D + 10, zt] }); mainCam.center = c; mainCam.radius = r; }
@@ -11232,7 +11320,7 @@ var wasm_bindgen = (function(exports) {
   }
   // only move the last laid-out set (the spread slider)
   function slaRespread() {
-    const list = (S.sla.last || []).filter(function (b) { return S.bodies.indexOf(b) >= 0; });
+    const list = slaLast();
     if (!list.length) return;
     if (S.sla.armed) { pushUndo(); S.sla.armed = false; }
     slaClearSup();
@@ -11615,7 +11703,7 @@ var wasm_bindgen = (function(exports) {
   function slaClearSup() { const l = S.bodies.filter(slaIsSup); for (const b of l) removeBody(b); return l.length; }
   function supTargets() {
     const t = slaBodies(); if (t.length) return t;
-    return (S.sla.last || []).filter(function (b) { return S.bodies.indexOf(b) >= 0 && b.visible && !slaIsAux(b); });
+    return slaLast().filter(function (b) { return b.visible && !slaIsAux(b); });
   }
   function supGenerate() {
     if (blocked()) return;
@@ -11646,7 +11734,7 @@ var wasm_bindgen = (function(exports) {
   $('supDel').addEventListener('click', function () { if (blocked()) return; if (!S.bodies.some(slaIsSup)) return; pushUndo(); slaClearSup(); commitTransform([]); $('slaRes').textContent = L('Đã xóa support', 'Supports removed'); dirty = true; });
   // export what is on the plate: the laid-out parts, their supports and the guard blocks
   function slaPlateBodies() {
-    const parts = (S.sla.last || []).filter(function (b) { return S.bodies.indexOf(b) >= 0 && b.visible; });
+    const parts = slaLast().filter(function (b) { return b.visible; });
     const base = parts.length ? parts : S.bodies.filter(function (b) { return b.visible && !slaIsAux(b); });
     return base.concat(S.bodies.filter(function (b) { return slaIsAux(b) && b.visible; }));
   }
@@ -11792,29 +11880,44 @@ var wasm_bindgen = (function(exports) {
     s += '<text x="300" y="10" fill="' + C.dim + '" text-anchor="end" font-size="9.5">mm</text></svg>';
     box.innerHTML = s;
   }
-  // place the drawing just right of the panel (or left when there is no room), show it while the support section is open
-  function supFigPlace() {
+  // the drawing appears only while the mouse is on a support setting (or one is being typed in): beside the panel
+  // (left of it when there is no room on the right), level with that row, and goes away when the mouse leaves
+  S.sla.figRow = null;
+  function supFigShow(row) {
     const box = $('supFig'), p = $('pop_sla'); if (!box) return;
-    const show = p.classList.contains('on') && $('supSec').open;
-    box.style.display = show ? 'block' : 'none'; if (!show) return;
-    const par = p.offsetParent, W = par ? par.clientWidth : innerWidth, bw = box.offsetWidth || 336;
+    const show = !!row && p.classList.contains('on') && $('supSec').classList.contains('on');
+    box.style.display = show ? 'block' : 'none'; S.sla.figRow = show ? row : null; if (!show) return;
+    const par = p.offsetParent, W = par ? par.clientWidth : innerWidth, H = par ? par.clientHeight : innerHeight, bw = box.offsetWidth || 336, bh = box.offsetHeight || 520;
     let x = p.offsetLeft + p.offsetWidth + 6; if (x + bw > W) x = Math.max(0, p.offsetLeft - bw - 6);
-    box.style.left = x + 'px'; box.style.top = p.offsetTop + 'px';
+    const pr = p.getBoundingClientRect(), rr = row.getBoundingClientRect(), y = p.offsetTop + (rr.top - pr.top) + rr.height / 2 - bh / 2;
+    box.style.left = x + 'px'; box.style.top = Math.max(0, Math.min(H - bh - 4, y)) + 'px';
   }
   (function () {
-    const p = $('pop_sla'), box = $('supFig');
+    const p = $('pop_sla'), box = $('supFig'), sec = $('supSec');
     p.parentNode.appendChild(box);
-    new MutationObserver(supFigPlace).observe(p, { attributes: true, attributeFilter: ['class', 'style'] });
-    $('supSec').addEventListener('toggle', supFigPlace);
-    window.addEventListener('resize', supFigPlace);
-    const pick = function (e) { const r = e.target.closest && e.target.closest('[data-fig]'); const k = r ? r.dataset.fig : ''; if (k !== S.sla.figK) { S.sla.figK = k; supFig(); } };
-    $('supSec').addEventListener('mouseover', pick); $('supSec').addEventListener('focusin', pick);
-    const focusK = function () { const a = document.activeElement, r = a && a.closest && a.closest('#supSec [data-fig]'); return r ? r.dataset.fig : ''; };
-    $('supSec').addEventListener('mouseleave', function () { const k = focusK(); if (k !== S.sla.figK) { S.sla.figK = k; supFig(); } });
-    $('supSec').addEventListener('focusout', function () { setTimeout(function () { if (!$('supSec').matches(':hover')) { S.sla.figK = ''; supFig(); } }, 0); });
+    const rowOf = function (el) { return el && el.closest ? el.closest('#supSec [data-fig]') : null; };
+    const set = function (row) { const k = row ? row.dataset.fig : ''; if (k !== S.sla.figK) { S.sla.figK = k; supFig(); } supFigShow(row); };
+    sec.addEventListener('mouseover', function (e) { const r = rowOf(e.target); if (r) set(r); else if (!rowOf(document.activeElement)) set(null); });
+    sec.addEventListener('focusin', function (e) { const r = rowOf(e.target); if (r) set(r); });
+    sec.addEventListener('mouseleave', function () { set(rowOf(document.activeElement)); });
+    sec.addEventListener('focusout', function () { setTimeout(function () { if (!sec.matches(':hover')) set(rowOf(document.activeElement)); }, 0); });
+    p.addEventListener('scroll', function () { if (S.sla.figRow) supFigShow(S.sla.figRow); });
+    new MutationObserver(function () { if (!p.classList.contains('on')) supFigShow(null); else if (S.sla.figRow) supFigShow(S.sla.figRow); }).observe(p, { attributes: true, attributeFilter: ['class', 'style'] });
     new MutationObserver(supFig).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
     let s = null; try { s = JSON.parse(localStorage.getItem('mx.supOpt') || 'null'); } catch (e) { }
     supSet(Object.assign(supDefaults(), s || {}));
+    // tabs: Plate / Supports / Export SLC (the last one used comes back)
+    const tab = function (t) {
+      p.querySelectorAll('.slaTabs button').forEach(function (b) { b.classList.toggle('on', b.dataset.t === t); });
+      p.querySelectorAll('.slaPane').forEach(function (d) { d.classList.toggle('on', d.dataset.t === t); });
+      try { localStorage.setItem('mx.slaTab', t); } catch (e) { }
+      supFigShow(null);
+    };
+    p.querySelectorAll('.slaTabs button').forEach(function (b) { b.addEventListener('click', function () { tab(b.dataset.t); }); });
+    try { const t = localStorage.getItem('mx.slaTab'); if (t && p.querySelector('.slaPane[data-t="' + t + '"]')) tab(t); } catch (e) { }
+    // in the SLA environment only the view, plate and capture tools of the ribbon stay usable; a badge names the environment
+    document.querySelectorAll('#ribbon .rgrp').forEach(function (g) { const t = g.querySelector('.rtitle'); if (t && ['Display', 'Orient', 'Print plate', 'Capture'].indexOf(t.dataset.en) >= 0) g.classList.add('sla-ok'); });
+    const bd = document.createElement('span'); bd.id = 'slaBadge'; bd.setAttribute('data-en', 'SLA ENVIRONMENT'); bd.textContent = L('MÔI TRƯỜNG SLA', 'SLA ENVIRONMENT'); $('rtabs').appendChild(bd);
   })();
   // ================= SLC export (the slice files the laser printer reads, as Voxeldance writes them) =================
   // File: text header ending in CR LF EOF(0x1A), 256 reserved bytes, a one-entry sampling table (lowest z, layer
@@ -11910,7 +12013,7 @@ var wasm_bindgen = (function(exports) {
     return { layers: layers, ext: [x0, x1, y0, y1, Math.max(0, z0), z1] };
   }
   function slcExport() {
-    const parts = (S.sla.last || []).filter(function (b) { return S.bodies.indexOf(b) >= 0 && b.visible && !slaIsAux(b); });
+    const parts = slaLast().filter(function (b) { return b.visible && !slaIsAux(b); });
     const list = slaBodies().length ? slaBodies() : (parts.length ? parts : S.bodies.filter(function (b) { return b.visible && !slaIsAux(b); }));
     if (!list.length) { flash(L('Chưa có part nào trên bàn in', 'No part on the plate')); return; }
     const t = Math.max(0.005, slaNum('slcT', 0.1)), beam = slaNum('slcBeam', 0), pkg = ($('slcPkg').value || ('MeshExpert ' + APP_VER)).replace(/\s+-/g, ' ').trim();
@@ -16200,7 +16303,7 @@ var wasm_bindgen = (function(exports) {
 
   applyLang(); updateHistBtns(); sceneChanged(true); sesShow();
   requestAnimationFrame(frame);
-  window.__mrt = { run: run, pool: function () { return { size: POOL_N, live: pool.length, ok: poolOK }; }, S: S, core: core, geoAt: function (x, y) { return geoAt(x, y); }, skPlaneEnt: function (x, y) { return skPlaneEnt(x, y); }, originGeos: function () { return originGeos(); }, originLn: function () { return originLn(); }, ray: function (x, y) { return screenRay(x, y); }, boolEngine: function () { return mfLib || mfUsedW ? 'manifold' : mfTried ? 'built-in' : 'not started'; }, boolRun: boolRun, project: project, arc: { r: GIZ_XR.r, a0: GIZ_XR.a0, a1: GIZ_XR.a1, n: GIZ_ARC.n }, rdSetBody: rdSetBody, rdChanged: rdChanged, brepSolid: brepSolid, brCall: brCall, v6: function () { return V6S; }, v6Dump: function () { return v6Dump(); }, v6Load: function (d) { v6Load(d); }, v6Mode: function (m) { v6SetMode(m); }, v6Totals: function () { return v6Totals(v6Bodies()); }, v6Scr: function (r) { return v6Scr(r); }, v6Comb: function (id) { v6CombStart(id); }, dw: function () { return DW; }, dwu: function () { return DWU; }, dwPdf: function (ids) { return dwExportPdf(ids || [DW.doc.active], 'test').then(function (b) { return b.arrayBuffer(); }).then(function (a) { return Array.from(new Uint8Array(a)); }); }, dwOpen: function () { dwOpen(); }, setGeo: function (b, P, I) { setGeo(b, makeGeo(P, I)); refresh(); sceneChanged(false); }, delBodies: function (list) { select(list, false); deleteSelected(); }, openMenu: function (x, y, b) { openMenu(x, y, b); }, v6DimVal: function (id) { return v6DimVal(id); }, dwClose: function () { dwClose(); }, dwAct: function (k) { DW_ACT[k](); }, dwType: function (m) { dwTabSet(m); }, dwLoad: function (d) { dwLoad(d); }, v6Paint: function () { v6Paint(); }, v6Png: function () { return v6Full('png').then(function (r) { return new Promise(function (ok) { const fr = new FileReader(); fr.onload = function () { ok(fr.result); }; fr.readAsDataURL(r.blob); }); }); }, holesOf: holesOf, dlgRole: dlgRole, zs: function () { return ZS; }, zsSet: function (k, v) { zsSet(k, v); }, zsTab: function (k) { zsTab(k); }, cam: function () { return mainCam; }, projectWith: function (c, p) { const s0 = cam; cam = c; const q = project(p); cam = s0; return q; } }; // for debugging from the console
+  window.__mrt = { run: run, pool: function () { return { size: POOL_N, live: pool.length, ok: poolOK }; }, S: S, core: core, geoAt: function (x, y) { return geoAt(x, y); }, skPlaneEnt: function (x, y) { return skPlaneEnt(x, y); }, originGeos: function () { return originGeos(); }, originLn: function () { return originLn(); }, ray: function (x, y) { return screenRay(x, y); }, boolEngine: function () { return mfLib || mfUsedW ? 'manifold' : mfTried ? 'built-in' : 'not started'; }, boolRun: boolRun, project: project, arc: { r: GIZ_XR.r, a0: GIZ_XR.a0, a1: GIZ_XR.a1, n: GIZ_ARC.n }, rdSetBody: rdSetBody, rdChanged: rdChanged, brepSolid: brepSolid, brCall: brCall, v6: function () { return V6S; }, v6Dump: function () { return v6Dump(); }, v6Load: function (d) { v6Load(d); }, v6Mode: function (m) { v6SetMode(m); }, v6Totals: function () { return v6Totals(v6Bodies()); }, v6Scr: function (r) { return v6Scr(r); }, v6Comb: function (id) { v6CombStart(id); }, dw: function () { return DW; }, dwu: function () { return DWU; }, dwPdf: function (ids) { return dwExportPdf(ids || [DW.doc.active], 'test').then(function (b) { return b.arrayBuffer(); }).then(function (a) { return Array.from(new Uint8Array(a)); }); }, dwOpen: function () { dwOpen(); }, setGeo: function (b, P, I) { setGeo(b, makeGeo(P, I)); refresh(); sceneChanged(false); }, delBodies: function (list) { select(list, false); deleteSelected(); }, openMenu: function (x, y, b) { openMenu(x, y, b); }, v6DimVal: function (id) { return v6DimVal(id); }, dwClose: function () { dwClose(); }, dwAct: function (k) { DW_ACT[k](); }, dwType: function (m) { dwTabSet(m); }, dwLoad: function (d) { dwLoad(d); }, v6Paint: function () { v6Paint(); }, v6Png: function () { return v6Full('png').then(function (r) { return new Promise(function (ok) { const fr = new FileReader(); fr.onload = function () { ok(fr.result); }; fr.readAsDataURL(r.blob); }); }); }, holesOf: holesOf, dlgRole: dlgRole, zs: function () { return ZS; }, zsSet: function (k, v) { zsSet(k, v); }, zsTab: function (k) { zsTab(k); }, cam: function () { return mainCam; }, sesRoundTrip: function () { return new Blob(sessionParts()).arrayBuffer().then(function (b) { loadSession(b); return b.byteLength; }); }, projectWith: function (c, p) { const s0 = cam; cam = c; const q = project(p); cam = s0; return q; } }; // for debugging from the console
 })();
 </script>
 </body>

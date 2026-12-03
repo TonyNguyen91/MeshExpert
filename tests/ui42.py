@@ -1,4 +1,4 @@
-# Browser test (v1.7.3): SLC export in the format Voxeldance writes (the laser printer reads it):
+# Browser test (v1.8.0): SLC export in the format Voxeldance writes (the laser printer reads it):
 # name.slc = closed part outlines, name_s.slc = support walls as 2-point lines.
 # Run: python3 ui42.py <fixtures folder> [path to index.html]
 import sys,os,struct,zipfile,io
@@ -25,17 +25,18 @@ with sync_playwright() as p:
     ctx=b.new_context(viewport={'width':1600,'height':900},offline=True,accept_downloads=True); pg=ctx.new_page()
     errs=[]; pg.on('pageerror',lambda e: errs.append(str(e)))
     pg.goto('file://'+os.path.abspath(PAGE))
-    ok('Version 1.7.3',pg.evaluate("document.getElementById('appVer').textContent")=='v1.7.3')
+    ok('Version 1.8.0',pg.evaluate("document.getElementById('appVer').textContent")=='v1.8.0')
     pg.set_input_files('#file',[S+'/sla_bowl.stl']); pg.wait_for_function("__mrt.S.bodies.length==1"); pg.wait_for_timeout(300)
     pg.click('.popb[data-pop=sla]'); pg.wait_for_timeout(200)
     ok('SLC export section with a layer slider',pg.evaluate("slcTR.type=='range' && slcT.value=='0.1' && slcBeam.value=='0'"))
-    pg.fill('#slaLift','5'); pg.evaluate("__mrt.S.sel.add(__mrt.S.bodies[0])"); pg.click('#slaGoA'); pg.wait_for_timeout(1200)
+    pg.click('.slaTabs [data-t=plate]'); pg.fill('#slaLift','5'); pg.evaluate("__mrt.S.sel.add(__mrt.S.bodies[0])"); pg.click('#slaGoA'); pg.wait_for_timeout(1200)
     pg.evaluate("__mrt.S.sel.clear();__mrt.S.sel.add(__mrt.S.bodies[0])")
+    pg.click('.slaTabs [data-t=slc]'); 
     with pg.expect_download() as d: pg.click('#slcGo')
     ok('No supports yet: the part file alone',d.value.suggested_filename=='sla_bowl.slc')
-    pg.click('#supGo'); pg.wait_for_function("/cột/.test(slaRes.textContent)",timeout=120000)
+    pg.click('.slaTabs [data-t=sup]'); pg.click('#supGo'); pg.wait_for_function("/cột/.test(slaRes.textContent)",timeout=120000)
     ok('Support body keeps its walls',pg.evaluate("(()=>{const g=__mrt.S.bodies.find(b=>/^SLA_sup_/.test(b.name)).geo; return !!g.walls && g.walls.length*2==g.positions.length})()"))
-    pg.fill('#slcPkg','TestPkg 1.0'); pg.dispatch_event('#slcPkg','change')
+    pg.click('.slaTabs [data-t=slc]'); pg.fill('#slcPkg','TestPkg 1.0'); pg.dispatch_event('#slcPkg','change')
     with pg.expect_download() as d: pg.click('#slcGo')
     ok('Part + support: a zip of name.slc and name_s.slc',d.value.suggested_filename=='sla_bowl_slc.zip')
     z=zipfile.ZipFile(io.BytesIO(open(d.value.path(),'rb').read())); names=sorted(z.namelist())

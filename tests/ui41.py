@@ -1,4 +1,4 @@
-# Browser test (v1.7.3): support settings loaded from a Voxeldance .vdssf file, remembered, and the drawing beside the panel.
+# Browser test (v1.8.0): support settings loaded from a Voxeldance .vdssf file, remembered, and the drawing beside the panel.
 # Run: python3 ui41.py <fixtures folder> [path to index.html]
 import sys,os
 from playwright.sync_api import sync_playwright
@@ -14,13 +14,20 @@ with sync_playwright() as p:
     ctx=b.new_context(viewport={'width':1600,'height':900},offline=True); pg=ctx.new_page()
     errs=[]; pg.on('pageerror',lambda e: errs.append(str(e)))
     pg.goto('file://'+os.path.abspath(PAGE))
-    ok('Version 1.7.3',pg.evaluate("document.getElementById('appVer').textContent")=='v1.7.3')
+    ok('Version 1.8.0',pg.evaluate("document.getElementById('appVer').textContent")=='v1.8.0')
     import json
     ok('Defaults are Smart Support for SLA - Default',json.loads(pg.evaluate(V))==VD,pg.evaluate(V))
     ok('Drawing hidden while the panel is closed',pg.evaluate("getComputedStyle(supFig).display")=='none')
     pg.click('.popb[data-pop=sla]'); pg.wait_for_timeout(300)
-    box=pg.evaluate("(()=>{const a=pop_sla.getBoundingClientRect(),b=supFig.getBoundingClientRect();return [a.right,b.left,a.top,b.top,b.width,b.height,getComputedStyle(supFig).display]})()")
-    ok('Drawing shown right beside the panel',box[6]=='block' and 0<=box[1]-box[0]<=10 and abs(box[2]-box[3])<1 and box[4]>300 and box[5]>400,box)
+    ok('Panel in tabs: Plate / Supports / Export SLC, environment badge shown',pg.evaluate("[...document.querySelectorAll('#pop_sla .slaTabs button')].map(b=>b.dataset.t).join()")=='plate,sup,slc' and pg.evaluate("getComputedStyle(slaBadge).display")!='none')
+    ok('Geometry tools locked in the SLA environment, view / plate tools usable',pg.evaluate("getComputedStyle(document.getElementById('bExtrude').closest('.rgrp')).pointerEvents")=='none' and pg.evaluate("getComputedStyle(document.querySelector('.popb[data-pop=sla]').closest('.rgrp')).pointerEvents")!='none')
+    pg.click('.slaTabs [data-t=sup]'); pg.mouse.move(900,500); pg.wait_for_timeout(200)
+    ok('Drawing not shown until the mouse is on a setting',pg.evaluate("getComputedStyle(supFig).display")=='none')
+    pg.hover('#supTip'); pg.wait_for_timeout(150)
+    box=pg.evaluate("(()=>{const a=pop_sla.getBoundingClientRect(),b=supFig.getBoundingClientRect(),r=supTip.closest('.row').getBoundingClientRect();return [a.right,b.left,b.top,b.bottom,r.top,r.bottom,b.width,getComputedStyle(supFig).display]})()")
+    ok('Hover a setting: drawing right beside the panel, level with the row',box[7]=='block' and 0<=box[1]-box[0]<=10 and box[2]<=box[4] and box[3]>=box[5] and box[6]>300,box)
+    pg.mouse.move(900,500); pg.wait_for_timeout(150)
+    ok('Mouse leaves: drawing gone',pg.evaluate("getComputedStyle(supFig).display")=='none')
     # the drawing follows the numbers
     pg.fill('#supHead','6'); pg.wait_for_timeout(100)
     ok('Typing a number redraws (slider follows too)',pg.evaluate("supHeadR.value")=='6' and 'đầu 6' in pg.evaluate("supFig.textContent"))
@@ -40,15 +47,15 @@ with sync_playwright() as p:
     pg.fill('#supD','4'); pg.dispatch_event('#supD','change'); pg.reload(); pg.wait_for_timeout(500)
     ok('Settings remembered',pg.evaluate("supD.value")=='4' and pg.evaluate("supShape.value")=='q' and pg.evaluate("supHead.value")=='6')
     # load the Voxeldance file
-    pg.click('.popb[data-pop=sla]'); pg.wait_for_timeout(200)
+    pg.click('.popb[data-pop=sla]'); pg.wait_for_timeout(200); pg.click('.slaTabs [data-t=sup]'); 
     pg.set_input_files('#supVdFile',S+'/sla_default.vdssf'); pg.wait_for_timeout(500)
     ok('Voxeldance .vdssf loaded: every setting back to the file',json.loads(pg.evaluate(V))==VD,pg.evaluate(V))
     ok('Result line names the file',pg.evaluate("slaRes.textContent").startswith('Đã nạp') and 'sla_default.vdssf' in pg.evaluate("slaRes.textContent"),pg.evaluate("slaRes.textContent"))
     # a tilted bowl (like the Voxeldance pictures): lattice columns with branches, also standing inside the bowl
     pg.set_input_files('#file',[S+'/sla_bowl.stl']); pg.wait_for_function("__mrt.S.bodies.length==1"); pg.wait_for_timeout(300)
-    pg.fill('#slaLift','6'); pg.evaluate("__mrt.S.sel.add(__mrt.S.bodies[0])"); pg.click('#slaGoA'); pg.wait_for_timeout(1200)
+    pg.click('.slaTabs [data-t=plate]'); pg.fill('#slaLift','6'); pg.evaluate("__mrt.S.sel.add(__mrt.S.bodies[0])"); pg.click('#slaGoA'); pg.wait_for_timeout(1200)
     pg.evaluate("__mrt.S.sel.clear();__mrt.S.sel.add(__mrt.S.bodies[0])")
-    pg.click('#supGo'); pg.wait_for_function("/cột/.test(slaRes.textContent)",timeout=120000)
+    pg.click('.slaTabs [data-t=sup]'); pg.click('#supGo'); pg.wait_for_function("/cột/.test(slaRes.textContent)",timeout=120000)
     import re
     res=pg.evaluate("slaRes.textContent"); mm=re.search(r'Đã tạo (\d+) support .* (\d+) cột',res)
     ok('Bowl: supports on lattice columns (several contacts per column)',mm and int(mm.group(2))>50 and int(mm.group(1))>2*int(mm.group(2)),res)
