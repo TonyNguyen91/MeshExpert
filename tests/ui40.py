@@ -12,7 +12,7 @@ with sync_playwright() as p:
     ctx=b.new_context(viewport={'width':1600,'height':900},offline=True,accept_downloads=True); pg=ctx.new_page()
     errs=[]; pg.on('pageerror',lambda e: errs.append(str(e))); pg.on('dialog',lambda d: d.accept())
     pg.goto('file://'+os.path.abspath(PAGE))
-    ok('Version 1.8.0',pg.evaluate("document.getElementById('appVer').textContent")=='v1.8.0')
+    ok('Version 1.8.1',pg.evaluate("document.getElementById('appVer').textContent")=='v1.8.1')
     pg.set_input_files('#file',[S+'/cshape.stl',S+'/rd_sphere.stl',S+'/boss.stl']); pg.wait_for_function("__mrt.S.bodies.length==3"); pg.wait_for_timeout(300)
     M="JSON.stringify(__mrt.S.bodies.map(b=>b.matrix.map(v=>+v.toFixed(6))))"; m0=pg.evaluate(M)
     pg.click('.popb[data-pop=sla]'); pg.wait_for_timeout(300)
@@ -34,7 +34,9 @@ with sync_playwright() as p:
     pg.click('#supOnPart'); pg.click('#supGo'); pg.wait_for_timeout(2500)
     tall=pg.evaluate("(()=>{const s=__mrt.S.bodies.find(b=>b.name=='SLA_sup_cshape'); const P=s.geo.positions; let z=0; for(let i=2;i<P.length;i+=3) z=Math.max(z,P[i]); return z;})()")
     ok('C shape: supports allowed on the part reach the upper arm',tall>8,round(tall,2) if isinstance(tall,float) else tall)
-    ok('Nothing dropped any more',' bỏ ' not in pg.evaluate("slaRes.textContent"),pg.evaluate("slaRes.textContent"))
+    import re
+    rr=pg.evaluate("slaRes.textContent"); md=re.search(r'bỏ (\d+) điểm',rr)
+    ok('Almost nothing dropped any more (only points right over a vertical wall)',not md or int(md.group(1))<=2,rr)
     if SHOT:
         vis="JSON.stringify(__mrt.S.bodies.map(b=>b.visible))"; v0=pg.evaluate(vis)
         pg.evaluate("__mrt.S.bodies.forEach(b=>b.visible=/cshape/.test(b.name)); document.getElementById('pop_sla').style.left='1150px'")

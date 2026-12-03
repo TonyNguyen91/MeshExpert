@@ -6417,7 +6417,7 @@ var wasm_bindgen = (function(exports) {
   // body list columns: drag the edge of a header cell to widen / narrow it (double-click: default width)
   // version of the app: shown next to the name, in the Drawing Workspace header and the window title; raised with every
   // published fix (patch number) or feature set (minor number)
-  const APP_VER = '1.8.0';
+  const APP_VER = '1.8.1';
   (function () { const v = 'v' + APP_VER; $('appVer').textContent = v; document.title = 'MeshExpert ' + v; })();
   const BL_DEF = { cn: 200, ct: 58, cm: 58 };
   let blCols = Object.assign({}, BL_DEF);
@@ -11517,6 +11517,16 @@ var wasm_bindgen = (function(exports) {
     const d1 = [Math.cos(rot * Math.PI / 180), Math.sin(rot * Math.PI / 180)], d2 = [-d1[1], d1[0]];
     const blocked = function (a, bb) { const v = V.sub(bb, a), l = V.len(v); if (!(l > 1e-6)) return false; return !!core.raycast(bvh, a, V.mul(v, 1 / l), 1e-3, l - 1e-3); };
     const down = function (x, y, z) { const h = core.raycast(bvh, [x, y, z - 1e-3], [0, 0, -1], 0, Math.max(0, z - base)); return h ? z - 1e-3 - h.t : null; };
+    // the same, with how much the surface hit faces up (1 = flat, 0 = vertical, < 0 = facing down)
+    const WP = wm.positions, WI = wm.indices;
+    const downN = function (x, y, z) {
+      const h = core.raycast(bvh, [x, y, z - 1e-3], [0, 0, -1], 0, Math.max(0, z - base)); if (!h) return null;
+      const a = WI[h.tri * 3] * 3, b2 = WI[h.tri * 3 + 1] * 3, c = WI[h.tri * 3 + 2] * 3;
+      const ux = WP[b2] - WP[a], uy = WP[b2 + 1] - WP[a + 1], uz = WP[b2 + 2] - WP[a + 2], vx = WP[c] - WP[a], vy = WP[c + 1] - WP[a + 1], vz = WP[c + 2] - WP[a + 2];
+      const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, l = Math.hypot(nx, ny, nz) || 1;
+      return { z: z - 1e-3 - h.t, up: nz / l };
+    };
+    const FLAT = 0.5;                                          // a support may stand on the part where it is no steeper than 60°
     let dropped = 0, short = 0, cols = 0, n = 0;
     const quad = function (a, bb, c, d) { Q.push(a[0], a[1], a[2], bb[0], bb[1], bb[2], c[0], c[1], c[2], d[0], d[1], d[2]); };
     // a strip of width w along a → b inside the vertical plane with horizontal direction t
@@ -11587,9 +11597,10 @@ var wasm_bindgen = (function(exports) {
     // 1. every contact: blocked straight down? (simple support on the part, or dropped); too short? (filtered)
     const free = [], freeP = [];
     for (const q of pts) {
-      const p = q.p, zl = down(p[0], p[1], p[2]);
+      const p = q.p, hn = downN(p[0], p[1], p[2]), zl = hn ? hn.z : null;
       if (zl !== null) {
-        if (!o.supOnPart) { dropped++; continue; }
+        // the part is below: stand on it where it is flat enough, otherwise try a column off to the side (slanted branch)
+        if (!o.supOnPart || hn.up < FLAT) { free.push([p, base, hn]); continue; }
         if (o.supShortOn && p[2] - zl < o.supShort) { short++; continue; }
         freeP.push([p, zl]); continue;
       }
@@ -11599,8 +11610,12 @@ var wasm_bindgen = (function(exports) {
     // 2. clusters: contacts in the same cell (in the turned frame), the cell grows with the cluster length setting.
     //    A column narrower than the diamond width is used where there is not much height; a contact whose branch would
     //    cut through the part gets its own simple support.
-    const lm = [0.6, 1, 1.5][o.len] || 1, bang = [30, 35, 40][o.len] || 35, kb = 1 / Math.tan(bang * Math.PI / 180), cs = Math.max(1, o.supDW * lm);
-    const solo = function (q) { simple(q[0], q[1], q[1] > base + 1e-9); };
+    const bang = [30, 35, 40][o.len] || 35, kb = 1 / Math.tan(bang * Math.PI / 180), cs = Math.max(1, o.supDW);
+    const solo = function (q) {
+      // blocked below by a steep face and no column found: a single support standing on that face (if it faces up at all)
+      if (q[2]) { if (o.supOnPart && q[2].up > 0.05 && q[0][2] - q[2].z >= (o.supShortOn ? o.supShort : 0)) simple(q[0], q[2].z, true); else dropped++; return; }
+      simple(q[0], q[1], q[1] > base + 1e-9);
+    };
     const clusters = function (items, onPart) {
       const cells = new Map();
       for (const q of items) {
@@ -11609,19 +11624,21 @@ var wasm_bindgen = (function(exports) {
       }
       // one group: a column under it if one fits; otherwise split the group in two (across its longer side) and try again
       // try a column at (cx, cy): returns {W, zA, zb, keep, rest} or null
-      const tryAt = function (list, cx, cy) {
+      const tryAt = function (list, cx, cy, fixW) {
         let zA = Infinity; for (const q of list) zA = Math.min(zA, q[0][2] - o.supHead - kb * Math.hypot(q[0][0] - cx, q[0][1] - cy));
         if (!(zA > base + 3 * e)) return null;
         // where the column stands: the plate, or the highest point of the part under its footprint (+ room for the tips)
         const foot = function (Wx) {
           let z = -Infinity; const hx = Wx / 2;
           for (const sg of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]]) {
-            const x = cx + (d1[0] * sg[0] + d2[0] * sg[1]) * hx, y = cy + (d1[1] * sg[0] + d2[1] * sg[1]) * hx, zl = down(x, y, zA + 1e-3);
-            if (zl === null) { if (onPart) continue; } else if (!onPart) return null; else z = Math.max(z, zl);
+            const x = cx + (d1[0] * sg[0] + d2[0] * sg[1]) * hx, y = cy + (d1[1] * sg[0] + d2[1] * sg[1]) * hx, hn = downN(x, y, zA + 1e-3);
+            if (!onPart) { if (hn) return null; continue; }
+            if (!hn || hn.up < FLAT) return null;                // a leg over empty space or over a steep face: no column here
+            z = Math.max(z, hn.z);
           }
           return onPart ? (z > -Infinity ? z + o.supHead : null) : base;
         };
-        let W = Math.max(o.supDW, (zA - base) / o.supRatio), zb = base, okc = false;
+        let W = fixW || Math.max(o.supDW, (zA - base) / o.supRatio), zb = base, okc = false;
         for (let it = 0; it < 8 && W >= 2 * e; it++) {          // narrow the column until it is clear of the part and fits the height
           const f = foot(W); if (f === null) { W *= 0.7; continue; }
           zb = f; const wMax = 2 * (zA - zb - (onPart ? 0 : platH)) / (1.5 * ta);
@@ -11635,9 +11652,12 @@ var wasm_bindgen = (function(exports) {
       };
       // one group: a column under its middle, or moved off to the side (away from the part) with slanted branches;
       // otherwise split the group in two (across its longer side) and try again; a single contact left over gets a simple support
-      const group = function (list) {
+      const group = function (list, node) {
         let cx = 0, cy = 0; for (const q of list) { cx += q[0][0]; cy += q[0][1]; } cx /= list.length; cy /= list.length;
-        let best = tryAt(list, cx, cy);
+        // first choice: the grid node of the cell, a column exactly one pitch wide (its walls meet the neighbours')
+        let best = node ? tryAt(list, node[0], node[1], cs) : null;
+        if (best && best.rest.length) best = null;
+        if (!best) best = tryAt(list, cx, cy);
         if (!best || best.rest.length) for (const r of [0.5, 1, 1.6]) {
           for (let k = 0; k < 8; k++) {
             const t = k * Math.PI / 4 + rot * Math.PI / 180, dd = r * Math.max(cs * 0.5, o.supDW * 0.6);
@@ -11661,7 +11681,10 @@ var wasm_bindgen = (function(exports) {
         column(best.c, best.W, best.zA, best.zb, onPart);
         for (const q of best.keep) { const p = q[0], tb = [p[0], p[1], p[2] - o.supHead]; cross(A, wbB, tb, wbT); tip(p); n++; }
       };
-      for (const grp of cells.values()) group(grp);
+      cells.forEach(function (grp, key) {
+        const ij = key.split(',').map(Number), u = (ij[0] + 0.5) * cs, v = (ij[1] + 0.5) * cs;
+        group(grp, [u * d1[0] + v * d2[0], u * d1[1] + v * d2[1]]);
+      });
     };
     clusters(free, false); clusters(freeP, true);
     if (!Q.length) return { mesh: null, n: 0, dropped: dropped, short: short, cols: 0 };
