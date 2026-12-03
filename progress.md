@@ -1,6 +1,6 @@
 # MeshExpert — bàn giao tiến độ
 
-Cập nhật: 03/12/2026 · Phiên bản hiện tại: **v1.8.3** (commit `32fe17c`, nhánh `main`, repo `TonyNguyen91/MeshExpert`)
+Cập nhật: 03/12/2026 · Phiên bản hiện tại: **v1.8.4** ( nhánh `main`, repo `TonyNguyen91/MeshExpert`)
 
 ## Quy ước dự án (bắt buộc)
 - App là **một file `index.html` chạy offline** (máy công ty không có mạng): không tải gì từ internet hay mạng nội bộ.
@@ -14,7 +14,7 @@ Cập nhật: 03/12/2026 · Phiên bản hiện tại: **v1.8.3** (commit `32fe1
 
 ## Chạy test
 - Test trình duyệt: `python3 tests/uiNN.py tests/fixtures`. Dùng Playwright và `/usr/bin/google-chrome`, kết quả in `FAILS 0` hoặc `ALL OK`.
-- Bộ đang dùng cho SLA: `ui15 ui32 ui33 ui34 ui36 ui37 ui38 ui39 ui40 ui41 ui42 ui43`. Toàn bộ đều qua ở v1.8.3.
+- Bộ đang dùng cho SLA: `ui15 ui32 ui33 ui34 ui36 ui37 ui38 ui39 ui40 ui41 ui42 ui43 ui44`. Toàn bộ đều qua ở v1.8.4.
 - Test lõi: `node src/test_*.js`.
 - Từ v1.8.0 bảng SLA chia tab. Test phải bấm tab trước khi bấm nút, ví dụ `.slaTabs [data-t=sup]`.
 
@@ -58,6 +58,7 @@ Mục tiêu của người dùng: tạo support giống Voxeldance (phần mềm
   - Các điểm gom theo ô của lưới đều: xoay `supRot` (15°), bước `supDW` (6 mm).
   - Mỗi ô là một cột **ô vuông mặt giằng chéo X**. Ô cạnh nhau dùng chung vách: map `faces`/`posts`, dựng một lần trong `sharedWalls()`.
   - Chân là **dải vách đặc liền** cao `supFootH` (2 mm).
+  - **Lưới nối chân (v1.8.4, `links()` trong `supBuild`):** mọi chân đứng trên bàn (`feet`: cột ô vuông / chữ thập, support đơn) được nối bằng dải vách cao bằng chân, theo đồ thị láng giềng tương đối trong bán kính `supLinkD` (12 mm). Bỏ cặp ô lưới đã chung vách/góc, dải dừng ở mép ô vuông, bỏ dải cắt qua part. Tắt bằng `supLinkOn`.
   - Đỉnh ô thu nhọn. Từ đỉnh, mỗi điểm có một nhánh (chữ thập, Ø 1.3 → 1.0) rồi một đầu côn thẳng đứng (Ø 1.0 → 0.25, dài 2, ngập 0.1).
   - Cột không đặt được vào ô lưới thì thử đặt lệch ra 8 hướng với nhánh xiên. Không được nữa thì chia đôi cụm, cuối cùng dùng support đơn.
 - **Điểm có phía dưới là chính part:**
@@ -82,7 +83,7 @@ Mục tiêu của người dùng: tạo support giống Voxeldance (phần mềm
 
 ## Đang chờ người dùng
 - **Thử nạp file SLC do MeshExpert xuất vào máy in thật.** Chưa có phản hồi máy có nhận hay không, và có cần đổi Package hoặc đặt tên kiểu `…_shell_0.slc` không.
-- Người dùng chạy thử support v1.8.3 trên part Pie rồi gửi ảnh để so tiếp mật độ và bước lưới.
+- Người dùng chạy thử support v1.8.4 trên part Pie rồi gửi ảnh để so tiếp mật độ, bước lưới và lưới nối chân.
 
 ## Việc còn mở / gợi ý tiếp theo
 1. **Bước lưới:** file mẫu có chỗ lưới 3 mm, chỗ thưa 6 mm; MeshExpert dùng bước 6 mm (= `supDW`). Có thể cho lưới con 3 mm ở vùng dày.

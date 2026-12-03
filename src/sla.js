@@ -382,9 +382,9 @@
     ['supHeadW', 'structure.connect.topConnect.bottomWidth', 1, 0.1, 10], ['supBotPen', 'structure.connect.botConnect.distanceInPart', 0.1, 0, 3], ['supBotTip', 'structure.connect.botConnect.topWidth', 0.25, 0.05, 5], ['supBodyT', 'structure.structure.cluster.topWidth', 1, 0.1, 10], ['supBodyB', 'structure.structure.cluster.bottomWidth', 1.3, 0.1, 10],
     ['supRot', 'structure.structure.rotateAngle', 15, 0, 90], ['supDW', 'structure.structure.diamond.diamondWidth', 6, 1, 50], ['supDA', 'structure.structure.diamond.diamondAngle', 45, 15, 75],
     ['supDE', 'structure.structure.diamond.edgeWidth', 1, 0.1, 5], ['supRatio', 'structure.structure.h2wRatio', 5, 1, 50], ['supFootH', 'structure.connect.platConnect.height', 2, 0.1, 20], ['supFootR', '', 1, 0.2, 10],
-    ['supShort', 'structure.filter.shortSupLength', 1, 0, 50], ['supWall', '', 0.15, 0.02, 1]];
+    ['supShort', 'structure.filter.shortSupLength', 1, 0, 50], ['supWall', '', 0.15, 0.02, 1], ['supLinkD', '', 12, 1, 100]];
   const SUP_BOOL = [['supBraceOn', '', true], ['supFootOn', 'structure.connect.platConnect.hasPlatConnect', true], ['supPerf', 'structure.connect.platConnect.enablePerforation', true], ['supReinf', 'bReinforceLowestPts', true],
-    ['supShortOn', 'structure.filter.filterShort', true], ['supOnPart', 'structure.structure.locateOnNeightbor', true]];
+    ['supShortOn', 'structure.filter.filterShort', true], ['supOnPart', 'structure.structure.locateOnNeightbor', true], ['supLinkOn', '', true]];
   // selects: [id, Voxeldance key, default, file value → option]
   const SUP_SEL = [['supShape', 'structure.contourType', 'q', function (v) { return v === 0 ? 'q' : 'x'; }], ['supLen', 'structure.structure.cluster.clusterLengthLevel', '2', function (v) { return String(Math.max(0, Math.min(2, v | 0))); }]];
   function supOpt() {
@@ -518,6 +518,7 @@
     };
     const FLAT = 0.5;                                          // a support may stand on the part where it is no steeper than 60°
     let dropped = 0, short = 0, cols = 0, n = 0;
+    const feet = [];                                           // what stands on the plate: {c, h, k: 'q' square, 'x' cross, 's' simple, grid}
     const quad = function (a, bb, c, d) { Q.push(a[0], a[1], a[2], bb[0], bb[1], bb[2], c[0], c[1], c[2], d[0], d[1], d[2]); };
     // a strip of width w along a → b inside the vertical plane with horizontal direction t
     const strip = function (a, bb, w, t) {
@@ -541,6 +542,7 @@
         tip(p);
         if (tb > ft + 1e-6) cross([p[0], p[1], ft], wbB, [p[0], p[1], tb], wbT);
         if (ft > base) cross([p[0], p[1], base], Math.max(wbB, 2 * o.supFootR), [p[0], p[1], ft], wbB);
+        feet.push({ c: [p[0], p[1]], h: 0, k: 's', grid: false });
       } else {
         const lz = zLow + o.supHead, bot = [p[0], p[1], zLow - o.supBotPen];
         if (tb < lz) { const mz = (p[2] + zLow) / 2; cross([p[0], p[1], mz], wH, [p[0], p[1], p[2] + o.supPen], wT); cross(bot, o.supBotTip, [p[0], p[1], mz], wH); }
@@ -592,6 +594,7 @@
           legs.push([c[0] + (d1[0] * s1 + d2[0] * s2) * (h - e / 2), c[1] + (d1[1] * s1 + d2[1] * s2) * (h - e / 2)]);
         }
       }
+      if (!onPart) feet.push({ c: [c[0], c[1]], h: h, k: o.cross ? 'x' : 'q', grid: !!grid });
       if (onPart) for (const q of legs) { const zl = down(q[0], q[1], zb); if (zl !== null) cross([q[0], q[1], zl - o.supBotPen], o.supBotTip, [q[0], q[1], zb], e); }
       cols++;
     };
@@ -692,10 +695,50 @@
         group(grp, [u * d1[0] + v * d2[0], u * d1[1] + v * d2[1]]);
       });
     };
+    // 3. the feet on the plate tied together: a solid band (foot height) between neighbouring feet, so the supports stand
+    //    on one woven net instead of separate islands. Neighbours = relative neighbourhood graph (no third foot closer to
+    //    both ends) up to the link distance; feet already joined (grid cells sharing a wall or a corner) get no band; a
+    //    band ends on the outline of a square cell; a band that would run into the part is left out.
+    const links = function () {
+      const LH = platH > 0 ? platH : o.supFootH, R = o.supLinkD, nf = feet.length; if (nf < 2 || !(R > 0) || !(LH > 0)) return 0;
+      const hash = new Map(), hk = function (x, y) { return Math.floor(x / R) + ',' + Math.floor(y / R); };
+      feet.forEach(function (f, i) { const k = hk(f.c[0], f.c[1]); let l = hash.get(k); if (!l) hash.set(k, l = []); l.push(i); });
+      const dist = function (a, b) { return Math.hypot(feet[a].c[0] - feet[b].c[0], feet[a].c[1] - feet[b].c[1]); };
+      const nb = feet.map(function (f, i) {
+        const r = [], gi = Math.floor(f.c[0] / R), gj = Math.floor(f.c[1] / R);
+        for (let a = gi - 1; a <= gi + 1; a++) for (let b2 = gj - 1; b2 <= gj + 1; b2++) {
+          const l = hash.get(a + ',' + b2); if (!l) continue;
+          for (const j of l) if (j !== i) { const d = dist(i, j); if (d <= R) r.push([j, d]); }
+        }
+        return r;
+      });
+      const joined = function (a, b) {
+        if (!a.grid || !b.grid || a.k !== b.k) return false;
+        const dx = b.c[0] - a.c[0], dy = b.c[1] - a.c[1], du = Math.abs(dx * d1[0] + dy * d1[1]), dv = Math.abs(dx * d2[0] + dy * d2[1]), lim = cs + 1e-3;
+        return a.k === 'q' ? du <= lim && dv <= lim : (du <= lim && dv < 1e-3) || (dv <= lim && du < 1e-3);
+      };
+      const end = function (f, to) {                            // where the band leaves a foot: the outline of a square cell
+        if (f.k !== 'q') return f.c;
+        const vx = to[0] - f.c[0], vy = to[1] - f.c[1], m = Math.max(Math.abs(vx * d1[0] + vy * d1[1]), Math.abs(vx * d2[0] + vy * d2[1]));
+        if (!(m > f.h)) return f.c;
+        return [f.c[0] + vx * f.h / m, f.c[1] + vy * f.h / m];
+      };
+      let made = 0;
+      for (let i = 0; i < nf; i++) for (const jd of nb[i]) {
+        const j = jd[0], d = jd[1]; if (j <= i || d < 1e-6) continue;
+        let far = false; for (const kd of nb[i]) if (kd[0] !== j && kd[1] < d - 1e-6 && dist(j, kd[0]) < d - 1e-6) { far = true; break; }
+        if (far || joined(feet[i], feet[j])) continue;
+        const A = end(feet[i], feet[j].c), B = end(feet[j], feet[i].c); if (Math.hypot(B[0] - A[0], B[1] - A[1]) < e) continue;
+        if (blocked([A[0], A[1], base + 1e-3], [B[0], B[1], base + 1e-3]) || blocked([A[0], A[1], base + LH], [B[0], B[1], base + LH])) continue;
+        quad([A[0], A[1], base], [B[0], B[1], base], [B[0], B[1], base + LH], [A[0], A[1], base + LH]); made++;
+      }
+      return made;
+    };
     clusters(free, false); clusters(freeP, true); sharedWalls();
-    if (!Q.length) return { mesh: null, n: 0, dropped: dropped, short: short, cols: 0 };
+    const nl = o.supLinkOn ? links() : 0;
+    if (!Q.length) return { mesh: null, n: 0, dropped: dropped, short: short, cols: 0, links: 0 };
     const geo = supSurface(new Float32Array(Q));
-    return { mesh: geo, n: n, dropped: dropped, short: short, cols: cols };
+    return { mesh: geo, n: n, dropped: dropped, short: short, cols: cols, links: nl };
   }
   // walls (quads) → the support as it is shown: surfaces with no thickness (as Voxeldance shows them), 2 triangles per
   // wall; the quads stay on the geometry for the SLC export
@@ -763,15 +806,15 @@
         pushUndo();
         const names = new Set(list.map(function (b) { return 'SLA_sup_' + b.name; }));
         for (const b of S.bodies.filter(function (b) { return slaIsSup(b) && names.has(b.name); })) removeBody(b);
-        let n = 0, dr = 0, sh = 0, np = 0, nc = 0; const made = [];
+        let n = 0, dr = 0, sh = 0, np = 0, nc = 0, nl = 0; const made = [];
         for (const b of list) {
           const r = supBuild(b, o); dr += r.dropped; sh += r.short;
           if (!r.mesh) continue;
-          n += r.n; np++; nc += r.cols;
+          n += r.n; np++; nc += r.cols; nl += r.links || 0;
           made.push(addBody('SLA_sup_' + b.name, r.mesh, { color: [176, 180, 190] }));
         }
         commitTransform(made);
-        $('slaRes').textContent = L('Đã tạo ', 'Generated ') + n + L(' support cho ', ' supports for ') + np + ' part · ' + nc + L(' cột', ' columns') + (dr ? L(' · bỏ ', ' · skipped ') + dr + L(' điểm bị chính part che', ' points blocked by the part') : '') + (sh ? L(' · lọc ', ' · filtered ') + sh + L(' support ngắn', ' short supports') : '');
+        $('slaRes').textContent = L('Đã tạo ', 'Generated ') + n + L(' support cho ', ' supports for ') + np + ' part · ' + nc + L(' cột', ' columns') + (nl ? ' · ' + nl + L(' thanh nối chân', ' foot links') : '') + (dr ? L(' · bỏ ', ' · skipped ') + dr + L(' điểm bị chính part che', ' points blocked by the part') : '') + (sh ? L(' · lọc ', ' · filtered ') + sh + L(' support ngắn', ' short supports') : '');
         dirty = true;
       } catch (e) { showError(e); }
       setBusy(false);
@@ -887,6 +930,8 @@
       s += dimV(cx + h + 12, fY, fY + fH, 'footh', fmt(o.supFootH), 1);
       if (o.supPerf) s += lab(cx - h - 6, fY + fH / 2 + 4, 'perf', L('lỗ thoát', 'drains'), 'end');
     }
+    if (o.supLinkOn) { const lh = Math.max(4, Math.min(24, o.supFootH * 12)), xa = cx + h, xb = 262 - Math.max(o.supBodyB, 2 * o.supFootR) * sx / 2;
+      if (xb > xa) s += '<rect x="' + xa + '" y="' + (plateY - lh) + '" width="' + (xb - xa) + '" height="' + lh + '" fill="' + col('link', C.sup) + '" opacity="' + (op('link') * 0.75) + '"/>' + lab((xa + xb) / 2, plateY - lh - 4, 'link', L('nối chân ≤ ', 'link ≤ ') + fmt(o.supLinkD), 'middle'); }
     s += '<line x1="12" y1="' + plateY + '" x2="308" y2="' + plateY + '" stroke="' + C.plate + '" stroke-width="2"/><text x="16" y="' + (plateY + 13) + '" fill="' + C.plate + '" text-anchor="start">' + L('Bàn in', 'Plate') + '</text>';
     // a simple support on the right (no room for a column)
     { const x = 262, k = 'footr', yb = plateY, y0s = 214; s += trap(x, y0s, Math.max(1.5, o.supTip * sx), y0s + tipL, Math.max(2, o.supHeadW * sx), 'tip head headw');

@@ -25,7 +25,7 @@ with sync_playwright() as p:
     ctx=b.new_context(viewport={'width':1600,'height':900},offline=True,accept_downloads=True); pg=ctx.new_page()
     errs=[]; pg.on('pageerror',lambda e: errs.append(str(e)))
     pg.goto('file://'+os.path.abspath(PAGE))
-    ok('Version 1.8.3',pg.evaluate("document.getElementById('appVer').textContent")=='v1.8.3')
+    ok('Version 1.8.4',pg.evaluate("document.getElementById('appVer').textContent")=='v1.8.4')
     pg.set_input_files('#file',[S+'/sla_bowl.stl']); pg.wait_for_function("__mrt.S.bodies.length==1"); pg.wait_for_timeout(300)
     pg.click('.popb[data-pop=sla]'); pg.wait_for_timeout(200)
     ok('SLC export section with a layer slider',pg.evaluate("slcTR.type=='range' && slcT.value=='0.1' && slcBeam.value=='0'"))
