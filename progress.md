@@ -1,0 +1,97 @@
+# MeshExpert — bàn giao tiến độ
+
+Cập nhật: 03/12/2026 · Phiên bản hiện tại: **v1.8.3** (commit `32fe17c`, nhánh `main`, repo `TonyNguyen91/MeshExpert`)
+
+## Quy ước dự án (bắt buộc)
+- App là **một file `index.html` chạy offline** (máy công ty không có mạng): không tải gì từ internet hay mạng nội bộ.
+- Sửa code trong `src/`, rồi build bằng `python3 src/build.py`. Lệnh này sinh lại `index.html` (và `src/core.js`, file không commit).
+- **Mỗi bản vá tăng số phiên bản:** `APP_VER` trong `src/app2.js`, kèm số phiên bản trong các test và dòng mới trong *Nhật ký thay đổi* của `README.md`.
+  - Bản vá tăng số cuối (1.8.2 → 1.8.3). Đợt tính năng mới tăng số giữa (1.7.x → 1.8.0).
+- **Làm xong là commit và push luôn**, không cần chờ nhắc. Commit dưới tên `TonyNguyen91 <khanhtung91.nguyen@gmail.com>`. Dòng mô tả bắt đầu bằng số phiên bản, ví dụ `v1.8.3 ...`.
+- **Không để lại dấu vết Claude trong app hay file dự án:** không ghi tên Claude, không thêm dòng Co-Authored-By.
+- Giao diện: mọi thông số số đều có **thanh kéo trái phải** kèm ô nhập số. Không có chữ hướng dẫn trên giao diện. Có hai ngôn ngữ: chữ tiếng Việt và thuộc tính `data-en`.
+- Trả lời người dùng bằng tiếng Việt.
+
+## Chạy test
+- Test trình duyệt: `python3 tests/uiNN.py tests/fixtures`. Dùng Playwright và `/usr/bin/google-chrome`, kết quả in `FAILS 0` hoặc `ALL OK`.
+- Bộ đang dùng cho SLA: `ui15 ui32 ui33 ui34 ui36 ui37 ui38 ui39 ui40 ui41 ui42 ui43`. Toàn bộ đều qua ở v1.8.3.
+- Test lõi: `node src/test_*.js`.
+- Từ v1.8.0 bảng SLA chia tab. Test phải bấm tab trước khi bấm nút, ví dụ `.slaTabs [data-t=sup]`.
+
+## Module SLA (đợt 1.7.0 → 1.8.3) — mã nằm trong `src/sla.js`
+Mục tiêu của người dùng: tạo support giống Voxeldance (phần mềm support SLA đang dùng) và **xuất file SLC đúng định dạng Voxeldance**, vì máy in chỉ nhận định dạng này.
+
+### Môi trường SLA (v1.8.0)
+- Nút "SLA control panel" trên ribbon đưa vào **môi trường riêng**, giống Drawing. Nút ✕ của bảng đưa về môi trường thiết kế.
+- Hai môi trường độc lập: vị trí body, lịch sử Lùi/Tiến, góc nhìn.
+- Hàm chính: `slaEnter`, `slaLeave`, `slaStash`. Trạng thái SLA lưu trong `S.sla.ws` gồm vị trí theo `uid`, các body phụ (khối chắn `SLA_guard_1/2`, support `SLA_sup_<tên part>`), lịch sử Lùi riêng, camera và thông số bàn in.
+- Trạng thái SLA được lưu cả vào file phiên `.mrtl`: `slaSession`, `slaSessionLoad`, cờ `sla:1` trên body. `clearAll` gọi `slaReset`.
+- Part bị sửa hình hoặc bị xóa thì vẫn giữ chỗ trên bàn nhưng bỏ support của nó.
+- Khi ở SLA, ribbon chỉ còn dùng được các nhóm Hiển thị, Hướng nhìn, Bàn in, Chụp (class `sla-ok`, CSS `body.sla-on`). Góc trên có nhãn `#slaBadge`.
+- `S.sla.last` là **mảng uid**; dùng `slaLast()` để lấy ra body.
+
+### Bảng SLA: 3 tab
+- **Bàn in:** kích thước bàn, xếp tự động, nâng, xoay nghiêng, khối chắn.
+- **Support:** nút *Nạp cấu hình Voxeldance (.vdssf)* và *Mặc định*. Thông số được lưu ở `localStorage mx.supOpt`.
+- **Xuất SLC:** bề dày lớp, bù tia, Package ghi trong tiêu đề.
+- **Hình minh họa** (`supFig`, SVG vẽ theo số đang nhập) chỉ hiện khi rê chuột hoặc đang gõ vào một dòng thông số. Hình đặt cạnh bảng, ngang với dòng đó (`supFigShow`).
+
+### Cấu hình Voxeldance (.vdssf)
+- File là QDataStream `QMap<QString,QVariant>`, big-endian. Các kiểu: 1 bool, 2 int, 38/6 double, 10 chuỗi. Hàm đọc: `vdssfRead`.
+- Bảng ánh xạ sang ô nhập: `SUP_NUM`, `SUP_BOOL`, `SUP_SEL`. File mẫu: `tests/fixtures/sla_default.vdssf` (Smart Support for SLA - Default).
+- Nghĩa đã xác nhận qua ảnh bảng cài đặt Voxeldance:
+  - `lowestPtsInterval` = **Reinforce height** 2 mm.
+  - `lowestPointinfluenceRadius` = **Lowest anchor distance** 1.5 mm.
+  - `contourType 0` = **Cross**, tức ô vuông giằng chéo X (giá trị `q` trong app).
+
+### Thuật toán support (`supPoints`, `supBuild`)
+- **Điểm tiếp xúc:**
+  - Mặt overhang có góc so với mặt ngang nhỏ hơn *Góc cần đỡ* (35°), gom thành vùng; bỏ vùng nhỏ hơn *Diện tích tối thiểu*.
+  - Điểm dọc mép vùng cách nhau `supD`, lùi vào `supBO`.
+  - Lưới lục giác bên trong bước `supD`, giữ cách hàng mép ít nhất `supBD`. Trong vùng thấp (cao không quá `supLowI` trên điểm thấp nhất của vùng) bước giảm còn `supLowR`.
+  - Thêm điểm cho vùng chưa có điểm nào và cho các điểm thấp cục bộ.
+- **Support là vách phẳng không bề dày** (`quad`/`strip`/`cross`, lưu ở `geo.walls`).
+  - Hiển thị dạng mặt (`supSurface`).
+  - Xuất STL thì làm dày thành tấm kín `supWall` (`exportMesh` → `supSlabs`).
+  - `holesOf` bỏ qua `geo.walls` để không tô đỏ cạnh hở.
+- **Cụm và cột:**
+  - Các điểm gom theo ô của lưới đều: xoay `supRot` (15°), bước `supDW` (6 mm).
+  - Mỗi ô là một cột **ô vuông mặt giằng chéo X**. Ô cạnh nhau dùng chung vách: map `faces`/`posts`, dựng một lần trong `sharedWalls()`.
+  - Chân là **dải vách đặc liền** cao `supFootH` (2 mm).
+  - Đỉnh ô thu nhọn. Từ đỉnh, mỗi điểm có một nhánh (chữ thập, Ø 1.3 → 1.0) rồi một đầu côn thẳng đứng (Ø 1.0 → 0.25, dài 2, ngập 0.1).
+  - Cột không đặt được vào ô lưới thì thử đặt lệch ra 8 hướng với nhánh xiên. Không được nữa thì chia đôi cụm, cuối cùng dùng support đơn.
+- **Điểm có phía dưới là chính part:**
+  - Cột đứng trên part chỉ được dựng khi **cả 9 điểm chân** đều chạm mặt part dốc không quá 60° (`downN`, `FLAT`). Chân cột có đầu côn nhỏ chạm part (`supBotPen`, `supBotTip`).
+  - Mặt dốc hơn thì thử cột lệch ra ngoài. Không được thì dùng support đơn tựa lên mặt đó.
+  - Chỉ bỏ những điểm nằm ngay trên vách thẳng đứng.
+
+### Xuất SLC (`slcPart`, `slcSupport`, `slcMerge`, `slcWrite`, `slcExport`)
+- Mỗi part ra `tên.slc` (TYPE PART) và `tên_s.slc` (TYPE SUPPORT). Có từ hai file trở lên thì gói thành zip.
+- **Định dạng** (đọc từ file mẫu `A052-Pie 2_shell_0.slc` / `_s.slc` của Voxeldance 4.1.6.18):
+  - Tiêu đề `-SLCVER 2.0 -UNIT MM -TYPE … -PACKAGE … -EXTENTS x0,x1 y0,y1 z0,z1`, mỗi số 12 chữ số thập phân, kết thúc bằng `0D 0A 1A`.
+  - 256 byte dự trữ: byte đầu 0x20, còn lại 0.
+  - Bảng lấy mẫu 1 dòng: z thấp nhất, bề dày lớp, bù tia, 0.
+  - Mỗi lớp: z, số boundary; mỗi boundary: số điểm, số gap (0), các cặp x, y float32.
+  - Kết thúc bằng z lớp cuối + bề dày, rồi 0xFFFFFFFF. Toàn bộ little endian.
+  - File part: đường bao kín (điểm đầu lặp lại ở cuối), bao ngoài ngược chiều kim đồng hồ, lỗ thuận chiều. Lớp đầu đúng ở đáy part. Số lớp = floor((zmax − zmin) / t) + 1.
+  - File support: chỉ gồm đoạn 2 điểm. Các đoạn thẳng hàng chạm nhau được gộp lại (lưới chân ra đường dài liền như file mẫu).
+- Package mặc định là `MeshExpert x.y.z`. Người dùng gõ được `VoxeldanceAdditive 4.1.6.18` nếu máy in đòi.
+
+### Tài liệu liên quan trong Project
+`claude/slc-voxeldance-v1.7.3.md` (định dạng SLC và cấu trúc support), `claude/support-sla-v1.7.0.md`.
+
+## Đang chờ người dùng
+- **Thử nạp file SLC do MeshExpert xuất vào máy in thật.** Chưa có phản hồi máy có nhận hay không, và có cần đổi Package hoặc đặt tên kiểu `…_shell_0.slc` không.
+- Người dùng chạy thử support v1.8.3 trên part Pie rồi gửi ảnh để so tiếp mật độ và bước lưới.
+
+## Việc còn mở / gợi ý tiếp theo
+1. **Bước lưới:** file mẫu có chỗ lưới 3 mm, chỗ thưa 6 mm; MeshExpert dùng bước 6 mm (= `supDW`). Có thể cho lưới con 3 mm ở vùng dày.
+2. **Lỗ thoát resin (perforation):** chưa làm vì file mẫu không cho thấy hình lỗ. Ô *Đục lỗ thoát resin* hiện chưa có tác dụng.
+3. **Cluster length / h2wRatio:** mới dùng để chỉnh độ nghiêng nhánh và nới rộng cột lệch lưới, chưa chắc đúng nghĩa Voxeldance.
+4. **Khóa thêm công cụ ở thanh bên trái** (Decimate, sửa lưới…) khi ở môi trường SLA. Hiện mới khóa ribbon.
+5. Vùng sát đáy part quá thấp nên dùng que đơn (giống ảnh mẫu). Chưa có "No support zone" như Voxeldance.
+6. Hiệu năng với part rất lớn (1–2 triệu tam giác) khi tạo support và cắt SLC chưa đo. Với bát mẫu 5k tam giác, tạo support mất khoảng 0.3 s.
+
+## File thử
+- `tests/fixtures/sla_bowl.stl`: bát nghiêng 35°, giống chi tiết Pie.
+- `tests/fixtures/sla_default.vdssf`: cấu hình Voxeldance mặc định.
