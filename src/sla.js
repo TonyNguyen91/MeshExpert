@@ -182,7 +182,7 @@
   function slaEnter() {
     if (S.sla.env) return;
     const pos = new Map();
-    for (const b of S.bodies) if (!slaIsGuard(b)) pos.set(b.id, { matrix: b.matrix.slice(), matrix0: b.matrix0.slice(), off: (b.off || [0, 0, 0]).slice() });
+    for (const b of S.bodies) if (!slaIsAux(b)) pos.set(b.id, { matrix: b.matrix.slice(), matrix0: b.matrix0.slice(), off: (b.off || [0, 0, 0]).slice() });
     S.sla.env = { pos: pos, undo: hist.undo.slice(), redo: hist.redo.slice(), cam: { R: mainCam.R.slice(), t: mainCam.target.slice(), z: mainCam.zoom, c: mainCam.center.slice(), r: mainCam.radius } };
     S.sla.last = null; S.sla.armed = true;
     $('slaRes').textContent = '';
@@ -192,7 +192,7 @@
   function slaLeave() {
     const env = S.sla.env; if (!env) return;
     S.sla.env = null;
-    for (const b of S.bodies.filter(slaIsGuard)) removeBody(b);
+    for (const b of S.bodies.filter(slaIsAux)) removeBody(b);
     const moved = [];
     for (const b of S.bodies) {
       const q = env.pos.get(b.id); if (!q) continue;
@@ -209,7 +209,7 @@
   }
   new MutationObserver(function () { if ($('pop_sla').classList.contains('on')) slaEnter(); else slaLeave(); }).observe($('pop_sla'), { attributes: true, attributeFilter: ['class'] });
   // only the selected (ticked) bodies take part in the SLA plate tools
-  function slaBodies() { return selBodies().filter(function (b) { return b.visible && !slaIsGuard(b); }); }
+  function slaBodies() { return selBodies().filter(function (b) { return b.visible && !slaIsAux(b); }); }
   function slaApply(orient, undo) {
     if (blocked()) return;
     const list = slaBodies();
@@ -219,6 +219,7 @@
     setTimeout(function () {
       try {
         if (undo) pushUndo();
+        slaClearSup();
         if (orient) for (const b of list) { const R = slaOrientMatrix(b); if (R) b.matrix = M.mul(R, b.matrix); }
         const items = list.map(function (b) { const t = tightBox(b); return { w: t.max[0] - t.min[0], d: t.max[1] - t.min[1], h: t.max[2] - t.min[2], t: t }; });
         const L1 = slaLayout(items, o);
@@ -241,6 +242,7 @@
     const list = (S.sla.last || []).filter(function (b) { return S.bodies.indexOf(b) >= 0; });
     if (!list.length) return;
     if (S.sla.armed) { pushUndo(); S.sla.armed = false; }
+    slaClearSup();
     const o = slaOpt(), items = list.map(function (b) { const t = tightBox(b); return { w: t.max[0] - t.min[0], d: t.max[1] - t.min[1], h: t.max[2] - t.min[2], t: t }; }), L1 = slaLayout(items, o);
     list.forEach(function (b, i) { const it = items[i]; b.matrix = M.mul(M.trans([L1.pos[i][0] - it.t.min[0], L1.pos[i][1] - it.t.min[1], o.lift - it.t.min[2]]), b.matrix); });
     S.sla.gap = L1.gap; const gd = slaGuards() || [];
@@ -250,10 +252,11 @@
   // lift only the ticked bodies to the "lift off the plate" height
   function slaLiftSel() {
     if (blocked()) return;
-    const list = selBodies().filter(function (b) { return !slaIsGuard(b); });
+    const list = selBodies().filter(function (b) { return !slaIsAux(b); });
     if (!list.length) { flash(L('Hãy tick hoặc bấm chọn body cần nâng', 'Tick or click the bodies to lift')); return; }
     const o = slaOpt();
     pushUndo();
+    slaClearSup();
     for (const b of list) { const t = tightBox(b); b.matrix = M.mul(M.trans([0, 0, o.lift - t.min[2]]), b.matrix); }
     const gd = S.bodies.some(slaIsGuard) || o.guard ? slaGuards() || [] : [];
     commitTransform(list.concat(gd));
@@ -295,3 +298,238 @@
     ctx.beginPath(); ctx.moveTo(b[0] + ux * 9, b[1] + uy * 9); ctx.lineTo(b[0] - uy * 5, b[1] + ux * 5); ctx.lineTo(b[0] + uy * 5, b[1] - ux * 5); ctx.fill();
     const t = P(o.W + 4, -6); ctx.font = '11px Arial'; ctx.fillText(L('Dao gạt → Y', 'Blade → Y'), t[0] + 4, t[1] + 4);
   }
+  // ================= SLA supports: for the parts laid out on the plate =================
+  // Contact points: a hex grid over the faces that look down more steeply than the support angle, one point for every
+  // overhang patch the grid misses, and every local lowest point (islands). Each point gets a support straight down:
+  // a cone head that dips into the part, a round body, a cone foot on the raft (or the plate). A point whose way down
+  // meets the part itself is dropped, or (when allowed) stands on the part with a second cone tip. Neighbouring tall
+  // supports are tied with zig-zag braces. One body per part, named SLA_sup_<part>.
+  const slaIsSup = function (b) { return /^SLA_sup_/.test(b.name); };
+  const slaIsAux = function (b) { return slaIsGuard(b) || slaIsSup(b); };
+  function supOpt() {
+    const c = function (id, d, lo, hi) { return Math.max(lo, Math.min(hi, slaNum(id, d))); };
+    return { ang: c('supAng', 45, 1, 89), d: c('supD', 3, 0.5, 50), tip: c('supTip', 0.4, 0.05, 5), pen: c('supPen', 0.2, 0, 3), head: c('supHead', 2.5, 0.2, 30),
+      body: c('supBody', 1, 0.1, 10), foot: c('supFoot', 2.5, 0.1, 20), raft: $('supRaftOn').checked, raftT: c('supRaftT', 1, 0.1, 10), raftM: c('supRaftM', 2, 0, 30),
+      brace: $('supBraceOn').checked, span: c('supSpan', 8, 1, 50), onPart: $('supOnPart').checked, seg: 8 };
+  }
+  // a growing triangle list with the primitives the supports are made of (all outward facing)
+  function supMesh() {
+    const p = [], ix = [];
+    const vtx = function (x, y, z) { p.push(x, y, z); return p.length / 3 - 1; };
+    return {
+      p: p, ix: ix,
+      // a closed frustum from a (radius ra) to b (radius rb)
+      cone: function (a, ra, b, rb, n) {
+        const ax = V.sub(b, a), L0 = V.len(ax); if (!(L0 > 1e-6)) return;
+        const w = V.mul(ax, 1 / L0), h = Math.abs(w[0]) < 0.9 ? [1, 0, 0] : [0, 1, 0], u = V.norm(V.cross(h, w)), v = V.cross(w, u);
+        const r0 = [], r1 = [];
+        for (let i = 0; i < n; i++) {
+          const t = 2 * Math.PI * i / n, cs = Math.cos(t), sn = Math.sin(t), q = [u[0] * cs + v[0] * sn, u[1] * cs + v[1] * sn, u[2] * cs + v[2] * sn];
+          r0.push(vtx(a[0] + q[0] * ra, a[1] + q[1] * ra, a[2] + q[2] * ra)); r1.push(vtx(b[0] + q[0] * rb, b[1] + q[1] * rb, b[2] + q[2] * rb));
+        }
+        const c0 = vtx(a[0], a[1], a[2]), c1 = vtx(b[0], b[1], b[2]);
+        for (let i = 0; i < n; i++) {
+          const j = (i + 1) % n;
+          ix.push(r0[i], r0[j], r1[j], r0[i], r1[j], r1[i], c0, r0[j], r0[i], c1, r1[i], r1[j]);
+        }
+      },
+      // a prism over a counter-clockwise XY polygon, from z0 to z1
+      prism: function (poly, z0, z1) {
+        const n = poly.length; if (n < 3) return;
+        const bo = poly.map(function (q) { return vtx(q[0], q[1], z0); }), to = poly.map(function (q) { return vtx(q[0], q[1], z1); });
+        let cx = 0, cy = 0; for (const q of poly) { cx += q[0]; cy += q[1]; } cx /= n; cy /= n;
+        const cb = vtx(cx, cy, z0), ct = vtx(cx, cy, z1);
+        for (let i = 0; i < n; i++) { const j = (i + 1) % n; ix.push(bo[i], bo[j], to[j], bo[i], to[j], to[i], cb, bo[j], bo[i], ct, to[i], to[j]); }
+      }
+    };
+  }
+  // contact points on one part (world coordinates): [{p, n}]
+  function supPoints(wm, o, zFloor) {
+    const P = wm.positions, I = wm.indices, nt = I.length / 3, nv = P.length / 3, ca = Math.cos(o.ang * Math.PI / 180);
+    const d = o.d, dy = d * Math.sqrt(3) / 2, grid = new Map(), pts = [];
+    const over = new Uint8Array(nt), tn = new Float64Array(nt * 3);
+    for (let t = 0; t < nt; t++) {
+      const a = I[t * 3] * 3, b = I[t * 3 + 1] * 3, c = I[t * 3 + 2] * 3;
+      const ux = P[b] - P[a], uy = P[b + 1] - P[a + 1], uz = P[b + 2] - P[a + 2], vx = P[c] - P[a], vy = P[c + 1] - P[a + 1], vz = P[c + 2] - P[a + 2];
+      let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; const l = Math.hypot(nx, ny, nz); if (!(l > 0)) continue;
+      nx /= l; ny /= l; nz /= l; tn[t * 3] = nx; tn[t * 3 + 1] = ny; tn[t * 3 + 2] = nz;
+      if (-nz <= ca) continue;
+      if (Math.min(P[a + 2], P[b + 2], P[c + 2]) <= zFloor + 1e-3) continue;      // already standing on the plate
+      over[t] = 1;
+    }
+    const tooClose = function (x, y, z) {
+      const gi = Math.floor(x / d), gj = Math.floor(y / d);
+      for (let i = gi - 1; i <= gi + 1; i++) for (let j = gj - 1; j <= gj + 1; j++) {
+        const l = grid.get(i + ',' + j); if (!l) continue;
+        for (const q of l) if (Math.hypot(q.p[0] - x, q.p[1] - y) < d * 0.7 && Math.abs(q.p[2] - z) < d) return true;
+      }
+      return false;
+    };
+    const add = function (x, y, z, n, kind) {
+      const q = { p: [x, y, z], n: n, k: kind }, key = Math.floor(x / d) + ',' + Math.floor(y / d);
+      pts.push(q); let l = grid.get(key); if (!l) grid.set(key, l = []); l.push(q); return q;
+    };
+    // 1. the hex grid over the overhang faces (one point per grid node and surface layer)
+    const cells = new Map(), hit = new Uint8Array(nt);
+    for (let t = 0; t < nt; t++) {
+      if (!over[t]) continue;
+      const a = I[t * 3] * 3, b = I[t * 3 + 1] * 3, c = I[t * 3 + 2] * 3;
+      const x0 = Math.min(P[a], P[b], P[c]), x1 = Math.max(P[a], P[b], P[c]), y0 = Math.min(P[a + 1], P[b + 1], P[c + 1]), y1 = Math.max(P[a + 1], P[b + 1], P[c + 1]);
+      const den = (P[b + 1] - P[c + 1]) * (P[a] - P[c]) + (P[c] - P[b]) * (P[a + 1] - P[c + 1]); if (Math.abs(den) < 1e-12) continue;
+      for (let j = Math.ceil(y0 / dy); j * dy <= y1; j++) {
+        const y = j * dy, sh = (j & 1) ? d / 2 : 0;
+        for (let i = Math.ceil((x0 - sh) / d); i * d + sh <= x1; i++) {
+          const x = i * d + sh;
+          const l1 = ((P[b + 1] - P[c + 1]) * (x - P[c]) + (P[c] - P[b]) * (y - P[c + 1])) / den, l2 = ((P[c + 1] - P[a + 1]) * (x - P[c]) + (P[a] - P[c]) * (y - P[c + 1])) / den, l3 = 1 - l1 - l2;
+          if (l1 < -1e-9 || l2 < -1e-9 || l3 < -1e-9) continue;
+          const z = l1 * P[a + 2] + l2 * P[b + 2] + l3 * P[c + 2], key = i + ',' + j;
+          let l = cells.get(key); if (!l) cells.set(key, l = []);
+          if (l.some(function (q) { return Math.abs(q - z) < d * 0.5; })) { hit[t] = 1; continue; }
+          l.push(z); hit[t] = 1; add(x, y, z, [tn[t * 3], tn[t * 3 + 1], tn[t * 3 + 2]], 0);
+        }
+      }
+    }
+    // 2. overhang patches the grid missed (narrow strips, small islands): one point at the patch's lowest corner
+    {
+      const par = new Int32Array(nt); for (let t = 0; t < nt; t++) par[t] = t;
+      const fd = function (x) { while (par[x] !== x) { par[x] = par[par[x]]; x = par[x]; } return x; };
+      const em = new Map();
+      for (let t = 0; t < nt; t++) {
+        if (!over[t]) continue;
+        for (let e = 0; e < 3; e++) {
+          const v0 = I[t * 3 + e], v1 = I[t * 3 + (e + 1) % 3], key = v0 < v1 ? v0 * nv + v1 : v1 * nv + v0, u = em.get(key);
+          if (u === undefined) em.set(key, t); else { const ra = fd(u), rb = fd(t); if (ra !== rb) par[ra] = rb; }
+        }
+      }
+      const comp = new Map();
+      for (let t = 0; t < nt; t++) {
+        if (!over[t]) continue;
+        const r = fd(t); let c = comp.get(r); if (!c) comp.set(r, c = { hit: false, v: -1, z: Infinity, t: t });
+        if (hit[t]) c.hit = true;
+        for (let e = 0; e < 3; e++) { const v = I[t * 3 + e]; if (P[v * 3 + 2] < c.z) { c.z = P[v * 3 + 2]; c.v = v; c.t = t; } }
+      }
+      for (const c of comp.values()) if (!c.hit && c.v >= 0 && !tooClose(P[c.v * 3], P[c.v * 3 + 1], c.z)) add(P[c.v * 3], P[c.v * 3 + 1], c.z, [tn[c.t * 3], tn[c.t * 3 + 1], tn[c.t * 3 + 2]], 1);
+    }
+    // 3. local lowest points (a corner lower than every neighbour): the first layer of an island starts there
+    {
+      const nb = new Float64Array(nv).fill(Infinity), used = new Uint8Array(nv);
+      for (let t = 0; t < nt; t++) for (let e = 0; e < 3; e++) {
+        const v0 = I[t * 3 + e], v1 = I[t * 3 + (e + 1) % 3]; used[v0] = 1;
+        if (P[v1 * 3 + 2] < nb[v0]) nb[v0] = P[v1 * 3 + 2]; if (P[v0 * 3 + 2] < nb[v1]) nb[v1] = P[v0 * 3 + 2];
+      }
+      for (let v = 0; v < nv; v++) {
+        const z = P[v * 3 + 2];
+        if (!used[v] || !(z < nb[v] - 1e-6) || z <= zFloor + 1e-3) continue;
+        if (!tooClose(P[v * 3], P[v * 3 + 1], z)) add(P[v * 3], P[v * 3 + 1], z, [0, 0, -1], 2);
+      }
+    }
+    return pts;
+  }
+  // build the supports of one part; returns {mesh, n, dropped} or null
+  function supBuild(b, o) {
+    const wm = worldMesh(b), base = o.raft ? o.raftT : 0, footH = Math.max(0.4, o.foot / 2 - o.body / 2), footTop = base + footH;
+    const pts = supPoints(wm, o, footTop + 0.05);
+    if (!pts.length) return { mesh: null, n: 0, dropped: 0 };
+    const bvh = core.buildBVH(wm.positions, wm.indices), m = supMesh(), rT = o.tip / 2, rB = o.body / 2, rF = Math.max(rB, o.foot / 2), n = o.seg;
+    const legs = [], feet = [];
+    let dropped = 0;
+    for (const q of pts) {
+      const p = q.p;
+      // way down: the first time the vertical line under the contact meets the part again
+      const h = core.raycast(bvh, [p[0], p[1], p[2] - 1e-3], [0, 0, -1], 0, Math.max(0, p[2] - base));
+      let zLow = base, onPart = false;
+      if (h) {
+        const zh = p[2] - 1e-3 - h.t;
+        if (!o.onPart || p[2] - zh < 2 * o.head + 0.5) { dropped++; continue; }
+        zLow = zh; onPart = true;
+      }
+      const top = [p[0], p[1], p[2] + o.pen];
+      if (!onPart) {
+        const hz = Math.max(footTop, p[2] - o.head);
+        m.cone([p[0], p[1], hz], rB, top, rT, n);                                   // head
+        if (hz > footTop + 1e-6) m.cone([p[0], p[1], footTop], rB, [p[0], p[1], hz], rB, n);   // body
+        m.cone([p[0], p[1], base], rF, [p[0], p[1], footTop], rB, n);               // foot
+        if (o.raft) feet.push([p[0], p[1]]);
+        legs.push({ x: p[0], y: p[1], lo: footTop, hi: hz });
+      } else {
+        const bot = [p[0], p[1], zLow - o.pen], hz = p[2] - o.head, lz = zLow + o.head;
+        m.cone([p[0], p[1], hz], rB, top, rT, n);
+        if (hz > lz + 1e-6) m.cone([p[0], p[1], lz], rB, [p[0], p[1], hz], rB, n);
+        m.cone(bot, rT, [p[0], p[1], lz], rB, n);                                   // second tip, standing on the part
+        legs.push({ x: p[0], y: p[1], lo: lz, hi: hz });
+      }
+    }
+    // braces: each leg to its two nearest neighbours within the span, zig-zag at 45°
+    if (o.brace && legs.length > 1) {
+      const cs = o.span, g = new Map(), rb = Math.max(0.1, rB * 0.6), done = new Set();
+      legs.forEach(function (l, i) { const k = Math.floor(l.x / cs) + ',' + Math.floor(l.y / cs); let a = g.get(k); if (!a) g.set(k, a = []); a.push(i); });
+      legs.forEach(function (l, i) {
+        const near = [], gi = Math.floor(l.x / cs), gj = Math.floor(l.y / cs);
+        for (let a = gi - 1; a <= gi + 1; a++) for (let c = gj - 1; c <= gj + 1; c++) for (const j of g.get(a + ',' + c) || []) {
+          if (j === i) continue; const dd = Math.hypot(legs[j].x - l.x, legs[j].y - l.y); if (dd > 3 * rB && dd <= cs) near.push([dd, j]);
+        }
+        near.sort(function (x, y) { return x[0] - y[0]; });
+        for (const e of near.slice(0, 2)) {
+          const j = e[1], key = Math.min(i, j) + ',' + Math.max(i, j); if (done.has(key)) continue; done.add(key);
+          const k = legs[j], lo = Math.max(l.lo, k.lo) + rB, hi = Math.min(l.hi, k.hi) - rB, dd = e[0];
+          if (hi - lo < dd) continue;
+          let z = lo, s = 0;
+          while (z + dd <= hi + 1e-9) {
+            const A = s ? k : l, B = s ? l : k;
+            m.cone([A.x, A.y, z], rb, [B.x, B.y, z + dd], rb, 6); z += dd; s ^= 1;
+          }
+        }
+      });
+    }
+    // raft: the convex hull of every foot, widened by the raft margin
+    if (o.raft && feet.length) {
+      const r = rF + o.raftM, ring = [];
+      for (const f of feet) for (let i = 0; i < 8; i++) { const t = i * Math.PI / 4; ring.push([f[0] + r * Math.cos(t), f[1] + r * Math.sin(t)]); }
+      m.prism(slaHull2(ring), 0, base);
+    }
+    if (!m.ix.length) return { mesh: null, n: 0, dropped: dropped };
+    return { mesh: makeGeo(new Float32Array(m.p), new Uint32Array(m.ix)), n: legs.length, dropped: dropped };
+  }
+  function slaClearSup() { const l = S.bodies.filter(slaIsSup); for (const b of l) removeBody(b); return l.length; }
+  function supTargets() {
+    const t = slaBodies(); if (t.length) return t;
+    return (S.sla.last || []).filter(function (b) { return S.bodies.indexOf(b) >= 0 && b.visible && !slaIsAux(b); });
+  }
+  function supGenerate() {
+    if (blocked()) return;
+    const list = supTargets();
+    if (!list.length) { flash(L('Hãy tick các part trên bàn in cần tạo support', 'Tick the parts on the plate that need supports')); return; }
+    const o = supOpt();
+    setBusy(true, L('Đang tạo support…', 'Generating supports…'));
+    setTimeout(function () {
+      try {
+        pushUndo();
+        const names = new Set(list.map(function (b) { return 'SLA_sup_' + b.name; }));
+        for (const b of S.bodies.filter(function (b) { return slaIsSup(b) && names.has(b.name); })) removeBody(b);
+        let n = 0, dr = 0, np = 0; const made = [];
+        for (const b of list) {
+          const r = supBuild(b, o); dr += r.dropped;
+          if (!r.mesh) continue;
+          n += r.n; np++;
+          made.push(addBody('SLA_sup_' + b.name, r.mesh, { color: [176, 180, 190] }));
+        }
+        commitTransform(made);
+        $('slaRes').textContent = L('Đã tạo ', 'Generated ') + n + L(' support cho ', ' supports for ') + np + ' part' + (dr ? L(' · bỏ ', ' · skipped ') + dr + L(' điểm bị chính part che', ' points blocked by the part') : '');
+        dirty = true;
+      } catch (e) { showError(e); }
+      setBusy(false);
+    }, 20);
+  }
+  $('supGo').addEventListener('click', supGenerate);
+  $('supDel').addEventListener('click', function () { if (blocked()) return; if (!S.bodies.some(slaIsSup)) return; pushUndo(); slaClearSup(); commitTransform([]); $('slaRes').textContent = L('Đã xóa support', 'Supports removed'); dirty = true; });
+  // export what is on the plate: the laid-out parts, their supports and the guard blocks
+  function slaPlateBodies() {
+    const parts = (S.sla.last || []).filter(function (b) { return S.bodies.indexOf(b) >= 0 && b.visible; });
+    const base = parts.length ? parts : S.bodies.filter(function (b) { return b.visible && !slaIsAux(b); });
+    return base.concat(S.bodies.filter(function (b) { return slaIsAux(b) && b.visible; }));
+  }
+  $('supZip').addEventListener('click', function () { const l = slaPlateBodies(); if (!l.length) return; try { zipBodies(l, 'sla_plate.zip'); } catch (e) { showError(e); } });
+  $('supMerge').addEventListener('click', function () { const l = slaPlateBodies(); if (!l.length) return; try { download([core.writeSTL(concatMeshes(l), 'sla_plate')], 'sla_plate.stl'); } catch (e) { showError(e); } });
+  [['supAngR', 'supAng'], ['supDR', 'supD'], ['supTipR', 'supTip'], ['supPenR', 'supPen'], ['supHeadR', 'supHead'], ['supBodyR', 'supBody'], ['supFootR', 'supFoot'], ['supRaftTR', 'supRaftT'], ['supRaftMR', 'supRaftM'], ['supSpanR', 'supSpan']].forEach(function (p) {
+    const r = $(p[0]), nn = $(p[1]); r.addEventListener('input', function () { nn.value = r.value; }); nn.addEventListener('input', function () { r.value = nn.value; });
+  });
