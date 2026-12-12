@@ -54,10 +54,12 @@
     if (vec.hid.length) { const w = Math.max(1, vec.lw * 0.6) * tr.s; c2.__rec.push({ t: 'S', p: conv(vec.hid), w: w, c: '#7d7d7d', d: [4 * vec.lw * tr.s, 3 * vec.lw * tr.s], cap: 1 }); }
     if (vec.vis.length) c2.__rec.push({ t: 'S', p: conv(vec.vis), w: vec.lw * tr.s, c: '#111111', d: [], cap: 1 });
   }
-  // one page: the open sheet at full size
+  // one page: the open sheet at full size. The edges, dimensions and texts are vectors, so the shaded fill under them is
+  // drawn without smoothing (1x): with the picture smoothing (3x at 600 dpi = 9x the pixels) a page took the main thread
+  // for half a minute or more and an all-sheets PDF looked frozen
   async function dwPdfPage() {
     const o = v6Sync(); o.vec = true; o.bg = 'w';
-    const R = await v6Render(o, 1, o.ss); R.k = 1;
+    const R = await v6Render(o, 1, 1); R.k = 1;
     const cv = document.createElement('canvas'); cv.width = o.W; cv.height = o.H;
     const c2 = cv.getContext('2d'); c2.fillStyle = '#fff'; c2.fillRect(0, 0, o.W, o.H);
     const rec = dwRecCtx(c2); v6Compose(rec, o, R, 1);
@@ -134,7 +136,10 @@
     setBusy(true, L('Đang xuất từng Sheet…', 'Exporting each sheet…'));
     await new Promise(function (r) { setTimeout(r, 30); });
     try {
-      for (const s of d.sheets) {
+      for (let si = 0; si < d.sheets.length; si++) {
+        const s = d.sheets[si];
+        if (d.sheets.length > 1) { $('busyText').textContent = L('Đang xuất từng Sheet… ', 'Exporting each sheet… ') + (si + 1) + ' / ' + d.sheets.length; setProgress(si / d.sheets.length); }
+        await new Promise(function (r) { setTimeout(r, 30); });
         if (d.active !== s.id) { d.active = s.id; v6Put(s.work); }
         let blob;
         if (fmt === 'pdf') blob = await dwPdfBuild([await dwPdfPage()]);
@@ -163,12 +168,15 @@
   // PDF of some sheets (ids, Drawing Tree order), the open sheet comes back afterwards
   async function dwExportPdf(ids, fname) {
     const d = dwDoc(); dwCapture();
-    const keep = d.active, pages = [];
+    const keep = d.active, pages = [], list = ids.filter(function (id) { return dwSheet(id); });
     setBusy(true, L('Đang dựng PDF…', 'Building the PDF…'));
     await new Promise(function (r) { setTimeout(r, 30); });
     try {
-      for (const id of ids) {
-        const s = dwSheet(id); if (!s) continue;
+      for (let i = 0; i < list.length; i++) {
+        const id = list[i], s = dwSheet(id);
+        // page count on the busy box, and a moment for the page to show it before the next sheet is drawn
+        if (list.length > 1) { $('busyText').textContent = L('Đang dựng PDF… trang ', 'Building the PDF… page ') + (i + 1) + ' / ' + list.length; setProgress(i / list.length); }
+        await new Promise(function (r) { setTimeout(r, 30); });
         if (d.active !== id) { d.active = id; v6Put(s.work); }
         pages.push(await dwPdfPage());
       }

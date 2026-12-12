@@ -1,4 +1,4 @@
-# Browser test (v1.8.4): the feet on the plate are tied together into one woven net (solid bands, foot height, between
+# Browser test (v1.8.5): the feet on the plate are tied together into one woven net (solid bands, foot height, between
 # neighbouring feet) instead of separate islands; the setting can be turned off and the drawing shows it.
 # Run: python3 ui44.py <fixtures folder> [path to index.html]
 import sys,os
@@ -24,7 +24,7 @@ with sync_playwright() as p:
     ctx=b.new_context(viewport={'width':1600,'height':900},offline=True); pg=ctx.new_page()
     errs=[]; pg.on('pageerror',lambda e: errs.append(str(e)))
     pg.goto('file://'+os.path.abspath(PAGE))
-    ok('Version 1.8.4',pg.evaluate("document.getElementById('appVer').textContent")=='v1.8.4')
+    ok('Version 1.8.5',pg.evaluate("document.getElementById('appVer').textContent")=='v1.8.5')
     ok('Setting: link the feet (on, 12 mm) with a slider',pg.evaluate("supLinkOn.checked && supLinkD.value=='12' && supLinkDR.type=='range'"))
     pg.set_input_files('#file',[S+'/sla_bowl.stl']); pg.wait_for_function("__mrt.S.bodies.length==1"); pg.wait_for_timeout(300)
     pg.click('.popb[data-pop=sla]'); pg.wait_for_timeout(200)

@@ -1,6 +1,6 @@
 # MeshExpert — bàn giao tiến độ
 
-Cập nhật: 03/12/2026 · Phiên bản hiện tại: **v1.8.4** ( nhánh `main`, repo `TonyNguyen91/MeshExpert`)
+Cập nhật: 12/12/2026 · Phiên bản hiện tại: **v1.8.5** ( nhánh `main`, repo `TonyNguyen91/MeshExpert`)
 
 ## Quy ước dự án (bắt buộc)
 - App là **một file `index.html` chạy offline** (máy công ty không có mạng): không tải gì từ internet hay mạng nội bộ.
@@ -13,6 +13,7 @@ Cập nhật: 03/12/2026 · Phiên bản hiện tại: **v1.8.4** ( nhánh `main
 - Trả lời người dùng bằng tiếng Việt.
 
 ## Chạy test
+- v1.8.5: `tests/ui45.py` kiểm tra All in 1 PDF / PDF từng Sheet (4 Sheet, có Exploded) xong dưới 90 s. Lưu ý: ui26, ui27, ui28 đã hỏng từ trước v1.8.5 (mặc định DPI giờ là 600, ribbon đổi), chưa sửa.
 - Test trình duyệt: `python3 tests/uiNN.py tests/fixtures`. Dùng Playwright và `/usr/bin/google-chrome`, kết quả in `FAILS 0` hoặc `ALL OK`.
 - Bộ đang dùng cho SLA: `ui15 ui32 ui33 ui34 ui36 ui37 ui38 ui39 ui40 ui41 ui42 ui43 ui44`. Toàn bộ đều qua ở v1.8.4.
 - Test lõi: `node src/test_*.js`.
