@@ -5,9 +5,10 @@ Công cụ chỉnh sửa mesh STL/OBJ chạy offline trong trình duyệt. Mở 
 App chạy hoàn toàn trên máy, không kết nối internet hay mạng nội bộ: mọi thư viện đều nằm sẵn trong `index.html`, và chính sách bảo mật (Content-Security-Policy) trong file chặn mọi kết nối mạng.
 
 ## Phiên bản
-Phiên bản hiện tại: **v1.8.5** — hiện cạnh tên app (góc trên trái), trên tiêu đề cửa sổ và ở đầu Drawing Workspace. Mỗi bản vá tăng số cuối (v1.0.1, v1.0.2…), mỗi đợt tính năng mới tăng số giữa; số phiên bản nằm ở `APP_VER` trong `src/app2.js` và ở đầu dòng mô tả của commit tương ứng.
+Phiên bản hiện tại: **v1.9.0** — hiện cạnh tên app (góc trên trái), trên tiêu đề cửa sổ và ở đầu Drawing Workspace. Mỗi bản vá tăng số cuối (v1.0.1, v1.0.2…), mỗi đợt tính năng mới tăng số giữa; số phiên bản nằm ở `APP_VER` trong `src/app2.js` và ở đầu dòng mô tả của commit tương ứng.
 
 ### Nhật ký thay đổi
+- **v1.9.0** (13/12/2026) — **Segment tool** (khung bên trái, ngay dưới Decimate), chức năng tương tự Auto Segment / nhóm Region của Geomagic Design X: tự chia mesh thành các vùng theo độ cong và pháp tuyến, nhận dạng từng vùng là Plane / Cylinder / Cone / Sphere / Freeform; bộ công cụ chỉnh vùng bằng tay (chọn vùng, bút bôi, tách đôi bằng đường cắt, gộp, tách rời, tách lại, nới, thu, hòa vào vùng kề, đổi kiểu mặt, lùi); **Tạo surface** biến mỗi vùng thành một body mặt hở trong Danh sách body (cạnh hở của surface không bị tô đỏ như lỗ, giữ nguyên khi lưu phiên). Lõi mới `src/core_seg.js` (chạy trong worker), giao diện `src/seg.js`. Mesh mẫu `tests/fixtures/seg_part.stl` (`tests/make_seg_meshes.py`), test `tests/ui46.py`, `src/test_seg.js`.
 - **v1.8.5** (12/12/2026) — Drawing: sửa **All in 1 PDF bị đơ**. Lớp tô dưới nét vector của trang PDF trước đây dựng ở DPI × Khử răng (600 dpi × 3× = gấp 9 lần điểm ảnh), mỗi Sheet khoá trình duyệt vài chục giây nên xuất nhiều Sheet trông như treo. Nay lớp tô PDF dựng 1× (nét, kích thước, chữ vẫn là vector, không đổi chất lượng), nhanh hơn ~10 lần; hộp chờ hiện *trang i / N* (cả khi xuất PDF / PNG / JPG từng Sheet). Test mới `tests/ui45.py`.
 - **v1.8.4** (03/12/2026) — Support SLA: **chân trên bàn in nối thành một lưới đan liền** thay vì các cụm rời. Giữa các chân lân cận (cột lưới, cột lệch lưới, support đơn) có dải vách đặc cao bằng *Chân cột cao*; chọn cặp nối theo đồ thị láng giềng tương đối (không có chân thứ ba gần cả hai đầu hơn), bỏ qua các ô đã dùng chung vách, dải kết thúc ở mép ô vuông và không cắt qua part. Thông số mới trong nhóm *Nối bàn in*: **Nối chân với nhau, tới** (bật, 12 mm) có thanh kéo; hình minh họa có dải nối. Kết quả báo số thanh nối chân. Bát mẫu: 18 cụm rời → 1 lưới. Test: `ui44`; số phiên bản.
 - **v1.8.3** (03/12/2026) — Support SLA **dựng lại theo cấu trúc Voxeldance** (đối chiếu ảnh và file SLC mẫu): cột là **ô vuông có mặt giằng chéo X**, các ô cạnh nhau trên lưới **dùng chung vách** (mỗi vách và mỗi cột góc chỉ dựng một lần, cao tới đỉnh ô cao hơn); chân là **lưới vách đặc liền** cao 2 mm nối tất cả các ô (file mẫu: lớp 0–1.9 mm chỉ gồm đường dài 6, 12, 18… 90 mm). *Contour type: Cross* của Voxeldance nay hiểu là ô vuông chéo X (mặc định, tên *Ô vuông chéo X*); kiểu chữ thập (+) vẫn chọn được. **Giảm mật độ**: điểm dọc mép vùng overhang cách nhau đúng *Khoảng cách điểm* (trước 1.5 mm), điểm bên trong giữ cách hàng mép ít nhất *Khoảng cách ở mép*; chân không còn xẻ rãnh (file mẫu không có). **Xuất SLC**: các đoạn vách thẳng hàng chạm / chồng nhau được gộp thành một đường (lưới chân ra đường dài liền như file mẫu, không còn đường chồng lên nhau). Test: `ui41`, `ui42`; số phiên bản.
@@ -39,6 +40,7 @@ Phiên bản hiện tại: **v1.8.5** — hiện cạnh tên app (góc trên tr�
 - `src/core_base.js`, `src/core_extra.js` — lõi xử lý mesh (đọc/ghi, decimate, tách body, undercut, va chạm, đo, ICP...).
 - `src/core_sketch.js` — mô hình sketch tham số (điểm dùng chung, ràng buộc, kích thước) và bộ giải ràng buộc.
 - `src/core_dress.js` — hình học cho các lệnh solid: dao cắt fillet / chamfer, dời / thay mặt, shell.
+- `src/core_seg.js` — Segment: tự chia mesh thành vùng và nhận dạng kiểu mặt; `src/seg.js` — giao diện Segment tool (công cụ chỉnh vùng, Tạo surface).
 - `src/app2.js` — logic giao diện và thao tác.
 - `src/model.js` — môi trường sketch và danh sách sketch; `src/feat.js` — Extrude / Revolve, Boolean, các lệnh solid, phím tắt. Cả hai được chèn vào `app2.js` khi build.
 - `src/v6.js` — bộ máy vẽ bản vẽ: 6 view và Exploded view.
@@ -262,6 +264,24 @@ Giúp phân biệt hai mặt phẳng cùng hướng nhưng khác độ cao (khi 
   - Cylinder / Cone / Sphere → khối solid B-rep chính xác (xuất được STEP solid, boolean, fillet...) dài đúng bằng vùng đã chọn; kèm trục (Cylinder, Cone), tâm (Sphere) và đỉnh nón (Cone) dạng geometry nếu tick "Trục / tâm".
   - Plane → Plane geometry (cỡ bằng vùng đã chọn).
   - Bỏ tick "Tạo solid B-rep" nếu chỉ cần geometry. Lùi (Ctrl+Z) được.
+
+## Segment tool (khung bên trái, dưới Decimate)
+Chia mesh (thường là mesh scan) thành các vùng, mỗi vùng là một mặt: Plane, Cylinder, Cone, Sphere hoặc Freeform, rồi tách mỗi vùng thành một body mặt hở. Cách làm giống Auto Segment + nhóm Region của Geomagic Design X.
+- **Tự tách vùng**: tick một body rồi bấm. Các thông số (đều có thanh kéo):
+  - *Độ nhạy* (1–100, mặc định 50): cao thì chia nhỏ hơn và đòi mặt khớp sát hơn; thấp thì vùng to hơn.
+  - *Độ nhám mesh* (0–100, mặc định 30): mesh scan càng nhiễu càng kéo sang phải (pháp tuyến được làm mượt nhiều hơn, sai lệch cho phép lớn hơn).
+  - *Vùng nhỏ nhất* (% diện tích, mặc định 0,1 %): vùng nhỏ hơn được nhập vào vùng bên cạnh.
+  - *Gộp mặt phẳng đồng phẳng*: các mảnh nằm trên cùng một mặt phẳng dù rời nhau vẫn là một vùng.
+- Kết quả: mỗi vùng một màu trên mesh, đường ranh giới vùng màu tối, danh sách vùng (kiểu mặt, bán kính / góc nón, số tam giác). Bấm dòng trong danh sách để chọn, Shift / Ctrl + bấm để chọn thêm.
+- Công cụ chỉnh vùng:
+  - *Chọn vùng*: bấm vào mesh để chọn vùng (Shift + bấm thêm / bỏ). Bấm ra chỗ trống vẫn xoay màn hình như thường.
+  - *Bút bôi*: bôi tam giác vào vùng đang chọn; chưa chọn vùng nào thì nét bôi thành vùng mới. *Cỡ bút* tính bằng pixel.
+  - *Tách đôi*: kéo một đường thẳng trên màn hình ngang qua vùng đang chọn (hoặc qua vùng nằm dưới đường kéo), vùng bị cắt đôi theo mặt phẳng chứa đường đó và hướng nhìn.
+  - *Gộp*, *Tách rời* (thành các mảnh liền nhau), *Tách lại* (tự tách riêng các vùng chọn với độ nhạy đang đặt), *Nới vùng* / *Thu vùng* (thêm / bớt một hàng tam giác ở mép), *Hòa vào vùng kề* (trả tam giác cho các vùng bên cạnh).
+  - *Kiểu mặt* + *Gán*: ép vùng chọn thành Plane / Cylinder / Cone / Sphere / Freeform, hoặc Tự động.
+  - Nút ↶ lùi thao tác vùng (riêng với Lùi của app).
+- **Tạo surface**: mỗi vùng (hoặc chỉ vùng đang chọn nếu tick *Chỉ vùng đang chọn*) thành một body mesh mặt hở đặt ngay sau body gốc trong Danh sách body, tên `<body>_<Kiểu><số>`, màu như màu vùng. Tick *Ẩn body gốc* để ẩn body gốc. Surface xuất STL được; cạnh hở của surface không tính là lỗ. Lùi (Ctrl+Z) được.
+- Tốc độ (máy test): mesh 22 nghìn tam giác ~1,5 s, 200 nghìn tam giác ~6 s.
 
 ## Bàn in SLA
 - **Môi trường SLA**: nút "SLA control panel" (nhóm "Bàn in" trên ribbon) vào môi trường SLA; nút ✕ của bảng thoát về môi trường thiết kế. Hai môi trường độc lập: vị trí body, lịch sử Lùi / Tiến và góc nhìn của môi trường thiết kế không bị đụng tới; môi trường SLA (vị trí part trên bàn, support, khối chắn, lịch sử Lùi riêng, góc nhìn, thông số bàn in) được giữ lại cho lần mở sau và lưu trong file phiên .mrtl. Part bị sửa hình / xóa trong lúc đó: giữ chỗ trên bàn, bỏ support của nó.

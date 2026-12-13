@@ -1,6 +1,6 @@
 # MeshExpert — bàn giao tiến độ
 
-Cập nhật: 12/12/2026 · Phiên bản hiện tại: **v1.8.5** ( nhánh `main`, repo `TonyNguyen91/MeshExpert`)
+Cập nhật: 13/12/2026 · Phiên bản hiện tại: **v1.9.0** ( nhánh `main`, repo `TonyNguyen91/MeshExpert`)
 
 ## Quy ước dự án (bắt buộc)
 - App là **một file `index.html` chạy offline** (máy công ty không có mạng): không tải gì từ internet hay mạng nội bộ.
@@ -15,7 +15,7 @@ Cập nhật: 12/12/2026 · Phiên bản hiện tại: **v1.8.5** ( nhánh `main
 ## Chạy test
 - v1.8.5: `tests/ui45.py` kiểm tra All in 1 PDF / PDF từng Sheet (4 Sheet, có Exploded) xong dưới 90 s. Lưu ý: ui26, ui27, ui28 đã hỏng từ trước v1.8.5 (mặc định DPI giờ là 600, ribbon đổi), chưa sửa.
 - Test trình duyệt: `python3 tests/uiNN.py tests/fixtures`. Dùng Playwright và `/usr/bin/google-chrome`, kết quả in `FAILS 0` hoặc `ALL OK`.
-- Bộ đang dùng cho SLA: `ui15 ui32 ui33 ui34 ui36 ui37 ui38 ui39 ui40 ui41 ui42 ui43 ui44`. Toàn bộ đều qua ở v1.8.4.
+- Bộ đang dùng cho SLA: `ui15 ui32 ui33 ui34 ui36 ui37 ui38 ui39 ui40 ui41 ui42 ui43 ui44`. Toàn bộ đều qua ở v1.8.4. Segment: `ui46` + `node src/test_seg.js`.
 - Test lõi: `node src/test_*.js`.
 - Từ v1.8.0 bảng SLA chia tab. Test phải bấm tab trước khi bấm nút, ví dụ `.slaTabs [data-t=sup]`.
 
@@ -82,11 +82,29 @@ Mục tiêu của người dùng: tạo support giống Voxeldance (phần mềm
 ### Tài liệu liên quan trong Project
 `claude/slc-voxeldance-v1.7.3.md` (định dạng SLC và cấu trúc support), `claude/support-sla-v1.7.0.md`.
 
+## Segment tool (v1.9.0) — `src/core_seg.js` (lõi, chạy worker lệnh `segment`) + `src/seg.js` (giao diện)
+Yêu cầu: công cụ giống Auto Segment / Region của Geomagic Design X, đặt ngay dưới Decimate ở khung trái; kết quả là các body mesh mặt hở.
+- **Thuật toán `core.segment(mesh, {sens, rough, minPct, planes, mask}, prog)`** → `{labels, regions[{type, fit, tris, area, rms}], tol, nTol}`:
+  1. Pháp tuyến tam giác làm mượt (lọc song phương, không qua cạnh > 30°), số lượt theo *Độ nhám*.
+  2. Độ cong mỗi tam giác = tốc độ đổi pháp tuyến tới láng giềng; ước lượng nhiễu (`sig`).
+  3. Loang vùng từ tam giác phẳng nhất: cạnh không gãy (`cosSharp` theo độ nhạy), độ cong gần nhau (`kRel`, `kFloor`).
+  4. Gộp vùng cùng một mặt (`segSame`), gộp freeform qua cạnh mượt. 4b) trong vùng freeform: fit-and-grow (mảnh hạt → fit → loang theo sai lệch `tol` + pháp tuyến, fit lại khi lớn gấp đôi). 4c) gộp cặp vùng kề nếu hợp lại vẫn là một mặt đơn (sửa mặt trụ bị lát bằng dải phẳng); plane không được nuốt mảnh cong.
+  5. Primitive loang vào mảnh freeform nằm trên mặt nó. 6) tùy chọn gộp mặt phẳng đồng phẳng. 7) vùng < *Vùng nhỏ nhất* trả cho láng giềng; đảo rời → vùng có mặt khớp nhất; làm phẳng mép răng cưa. 8) fit cuối, đánh số theo diện tích.
+  - `segClassify`: plane nếu rms ≤ 0.35·tol; ngược lại so cyl / sphere / cone (cone ×1.4 phạt); plane vẫn thắng trừ khi mặt cong khớp rõ hơn (rms hoặc lệch pháp tuyến). rms bỏ điểm > 2.5·rms (đầu nhọn, cạnh vỡ).
+  - Tham số: `segParams(sens, rough, diag, noise)`. Mesh mẫu `seg_part.stl` (khối bo R4, lỗ R6, trụ R5, chốt côn): 31 vùng (ideal 29–30), 1,5 s; 200k tam giác ~6 s.
+- **Giao diện** (`#segSec`): thanh kéo Độ nhạy / Độ nhám mesh / Vùng nhỏ nhất / Cỡ bút; danh sách vùng `#segList`; chế độ chuột `S.seg.mode` pick / paint / cut (bắt sự kiện canvas ở pha capture như rd.js, chỉ khi bấm trúng body); Gộp, Tách rời, Tách lại (mask), Nới, Thu, Hòa vào vùng kề, Kiểu mặt + Gán (`segFit` force), ↶ (lịch sử riêng `S.seg.hist`).
+  - Vẽ: VAO màu từng tam giác (uMode 2, polygon offset) + đường ranh giới (uMode 3) — `drawSegSel` trong render, `drawSeg` (vòng bút, đường cắt) trong overlay.
+  - Theo body bằng `uid` (Undo toàn app tạo object body mới); geo đổi → xoá vùng.
+  - **Tạo surface**: mỗi vùng → `addBody` ngay sau body gốc, `geo.surf = true` → `holesOf` bỏ qua (không tô đỏ cạnh hở); phiên `.mrtl` lưu cờ `surf`.
+- Test: `src/test_seg.js`, `tests/ui46.py` (hook `__mrt.segCut(a, b)`). Mesh mẫu tạo bằng `tests/make_seg_meshes.py` (cần scikit-image).
+- Chưa có: torus, extrusion / revolution; surface là mesh (chưa fit NURBS / B-rep); bút bôi chưa có tẩy.
+
 ## Đang chờ người dùng
 - **Thử nạp file SLC do MeshExpert xuất vào máy in thật.** Chưa có phản hồi máy có nhận hay không, và có cần đổi Package hoặc đặt tên kiểu `…_shell_0.slc` không.
 - Người dùng chạy thử support v1.8.4 trên part Pie rồi gửi ảnh để so tiếp mật độ, bước lưới và lưới nối chân.
 
 ## Việc còn mở / gợi ý tiếp theo
+0. **Segment tool**: chờ anh thử trên mesh scan thật; có thể thêm torus / extrusion, chuyển vùng plane / cyl / sphere / cone thành surface B-rep chính xác (dùng lại rd.js), tẩy cho bút bôi.
 1. **Bước lưới:** file mẫu có chỗ lưới 3 mm, chỗ thưa 6 mm; MeshExpert dùng bước 6 mm (= `supDW`). Có thể cho lưới con 3 mm ở vùng dày.
 2. **Lỗ thoát resin (perforation):** chưa làm vì file mẫu không cho thấy hình lỗ. Ô *Đục lỗ thoát resin* hiện chưa có tác dụng.
 3. **Cluster length / h2wRatio:** mới dùng để chỉnh độ nghiêng nhánh và nới rộng cột lệch lưới, chưa chắc đúng nghĩa Voxeldance.

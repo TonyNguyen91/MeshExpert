@@ -17,6 +17,7 @@
     if (cmd === 'decimate') return c.decimate(p.mesh, p.opt, prog);
     if (cmd === 'split') return c.splitAdv(p.mesh, p.opt);
     if (cmd === 'fill') return c.fillHoles(p.mesh, p.opt);
+    if (cmd === 'segment') return c.segment(p.mesh, p.opt, prog);
     if (cmd === 'bool') return c.boolean(p.a, p.b, p.op, prog);
     if (cmd === 'undercut') return c.undercut(p.mesh, p.dir, p.minDraft, prog, p.r);
     if (cmd === 'collide') return c.collide(p.a, p.b, p.r);
@@ -425,7 +426,7 @@
   // open borders of a geometry: edge list, number of holes, GL buffer for drawing them
   function holesOf(g) {
     if (g.holes) return g.holes;
-    if (g.walls) return (g.holes = { E: new Uint32Array(0), edges: 0, loops: 0, vao: null, buf: null });   // SLA support walls: open surfaces on purpose
+    if (g.walls || g.surf) return (g.holes = { E: new Uint32Array(0), edges: 0, loops: 0, vao: null, buf: null });   // SLA support walls, Segment surfaces: open on purpose
     const L = core.borderLoops(g.positions, g.indices), E = core.borderEdges(g.positions, g.indices);
     return (g.holes = { E: E, edges: E.length / 2, loops: L.loops.length, vao: null, buf: null });
   }
@@ -634,7 +635,7 @@
         const post = zsPostOn() && zsPrepass(opaque, pw, ph);
         if (post) { gl.clearColor(VIEW_BG()[0], VIEW_BG()[1], VIEW_BG()[2], 1); setCamUniforms(); }
         for (const b of opaque) drawBody(b, edges, false);
-        drawRdSel();
+        drawRdSel(); drawSegSel();
         if (post) zsComposite(pw, ph);
         if (trans.length) {
           const w = viewer();
@@ -918,7 +919,7 @@
       }
     }
     if (S.show.box && tick.length) drawBBox(tick);
-    drawSla(); drawRd(); drawUcHov(); drawGeos(); drawUcDir(); drawMeasures(); updGeoVisBtn();
+    drawSla(); drawRd(); drawSeg(); drawUcHov(); drawGeos(); drawUcDir(); drawMeasures(); updGeoVisBtn();
     drawSketch(); drawDlgSel();
     for (const p of S.tmp) dot2(project(p), '#ffcf5a', 4.5);
     drawSkHov();
@@ -1414,7 +1415,7 @@
   // body list columns: drag the edge of a header cell to widen / narrow it (double-click: default width)
   // version of the app: shown next to the name, in the Drawing Workspace header and the window title; raised with every
   // published fix (patch number) or feature set (minor number)
-  const APP_VER = '1.8.5';
+  const APP_VER = '1.9.0';
   (function () { const v = 'v' + APP_VER; $('appVer').textContent = v; document.title = 'MeshExpert ' + v; })();
   const BL_DEF = { cn: 200, ct: 58, cm: 58 };
   let blCols = Object.assign({}, BL_DEF);
@@ -2848,7 +2849,7 @@
         geos.set(b.geo, g);
       }
       meta.bodies.push({ name: b.name, color: b.color, opacity: b.opacity, visible: vis && vis.has(b) ? vis.get(b) : b.visible, matrix: mq ? mq.matrix : b.matrix, matrix0: mq ? mq.matrix0 : b.matrix0,
-        material: b.material, density: b.density, solid: b.solid || null, sel: !aux && S.sel.has(b), uid: b.uid, pos: g.pos, nv: g.nv, idx: g.idx, nt: g.nt, sla: aux ? 1 : undefined });
+        material: b.material, density: b.density, solid: b.solid || null, sel: !aux && S.sel.has(b), uid: b.uid, pos: g.pos, nv: g.nv, idx: g.idx, nt: g.nt, sla: aux ? 1 : undefined, surf: b.geo.surf ? 1 : undefined });
     }
     let json = JSON.stringify(meta);
     let bytes = new TextEncoder().encode(json);
@@ -2871,6 +2872,7 @@
         g = makeGeo(new Float32Array(buf.slice(base + o.pos, base + o.pos + o.nv * 12)), new Uint32Array(buf.slice(base + o.idx, base + o.idx + o.nt * 12)));
         geos.set(gk, g);
       }
+      if (o.surf) g.surf = true;
       const b = addBody(o.name, g, o);
       if (o.sla) { S.bodies.splice(S.bodies.indexOf(b), 1); slaAux.push(b); continue; }
       if (o.sel) S.sel.add(b);
@@ -2888,7 +2890,7 @@
     if (meta.drawDoc) dwLoad(meta.drawDoc); else { v6Load(meta.drawing || null); dwLoad(null); }
   }
   function clearAll() {
-    slaReset();
+    slaReset(); segReset();
     for (const b of S.bodies.slice()) removeBody(b);
     S.measures = []; S.tmp = []; S.clip = []; S.colorSeq = 0; S.col = null; S.spl = null; S.sketches = []; S.skSel = null; S.geos = []; S.geoSel = null; S.geoSeq = 1;
     resetBox('colRes'); resetBox('splitRes'); resetBox('holeRes'); updateMeasList();
@@ -3002,5 +3004,5 @@
 /*MODEL*/
   applyLang(); updateHistBtns(); sceneChanged(true); sesShow();
   requestAnimationFrame(frame);
-  window.__mrt = { run: run, pool: function () { return { size: POOL_N, live: pool.length, ok: poolOK }; }, S: S, core: core, geoAt: function (x, y) { return geoAt(x, y); }, skPlaneEnt: function (x, y) { return skPlaneEnt(x, y); }, originGeos: function () { return originGeos(); }, originLn: function () { return originLn(); }, ray: function (x, y) { return screenRay(x, y); }, boolEngine: function () { return mfLib || mfUsedW ? 'manifold' : mfTried ? 'built-in' : 'not started'; }, boolRun: boolRun, project: project, arc: { r: GIZ_XR.r, a0: GIZ_XR.a0, a1: GIZ_XR.a1, n: GIZ_ARC.n }, rdSetBody: rdSetBody, rdChanged: rdChanged, brepSolid: brepSolid, brCall: brCall, v6: function () { return V6S; }, v6Dump: function () { return v6Dump(); }, v6Load: function (d) { v6Load(d); }, v6Mode: function (m) { v6SetMode(m); }, v6Totals: function () { return v6Totals(v6Bodies()); }, v6Scr: function (r) { return v6Scr(r); }, v6Comb: function (id) { v6CombStart(id); }, dw: function () { return DW; }, dwu: function () { return DWU; }, dwPdf: function (ids) { return dwExportPdf(ids || [DW.doc.active], 'test').then(function (b) { return b.arrayBuffer(); }).then(function (a) { return Array.from(new Uint8Array(a)); }); }, dwOpen: function () { dwOpen(); }, setGeo: function (b, P, I) { setGeo(b, makeGeo(P, I)); refresh(); sceneChanged(false); }, delBodies: function (list) { select(list, false); deleteSelected(); }, openMenu: function (x, y, b) { openMenu(x, y, b); }, v6DimVal: function (id) { return v6DimVal(id); }, dwClose: function () { dwClose(); }, dwAct: function (k) { DW_ACT[k](); }, dwType: function (m) { dwTabSet(m); }, dwLoad: function (d) { dwLoad(d); }, v6Paint: function () { v6Paint(); }, v6Png: function () { return v6Full('png').then(function (r) { return new Promise(function (ok) { const fr = new FileReader(); fr.onload = function () { ok(fr.result); }; fr.readAsDataURL(r.blob); }); }); }, holesOf: holesOf, dlgRole: dlgRole, zs: function () { return ZS; }, zsSet: function (k, v) { zsSet(k, v); }, zsTab: function (k) { zsTab(k); }, cam: function () { return mainCam; }, sesRoundTrip: function () { return new Blob(sessionParts()).arrayBuffer().then(function (b) { loadSession(b); return b.byteLength; }); }, projectWith: function (c, p) { const s0 = cam; cam = c; const q = project(p); cam = s0; return q; } }; // for debugging from the console
+  window.__mrt = { run: run, pool: function () { return { size: POOL_N, live: pool.length, ok: poolOK }; }, S: S, core: core, geoAt: function (x, y) { return geoAt(x, y); }, skPlaneEnt: function (x, y) { return skPlaneEnt(x, y); }, originGeos: function () { return originGeos(); }, originLn: function () { return originLn(); }, ray: function (x, y) { return screenRay(x, y); }, boolEngine: function () { return mfLib || mfUsedW ? 'manifold' : mfTried ? 'built-in' : 'not started'; }, boolRun: boolRun, project: project, arc: { r: GIZ_XR.r, a0: GIZ_XR.a0, a1: GIZ_XR.a1, n: GIZ_ARC.n }, rdSetBody: rdSetBody, rdChanged: rdChanged, brepSolid: brepSolid, brCall: brCall, v6: function () { return V6S; }, v6Dump: function () { return v6Dump(); }, v6Load: function (d) { v6Load(d); }, v6Mode: function (m) { v6SetMode(m); }, v6Totals: function () { return v6Totals(v6Bodies()); }, v6Scr: function (r) { return v6Scr(r); }, v6Comb: function (id) { v6CombStart(id); }, dw: function () { return DW; }, dwu: function () { return DWU; }, dwPdf: function (ids) { return dwExportPdf(ids || [DW.doc.active], 'test').then(function (b) { return b.arrayBuffer(); }).then(function (a) { return Array.from(new Uint8Array(a)); }); }, dwOpen: function () { dwOpen(); }, setGeo: function (b, P, I) { setGeo(b, makeGeo(P, I)); refresh(); sceneChanged(false); }, delBodies: function (list) { select(list, false); deleteSelected(); }, openMenu: function (x, y, b) { openMenu(x, y, b); }, v6DimVal: function (id) { return v6DimVal(id); }, dwClose: function () { dwClose(); }, dwAct: function (k) { DW_ACT[k](); }, dwType: function (m) { dwTabSet(m); }, dwLoad: function (d) { dwLoad(d); }, v6Paint: function () { v6Paint(); }, v6Png: function () { return v6Full('png').then(function (r) { return new Promise(function (ok) { const fr = new FileReader(); fr.onload = function () { ok(fr.result); }; fr.readAsDataURL(r.blob); }); }); }, holesOf: holesOf, dlgRole: dlgRole, zs: function () { return ZS; }, zsSet: function (k, v) { zsSet(k, v); }, zsTab: function (k) { zsTab(k); }, cam: function () { return mainCam; }, sesRoundTrip: function () { return new Blob(sessionParts()).arrayBuffer().then(function (b) { loadSession(b); return b.byteLength; }); }, segCut: function (a, b) { segCutApply(a, b); }, projectWith: function (c, p) { const s0 = cam; cam = c; const q = project(p); cam = s0; return q; } }; // for debugging from the console
 })();

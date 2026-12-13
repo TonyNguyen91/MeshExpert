@@ -110,6 +110,31 @@
     <div class="btns"><button class="primary" id="bApply">Apply</button><button id="bReset" data-en="Back to original mesh">Về mesh gốc</button></div>
     <div class="box" id="result" data-en="Applies only to the ticked bodies.">Chỉ áp dụng cho các body đang tick.</div>
   </div></div>
+
+  <div class="sec" id="segSec"><div class="hd" data-en="Segment tool">Segment tool</div><div class="c">
+    <div class="row" title="Cao: chia nhiều vùng nhỏ hơn, sai lệch cho phép nhỏ hơn" data-en-title="Higher: more, smaller regions and a tighter fit"><span class="lbl" data-en="Sensitivity">Độ nhạy</span><input type="range" id="segSensR" min="1" max="100" step="1" value="50" style="width:110px"><input type="number" id="segSens" class="s" value="50" min="1" max="100" step="1"><span class="unit"></span></div>
+    <div class="row" title="Mesh càng nhám (scan nhiễu) càng kéo sang phải" data-en-title="The noisier the mesh (scan), the further right"><span class="lbl" data-en="Mesh roughness">Độ nhám mesh</span><input type="range" id="segRoughR" min="0" max="100" step="1" value="30" style="width:110px"><input type="number" id="segRough" class="s" value="30" min="0" max="100" step="1"><span class="unit"></span></div>
+    <div class="row" title="Vùng nhỏ hơn mức này (theo % diện tích) được gộp vào vùng bên cạnh" data-en-title="Regions smaller than this (% of the area) go to their neighbours"><span class="lbl" data-en="Smallest region">Vùng nhỏ nhất</span><input type="range" id="segMinR" min="0" max="2" step="0.01" value="0.1" style="width:110px"><input type="number" id="segMin" class="s" value="0.1" min="0" max="10" step="0.01"><span class="unit">%</span></div>
+    <div class="row"><label title="Các mặt phẳng cùng một mặt phẳng nằm rời nhau vẫn là một vùng" data-en-title="Planes on one same plane stay one region even when apart"><input type="checkbox" id="segPlanes"> <span data-en="Join coplanar planes">Gộp mặt phẳng đồng phẳng</span></label></div>
+    <div class="btns"><button class="primary" id="segAuto" title="Tự tách body đang tick thành các vùng" data-en-title="Split the ticked body into regions" data-en="Auto Segment">Tự tách vùng</button><button id="segClear" data-en="Clear regions">Xóa vùng</button></div>
+    <div class="box" id="segRes"></div>
+    <div class="list seglist" id="segList"></div>
+    <div class="segtools">
+      <button id="segPick" class="segm" data-m="pick" title="Bấm vùng để chọn; Shift+bấm thêm / bỏ" data-en-title="Click a region to select it; Shift+click adds / drops" data-en="Select">Chọn vùng</button>
+      <button id="segPaint" class="segm" data-m="paint" title="Bôi tam giác vào vùng đang chọn (chưa chọn: tạo vùng mới)" data-en-title="Paint triangles into the selected region (none selected: a new region)" data-en="Paint">Bút bôi</button>
+      <button id="segCut" class="segm" data-m="cut" title="Kéo một đường cắt ngang vùng chọn để tách đôi" data-en-title="Drag a line across the selected region to split it in two" data-en="Split">Tách đôi</button>
+      <button id="segMerge" title="Gộp các vùng đang chọn" data-en-title="Merge the selected regions" data-en="Merge">Gộp</button>
+      <button id="segSep" title="Tách vùng chọn thành các mảnh liền nhau" data-en-title="Split the selected regions into connected pieces" data-en="Separate">Tách rời</button>
+      <button id="segReseg" title="Tự tách lại riêng các vùng chọn với độ nhạy hiện tại" data-en-title="Auto segment only the selected regions again, at the current sensitivity" data-en="Resegment">Tách lại</button>
+      <button id="segGrow" title="Nới vùng chọn thêm một hàng tam giác" data-en-title="Grow the selected regions by one row of triangles" data-en="Enlarge">Nới vùng</button>
+      <button id="segShrink" title="Thu vùng chọn bớt một hàng tam giác" data-en-title="Shrink the selected regions by one row of triangles" data-en="Shrink">Thu vùng</button>
+      <button id="segDissolve" title="Trả tam giác của vùng chọn cho các vùng bên cạnh" data-en-title="Give the selected regions' triangles to their neighbours" data-en="Dissolve">Hòa vào vùng kề</button>
+    </div>
+    <div class="row"><span class="lbl" data-en="Surface type">Kiểu mặt</span><select id="segType"><option value="auto" data-en="Automatic">Tự động</option><option value="plane">Plane</option><option value="cyl">Cylinder</option><option value="cone">Cone</option><option value="sphere">Sphere</option><option value="free">Freeform</option></select><button id="segSetType" data-en="Apply">Gán</button><span class="grow"></span><button id="segUndo" title="Lùi một thao tác vùng" data-en-title="Undo one region edit">↶</button></div>
+    <div class="row" id="segBrushRow"><span class="lbl" data-en="Brush size">Cỡ bút</span><input type="range" id="segBrushR" min="2" max="150" step="1" value="20" style="width:110px"><input type="number" id="segBrush" class="s" value="20" min="1" max="400" step="1"><span class="unit">px</span></div>
+    <div class="row"><label><input type="checkbox" id="segOnlySel"> <span data-en="Selected regions only">Chỉ vùng đang chọn</span></label><label><input type="checkbox" id="segHide" checked> <span data-en="Hide the source body">Ẩn body gốc</span></label></div>
+    <div class="btns"><button class="primary" id="segMake" title="Tạo mỗi vùng thành một body mặt (surface hở) trong danh sách body" data-en-title="Make each region a surface body (open) in the body list" data-en="Create surfaces">Tạo surface</button></div>
+  </div></div>
   </div>
 </div>
 

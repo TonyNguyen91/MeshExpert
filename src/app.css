@@ -303,3 +303,12 @@
   .mtab td.ax { padding-left: 16px; width: 40px; font-weight: 700; } .mtab tr:not(.mh) td { color: var(--muted); }
   #measList .item { cursor: pointer; } #measList .item.on { background: #4a3410; }
 .patpk{padding:2px 5px;margin-left:4px;line-height:0}.patpk.on{background:var(--accent);color:#111;border-color:var(--accent)}
+  .seglist { max-height: 180px; margin: 6px 0; }
+  .seglist:empty { display: none; }
+  .segrow { display: grid; grid-template-columns: 12px 1fr auto; align-items: center; gap: 6px; padding: 2px 6px; border-bottom: 1px solid #1d242c; cursor: pointer; font-size: 12px; }
+  .segrow .sw { width: 12px; height: 12px; border-radius: 2px; }
+  .segrow .num { color: var(--muted); font-variant-numeric: tabular-nums; font-size: 11.5px; }
+  .segrow.sel { background: #4a3410; }
+  .segtools { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin: 6px 0; }
+  .segtools button { padding: 3px 4px; font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .segtools button.on { background: var(--accent); color: #111; border-color: var(--accent); }
