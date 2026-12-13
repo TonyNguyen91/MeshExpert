@@ -180,24 +180,29 @@
     if (isBrep) flash(L('Khối B-rep (chính xác, xuất được STEP)', 'B-rep solid (exact, can be saved as STEP)'));
     else flash(L('Khối dựng bằng lưới — ', 'Built as a mesh — ') + (brLast || L('lõi B-rep không chạy', 'the B-rep engine did not run')), true);
   }
+  // STEP text of the ticked B-rep solids: { txt, name, count, skip } (null when nothing ticked is a B-rep solid)
+  async function stepOfSel(l) {
+    const solids = l.filter(function (b) { return b.solid && brCan(b.solid); });
+    if (!solids.length) return null;
+    const ids = [];
+    for (const b of solids) {
+      const id = await brepSolid(b.solid);
+      if (id === null) throw new Error(L('Không khởi động được lõi B-rep', 'The B-rep engine could not start'));
+      ids.push(brCall({ op: 'transform', id: id, m: Array.from(b.matrix) }).id);   // both column-major
+    }
+    const txt = brCall({ op: 'step', ids: ids }).step;
+    for (const id of ids) brCall({ op: 'free', id: id });
+    return { txt: txt, name: (solids.length === 1 ? safe(solids[0].name) : 'solids') + '.step', count: solids.length, skip: l.length - solids.length };
+  }
   async function exportStep() {
     const l = selBodies();
     if (!l.length) { needSel(); return; }
-    const solids = l.filter(function (b) { return b.solid && brCan(b.solid); });
-    if (!solids.length) { flash(L('STEP (solid) chỉ xuất khối solid dựng từ sketch và đang là B-rep. Sketch / geometry xuất bằng nút STEP ở danh sách Sketches / Geos', 'STEP (solid) is only for B-rep solids built from sketches. Sketches / geometry go out with the STEP button on the Sketches / Geos list'), true); return; }
+    if (!l.some(function (b) { return b.solid && brCan(b.solid); })) { flash(L('STEP (solid) chỉ xuất khối solid dựng từ sketch và đang là B-rep. Sketch / geometry xuất bằng nút STEP ở danh sách Sketches / Geos', 'STEP (solid) is only for B-rep solids built from sketches. Sketches / geometry go out with the STEP button on the Sketches / Geos list'), true); return; }
     showError(null); setBusy(true, 'STEP...');
     try {
-      const ids = [];
-      for (const b of solids) {
-        const id = await brepSolid(b.solid);
-        if (id === null) throw new Error(L('Không khởi động được lõi B-rep', 'The B-rep engine could not start'));
-        ids.push(brCall({ op: 'transform', id: id, m: Array.from(b.matrix) }).id);   // both column-major
-      }
-      const txt = brCall({ op: 'step', ids: ids }).step;
-      for (const id of ids) brCall({ op: 'free', id: id });
-      download([txt], (solids.length === 1 ? safe(solids[0].name) : 'solids') + '.step');
-      const skip = l.length - solids.length;
-      flash(L('Đã xuất STEP: ', 'STEP written: ') + solids.length + L(' khối', ' solids') + (skip ? L(' · bỏ qua ', ' · skipped ') + skip + L(' body không phải B-rep', ' non-B-rep bodies') : ''), true);
+      const st = await stepOfSel(l);
+      download([st.txt], st.name);
+      flash(L('Đã xuất STEP: ', 'STEP written: ') + st.count + L(' khối', ' solids') + (st.skip ? L(' · bỏ qua ', ' · skipped ') + st.skip + L(' body không phải B-rep', ' non-B-rep bodies') : ''), true);
     } catch (e) { showError(e); }
     setBusy(false);
   }

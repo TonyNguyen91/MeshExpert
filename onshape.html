@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MeshExpert · Onshape</title>
+<!-- Bridge page between MeshExpert and Onshape. MeshExpert itself stays offline (its CSP blocks every connection);
+     this page, opened in its own window, does the network part through the Worker in onshape/worker.js and hands
+     files to MeshExpert with postMessage. -->
+<style>
+  :root { --bg:#1b1f24; --pn:#242a31; --ln:#38414b; --tx:#dde3ea; --mu:#8d99a6; --ac:#f0a030; --bl:#9cc4ee; --er:#ff6b5e; --ok:#6fd08c; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 13px/1.45 system-ui, "Segoe UI", sans-serif; background: var(--bg); color: var(--tx); }
+  header { display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: var(--pn); border-bottom: 1px solid var(--ln); position: sticky; top: 0; z-index: 2; }
+  header h1 { font-size: 15px; margin: 0; } header h1 b { color: var(--ac); }
+  .grow { flex: 1; }
+  button { font: inherit; color: var(--tx); background: #2f3740; border: 1px solid var(--ln); border-radius: 5px; padding: 4px 10px; cursor: pointer; }
+  button:hover:not(:disabled) { border-color: var(--bl); } button:disabled { opacity: .45; cursor: default; }
+  button.pri { background: #6b4612; border-color: var(--ac); }
+  input[type=text] { font: inherit; color: var(--tx); background: #15191d; border: 1px solid var(--ln); border-radius: 5px; padding: 4px 8px; }
+  main { padding: 12px 14px; display: grid; gap: 12px; }
+  section { background: var(--pn); border: 1px solid var(--ln); border-radius: 8px; padding: 10px 12px; }
+  section h2 { font-size: 13px; margin: 0 0 8px; color: var(--bl); }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .mu { color: var(--mu); } .er { color: var(--er); } .ok { color: var(--ok); }
+  ul { list-style: none; margin: 6px 0 0; padding: 0; }
+  li.doc { padding: 5px 8px; border-radius: 5px; cursor: pointer; display: flex; gap: 8px; }
+  li.doc:hover, li.doc.on { background: #2f3740; } li.doc.on { outline: 1px solid var(--ac); }
+  .ps { margin: 8px 0 0; padding: 6px 8px; border-left: 2px solid var(--ln); }
+  .ps > .row { font-weight: 600; }
+  .part { display: flex; gap: 6px; align-items: center; padding: 3px 0 3px 12px; }
+  .part span { flex: 1; }
+  #log { font: 12px/1.4 ui-monospace, Consolas, monospace; white-space: pre-wrap; max-height: 140px; overflow: auto; color: var(--mu); }
+  #setup { display: none; } #setup.on { display: block; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Mesh<b>Expert</b> · Onshape</h1>
+  <span id="who" class="mu">Chưa kết nối</span>
+  <span class="grow"></span>
+  <button id="bLogin" class="pri">Kết nối Onshape</button>
+  <button id="bLogout" hidden>Thoát</button>
+  <button id="bSetup" title="Địa chỉ Worker">⚙</button>
+</header>
+<main>
+  <section id="setup">
+    <h2>Cài đặt</h2>
+    <div class="row">Địa chỉ Worker <input id="wUrl" type="text" size="48" placeholder="https://meshexpert-onshape.ten-ban.workers.dev"> <button id="bSaveW">Lưu</button></div>
+    <p class="mu">Địa chỉ Cloudflare Worker đã triển khai theo hướng dẫn trong onshape/README.md.</p>
+  </section>
+  <section>
+    <h2>1 · Lấy part từ Onshape sang MeshExpert</h2>
+    <div class="row"><input id="q" type="text" size="30" placeholder="Tìm document theo tên"> <button id="bFind" disabled>Tìm</button> <span id="docInfo" class="mu"></span></div>
+    <ul id="docs"></ul>
+    <div id="studios"></div>
+  </section>
+  <section>
+    <h2>2 · Gửi body từ MeshExpert lên Onshape</h2>
+    <div class="row">
+      <button id="bTake" disabled>Lấy body đang tick trong MeshExpert</button>
+      <span id="outInfo" class="mu">Khối B-rep đi dạng STEP, lưới đi dạng STL.</span>
+    </div>
+    <div class="row" style="margin-top:8px"><button id="bUp" class="pri" disabled>Tải lên document đang chọn</button> <span id="upInfo" class="mu"></span></div>
+  </section>
+  <section><h2>Nhật ký</h2><div id="log"></div></section>
+</main>
+<script>
+(function () {
+  'use strict';
+  const $ = function (id) { return document.getElementById(id); };
+  const DEFAULT_WORKER = '';   // fill in after deploying the Worker, or set it with the ⚙ button
+  const ST = { worker: localStorage.getItem('mrtOsWorker') || DEFAULT_WORKER, tok: null, doc: null, out: null };
+  try { ST.tok = JSON.parse(localStorage.getItem('mrtOsTok') || 'null'); } catch (e) { ST.tok = null; }
+  const opener = window.opener;
+
+  function log(s, cls) {
+    const d = document.createElement('div'); d.textContent = new Date().toLocaleTimeString() + '  ' + s; if (cls) d.className = cls;
+    $('log').appendChild(d); $('log').scrollTop = 1e9;
+  }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function b64u(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return decodeURIComponent(escape(atob(s))); }
+  function saveTok(t) { ST.tok = t; if (t) localStorage.setItem('mrtOsTok', JSON.stringify(t)); else localStorage.removeItem('mrtOsTok'); }
+  function workerBase() { return ST.worker.replace(/\/+$/, ''); }
+
+  // ---------- sign-in ----------
+  // Sign-in runs in its own small window, so this window keeps its link to MeshExpert (Onshape's sign-in page can
+  // cut the link of the window that goes through it). The sign-in window stores the tokens and closes; this window
+  // sees them through the 'storage' event.
+  const IS_LOGIN_WIN = /[?&]login=1/.test(location.search);
+  function login() {
+    if (!ST.worker) { $('setup').classList.add('on'); log('Hãy nhập địa chỉ Worker trước (nút ⚙).', 'er'); return; }
+    const nonce = Math.random().toString(36).slice(2) + Date.now().toString(36);
+    localStorage.setItem('mrtOsNonce', nonce);
+    const ret = location.href.split('#')[0].split('?')[0] + '?login=1';
+    const w = window.open(workerBase() + '/login?return=' + encodeURIComponent(ret) + '&nonce=' + nonce, 'mrtOsLogin', 'width=560,height=720');
+    if (!w) log('Trình duyệt chặn cửa sổ đăng nhập: cho phép pop-up cho trang này rồi bấm lại.', 'er');
+    else log('Đăng nhập Onshape trong cửa sổ mới...');
+  }
+  // back from the Worker: tokens are in #os=...
+  (function readFragment() {
+    const m = /[#&]os=([^&]+)/.exec(location.hash);
+    if (!m) return;
+    history.replaceState(null, '', location.href.split('#')[0]);
+    let o; try { o = JSON.parse(b64u(m[1])); } catch (e) { log('Kết quả đăng nhập hỏng', 'er'); return; }
+    if (!o.n || o.n !== localStorage.getItem('mrtOsNonce')) { log('Kết quả đăng nhập không khớp phiên này, bỏ qua', 'er'); return; }
+    localStorage.removeItem('mrtOsNonce');
+    if (o.error) { log('Onshape từ chối: ' + o.error, 'er'); return; }
+    saveTok({ a: o.access_token, r: o.refresh_token, exp: Date.now() + (o.expires_in || 3600) * 1000 });
+    if (IS_LOGIN_WIN) {
+      document.querySelector('main').innerHTML = '<section><h2>Đã kết nối Onshape</h2><p>Cửa sổ này tự đóng. Nếu không, hãy đóng nó và quay lại cửa sổ MeshExpert · Onshape.</p></section>';
+      setTimeout(function () { window.close(); }, 800);
+    }
+  })();
+  window.addEventListener('storage', function (e) {
+    if (e.key !== 'mrtOsTok') return;
+    try { ST.tok = JSON.parse(e.newValue || 'null'); } catch (er) { ST.tok = null; }
+    if (ST.tok) log('Đã kết nối Onshape', 'ok');
+    start();
+  });
+
+  async function refreshTok() {
+    if (!ST.tok || !ST.tok.r) throw new Error('Cần kết nối lại Onshape');
+    const r = await fetch(workerBase() + '/refresh', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ refresh_token: ST.tok.r }) });
+    const t = await r.json().catch(function () { return {}; });
+    if (!r.ok || !t.access_token) { saveTok(null); showWho(null); throw new Error('Phiên Onshape hết hạn, hãy kết nối lại'); }
+    saveTok({ a: t.access_token, r: t.refresh_token || ST.tok.r, exp: Date.now() + (t.expires_in || 3600) * 1000 });
+  }
+  // one Onshape API call through the Worker; refreshes the token once on 401
+  async function api(path, opt) {
+    opt = opt || {};
+    if (!ST.tok) throw new Error('Chưa kết nối Onshape');
+    if (Date.now() > ST.tok.exp - 60000) await refreshTok();
+    for (let i = 0; i < 2; i++) {
+      const h = Object.assign({ 'Authorization': 'Bearer ' + ST.tok.a, 'Accept': opt.accept || 'application/json' }, opt.headers || {});
+      const r = await fetch(workerBase() + path, { method: opt.method || 'GET', headers: h, body: opt.body });
+      if (r.status === 401 && i === 0) { await refreshTok(); continue; }
+      if (!r.ok) { const t = await r.text().catch(function () { return ''; }); throw new Error('Onshape ' + r.status + ': ' + t.slice(0, 200)); }
+      return opt.raw ? r : r.json();
+    }
+  }
+
+  function showWho(name) {
+    $('who').textContent = name ? 'Đã kết nối: ' + name : 'Chưa kết nối';
+    $('who').className = name ? 'ok' : 'mu';
+    $('bLogin').hidden = !!name; $('bLogout').hidden = !name; $('bFind').disabled = !name;
+    $('bTake').disabled = !name || !opener;
+    if (!opener) $('outInfo').textContent = 'Mở trang này bằng nút Onshape trong MeshExpert để gửi / nhận body.';
+  }
+  async function start() {
+    $('wUrl').value = ST.worker;
+    if (!ST.worker) { $('setup').classList.add('on'); showWho(null); log('Chưa có địa chỉ Worker: nhập ở mục Cài đặt.'); return; }
+    if (!ST.tok) { showWho(null); return; }
+    try { const u = await api('/api/v6/users/sessioninfo'); showWho(u.name || u.email || 'Onshape'); findDocs(); }
+    catch (e) { log(e.message, 'er'); showWho(null); }
+  }
+
+  // ---------- documents, part studios, parts ----------
+  async function findDocs() {
+    $('docs').innerHTML = ''; $('studios').innerHTML = ''; $('docInfo').textContent = 'Đang tải...';
+    try {
+      const q = $('q').value.trim();
+      const r = await api('/api/v6/documents?filter=0&sortColumn=modifiedAt&sortOrder=desc&limit=20' + (q ? '&q=' + encodeURIComponent(q) : ''));
+      const items = r.items || [];
+      $('docInfo').textContent = items.length + ' document (mới sửa trước)';
+      for (const d of items) {
+        const li = document.createElement('li'); li.className = 'doc';
+        li.innerHTML = '<span>' + esc(d.name) + '</span><span class="grow"></span><span class="mu">' + esc((d.modifiedAt || '').slice(0, 10)) + '</span>';
+        li.addEventListener('click', function () {
+          for (const x of $('docs').children) x.classList.remove('on');
+          li.classList.add('on'); openDoc({ id: d.id, name: d.name, wid: d.defaultWorkspace && d.defaultWorkspace.id });
+        });
+        $('docs').appendChild(li);
+      }
+    } catch (e) { $('docInfo').textContent = ''; log(e.message, 'er'); }
+  }
+  async function openDoc(d) {
+    ST.doc = d; $('bUp').disabled = !ST.out; $('upInfo').textContent = 'Document: ' + d.name;
+    const box = $('studios'); box.innerHTML = '<p class="mu">Đang đọc Part Studio...</p>';
+    try {
+      const els = await api('/api/v6/documents/d/' + d.id + '/w/' + d.wid + '/elements?elementType=PARTSTUDIO');
+      box.innerHTML = '';
+      if (!els.length) box.innerHTML = '<p class="mu">Document này chưa có Part Studio.</p>';
+      for (const e of els) {
+        const div = document.createElement('div'); div.className = 'ps';
+        div.innerHTML = '<div class="row"><span>' + esc(e.name) + '</span><span class="grow"></span></div><div class="mu">Đang đọc part...</div>';
+        const head = div.firstChild, all = document.createElement('button');
+        all.textContent = 'Cả Part Studio (STEP)'; all.addEventListener('click', function () { pull(d, e, null, 'step', e.name); });
+        head.appendChild(all); box.appendChild(div);
+        api('/api/v6/parts/d/' + d.id + '/w/' + d.wid + '/e/' + e.id).then(function (parts) {
+          div.lastChild.remove();
+          for (const p of parts) {
+            const row = document.createElement('div'); row.className = 'part';
+            row.innerHTML = '<span>' + esc(p.name) + (p.bodyType && p.bodyType !== 'solid' ? ' <i class="mu">(' + esc(p.bodyType) + ')</i>' : '') + '</span>';
+            const bs = document.createElement('button'); bs.textContent = 'STEP'; bs.title = 'Khối chính xác (B-rep)';
+            bs.addEventListener('click', function () { pull(d, e, p, 'step', p.name); });
+            const bm = document.createElement('button'); bm.textContent = 'STL'; bm.title = 'Lưới tam giác';
+            bm.addEventListener('click', function () { pull(d, e, p, 'stl', p.name); });
+            row.appendChild(bs); row.appendChild(bm); div.appendChild(row);
+          }
+          if (!parts.length) div.insertAdjacentHTML('beforeend', '<div class="mu part">(trống)</div>');
+        }).catch(function (er) { div.lastChild.textContent = er.message; div.lastChild.className = 'er'; });
+      }
+    } catch (er) { box.innerHTML = ''; log(er.message, 'er'); }
+  }
+
+  // async translation: start, wait until DONE, return the translation
+  async function waitTranslation(id, label) {
+    for (let i = 0; i < 180; i++) {
+      const t = await api('/api/v6/translations/' + id);
+      if (t.requestState === 'DONE') return t;
+      if (t.requestState === 'FAILED') throw new Error(label + ' thất bại: ' + (t.failureReason || ''));
+      await new Promise(function (ok) { setTimeout(ok, i < 10 ? 1000 : 2000); });
+    }
+    throw new Error(label + ': quá lâu');
+  }
+  async function pull(d, e, p, fmt, name) {
+    const base = '/d/' + d.id + '/w/' + d.wid + '/e/' + e.id;
+    log('Đang lấy ' + name + ' (' + fmt.toUpperCase() + ')...');
+    try {
+      let buf;
+      if (fmt === 'stl') {
+        const r = await api('/api/v6/parts' + base + '/partid/' + encodeURIComponent(p.partId) + '/stl?mode=binary&units=millimeter&grouping=true', { accept: '*/*', raw: true });
+        buf = await r.arrayBuffer();
+      } else {
+        const body = { formatName: 'STEP', storeInDocument: false, stepVersionString: 'AP242' };
+        if (p) body.partIds = p.partId;
+        const t0 = await api('/api/v6/partstudios' + base + '/translations', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+        const t = await waitTranslation(t0.id, 'Xuất STEP');
+        const r = await api('/api/v6/documents/d/' + d.id + '/externaldata/' + t.resultExternalDataIds[0], { accept: 'application/octet-stream', raw: true });
+        buf = await r.arrayBuffer();
+      }
+      const fname = name.replace(/[\\/:*?"<>|]/g, '_') + '.' + fmt;
+      log('Xong ' + fname + ' (' + Math.round(buf.byteLength / 1024) + ' KB)', 'ok');
+      if (opener && !opener.closed) opener.postMessage({ mrtOnshape: 1, type: 'file', name: fname, buffer: buf }, '*', [buf]);
+      else { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([buf])); a.download = fname; a.click(); log('Không thấy cửa sổ MeshExpert: đã tải file xuống máy.'); }
+    } catch (er) { log(er.message, 'er'); }
+  }
+
+  // ---------- MeshExpert -> Onshape ----------
+  window.addEventListener('message', function (ev) {
+    if (ev.source !== opener || !ev.data || ev.data.mrtOnshape !== 1) return;
+    const m = ev.data;
+    if (m.type === 'out') {
+      if (m.error) { $('outInfo').textContent = m.error; $('outInfo').className = 'er'; ST.out = null; }
+      else { ST.out = m; $('outInfo').textContent = 'Sẵn sàng: ' + m.name + ' (' + Math.round(m.buffer.byteLength / 1024) + ' KB)'; $('outInfo').className = 'ok'; }
+      $('bUp').disabled = !ST.out || !ST.doc;
+      if (!ST.doc && ST.out) $('upInfo').textContent = 'Chọn một document ở mục 1.';
+    }
+  });
+  $('bTake').addEventListener('click', function () { if (opener && !opener.closed) opener.postMessage({ mrtOnshape: 1, type: 'want' }, '*'); });
+  $('bUp').addEventListener('click', async function () {
+    const d = ST.doc, o = ST.out; if (!d || !o) return;
+    $('bUp').disabled = true; log('Đang tải ' + o.name + ' lên ' + d.name + '...');
+    try {
+      const fd = new FormData();
+      fd.append('file', new Blob([o.buffer]), o.name);
+      fd.append('storeInDocument', 'true'); fd.append('translate', 'true'); fd.append('flattenAssemblies', 'true');
+      fd.append('allowFaultyParts', 'true'); fd.append('unit', 'millimeter');
+      const t0 = await api('/api/v6/translations/d/' + d.id + '/w/' + d.wid, { method: 'POST', body: fd });
+      const t = await waitTranslation(t0.id, 'Nhập file');
+      const eid = (t.resultElementIds || [])[0];
+      const link = 'https://cad.onshape.com/documents/' + d.id + '/w/' + d.wid + (eid ? '/e/' + eid : '');
+      log('Đã nhập vào Onshape: ' + link, 'ok');
+      openDoc(d);   // shows the new Part Studio in the list
+      $('upInfo').innerHTML = '<a style="color:var(--ac)" target="_blank" rel="noopener" href="' + esc(link) + '">Mở trong Onshape</a>';
+    } catch (er) { log(er.message, 'er'); }
+    $('bUp').disabled = false;
+  });
+
+  $('bLogin').addEventListener('click', login);
+  $('bLogout').addEventListener('click', function () { saveTok(null); showWho(null); $('docs').innerHTML = ''; $('studios').innerHTML = ''; });
+  $('bSetup').addEventListener('click', function () { $('setup').classList.toggle('on'); });
+  $('bSaveW').addEventListener('click', function () { ST.worker = $('wUrl').value.trim(); localStorage.setItem('mrtOsWorker', ST.worker); $('setup').classList.remove('on'); log('Đã lưu địa chỉ Worker'); start(); });
+  $('bFind').addEventListener('click', findDocs);
+  $('q').addEventListener('keydown', function (e) { if (e.key === 'Enter' && !$('bFind').disabled) findDocs(); });
+  if (opener && !IS_LOGIN_WIN) opener.postMessage({ mrtOnshape: 1, type: 'hello' }, '*');
+  if (!IS_LOGIN_WIN || !ST.tok) start();
+})();
+</script>
+</body>
+</html>

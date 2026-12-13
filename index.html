@@ -860,6 +860,7 @@ html.light .dwsNode .eye { color: #3f74ad; } html.light .dwsNode .eye.off { colo
   <span class="grow"></span>
   <button id="bNew" class="tbi" title="Phiên mới (bỏ phiên hiện tại)" data-en-title="New session (drops the current one)"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z" stroke="#9cc4ee"/><path d="M14 3v4h4" stroke="#9cc4ee"/><path d="M12 11v6M9 14h6" stroke="#52d06a"/></svg><span data-en="New session">Phiên mới</span></button>
   <button id="bOpen" class="tbi"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5h6l2 2h10v3" stroke="#9cc4ee"/><path d="M3 7v12h15l3-9H6L3 19" fill="rgba(240,160,48,.25)" stroke="#f0a030"/></svg><span data-en="Open file / session">Mở file / phiên</span></button>
+  <button id="bOnshape" class="tbi" title="Lấy part từ Onshape / gửi body lên Onshape (mở cửa sổ riêng)" data-en-title="Take parts from Onshape / send bodies to Onshape (opens its own window)"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5" stroke="#9cc4ee"/><path d="M8 12h8M13 8.5l3.5 3.5-3.5 3.5" stroke="#f0a030"/></svg><span>Onshape</span></button>
   <button id="bSaveSes" class="tbi" title="Lưu phiên (Ctrl+S): ghi đè file .mrtl đang mở" data-en-title="Save session (Ctrl+S): writes over the open .mrtl file"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11l3 3v15H5z" stroke="#9cc4ee"/><path d="M8 3v5h7V3" stroke="#9cc4ee"/><rect x="8" y="13" width="8" height="5" stroke="#f0a030"/></svg><span data-en="Save session">Lưu phiên</span></button>
   <button id="bSaveAs" class="tbi" title="Lưu phiên ra file mới (Ctrl+Shift+S)" data-en-title="Save the session to a new file (Ctrl+Shift+S)"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11l3 3v6M5 3v18h7" stroke="#9cc4ee"/><path d="M8 3v5h7V3" stroke="#9cc4ee"/><path d="M14 21l1-3.5 5-5 2.5 2.5-5 5z" stroke="#f0a030"/></svg><span data-en="Save as…">Lưu thành…</span></button>
   <span id="sesName" class="sesn"></span>
@@ -6419,7 +6420,7 @@ var wasm_bindgen = (function(exports) {
   // body list columns: drag the edge of a header cell to widen / narrow it (double-click: default width)
   // version of the app: shown next to the name, in the Drawing Workspace header and the window title; raised with every
   // published fix (patch number) or feature set (minor number)
-  const APP_VER = '1.8.5';
+  const APP_VER = '1.9.0';
   (function () { const v = 'v' + APP_VER; $('appVer').textContent = v; document.title = 'MeshExpert ' + v; })();
   const BL_DEF = { cn: 200, ct: 58, cm: 58 };
   let blCols = Object.assign({}, BL_DEF);
@@ -10162,24 +10163,29 @@ var wasm_bindgen = (function(exports) {
     if (isBrep) flash(L('Khối B-rep (chính xác, xuất được STEP)', 'B-rep solid (exact, can be saved as STEP)'));
     else flash(L('Khối dựng bằng lưới — ', 'Built as a mesh — ') + (brLast || L('lõi B-rep không chạy', 'the B-rep engine did not run')), true);
   }
+  // STEP text of the ticked B-rep solids: { txt, name, count, skip } (null when nothing ticked is a B-rep solid)
+  async function stepOfSel(l) {
+    const solids = l.filter(function (b) { return b.solid && brCan(b.solid); });
+    if (!solids.length) return null;
+    const ids = [];
+    for (const b of solids) {
+      const id = await brepSolid(b.solid);
+      if (id === null) throw new Error(L('Không khởi động được lõi B-rep', 'The B-rep engine could not start'));
+      ids.push(brCall({ op: 'transform', id: id, m: Array.from(b.matrix) }).id);   // both column-major
+    }
+    const txt = brCall({ op: 'step', ids: ids }).step;
+    for (const id of ids) brCall({ op: 'free', id: id });
+    return { txt: txt, name: (solids.length === 1 ? safe(solids[0].name) : 'solids') + '.step', count: solids.length, skip: l.length - solids.length };
+  }
   async function exportStep() {
     const l = selBodies();
     if (!l.length) { needSel(); return; }
-    const solids = l.filter(function (b) { return b.solid && brCan(b.solid); });
-    if (!solids.length) { flash(L('STEP (solid) chỉ xuất khối solid dựng từ sketch và đang là B-rep. Sketch / geometry xuất bằng nút STEP ở danh sách Sketches / Geos', 'STEP (solid) is only for B-rep solids built from sketches. Sketches / geometry go out with the STEP button on the Sketches / Geos list'), true); return; }
+    if (!l.some(function (b) { return b.solid && brCan(b.solid); })) { flash(L('STEP (solid) chỉ xuất khối solid dựng từ sketch và đang là B-rep. Sketch / geometry xuất bằng nút STEP ở danh sách Sketches / Geos', 'STEP (solid) is only for B-rep solids built from sketches. Sketches / geometry go out with the STEP button on the Sketches / Geos list'), true); return; }
     showError(null); setBusy(true, 'STEP...');
     try {
-      const ids = [];
-      for (const b of solids) {
-        const id = await brepSolid(b.solid);
-        if (id === null) throw new Error(L('Không khởi động được lõi B-rep', 'The B-rep engine could not start'));
-        ids.push(brCall({ op: 'transform', id: id, m: Array.from(b.matrix) }).id);   // both column-major
-      }
-      const txt = brCall({ op: 'step', ids: ids }).step;
-      for (const id of ids) brCall({ op: 'free', id: id });
-      download([txt], (solids.length === 1 ? safe(solids[0].name) : 'solids') + '.step');
-      const skip = l.length - solids.length;
-      flash(L('Đã xuất STEP: ', 'STEP written: ') + solids.length + L(' khối', ' solids') + (skip ? L(' · bỏ qua ', ' · skipped ') + skip + L(' body không phải B-rep', ' non-B-rep bodies') : ''), true);
+      const st = await stepOfSel(l);
+      download([st.txt], st.name);
+      flash(L('Đã xuất STEP: ', 'STEP written: ') + st.count + L(' khối', ' solids') + (st.skip ? L(' · bỏ qua ', ' · skipped ') + st.skip + L(' body không phải B-rep', ' non-B-rep bodies') : ''), true);
     } catch (e) { showError(e); }
     setBusy(false);
   }
@@ -10312,6 +10318,44 @@ var wasm_bindgen = (function(exports) {
       (warns.length ? L(' · ' + warns.length + ' cảnh báo (xem Console F12)', ' · ' + warns.length + ' warnings (see Console F12)') : ''), true);
     return added;
   }
+  // ================= Onshape bridge =================
+  // MeshExpert itself makes no network connection (CSP connect-src 'none'). The "Onshape" button opens the bridge
+  // page onshape.html in its own window; that page signs in to Onshape through the Worker (onshape/worker.js) and
+  // trades files with this window by postMessage:
+  //   bridge -> app  {mrtOnshape:1, type:'file', name, buffer}   a STEP / STL taken from Onshape: opened like a dropped file
+  //   bridge -> app  {mrtOnshape:1, type:'want'}                  asks for the ticked bodies
+  //   app -> bridge  {mrtOnshape:1, type:'out', name, buffer} or {type:'out', error}
+  const OS_BRIDGE = 'https://tonynguyen91.github.io/MeshExpert/onshape.html';
+  let osWin = null, osOrigin = '';
+  function osBridgeUrl() { return location.protocol === 'file:' ? OS_BRIDGE : new URL('onshape.html', location.href).href; }
+  $('bOnshape').addEventListener('click', function () {
+    if (osWin && !osWin.closed) { osWin.focus(); return; }
+    const u = osBridgeUrl(); osOrigin = new URL(u).origin;
+    osWin = window.open(u, 'mrtOnshape', 'width=760,height=820');
+    if (!osWin) flash(L('Trình duyệt chặn cửa sổ Onshape: cho phép pop-up rồi bấm lại', 'The browser blocked the Onshape window: allow pop-ups and click again'), true);
+  });
+  // bodies to send: ticked B-rep solids as STEP, otherwise the ticked bodies as one STL
+  async function osOut() {
+    const l = selBodies();
+    if (!l.length) return { error: L('Chưa tick body nào trong MeshExpert', 'No body is ticked in MeshExpert') };
+    const st = await stepOfSel(l);
+    if (st) return { name: st.name, buffer: new TextEncoder().encode(st.txt).buffer };
+    const stl = l.length === 1 ? core.writeSTL(exportMesh(l[0]), l[0].name) : core.writeSTL(concatMeshes(l), 'merged');
+    const buf = stl instanceof ArrayBuffer ? stl : await new Blob([stl]).arrayBuffer();
+    return { name: (l.length === 1 ? safe(l[0].name) : 'merged') + '.stl', buffer: buf };
+  }
+  window.addEventListener('message', async function (ev) {
+    const m = ev.data;
+    if (!osWin || ev.source !== osWin || ev.origin !== osOrigin || !m || m.mrtOnshape !== 1) return;
+    if (m.type === 'file' && m.buffer instanceof ArrayBuffer && typeof m.name === 'string') {
+      flash(L('Nhận từ Onshape: ', 'From Onshape: ') + m.name);
+      handleFiles([new File([m.buffer], m.name)]);
+    } else if (m.type === 'want') {
+      let r;
+      try { r = await osOut(); } catch (e) { r = { error: String(e && e.message || e) }; }
+      osWin.postMessage(Object.assign({ mrtOnshape: 1, type: 'out' }, r), osOrigin, r.buffer ? [r.buffer] : []);
+    }
+  });
 
   // ================= reference geometry: points, lines, planes, axes made in the 3D view =================
   // Each lives in world coordinates: {id, type, name, p, p2 (line / axis end), n, u, size (plane), base, off, flip, vis}.
