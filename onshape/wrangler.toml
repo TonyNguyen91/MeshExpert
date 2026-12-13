@@ -1,0 +1,9 @@
+# Cloudflare Worker for MeshExpert <-> Onshape (see onshape/README.md)
+# Deploy:  npx wrangler deploy        Secret:  npx wrangler secret put ONSHAPE_CLIENT_SECRET
+name = "meshexpert-onshape"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+ALLOWED_ORIGINS = "https://tonynguyen91.github.io"
+ONSHAPE_CLIENT_ID = "PASTE_CLIENT_ID_HERE"
