@@ -1,6 +1,6 @@
 # MeshExpert — bàn giao tiến độ
 
-Cập nhật: 13/12/2026 · Phiên bản hiện tại: **v1.9.0** ( nhánh `main`, repo `TonyNguyen91/MeshExpert`)
+Cập nhật: 15/12/2026 · Phiên bản hiện tại: **v1.9.1** (tab Export của Drawing nằm cuối: Drawing, Hiệu ứng, Export) ( nhánh `main`, repo `TonyNguyen91/MeshExpert`)
 
 ## Quy ước dự án (bắt buộc)
 - App là **một file `index.html` chạy offline** (máy công ty không có mạng): không tải gì từ internet hay mạng nội bộ.
