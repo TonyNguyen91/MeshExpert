@@ -1,6 +1,6 @@
 # MeshExpert — bàn giao tiến độ
 
-Cập nhật: 15/12/2026 · Phiên bản hiện tại: **v1.9.1** (tab Export của Drawing nằm cuối: Drawing, Hiệu ứng, Export) ( nhánh `main`, repo `TonyNguyen91/MeshExpert`)
+Cập nhật: 15/12/2026 · Phiên bản hiện tại: **v1.10.0** (hiệu ứng Drawing chung / riêng Sheet) ( nhánh `main`, repo `TonyNguyen91/MeshExpert`)
 
 ## Quy ước dự án (bắt buộc)
 - App là **một file `index.html` chạy offline** (máy công ty không có mạng): không tải gì từ internet hay mạng nội bộ.
@@ -115,3 +115,7 @@ Yêu cầu: công cụ giống Auto Segment / Region của Geomagic Design X, đ
 ## File thử
 - `tests/fixtures/sla_bowl.stl`: bát nghiêng 35°, giống chi tiết Pie.
 - `tests/fixtures/sla_default.vdssf`: cấu hình Voxeldance mặc định.
+
+## Hiệu ứng chung / riêng Sheet (v1.10.0) — `src/dws.js`
+- `DW.doc.fx` = giá trị hiệu ứng chung (13 ô `DW_FX`); Sheet có `fxOwn` giữ giá trị riêng. `dwCapture` gọi `dwFxSync`: hiệu ứng của Sheet đang mở chép sang kiểu bản vẽ còn lại của nó, và nếu Sheet dùng chung thì sang mọi Sheet dùng chung. Sheet mới lấy `DW.doc.fx`.
+- Nút Chung / Riêng Sheet: `DW_ACT.fxCom` / `fxOwn` → `dwFxMode`. Lưu trong `meta.drawDoc` (`fx`, `sheets[].fxOwn`); phiên cũ không có `fx`: Sheet đang mở làm chung, Sheet khác giá trị thành riêng. Test `tests/ui47.py`.

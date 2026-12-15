@@ -6,7 +6,9 @@
   // as it is underneath; going back changes nothing in the model.
   //
   // Drawing document  DW.doc = { v, id, name (null = "Drawing of <model>"), created, modified, active, sheets: [sheet] }
-  // Sheet             { id, name, work }: work = the sheet's drawing state (v6Grab form: panel values + placements per
+  // Effects (Effects tab): DW.doc.fx = the common effect values, used by every sheet (new ones too) whose fxOwn is not
+  //   set; a sheet with fxOwn keeps its own values. Either way both drawing types of a sheet share the values.
+  // Sheet             { id, name, work, fxOwn }: work = the sheet's drawing state (v6Grab form: panel values + placements per
   //   drawing type, notes, frames, dimensions, hide = bodies this sheet hides). Sheets always draw the 3D model as it is
   //   now (dwupd.js) and every change is kept at once: no Save / Discard per sheet, no Update.
   // The document goes into the session file (.mrtl) as meta.drawDoc (body references by stable body id). Other parts:
@@ -45,7 +47,42 @@
   function dwCapture() {
     if (!DW.doc) return;
     const s = dwCur(); s.work = v6Grab();
+    dwFxSync(s);
     dwHistNote(s, JSON.stringify(s.work));
+  }
+  // ---------- effects: common to every sheet, or the sheet's own
+  const DW_FX = ['v6FxT', 'v6FxW', 'v6FxB', 'v6FxBs', 'v6FxA', 'v6FxAs', 'v6FxS', 'v6FxSa', 'v6FxSe', 'v6FxC', 'v6FxOw', 'v6FxOc', 'v6FxId'];
+  function dwFxOf(c) { const o = {}, f = Object.assign({}, V6S.def, v6CfgMig(c)); DW_FX.forEach(function (k) { if (k in f) o[k] = f[k]; }); return o; }
+  function dwFxPut(w, fx) {
+    w.cfg = w.cfg || {};
+    for (const m of ['6v', 'exp']) w.cfg[m] = Object.assign({}, V6S.def, v6CfgMig(w.cfg[m]), fx);
+  }
+  // the active sheet's effects go to its other drawing type and, when it uses the common effects, to every such sheet
+  function dwFxSync(s) {
+    const d = DW.doc, fx = dwFxOf(s.work.cfg[s.work.mode]), oth = s.work.mode === 'exp' ? '6v' : 'exp';
+    dwFxPut(s.work, fx); if (V6S.cfg[oth]) Object.assign(V6S.cfg[oth], fx);
+    if (s.fxOwn) return;
+    d.fx = fx;
+    d.sheets.forEach(function (x) { if (x !== s && !x.fxOwn) dwFxPut(x.work, fx); });
+  }
+  // the panel shows these effect values (as if typed in)
+  function dwFxShow(fx) {
+    DW_FX.forEach(function (k) {
+      const el = $(k); if (!el || !(k in fx)) return;
+      if (el.type === 'checkbox') el.checked = !!fx[k]; else el.value = fx[k];
+      const r = $(k + 'R'); if (r) r.value = el.value;
+      dwFire(el);
+    });
+    document.querySelectorAll('#dwsRibbon .zon').forEach(function (b) { delete b.dataset.prev; });
+  }
+  // switch the active sheet to the common effects (it takes them now) or to its own (it keeps what it shows)
+  function dwFxMode(own) {
+    const d = dwDoc(), s = dwCur(); if (!!s.fxOwn === own) return;
+    dwCapture();
+    if (own) s.fxOwn = true;
+    else { delete s.fxOwn; if (d.fx) dwFxShow(d.fx); }
+    dwCapture(); d.modified = Date.now(); dwSyncRibbon();
+    flash(own ? L('Sheet này dùng hiệu ứng riêng', 'This sheet uses its own effects') : L('Sheet này dùng hiệu ứng chung', 'This sheet uses the common effects'));
   }
   function dwShow(s) { DW.doc.active = s.id; DW.bsel = null; V6S.hl = null; v6Put(s.work); dwTabKeep(s.work.mode); dwHistReset(s); }
   // a body picked in one of the lists lights up orange on the sheet (6 views and exploded); on the exploded sheet it is
@@ -76,6 +113,7 @@
     dwCapture();
     const d = dwDoc(), st = v6Blank();
     st.hide = Array.isArray(uids) ? S.bodies.map(function (b) { return b.uid; }).filter(function (u) { return uids.indexOf(u) < 0; }) : [];
+    if (d.fx) dwFxPut(st, d.fx);
     const s = { id: dwUid('s'), name: dwNextName(), work: dwClone(st) };
     d.sheets.push(s); d.modified = Date.now(); dwShow(s); dwRefresh(true);
     return s;
@@ -84,6 +122,7 @@
     dwCapture();
     const d = dwDoc(), src = dwSheet(id || d.active); if (!src) return null;
     const s = { id: dwUid('s'), name: dwNextName(src.name + ' Copy'), work: dwClone(src.work) };
+    if (src.fxOwn) s.fxOwn = true;
     d.sheets.splice(d.sheets.indexOf(src) + 1, 0, s); d.modified = Date.now(); dwShow(s); dwRefresh(true);
     flash(L('Đã tạo ', 'Created ') + s.name);
     return s;
@@ -93,7 +132,7 @@
     if (!confirm(L('Xoá ' + s.name + '? Không hoàn tác được.', 'Delete ' + s.name + '? This cannot be undone.'))) return;
     dwCapture();
     const i = d.sheets.indexOf(s); d.sheets.splice(i, 1); d.modified = Date.now();
-    if (!d.sheets.length) { const st = v6Blank(); d.sheets.push({ id: dwUid('s'), name: 'Sheet 1', work: dwClone(st) }); }
+    if (!d.sheets.length) { const st = v6Blank(); if (d.fx) dwFxPut(st, d.fx); d.sheets.push({ id: dwUid('s'), name: 'Sheet 1', work: dwClone(st) }); }
     if (d.active === id || !dwSheet(d.active)) dwShow(d.sheets[Math.min(i, d.sheets.length - 1)]);
     dwRefresh(true);
   }
@@ -119,8 +158,8 @@
   function dwDump() {
     const d = dwDoc(); dwCapture();
     const f = function (k) { return dwUidOf(k); };
-    return { v: DW_VER, id: d.id, name: d.name, created: d.created, modified: d.modified, active: d.active, fresh: d.fresh || undefined,
-      sheets: d.sheets.map(function (s) { return { id: s.id, name: s.name, work: v6MapIds(s.work, f) }; }) };
+    return { v: DW_VER, id: d.id, name: d.name, created: d.created, modified: d.modified, active: d.active, fresh: d.fresh || undefined, fx: d.fx || undefined,
+      sheets: d.sheets.map(function (s) { return { id: s.id, name: s.name, work: v6MapIds(s.work, f), fxOwn: s.fxOwn || undefined }; }) };
   }
   // d = meta.drawDoc of a session, or null: a new document whose Sheet 1 is the drawing now on the engine (sessions
   // saved before the workspace existed). Older documents: version 1 referred to bodies by their order; versions 2-3 had
@@ -137,9 +176,19 @@
           const keep = Array.isArray(w.src) ? w.src : (d.v || 1) >= 2 ? docSrc : null;
           if (keep) { const h = w.hide || []; S.bodies.forEach(function (b) { if (keep.indexOf(b.uid) < 0 && h.indexOf(b.uid) < 0) h.push(b.uid); }); w.hide = h; }
           delete w.src;
-          return { id: s.id || dwUid('s'), name: s.name || 'Sheet', work: w };
+          const o = { id: s.id || dwUid('s'), name: s.name || 'Sheet', work: w };
+          if (s.fxOwn) o.fxOwn = true;
+          return o;
         }) };
       if (!dwSheet(DW.doc.active)) DW.doc.active = DW.doc.sheets[0].id;
+      // documents saved before the common effects: the open sheet's effects become the common ones, a sheet that draws
+      // with other values keeps them as its own
+      if (d.fx) DW.doc.fx = d.fx;
+      else {
+        const fxOf = function (w) { return dwFxOf((w.cfg || {})[w.mode === 'exp' ? 'exp' : '6v']); }, f0 = fxOf(dwCur().work), j0 = JSON.stringify(f0);
+        DW.doc.fx = f0;
+        DW.doc.sheets.forEach(function (s) { if (JSON.stringify(fxOf(s.work)) !== j0) s.fxOwn = true; });
+      }
       v6Put(dwCur().work);
     } else DW.doc = dwNewDoc(v6Grab());
     DW.sig = ''; DW.bsel = null; V6S.hl = null;
@@ -269,6 +318,8 @@
   }
   function dwFxHtml() {
     return '<div class="zrow">' +
+      dwZp('Áp dụng', 'Apply to', null, dwSB('data-act="fxCom" data-fxm="com"', 'tick', 'Chung', 'Common', 'Hiệu ứng chung: áp cho mọi Sheet dùng chung, kể cả Sheet mới', 'Common effects: used by every sheet on common settings, new sheets too') +
+        dwSB('data-act="fxOwn" data-fxm="own"', 'tick', 'Riêng Sheet', 'This Sheet', 'Hiệu ứng riêng: chỉ áp cho Sheet đang chọn', 'Own effects: only for the selected sheet'), 'zapp') +
       dwZp('Nét bậc', 'Step Lines', 'v6FxW', dwZs('v6FxT', 'v6FxTR', 'Ngưỡng', 'Threshold', 'Độ cao bậc nhỏ nhất được vẽ nét (mm trên vật). Nét nằm về phía mặt thấp hơn và dày hơn khi bậc cao hơn', 'Smallest step height that gets a line (mm on the object). The line lies on the lower face and gets thicker for a higher step') +
         dwZs('v6FxW', 'v6FxWR', 'Nét', 'Width', 'Bề dày nét bậc trên giấy (mm, 0 = tắt)', 'Step line width on paper (mm, 0 = off)')) +
       dwZp('Chân bậc', 'Step Band', 'v6FxBs', dwZs('v6FxB', 'v6FxBR', 'Rộng', 'Width', 'Bề rộng dải tối trên mặt thấp, sát chân bậc (mm trên giấy)', 'Width of the dark band on the lower face along the foot of a step (mm on paper)') +
@@ -412,6 +463,8 @@
     jpg: function () { dwExport(null, 'jpg').catch(showError); },
     resetExp: function () { V6S.off = {}; v6Preview(); },
     // Effects tab: every effect back to the value it has when the app starts
+    fxCom: function () { dwFxMode(false); },
+    fxOwn: function () { dwFxMode(true); },
     fxDef: function () {
       ['v6FxT', 'v6FxW', 'v6FxB', 'v6FxBs', 'v6FxA', 'v6FxAs', 'v6FxS', 'v6FxSa', 'v6FxSe', 'v6FxC', 'v6FxOw', 'v6FxOc', 'v6FxId'].forEach(function (id) {
         const el = $(id); if (el.type === 'checkbox') el.checked = el.defaultChecked; else el.value = el.defaultValue;
@@ -555,6 +608,8 @@
     });
     r.querySelectorAll('.zball').forEach(dwZball);
     r.querySelectorAll('[data-bind]').forEach(function (el) { const t = $(el.dataset.bind); if (t && document.activeElement !== el && el.value !== t.value) el.value = t.value; });
+    const own = !!(DW.doc && dwCur().fxOwn);
+    r.querySelectorAll('button[data-fxm]').forEach(function (b) { b.classList.toggle('on', (b.dataset.fxm === 'own') === own); });
     r.querySelectorAll('button[data-chk]').forEach(function (b) { const c = document.querySelector(b.dataset.chk); b.classList.toggle('on', !!(c && c.checked)); });
     r.querySelectorAll('[data-text]').forEach(function (el) { const t = $(el.dataset.text); el.textContent = t ? t.textContent : ''; });
     r.querySelectorAll('.dwsWhen').forEach(function (el) { const c = el.dataset.when.split('='); el.style.display = $('v6' + c[0][0].toUpperCase() + c[0].slice(1)).value === c[1] ? '' : 'none'; });

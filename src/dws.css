@@ -175,6 +175,9 @@
 
   /* Effects tab: Default */
   #dwsRibbon .zpal.zdefp { width: 92px; }
+  #dwsRibbon .zpal.zapp { width: 104px; }
+  #dwsRibbon .zpal.zapp .zpb { flex: 1; justify-content: center; gap: 4px; }
+  #dwsRibbon .zpal.zapp button.sb { width: 100%; }
   #dwsRibbon .zpal.zdefp .zpb { flex: 1; justify-content: center; }
   #dwsRibbon .zdef { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 100%; height: 44px; padding: 2px;
     background: linear-gradient(#4a4a4a, #3a3a3a); border: 1px solid #1d1d1d; border-radius: 3px; color: #e6e6e6; font: 600 11px "Segoe UI", Arial, sans-serif; cursor: pointer; }
