@@ -190,6 +190,8 @@
     show: { box: false, com: false }, hov: null, hovCom: null, hovEnt: null, viewPivot: null
   };
   let dirty = true, busy = false, W = 1, H = 1;
+  const WIRE_DEF = { fade: 40, dark: 85 }, WIRE = Object.assign({}, WIRE_DEF);
+  try { const w = JSON.parse(localStorage.getItem('mx.wire') || 'null'); if (w) { if (w.fade >= 0 && w.fade <= 100) WIRE.fade = +w.fade; if (w.dark >= 10 && w.dark <= 100) WIRE.dark = +w.dark; } } catch (e) { }
   const MATS = [['', '(chưa gán)', '(none)', 0], ['ABS', 'ABS', 'ABS', 1.05], ['PP', 'PP', 'PP', 0.905], ['HIPS', 'HIPS', 'HIPS', 1.05], ['PC', 'PC', 'PC', 1.20],
     ['PCABS', 'PC/ABS', 'PC/ABS', 1.15], ['POM', 'POM', 'POM', 1.41], ['PA6', 'PA6', 'PA6', 1.14], ['PA66GF30', 'PA66 GF30', 'PA66 GF30', 1.36],
     ['HDPE', 'PE-HD', 'PE-HD', 0.95], ['PVC120', 'PVC', 'PVC', 1.20], ['PVC', 'PVC', 'PVC', 1.25], ['PVC130', 'PVC', 'PVC', 1.30], ['PVC135', 'PVC', 'PVC', 1.35], ['PVC140', 'PVC', 'PVC', 1.40], ['PMMA', 'PMMA', 'PMMA', 1.18], ['TPU', 'TPU', 'TPU', 1.20], ['PLA', 'PLA', 'PLA', 1.24],
@@ -380,11 +382,11 @@
   let prog = null;
   const U = {};
   if (gl) {
-    const vs = '#version 300 es\nin vec3 aPos;in vec3 aCol;uniform mat4 uM;uniform mat3 uR;uniform vec3 uT;uniform vec3 uS;out vec3 vV;out vec3 vW;out vec3 vC;' +
-      'void main(){vec3 w=(uM*vec4(aPos,1.0)).xyz;vec3 v=uR*(w-uT);vW=w;vV=v;vC=aCol;gl_Position=vec4(v.x*uS.x,v.y*uS.y,v.z*uS.z,1.0);}';
-    const fs = '#version 300 es\nprecision highp float;in vec3 vV;in vec3 vW;in vec3 vC;uniform vec4 uColor;uniform int uMode;uniform float uSel;uniform float uBright;uniform vec4 uClip;uniform float uClipOn;out vec4 o;' +
+    const vs = '#version 300 es\nin vec3 aPos;in vec3 aCol;in float aLen;uniform mat4 uM;uniform mat3 uR;uniform vec3 uT;uniform vec3 uS;out vec3 vV;out vec3 vW;out vec3 vC;out float vL;' +
+      'void main(){vec3 w=(uM*vec4(aPos,1.0)).xyz;vec3 v=uR*(w-uT);vW=w;vV=v;vC=aCol;vL=aLen;gl_Position=vec4(v.x*uS.x,v.y*uS.y,v.z*uS.z,1.0);}';
+    const fs = '#version 300 es\nprecision highp float;in vec3 vV;in vec3 vW;in vec3 vC;in float vL;uniform vec4 uColor;uniform vec3 uWire;uniform int uMode;uniform float uSel;uniform float uBright;uniform vec4 uClip;uniform float uClipOn;out vec4 o;' +
       'void main(){if(uClipOn>0.5&&dot(uClip.xyz,vW)>uClip.w)discard;' +
-      'if(uMode==1){o=vec4(0.03,0.05,0.08,uColor.a);return;}if(uMode==3){o=uColor;return;}' +
+      'if(uMode==1){float a=uColor.a;if(uWire.y<0.999)a*=uWire.y;if(uWire.z>0.0){a*=smoothstep(uWire.x*0.3,uWire.x,vL*uWire.z);if(a<0.004)discard;}o=vec4(0.03,0.05,0.08,a);return;}if(uMode==3){o=uColor;return;}' +
       'vec3 base=uMode==2?vC:(uSel>2.5?vec3(0.18,0.78,1.0):uSel>1.5?vec3(1.0,0.3,0.2):uSel>0.5?vec3(1.0,0.55,0.06):uColor.rgb);' +
       'if(uClipOn>0.5&&!gl_FrontFacing){o=vec4(base*0.45+vec3(0.16,0.03,0.03),uColor.a);return;}' +
       'vec3 n=normalize(cross(dFdx(vV),dFdy(vV)));' +
@@ -393,9 +395,9 @@
     const mk = function (type, s) { const sh = gl.createShader(type); gl.shaderSource(sh, s); gl.compileShader(sh); return sh; };
     prog = gl.createProgram();
     gl.attachShader(prog, mk(gl.VERTEX_SHADER, vs)); gl.attachShader(prog, mk(gl.FRAGMENT_SHADER, fs));
-    gl.bindAttribLocation(prog, 0, 'aPos'); gl.bindAttribLocation(prog, 1, 'aCol');
+    gl.bindAttribLocation(prog, 0, 'aPos'); gl.bindAttribLocation(prog, 1, 'aCol'); gl.bindAttribLocation(prog, 2, 'aLen');
     gl.linkProgram(prog);
-    ['uM', 'uR', 'uT', 'uS', 'uColor', 'uMode', 'uSel', 'uBright', 'uClip', 'uClipOn'].forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
+    ['uM', 'uR', 'uT', 'uS', 'uColor', 'uWire', 'uMode', 'uSel', 'uBright', 'uClip', 'uClipOn'].forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
     gl.enable(gl.DEPTH_TEST);
   }
   function ensureGL(g) {
@@ -418,7 +420,16 @@
       Ln[6 * t] = a; Ln[6 * t + 1] = b; Ln[6 * t + 2] = b; Ln[6 * t + 3] = c; Ln[6 * t + 4] = c; Ln[6 * t + 5] = a;
     }
     o.line = gl.createBuffer(); o.nLine = Ln.length;
+    const P = g.positions, nv = P.length / 3, len = new Float32Array(nv), cnt = new Uint16Array(nv);
+    for (let k = 0; k < Ln.length; k += 2) {
+      const a = Ln[k], b = Ln[k + 1], dx = P[3 * a] - P[3 * b], dy = P[3 * a + 1] - P[3 * b + 1], dz = P[3 * a + 2] - P[3 * b + 2], d = Math.sqrt(dx * dx + dy * dy + dz * dz);
+      len[a] += d; len[b] += d; if (cnt[a] < 65535) cnt[a]++; if (cnt[b] < 65535) cnt[b]++;
+    }
+    for (let v = 0; v < nv; v++) if (cnt[v]) len[v] /= cnt[v];
+    o.lenB = gl.createBuffer();
     gl.bindVertexArray(o.vaoL);
+    gl.bindBuffer(gl.ARRAY_BUFFER, o.lenB); gl.bufferData(gl.ARRAY_BUFFER, len, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 1, gl.FLOAT, false, 0, 0);
     gl.bindBuffer(gl.ARRAY_BUFFER, o.pos);
     gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, o.line); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, Ln, gl.STATIC_DRAW);
@@ -582,13 +593,20 @@
         gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
         gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, g.bufB); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, b.geo.brepE, gl.STATIC_DRAW);
       }
-      gl.uniform1i(U.uMode, 1); gl.uniform4f(U.uColor, 0.05, 0.06, 0.08, alpha < 1 ? alpha * 0.7 : 1);
+      gl.uniform1i(U.uMode, 1); gl.uniform3f(U.uWire, 0, 1, 0); gl.uniform4f(U.uColor, 0.05, 0.06, 0.08, alpha < 1 ? alpha * 0.7 : 1);
       gl.bindVertexArray(g.vaoB); gl.drawElements(gl.LINES, b.geo.brepE.length, gl.UNSIGNED_INT, 0);
     }
     if (edges && !brE) {
       ensureLines(b.geo);
+      // dense meshes seen from far: edges closer together than a few pixels fade out instead of turning the body black
+      const sc = Math.cbrt(Math.abs(M.det3(b.matrix))) || 1, ppu = H * (window.devicePixelRatio || 1) / (2 * cam.zoom);
+      gl.uniform3f(U.uWire, 2 + WIRE.fade * 0.2, WIRE.dark / 100, WIRE.fade > 0 ? sc * ppu : 0);
       gl.uniform1i(U.uMode, 1); gl.uniform4f(U.uColor, 0, 0, 0, alpha < 1 ? alpha * 0.5 : 1);
+      const bl = gl.isEnabled(gl.BLEND);
+      if (!bl) { gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); }
       gl.bindVertexArray(g.vaoL); gl.drawElements(gl.LINES, g.nLine, gl.UNSIGNED_INT, 0);
+      if (!bl) gl.disable(gl.BLEND);
+      gl.uniform3f(U.uWire, 0, 1, 0);
     }
     if (!plain && $('cHoles').checked) drawBorders(b);
   }
@@ -1416,7 +1434,7 @@
   // body list columns: drag the edge of a header cell to widen / narrow it (double-click: default width)
   // version of the app: shown next to the name, in the Drawing Workspace header and the window title; raised with every
   // published fix (patch number) or feature set (minor number)
-  const APP_VER = '1.11.0';
+  const APP_VER = '1.12.0';
   (function () { const v = 'v' + APP_VER; $('appVer').textContent = v; document.title = 'MeshExpert ' + v; })();
   const BL_DEF = { cn: 200, ct: 58, cm: 58 };
   let blCols = Object.assign({}, BL_DEF);
@@ -2114,6 +2132,15 @@
   $('bFit').addEventListener('click', function () { sceneChanged(true); });
   $('bIso').addEventListener('click', function () { setView('iso'); });
   ['cWire', 'cAxes', 'cHoles'].forEach(function (id) { $(id).addEventListener('change', function () { dirty = true; }); });
+  // Edges panel: fade of packed edges (0 = never fade) and darkness; kept between sessions
+  function wireUI() { $('wFade').value = WIRE.fade; $('wFadeV').textContent = WIRE.fade; $('wDark').value = WIRE.dark; $('wDarkV').textContent = WIRE.dark + '%'; }
+  function wireSet(k, v) { WIRE[k] = v; wireUI(); dirty = true; try { localStorage.setItem('mx.wire', JSON.stringify(WIRE)); } catch (e) { } }
+  $('wFade').addEventListener('input', function () { wireSet('fade', +this.value); });
+  $('wDark').addEventListener('input', function () { wireSet('dark', +this.value); });
+  $('wReset').addEventListener('click', function () { wireSet('fade', WIRE_DEF.fade); wireSet('dark', WIRE_DEF.dark); });
+  wireUI();
+  $('cWire').addEventListener('change', function () { openPop('wire', this.checked); });
+  $('cWire').closest('label').addEventListener('contextmenu', function (e) { e.preventDefault(); openPop('wire', true); });
   $('cInfo').addEventListener('change', updateInfo);
   window.addEventListener('resize', function () { dirty = true; });
 
