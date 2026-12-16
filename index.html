@@ -612,6 +612,7 @@ button.primary:hover:not(:disabled), button.on:hover:not(:disabled) {
   #dwsRibbon .rpage.dwp .dwsWhen > .rcol { display: flex; }
   #dwsRibbon button.sb.io { width: 24px; height: 20px; min-width: 0; padding: 0; justify-content: center; }
   #dwsRibbon button.sb.gl { font: 600 12px/1 "Segoe UI", Arial, sans-serif; color: #dbe6f1; }
+  #dwsRibbon button.sb.gl .snHl { background: #e8eef5; color: #111; padding: 0 3px; border-radius: 2px; }
   #dwsRibbon button.sb.gl i { font-style: italic; } #dwsRibbon button.sb.gl u { text-decoration: underline; }
   #dwsRibbon button.sb.io.on { border-color: var(--accent); color: var(--accent); background: rgba(240,160,48,.12); }
 
@@ -833,6 +834,7 @@ html.light #dwsRibbon .zball { background: radial-gradient(circle, #d9d9d9 60%, 
 html.light #dwsRibbon .zsw { color: #303030; }
 html.light #dwsRibbon .rpage.dwp .dwsRow.mass span { color: #3c4d60; }
 html.light #dwsRibbon button.sb.gl { color: #0e1924; }
+html.light #dwsRibbon button.sb.gl .snHl { background: #0a1017; color: #6b6b6b; }
 html.light #dwsRibbon button.sb.io.on { background: rgba(240,160,48,0.12); }
 html.light #dwsRibbon .dwsInfo .ir b { color: #405770; }
 html.light #dwsRibbon .dwsInfo .ir span { color: #0e1924; }
@@ -1237,6 +1239,7 @@ html.light .dwsNode .eye { color: #3f74ad; } html.light .dwsNode .eye.off { colo
     <div class="row v6px"><span class="lbl" data-en="Height">Cao</span><input type="range" id="v6HR" min="300" max="16000" step="10" value="2800" style="width:86px"><input type="number" id="v6H" class="s" value="2800" min="300" max="16000" step="10"><span class="unit">px</span></div>
     <div class="row"><span class="lbl" data-en="Drawing size" title="Phóng to / thu nhỏ toàn bộ hình vẽ khi tỉ lệ là Vừa khổ" data-en-title="Make the whole drawing bigger or smaller (Fit scale)">Cỡ hình</span><input type="range" id="v6ZmR" min="20" max="300" step="5" value="100" style="width:70px"><input type="number" id="v6Zm" class="s" value="100" min="20" max="300" step="5"><span class="unit">%</span></div>
     <div class="row"><span class="lbl" data-en="Text" title="Cỡ chữ của kích thước, tên view, tên linh kiện" data-en-title="Size of dimension, view and part texts">Cỡ chữ</span><input type="range" id="v6FsR" min="1" max="10" step="0.1" value="5" style="width:70px"><input type="number" id="v6Fs" class="s" value="5" min="1" max="10" step="0.1"><span class="unit">mm</span><label><input type="checkbox" id="v6Fb" checked> <span data-en="Bold">Đậm</span></label></div>
+    <div class="row"><label><input type="checkbox" id="v6SnOn"> <span data-en="Sheet name">Tên Sheet</span></label><select id="v6SnPos"><option value="tl" data-en="Top left">Trên trái</option><option value="tr" data-en="Top right">Trên phải</option><option value="bl" data-en="Bottom left">Dưới trái</option><option value="br" data-en="Bottom right">Dưới phải</option></select><input type="range" id="v6SnSR" min="2" max="30" step="0.5" value="6" style="width:56px"><input type="number" id="v6SnS" class="s" value="6" min="2" max="30" step="0.5"><span class="unit">mm</span><label><input type="checkbox" id="v6SnB" checked> <span data-en="Bold">Đậm</span></label><label><input type="checkbox" id="v6SnI"> <span data-en="Italic">Nghiêng</span></label><label><input type="checkbox" id="v6SnH"> <span data-en="Dark box">Nền đen</span></label></div>
     <div class="row"><button id="v6AddT" class="v6b" data-en="Add text" title="Thêm một dòng chữ vào bản vẽ (kéo để dời, bấm đúp để sửa, Delete để xoá)" data-en-title="Add a text to the sheet (drag to move, double-click to edit, Delete to remove)">+ Thêm chữ</button><span class="lbl" data-en="Note">Ghi chú</span><input type="range" id="v6NsR" min="1" max="20" step="0.5" value="4" style="width:56px"><input type="number" id="v6Ns" class="s" value="4" min="1" max="20" step="0.5"><span class="unit">mm</span><label><input type="checkbox" id="v6Nb" checked> <span data-en="Bold">Đậm</span></label><button id="v6DelT" class="v6b" title="Xoá ghi chú đang chọn" data-en-title="Delete the selected note">✕</button></div>
     <div class="row"><span class="lbl" data-en="Font">Font</span><select id="v6Nf"><option value="Arial">Arial</option><option value="Segoe UI">Segoe UI</option><option value="Calibri">Calibri</option><option value="Tahoma">Tahoma</option><option value="Verdana">Verdana</option><option value="Times New Roman">Times New Roman</option><option value="Georgia">Georgia</option><option value="Cambria">Cambria</option><option value="Courier New">Courier New</option><option value="Consolas">Consolas</option></select><select id="v6Na"><option value="left" data-en="Left">Trái</option><option value="center" data-en="Centre">Giữa</option><option value="right" data-en="Right">Phải</option></select><label><input type="checkbox" id="v6Ni"> <span data-en="Italic">Nghiêng</span></label><label><input type="checkbox" id="v6Nu"> <span data-en="Underline">Gạch chân</span></label><input type="color" id="v6Nc" value="#111111"></div>
     <div class="row"><button id="v6AddR" class="v6b" data-en="Frame">+ Khung</button><select id="v6Rp" title="Vị trí tên khung" data-en-title="Where the frame name sits"><option value="otl" data-en="Outside, top left">Ngoài, trên trái</option><option value="otr" data-en="Outside, top right">Ngoài, trên phải</option><option value="obl" data-en="Outside, bottom left">Ngoài, dưới trái</option><option value="obr" data-en="Outside, bottom right">Ngoài, dưới phải</option><option value="itl" data-en="Inside, top left">Trong, trên trái</option><option value="itr" data-en="Inside, top right">Trong, trên phải</option><option value="ibl" data-en="Inside, bottom left">Trong, dưới trái</option><option value="ibr" data-en="Inside, bottom right">Trong, dưới phải</option></select><input type="color" id="v6Rc" value="#e53935"><span class="lbl" data-en="Title">Tên khung</span><input type="range" id="v6RsR" min="1" max="20" step="0.5" value="5" style="width:56px"><input type="number" id="v6Rs" class="s" value="5" min="1" max="20" step="0.5"><span class="unit">mm</span><span class="lbl" data-en="Line">Nét</span><input type="range" id="v6RwR" min="0.1" max="3" step="0.05" value="0.5" style="width:56px"><input type="number" id="v6Rw" class="s" value="0.5" min="0.1" max="3" step="0.05"><span class="unit">mm</span><button id="v6DelR" class="v6b">✕</button></div>
@@ -7302,7 +7305,7 @@ var wasm_bindgen = (function(exports) {
   // body list columns: drag the edge of a header cell to widen / narrow it (double-click: default width)
   // version of the app: shown next to the name, in the Drawing Workspace header and the window title; raised with every
   // published fix (patch number) or feature set (minor number)
-  const APP_VER = '1.12.0';
+  const APP_VER = '1.13.0';
   (function () { const v = 'v' + APP_VER; $('appVer').textContent = v; document.title = 'MeshExpert ' + v; })();
   const BL_DEF = { cn: 200, ct: 58, cm: 58 };
   let blCols = Object.assign({}, BL_DEF);
@@ -14270,7 +14273,7 @@ var wasm_bindgen = (function(exports) {
   const V6_PREVPX = 12e6;
   const V6_REST = 3000;     // ms of rest after zoom / pan before the sheet is drawn sharp again   // the preview never renders the sheet above this many pixels (zooming further only scales)
   let v6Act = false;   // the Drawing Workspace is open and shows the sheet
-  const V6_PAIRS = [['v6PtR', 'v6Pt'], ['v6PiR', 'v6Pi'], ['v6PlR', 'v6Pl'], ['v6FxOwR', 'v6FxOw'], ['v6DpiR', 'v6Dpi'], ['v6WR', 'v6W'], ['v6HR', 'v6H'], ['v6LwR', 'v6Lw'], ['v6AngR', 'v6Ang'], ['v6QR', 'v6Q'], ['v6AzR', 'v6Az'], ['v6ElR', 'v6El'], ['v6ExR', 'v6Ex'],
+  const V6_PAIRS = [['v6SnSR', 'v6SnS'], ['v6PtR', 'v6Pt'], ['v6PiR', 'v6Pi'], ['v6PlR', 'v6Pl'], ['v6FxOwR', 'v6FxOw'], ['v6DpiR', 'v6Dpi'], ['v6WR', 'v6W'], ['v6HR', 'v6H'], ['v6LwR', 'v6Lw'], ['v6AngR', 'v6Ang'], ['v6QR', 'v6Q'], ['v6AzR', 'v6Az'], ['v6ElR', 'v6El'], ['v6ExR', 'v6Ex'],
     ['v6ZmR', 'v6Zm'], ['v6FsR', 'v6Fs'], ['v6NsR', 'v6Ns'], ['v6IsoKR', 'v6IsoK'], ['v6RsR', 'v6Rs'], ['v6RwR', 'v6Rw'],
     ['v6FxTR', 'v6FxT'], ['v6FxWR', 'v6FxW'], ['v6FxBR', 'v6FxB'], ['v6FxBsR', 'v6FxBs'],
     ['v6FxAR', 'v6FxA'], ['v6FxAsR', 'v6FxAs'], ['v6FxSR', 'v6FxS'], ['v6FxSaR', 'v6FxSa'], ['v6FxSeR', 'v6FxSe'], ['v6FxCR', 'v6FxC']];
@@ -14819,6 +14822,27 @@ var wasm_bindgen = (function(exports) {
     const f = n.font || 'Arial';
     return (n.italic ? 'italic ' : '') + (n.bold ? 'bold ' : '') + Math.round(px) + 'px "' + f + '", ' + (V6_FALL[f] || 'Arial, sans-serif');
   }
+  // the sheet's name in a corner of the sheet (Drawing Workspace, common to every sheet): bold / italic, on a dark box
+  // with white letters, size in mm on paper; read from the panel at draw time so a change needs no new render
+  function v6SheetName(c2, o, M, k, W, H, font) {
+    if (!$('v6SnOn').checked || typeof DW === 'undefined' || !DW.doc) return;
+    const sh = dwCur(), t = sh && String(sh.name || '').trim(); if (!t) return;
+    const pos = $('v6SnPos').value || 'tl', hl = $('v6SnH').checked, px = Math.max(1, v6Num('v6SnS', 6)) * M.ppmm * k;
+    const mg = 5 * M.ppmm * k, pad = hl ? 0.35 * px : 0, top = pos[0] === 't', left = pos[1] === 'l';
+    c2.save(); c2.setLineDash([]);
+    c2.font = v6NoteFont({ font: 'Arial', bold: $('v6SnB').checked, italic: $('v6SnI').checked }, px);
+    c2.textBaseline = 'top'; c2.textAlign = 'left';
+    const w = c2.measureText(t).width, bw = w + 2 * pad, bh = px * 1.2 + 2 * pad;
+    // bottom right: above the scale note
+    const yb = !top && !left && o.scn ? Math.min(H - mg, H - 2.6 * font) : H - mg;
+    const x0 = left ? mg : W - mg - bw, y0 = top ? mg : yb - bh;
+    if (hl) {
+      c2.fillStyle = '#111111'; c2.beginPath(); c2.moveTo(x0, y0); c2.lineTo(x0 + bw, y0); c2.lineTo(x0 + bw, y0 + bh); c2.lineTo(x0, y0 + bh); c2.closePath(); c2.fill();
+    }
+    c2.fillStyle = hl ? '#ffffff' : '#111111';
+    c2.fillText(t, x0 + pad, y0 + pad + px * 0.1);
+    c2.restore();
+  }
   function v6Compose(c2, o, R, k) {
     const W = o.W * k, H = o.H * k, M = v6Metrics(o), font = M.font * k, lw = M.lw * k, hits = [], frames = {};
     c2.imageSmoothingEnabled = true; c2.imageSmoothingQuality = 'high';
@@ -14948,6 +14972,7 @@ var wasm_bindgen = (function(exports) {
       c2.font = fnt; c2.textAlign = 'right'; c2.textBaseline = 'bottom';
       c2.fillText(L('Tỉ lệ ', 'Scale ') + v6Ratio(R.sc, o) + '    ' + L('Đơn vị: mm (in)', 'Units: mm (in)'), W - 1.5 * font, H - 1.2 * font);
     }
+    v6SheetName(c2, o, M, k, W, H, font);
     // notes
     for (const n of V6S.notes[V6S.mode]) {
       const px = n.size * M.ppmm * k, ls = n.text.split('\n'), col = n.color || '#111111', al = n.align || 'left';
@@ -16097,9 +16122,11 @@ var wasm_bindgen = (function(exports) {
   }
 
   document.querySelectorAll('#pop_v6 input, #pop_v6 select').forEach(function (el) {
-    if (/^v6(Ns|NsR|Nb|PName|PMat|Pt|PtR|Pi|PiR|Pl|PlR|Rp)$/.test(el.id)) return;
+    if (/^v6(Ns|NsR|Nb|PName|PMat|Pt|PtR|Pi|PiR|Pl|PlR|Rp|SnOn|SnPos|SnS|SnSR|SnB|SnI|SnH)$/.test(el.id)) return;
     el.addEventListener('input', v6Preview); el.addEventListener('change', v6Preview);
   });
+  // sheet name: only the sheet is drawn again, the views stay
+  ['v6SnOn', 'v6SnPos', 'v6SnS', 'v6SnB', 'v6SnI', 'v6SnH'].forEach(function (id) { ['input', 'change'].forEach(function (ev) { $(id).addEventListener(ev, function () { if (v6Act && V6S.prev) v6Paint(); }); }); });
   V6_PAIRS.forEach(function (p) {
     const r = $(p[0]), n = $(p[1]);
     r.addEventListener('input', function () { n.value = r.value; n.dispatchEvent(new Event('input')); });
@@ -16851,6 +16878,8 @@ var wasm_bindgen = (function(exports) {
   // ---------- effects: common to every sheet, or the sheet's own
   const DW_FX = ['v6FxT', 'v6FxW', 'v6FxB', 'v6FxBs', 'v6FxA', 'v6FxAs', 'v6FxS', 'v6FxSa', 'v6FxSe', 'v6FxC', 'v6FxOw', 'v6FxOc', 'v6FxId'];
   function dwFxOf(c) { const o = {}, f = Object.assign({}, V6S.def, v6CfgMig(c)); DW_FX.forEach(function (k) { if (k in f) o[k] = f[k]; }); return o; }
+  const DW_SN = ['v6SnOn', 'v6SnPos', 'v6SnS', 'v6SnB', 'v6SnI', 'v6SnH'];
+  function dwSnOf(c) { const o = {}, f = Object.assign({}, V6S.def, v6CfgMig(c)); DW_SN.forEach(function (k) { if (k in f) o[k] = f[k]; }); return o; }
   function dwFxPut(w, fx) {
     w.cfg = w.cfg || {};
     for (const m of ['6v', 'exp']) w.cfg[m] = Object.assign({}, V6S.def, v6CfgMig(w.cfg[m]), fx);
@@ -16858,6 +16887,10 @@ var wasm_bindgen = (function(exports) {
   // the active sheet's effects go to its other drawing type and, when it uses the common effects, to every such sheet
   function dwFxSync(s) {
     const d = DW.doc, fx = dwFxOf(s.work.cfg[s.work.mode]), oth = s.work.mode === 'exp' ? '6v' : 'exp';
+    // sheet name settings: always common to every sheet and both drawing types
+    const sn = dwSnOf(s.work.cfg[s.work.mode]);
+    dwFxPut(s.work, sn); if (V6S.cfg[oth]) Object.assign(V6S.cfg[oth], sn); d.sn = sn;
+    d.sheets.forEach(function (x) { if (x !== s) dwFxPut(x.work, sn); });
     dwFxPut(s.work, fx); if (V6S.cfg[oth]) Object.assign(V6S.cfg[oth], fx);
     if (s.fxOwn) return;
     d.fx = fx;
@@ -16912,6 +16945,7 @@ var wasm_bindgen = (function(exports) {
     const d = dwDoc(), st = v6Blank();
     st.hide = Array.isArray(uids) ? S.bodies.map(function (b) { return b.uid; }).filter(function (u) { return uids.indexOf(u) < 0; }) : [];
     if (d.fx) dwFxPut(st, d.fx);
+    if (d.sn) dwFxPut(st, d.sn);
     const s = { id: dwUid('s'), name: dwNextName(), work: dwClone(st) };
     d.sheets.push(s); d.modified = Date.now(); dwShow(s); dwRefresh(true);
     return s;
@@ -16930,7 +16964,7 @@ var wasm_bindgen = (function(exports) {
     if (!confirm(L('Xoá ' + s.name + '? Không hoàn tác được.', 'Delete ' + s.name + '? This cannot be undone.'))) return;
     dwCapture();
     const i = d.sheets.indexOf(s); d.sheets.splice(i, 1); d.modified = Date.now();
-    if (!d.sheets.length) { const st = v6Blank(); if (d.fx) dwFxPut(st, d.fx); d.sheets.push({ id: dwUid('s'), name: 'Sheet 1', work: dwClone(st) }); }
+    if (!d.sheets.length) { const st = v6Blank(); if (d.fx) dwFxPut(st, d.fx); if (d.sn) dwFxPut(st, d.sn); d.sheets.push({ id: dwUid('s'), name: 'Sheet 1', work: dwClone(st) }); }
     if (d.active === id || !dwSheet(d.active)) dwShow(d.sheets[Math.min(i, d.sheets.length - 1)]);
     dwRefresh(true);
   }
@@ -16944,6 +16978,7 @@ var wasm_bindgen = (function(exports) {
   function dwRenameSheet(id, name) {
     const s = dwSheet(id); name = (name || '').trim(); if (!s || !name || name === s.name) return;
     s.name = name; dwDoc().modified = Date.now(); dwRefresh(true);
+    if (dwDoc().active === id && $('v6SnOn').checked && V6S.prev) v6Paint();
   }
   function dwRenameDoc(name) { const d = dwDoc(); name = (name || '').trim(); d.name = name && name !== dwDocName() ? name : d.name; d.modified = Date.now(); dwRefresh(true); }
   async function dwExport(id, fmt) {
@@ -16956,7 +16991,7 @@ var wasm_bindgen = (function(exports) {
   function dwDump() {
     const d = dwDoc(); dwCapture();
     const f = function (k) { return dwUidOf(k); };
-    return { v: DW_VER, id: d.id, name: d.name, created: d.created, modified: d.modified, active: d.active, fresh: d.fresh || undefined, fx: d.fx || undefined,
+    return { v: DW_VER, id: d.id, name: d.name, created: d.created, modified: d.modified, active: d.active, fresh: d.fresh || undefined, fx: d.fx || undefined, sn: d.sn || undefined,
       sheets: d.sheets.map(function (s) { return { id: s.id, name: s.name, work: v6MapIds(s.work, f), fxOwn: s.fxOwn || undefined }; }) };
   }
   // d = meta.drawDoc of a session, or null: a new document whose Sheet 1 is the drawing now on the engine (sessions
@@ -16981,6 +17016,9 @@ var wasm_bindgen = (function(exports) {
       if (!dwSheet(DW.doc.active)) DW.doc.active = DW.doc.sheets[0].id;
       // documents saved before the common effects: the open sheet's effects become the common ones, a sheet that draws
       // with other values keeps them as its own
+      // sheet name settings: common to every sheet (documents saved before them: off)
+      DW.doc.sn = d.sn || dwSnOf({});
+      DW.doc.sheets.forEach(function (s) { dwFxPut(s.work, DW.doc.sn); });
       if (d.fx) DW.doc.fx = d.fx;
       else {
         const fxOf = function (w) { return dwFxOf((w.cfg || {})[w.mode === 'exp' ? 'exp' : '6v']); }, f0 = fxOf(dwCur().work), j0 = JSON.stringify(f0);
@@ -17208,7 +17246,13 @@ var wasm_bindgen = (function(exports) {
     const typ = dwGrp('Bố trí & loại bản vẽ', 'Arrange & Type', dwBB('data-click="#v6Auto"', 'arrange', 'Xếp tự động', 'Auto Arrange', '6 Views: căn các hình chiếu cách đều nhau và cách đều viền, giữ nguyên cỡ hình. Exploded: giãn đều các linh kiện, trong khung thì xếp trong khung, ngoài khung thì xếp ở chỗ trống', '6 Views: space the views evenly between each other and the border, keeping their size. Exploded: spread the parts evenly, inside their frame or in the free space') +
       '<button class="bb dwsType" data-act="type2d"' + dwTip('Chọn loại bản vẽ của Sheet: 6 Views hoặc Exploded View (hỏi trước khi đổi)', 'Pick the drawing type of the sheet: 6 Views or Exploded View (asks before switching)') + '>' +
       dwIco('drawing', 30) + '<span>2D Type</span><small class="dwsTypeL"></small></button>').replace('class="rgrp"', 'class="rgrp keep dwsTypeG"');
-    const common = orient + look + notes + pic;
+    // the sheet's name written in a corner of the sheet (same setting on every sheet)
+    const snG = dwGrp('Tên Sheet', 'Sheet Name', dwCol(dwChk('#v6SnOn', 'Hiện', 'Show', 'Ghi tên Sheet vào trong bản vẽ (áp cho mọi Sheet, có cả khi xuất PNG / JPG / PDF)', 'Write the sheet name on the sheet (every sheet, in PNG / JPG / PDF exports too)') +
+        dwRow(dwSel('v6SnPos', 'Góc đặt tên Sheet: trên / dưới, trái / phải', 'Corner of the sheet name: top / bottom, left / right')) +
+        dwRow(dwGB('data-chk="#v6SnB"', '<b>B</b>', 'Tên Sheet in đậm', 'Sheet name in bold') + dwGB('data-chk="#v6SnI"', '<i>I</i>', 'Tên Sheet in nghiêng', 'Sheet name in italics') +
+          dwGB('data-chk="#v6SnH"', '<b class="snHl">A</b>', 'Bôi đen: chữ trắng trên nền đen', 'Highlight: white letters on a black box'), 'ibar')) +
+      dwColS(dwSliderS('Cỡ', 'Size', 'v6SnSR', 'v6SnS', 'Cỡ chữ tên Sheet (mm)', 'Size of the sheet name (mm)')));
+    const common = orient + look + notes + snG + pic;
     return '<div class="rpage dwp" data-k="6v">' + sheetG(true) + six + common + typ + '</div><div class="rpage dwp" data-k="exp">' + sheetG(false) + exp + common + typ + '</div><div class="rpage" data-k="set">' + set + '</div><div class="rpage zbp" data-k="fx">' + dwFxHtml() + '</div>';
   }
   // ---------- building the workspace

@@ -22,7 +22,7 @@
   const V6_PREVPX = 12e6;
   const V6_REST = 3000;     // ms of rest after zoom / pan before the sheet is drawn sharp again   // the preview never renders the sheet above this many pixels (zooming further only scales)
   let v6Act = false;   // the Drawing Workspace is open and shows the sheet
-  const V6_PAIRS = [['v6PtR', 'v6Pt'], ['v6PiR', 'v6Pi'], ['v6PlR', 'v6Pl'], ['v6FxOwR', 'v6FxOw'], ['v6DpiR', 'v6Dpi'], ['v6WR', 'v6W'], ['v6HR', 'v6H'], ['v6LwR', 'v6Lw'], ['v6AngR', 'v6Ang'], ['v6QR', 'v6Q'], ['v6AzR', 'v6Az'], ['v6ElR', 'v6El'], ['v6ExR', 'v6Ex'],
+  const V6_PAIRS = [['v6SnSR', 'v6SnS'], ['v6PtR', 'v6Pt'], ['v6PiR', 'v6Pi'], ['v6PlR', 'v6Pl'], ['v6FxOwR', 'v6FxOw'], ['v6DpiR', 'v6Dpi'], ['v6WR', 'v6W'], ['v6HR', 'v6H'], ['v6LwR', 'v6Lw'], ['v6AngR', 'v6Ang'], ['v6QR', 'v6Q'], ['v6AzR', 'v6Az'], ['v6ElR', 'v6El'], ['v6ExR', 'v6Ex'],
     ['v6ZmR', 'v6Zm'], ['v6FsR', 'v6Fs'], ['v6NsR', 'v6Ns'], ['v6IsoKR', 'v6IsoK'], ['v6RsR', 'v6Rs'], ['v6RwR', 'v6Rw'],
     ['v6FxTR', 'v6FxT'], ['v6FxWR', 'v6FxW'], ['v6FxBR', 'v6FxB'], ['v6FxBsR', 'v6FxBs'],
     ['v6FxAR', 'v6FxA'], ['v6FxAsR', 'v6FxAs'], ['v6FxSR', 'v6FxS'], ['v6FxSaR', 'v6FxSa'], ['v6FxSeR', 'v6FxSe'], ['v6FxCR', 'v6FxC']];
@@ -571,6 +571,27 @@
     const f = n.font || 'Arial';
     return (n.italic ? 'italic ' : '') + (n.bold ? 'bold ' : '') + Math.round(px) + 'px "' + f + '", ' + (V6_FALL[f] || 'Arial, sans-serif');
   }
+  // the sheet's name in a corner of the sheet (Drawing Workspace, common to every sheet): bold / italic, on a dark box
+  // with white letters, size in mm on paper; read from the panel at draw time so a change needs no new render
+  function v6SheetName(c2, o, M, k, W, H, font) {
+    if (!$('v6SnOn').checked || typeof DW === 'undefined' || !DW.doc) return;
+    const sh = dwCur(), t = sh && String(sh.name || '').trim(); if (!t) return;
+    const pos = $('v6SnPos').value || 'tl', hl = $('v6SnH').checked, px = Math.max(1, v6Num('v6SnS', 6)) * M.ppmm * k;
+    const mg = 5 * M.ppmm * k, pad = hl ? 0.35 * px : 0, top = pos[0] === 't', left = pos[1] === 'l';
+    c2.save(); c2.setLineDash([]);
+    c2.font = v6NoteFont({ font: 'Arial', bold: $('v6SnB').checked, italic: $('v6SnI').checked }, px);
+    c2.textBaseline = 'top'; c2.textAlign = 'left';
+    const w = c2.measureText(t).width, bw = w + 2 * pad, bh = px * 1.2 + 2 * pad;
+    // bottom right: above the scale note
+    const yb = !top && !left && o.scn ? Math.min(H - mg, H - 2.6 * font) : H - mg;
+    const x0 = left ? mg : W - mg - bw, y0 = top ? mg : yb - bh;
+    if (hl) {
+      c2.fillStyle = '#111111'; c2.beginPath(); c2.moveTo(x0, y0); c2.lineTo(x0 + bw, y0); c2.lineTo(x0 + bw, y0 + bh); c2.lineTo(x0, y0 + bh); c2.closePath(); c2.fill();
+    }
+    c2.fillStyle = hl ? '#ffffff' : '#111111';
+    c2.fillText(t, x0 + pad, y0 + pad + px * 0.1);
+    c2.restore();
+  }
   function v6Compose(c2, o, R, k) {
     const W = o.W * k, H = o.H * k, M = v6Metrics(o), font = M.font * k, lw = M.lw * k, hits = [], frames = {};
     c2.imageSmoothingEnabled = true; c2.imageSmoothingQuality = 'high';
@@ -700,6 +721,7 @@
       c2.font = fnt; c2.textAlign = 'right'; c2.textBaseline = 'bottom';
       c2.fillText(L('Tỉ lệ ', 'Scale ') + v6Ratio(R.sc, o) + '    ' + L('Đơn vị: mm (in)', 'Units: mm (in)'), W - 1.5 * font, H - 1.2 * font);
     }
+    v6SheetName(c2, o, M, k, W, H, font);
     // notes
     for (const n of V6S.notes[V6S.mode]) {
       const px = n.size * M.ppmm * k, ls = n.text.split('\n'), col = n.color || '#111111', al = n.align || 'left';
@@ -1849,9 +1871,11 @@
   }
 
   document.querySelectorAll('#pop_v6 input, #pop_v6 select').forEach(function (el) {
-    if (/^v6(Ns|NsR|Nb|PName|PMat|Pt|PtR|Pi|PiR|Pl|PlR|Rp)$/.test(el.id)) return;
+    if (/^v6(Ns|NsR|Nb|PName|PMat|Pt|PtR|Pi|PiR|Pl|PlR|Rp|SnOn|SnPos|SnS|SnSR|SnB|SnI|SnH)$/.test(el.id)) return;
     el.addEventListener('input', v6Preview); el.addEventListener('change', v6Preview);
   });
+  // sheet name: only the sheet is drawn again, the views stay
+  ['v6SnOn', 'v6SnPos', 'v6SnS', 'v6SnB', 'v6SnI', 'v6SnH'].forEach(function (id) { ['input', 'change'].forEach(function (ev) { $(id).addEventListener(ev, function () { if (v6Act && V6S.prev) v6Paint(); }); }); });
   V6_PAIRS.forEach(function (p) {
     const r = $(p[0]), n = $(p[1]);
     r.addEventListener('input', function () { n.value = r.value; n.dispatchEvent(new Event('input')); });

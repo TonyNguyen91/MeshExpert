@@ -1,6 +1,6 @@
 # MeshExpert — bàn giao tiến độ
 
-Cập nhật: 16/12/2026 · Phiên bản hiện tại: **v1.12.0** (Edges mờ khi zoom xa) ( nhánh `main`, repo `TonyNguyen91/MeshExpert`)
+Cập nhật: 16/12/2026 · Phiên bản hiện tại: **v1.13.0** (tên Sheet trong bản vẽ) ( nhánh `main`, repo `TonyNguyen91/MeshExpert`)
 
 ## Quy ước dự án (bắt buộc)
 - App là **một file `index.html` chạy offline** (máy công ty không có mạng): không tải gì từ internet hay mạng nội bộ.
@@ -14,6 +14,7 @@ Cập nhật: 16/12/2026 · Phiên bản hiện tại: **v1.12.0** (Edges mờ k
 
 ## Chạy test
 - v1.12.0: `tests/ui49.py <thư mục tạm>` tự tạo quả cầu 160k tam giác, kiểm tra Edges mờ khi xa / rõ khi gần, thanh kéo Làm mờ cạnh dày (`wFade`) và Độ đậm (`wDark`), lưu ở `localStorage['mx.wire']`. Shader: chế độ uMode 1 dùng `uWire` (ngưỡng px, độ đậm, px/đơn vị) và thuộc tính `aLen` (độ dài cạnh TB tại đỉnh, buffer `lenB` trong `ensureLines`).
+- v1.13.0: `tests/ui50.py tests/fixtures` kiểm tra tên Sheet trong bản vẽ: 4 góc, đậm, nền đen, cỡ chữ, dùng chung mọi Sheet, có trong PDF, giữ qua file phiên. Mã: `v6SheetName` trong `src/v6.js` (vẽ lúc compose, đọc thẳng ô `v6Sn*` của panel nên đổi thiết lập chỉ vẽ lại tờ giấy), đồng bộ chung trong `dwFxSync` (`DW_SN`, `DW.doc.sn`) ở `src/dws.js`.
 - v1.8.5: `tests/ui45.py` kiểm tra All in 1 PDF / PDF từng Sheet (4 Sheet, có Exploded) xong dưới 90 s. Lưu ý: ui26, ui27, ui28 đã hỏng từ trước v1.8.5 (mặc định DPI giờ là 600, ribbon đổi), chưa sửa.
 - Test trình duyệt: `python3 tests/uiNN.py tests/fixtures`. Dùng Playwright và `/usr/bin/google-chrome`, kết quả in `FAILS 0` hoặc `ALL OK`.
 - Bộ đang dùng cho SLA: `ui15 ui32 ui33 ui34 ui36 ui37 ui38 ui39 ui40 ui41 ui42 ui43 ui44`. Toàn bộ đều qua ở v1.8.4. Segment: `ui46` + `node src/test_seg.js`.

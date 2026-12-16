@@ -53,6 +53,8 @@
   // ---------- effects: common to every sheet, or the sheet's own
   const DW_FX = ['v6FxT', 'v6FxW', 'v6FxB', 'v6FxBs', 'v6FxA', 'v6FxAs', 'v6FxS', 'v6FxSa', 'v6FxSe', 'v6FxC', 'v6FxOw', 'v6FxOc', 'v6FxId'];
   function dwFxOf(c) { const o = {}, f = Object.assign({}, V6S.def, v6CfgMig(c)); DW_FX.forEach(function (k) { if (k in f) o[k] = f[k]; }); return o; }
+  const DW_SN = ['v6SnOn', 'v6SnPos', 'v6SnS', 'v6SnB', 'v6SnI', 'v6SnH'];
+  function dwSnOf(c) { const o = {}, f = Object.assign({}, V6S.def, v6CfgMig(c)); DW_SN.forEach(function (k) { if (k in f) o[k] = f[k]; }); return o; }
   function dwFxPut(w, fx) {
     w.cfg = w.cfg || {};
     for (const m of ['6v', 'exp']) w.cfg[m] = Object.assign({}, V6S.def, v6CfgMig(w.cfg[m]), fx);
@@ -60,6 +62,10 @@
   // the active sheet's effects go to its other drawing type and, when it uses the common effects, to every such sheet
   function dwFxSync(s) {
     const d = DW.doc, fx = dwFxOf(s.work.cfg[s.work.mode]), oth = s.work.mode === 'exp' ? '6v' : 'exp';
+    // sheet name settings: always common to every sheet and both drawing types
+    const sn = dwSnOf(s.work.cfg[s.work.mode]);
+    dwFxPut(s.work, sn); if (V6S.cfg[oth]) Object.assign(V6S.cfg[oth], sn); d.sn = sn;
+    d.sheets.forEach(function (x) { if (x !== s) dwFxPut(x.work, sn); });
     dwFxPut(s.work, fx); if (V6S.cfg[oth]) Object.assign(V6S.cfg[oth], fx);
     if (s.fxOwn) return;
     d.fx = fx;
@@ -114,6 +120,7 @@
     const d = dwDoc(), st = v6Blank();
     st.hide = Array.isArray(uids) ? S.bodies.map(function (b) { return b.uid; }).filter(function (u) { return uids.indexOf(u) < 0; }) : [];
     if (d.fx) dwFxPut(st, d.fx);
+    if (d.sn) dwFxPut(st, d.sn);
     const s = { id: dwUid('s'), name: dwNextName(), work: dwClone(st) };
     d.sheets.push(s); d.modified = Date.now(); dwShow(s); dwRefresh(true);
     return s;
@@ -132,7 +139,7 @@
     if (!confirm(L('Xoá ' + s.name + '? Không hoàn tác được.', 'Delete ' + s.name + '? This cannot be undone.'))) return;
     dwCapture();
     const i = d.sheets.indexOf(s); d.sheets.splice(i, 1); d.modified = Date.now();
-    if (!d.sheets.length) { const st = v6Blank(); if (d.fx) dwFxPut(st, d.fx); d.sheets.push({ id: dwUid('s'), name: 'Sheet 1', work: dwClone(st) }); }
+    if (!d.sheets.length) { const st = v6Blank(); if (d.fx) dwFxPut(st, d.fx); if (d.sn) dwFxPut(st, d.sn); d.sheets.push({ id: dwUid('s'), name: 'Sheet 1', work: dwClone(st) }); }
     if (d.active === id || !dwSheet(d.active)) dwShow(d.sheets[Math.min(i, d.sheets.length - 1)]);
     dwRefresh(true);
   }
@@ -146,6 +153,7 @@
   function dwRenameSheet(id, name) {
     const s = dwSheet(id); name = (name || '').trim(); if (!s || !name || name === s.name) return;
     s.name = name; dwDoc().modified = Date.now(); dwRefresh(true);
+    if (dwDoc().active === id && $('v6SnOn').checked && V6S.prev) v6Paint();
   }
   function dwRenameDoc(name) { const d = dwDoc(); name = (name || '').trim(); d.name = name && name !== dwDocName() ? name : d.name; d.modified = Date.now(); dwRefresh(true); }
   async function dwExport(id, fmt) {
@@ -158,7 +166,7 @@
   function dwDump() {
     const d = dwDoc(); dwCapture();
     const f = function (k) { return dwUidOf(k); };
-    return { v: DW_VER, id: d.id, name: d.name, created: d.created, modified: d.modified, active: d.active, fresh: d.fresh || undefined, fx: d.fx || undefined,
+    return { v: DW_VER, id: d.id, name: d.name, created: d.created, modified: d.modified, active: d.active, fresh: d.fresh || undefined, fx: d.fx || undefined, sn: d.sn || undefined,
       sheets: d.sheets.map(function (s) { return { id: s.id, name: s.name, work: v6MapIds(s.work, f), fxOwn: s.fxOwn || undefined }; }) };
   }
   // d = meta.drawDoc of a session, or null: a new document whose Sheet 1 is the drawing now on the engine (sessions
@@ -183,6 +191,9 @@
       if (!dwSheet(DW.doc.active)) DW.doc.active = DW.doc.sheets[0].id;
       // documents saved before the common effects: the open sheet's effects become the common ones, a sheet that draws
       // with other values keeps them as its own
+      // sheet name settings: common to every sheet (documents saved before them: off)
+      DW.doc.sn = d.sn || dwSnOf({});
+      DW.doc.sheets.forEach(function (s) { dwFxPut(s.work, DW.doc.sn); });
       if (d.fx) DW.doc.fx = d.fx;
       else {
         const fxOf = function (w) { return dwFxOf((w.cfg || {})[w.mode === 'exp' ? 'exp' : '6v']); }, f0 = fxOf(dwCur().work), j0 = JSON.stringify(f0);
@@ -410,7 +421,13 @@
     const typ = dwGrp('Bố trí & loại bản vẽ', 'Arrange & Type', dwBB('data-click="#v6Auto"', 'arrange', 'Xếp tự động', 'Auto Arrange', '6 Views: căn các hình chiếu cách đều nhau và cách đều viền, giữ nguyên cỡ hình. Exploded: giãn đều các linh kiện, trong khung thì xếp trong khung, ngoài khung thì xếp ở chỗ trống', '6 Views: space the views evenly between each other and the border, keeping their size. Exploded: spread the parts evenly, inside their frame or in the free space') +
       '<button class="bb dwsType" data-act="type2d"' + dwTip('Chọn loại bản vẽ của Sheet: 6 Views hoặc Exploded View (hỏi trước khi đổi)', 'Pick the drawing type of the sheet: 6 Views or Exploded View (asks before switching)') + '>' +
       dwIco('drawing', 30) + '<span>2D Type</span><small class="dwsTypeL"></small></button>').replace('class="rgrp"', 'class="rgrp keep dwsTypeG"');
-    const common = orient + look + notes + pic;
+    // the sheet's name written in a corner of the sheet (same setting on every sheet)
+    const snG = dwGrp('Tên Sheet', 'Sheet Name', dwCol(dwChk('#v6SnOn', 'Hiện', 'Show', 'Ghi tên Sheet vào trong bản vẽ (áp cho mọi Sheet, có cả khi xuất PNG / JPG / PDF)', 'Write the sheet name on the sheet (every sheet, in PNG / JPG / PDF exports too)') +
+        dwRow(dwSel('v6SnPos', 'Góc đặt tên Sheet: trên / dưới, trái / phải', 'Corner of the sheet name: top / bottom, left / right')) +
+        dwRow(dwGB('data-chk="#v6SnB"', '<b>B</b>', 'Tên Sheet in đậm', 'Sheet name in bold') + dwGB('data-chk="#v6SnI"', '<i>I</i>', 'Tên Sheet in nghiêng', 'Sheet name in italics') +
+          dwGB('data-chk="#v6SnH"', '<b class="snHl">A</b>', 'Bôi đen: chữ trắng trên nền đen', 'Highlight: white letters on a black box'), 'ibar')) +
+      dwColS(dwSliderS('Cỡ', 'Size', 'v6SnSR', 'v6SnS', 'Cỡ chữ tên Sheet (mm)', 'Size of the sheet name (mm)')));
+    const common = orient + look + notes + snG + pic;
     return '<div class="rpage dwp" data-k="6v">' + sheetG(true) + six + common + typ + '</div><div class="rpage dwp" data-k="exp">' + sheetG(false) + exp + common + typ + '</div><div class="rpage" data-k="set">' + set + '</div><div class="rpage zbp" data-k="fx">' + dwFxHtml() + '</div>';
   }
   // ---------- building the workspace

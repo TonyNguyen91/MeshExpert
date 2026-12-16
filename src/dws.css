@@ -156,6 +156,7 @@
   #dwsRibbon .rpage.dwp .dwsWhen > .rcol { display: flex; }
   #dwsRibbon button.sb.io { width: 24px; height: 20px; min-width: 0; padding: 0; justify-content: center; }
   #dwsRibbon button.sb.gl { font: 600 12px/1 "Segoe UI", Arial, sans-serif; color: #dbe6f1; }
+  #dwsRibbon button.sb.gl .snHl { background: #e8eef5; color: #111; padding: 0 3px; border-radius: 2px; }
   #dwsRibbon button.sb.gl i { font-style: italic; } #dwsRibbon button.sb.gl u { text-decoration: underline; }
   #dwsRibbon button.sb.io.on { border-color: var(--accent); color: var(--accent); background: rgba(240,160,48,.12); }
 
