@@ -18,6 +18,7 @@
     if (cmd === 'split') return c.splitAdv(p.mesh, p.opt);
     if (cmd === 'fill') return c.fillHoles(p.mesh, p.opt);
     if (cmd === 'segment') return c.segment(p.mesh, p.opt, prog);
+    if (cmd === 'dynamesh') return c.dynamesh(p.meshes, p.opt, prog);
     if (cmd === 'bool') return c.boolean(p.a, p.b, p.op, prog);
     if (cmd === 'undercut') return c.undercut(p.mesh, p.dir, p.minDraft, prog, p.r);
     if (cmd === 'collide') return c.collide(p.a, p.b, p.r);
@@ -1415,7 +1416,7 @@
   // body list columns: drag the edge of a header cell to widen / narrow it (double-click: default width)
   // version of the app: shown next to the name, in the Drawing Workspace header and the window title; raised with every
   // published fix (patch number) or feature set (minor number)
-  const APP_VER = '1.10.0';
+  const APP_VER = '1.11.0';
   (function () { const v = 'v' + APP_VER; $('appVer').textContent = v; document.title = 'MeshExpert ' + v; })();
   const BL_DEF = { cn: 200, ct: 58, cm: 58 };
   let blCols = Object.assign({}, BL_DEF);

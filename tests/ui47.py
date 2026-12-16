@@ -1,4 +1,4 @@
-# Browser test (v1.10.0): Drawing effects common to every sheet, or the sheet's own (Effects tab > Apply to).
+# Browser test (v1.11.0): Drawing effects common to every sheet, or the sheet's own (Effects tab > Apply to).
 # - an effect changed on a sheet on common settings goes to every such sheet, a new sheet too, both drawing types
 # - This Sheet: the sheet keeps its own values, common changes do not reach it; Common: it takes the common values
 # - kept through a session save / open; documents saved before keep their look (a sheet with other values = own)
@@ -14,7 +14,7 @@ with sync_playwright() as p:
     ctx=b.new_context(viewport={'width':1600,'height':900},offline=True); pg=ctx.new_page()
     errs=[]; pg.on('pageerror',lambda e: errs.append(str(e))); pg.on('dialog',lambda d: d.accept())
     pg.goto('file://'+os.path.abspath(PAGE))
-    ok('Version 1.10.0',pg.evaluate("document.getElementById('appVer').textContent")=='v1.10.0')
+    ok('Version 1.11.0',pg.evaluate("document.getElementById('appVer').textContent")=='v1.11.0')
     pg.set_input_files('#file',[S+'/steps.stl',S+'/boss.stl']); pg.wait_for_function("__mrt.S.bodies.length==2"); pg.wait_for_timeout(300)
     pg.click('#b_dws'); pg.wait_for_function("(__mrt.v6().nprev||0)>=1",timeout=60000); pg.wait_for_timeout(500)
     pg.click('#dwsTabs [data-k=fx]'); pg.wait_for_timeout(300)

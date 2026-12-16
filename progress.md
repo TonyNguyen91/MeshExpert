@@ -1,6 +1,6 @@
 # MeshExpert — bàn giao tiến độ
 
-Cập nhật: 15/12/2026 · Phiên bản hiện tại: **v1.10.0** (hiệu ứng Drawing chung / riêng Sheet) ( nhánh `main`, repo `TonyNguyen91/MeshExpert`)
+Cập nhật: 16/12/2026 · Phiên bản hiện tại: **v1.11.0** (Dynamesh) ( nhánh `main`, repo `TonyNguyen91/MeshExpert`)
 
 ## Quy ước dự án (bắt buộc)
 - App là **một file `index.html` chạy offline** (máy công ty không có mạng): không tải gì từ internet hay mạng nội bộ.
@@ -119,3 +119,11 @@ Yêu cầu: công cụ giống Auto Segment / Region của Geomagic Design X, đ
 ## Hiệu ứng chung / riêng Sheet (v1.10.0) — `src/dws.js`
 - `DW.doc.fx` = giá trị hiệu ứng chung (13 ô `DW_FX`); Sheet có `fxOwn` giữ giá trị riêng. `dwCapture` gọi `dwFxSync`: hiệu ứng của Sheet đang mở chép sang kiểu bản vẽ còn lại của nó, và nếu Sheet dùng chung thì sang mọi Sheet dùng chung. Sheet mới lấy `DW.doc.fx`.
 - Nút Chung / Riêng Sheet: `DW_ACT.fxCom` / `fxOwn` → `dwFxMode`. Lưu trong `meta.drawDoc` (`fx`, `sheets[].fxOwn`); phiên cũ không có `fx`: Sheet đang mở làm chung, Sheet khác giá trị thành riêng. Test `tests/ui47.py`.
+
+## Dynamesh (v1.11.0) — `src/core_dyna.js` (lõi, lệnh worker `dynamesh`) + `src/dyna.js` (giao diện `#dynSec`, giữa Decimate và Segment)
+- `core.dynamesh(meshes[{positions, indices, g}], {res | h, op 'union'|'sub'|'and', sharp, smooth}, prog)` → `{positions, indices, h, quads}`.
+- Không dùng lưới voxel đặc: bắn tia dọc 3 trục theo các đường lưới, đếm winding từng nhóm (g = 0 / 1) → cạnh lưới nào đổi trong/ngoài, vị trí cắt chính xác + pháp tuyến tam giác. Mesh quay ngược (thể tích âm) tự lật. Gốc lưới lệch số lẻ của h để tia không trúng cạnh / đỉnh.
+- Mặt đối ngẫu (surface nets): mỗi cạnh đổi dấu → 1 quad → 2 tam giác theo đường chéo ngắn. Mỗi ô: một đỉnh cho mỗi nhóm góc "trong" nối qua cạnh khối → hai lớp mặt trong một ô vẫn manifold (lưới kín). Giữ cạnh sắc = QEF (giao các mặt phẳng) kéo nhẹ về trọng tâm, kẹp trong ô. Làm mượt = Taubin λ 0.5 / μ −0.53.
+- Giao diện: Độ phân giải (số ô theo cạnh dài nhất, như ZBrush) ↔ Cỡ ô lưới mm; Làm mượt; Ghép body: Từng body riêng (setGeo, theo hệ toạ độ body, h chia hệ số scale) / Add / Sub (body đầu trừ các body sau) / Giao → body mới `…_Dynamesh` (toạ độ thế giới), ẩn body gốc.
+- Test: `node src/test_dyna.js`, `tests/ui48.py`. Hiệu năng: cầu 200k tam giác, độ phân giải 400 → 1,5 triệu tam giác ~1,5 s (node).
+- Chưa có: Project (chiếu về mesh gốc), Blur trường voxel, bề dày cho mặt hở (mesh hở cho kết quả sai / rỗng), Groups.
