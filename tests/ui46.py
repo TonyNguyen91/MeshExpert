@@ -16,7 +16,7 @@ with sync_playwright() as p:
     ctx=b.new_context(viewport={'width':1600,'height':900},offline=True); pg=ctx.new_page()
     errs=[]; pg.on('pageerror',lambda e: errs.append(str(e)))
     pg.goto('file://'+os.path.abspath(PAGE))
-    ok('Version 1.17.1',pg.evaluate("document.getElementById('appVer').textContent")=='v1.17.1')
+    ok('Version 1.17.2',pg.evaluate("document.getElementById('appVer').textContent")=='v1.17.2')
     ok('Segment section below Decimate and Dynamesh',pg.evaluate("(()=>{const s=[...document.querySelectorAll('#leftScroll > .sec')]; const i=s.findIndex(x=>x.contains(document.getElementById('bApply'))); return s[i+1]&&s[i+1].id=='dynSec'&&s[i+2]&&s[i+2].id=='segSec'})()"))
     ok('Sliders with number boxes',pg.evaluate("['segSens','segRough','segMin','segBrush'].every(k=>document.getElementById(k+'R').type=='range'&&document.getElementById(k).type=='number')"))
     ok('Tools disabled before segmenting',pg.evaluate("segMerge.disabled&&segMake.disabled"))

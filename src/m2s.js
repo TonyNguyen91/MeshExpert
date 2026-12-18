@@ -10,6 +10,28 @@
   const m2sLive = function (uid) { return uid ? S.bodies.find(function (b) { return b.uid === uid; }) || null : null; };
   const m2sSrc = function () { return m2sLive(S.m2s.src); };
   const m2sCad = function () { const b = m2sLive(S.m2s.cad); return b && b.geo.step ? b : null; };
+  // what would make the engine refuse the mesh, found in a moment instead of after minutes of fitting:
+  // open edges (holes), edges not shared by exactly two triangles running opposite ways, separate pieces
+  function m2sCheck(g) {
+    const I = g.indices, nv = g.positions.length / 3, nt = I.length / 3, E = new Map();
+    for (let t = 0; t < nt; t++) for (let k = 0; k < 3; k++) {
+      const u = I[3 * t + k], v = I[3 * t + (k + 1) % 3];
+      if (u === v) continue;
+      const key = u * nv + v; E.set(key, (E.get(key) || 0) + 1);
+    }
+    let open = 0, bad = 0;
+    for (const [key, c] of E) {
+      const u = Math.floor(key / nv), v = key - u * nv, r = E.get(v * nv + u) || 0;
+      if (c > 1 || r > 1) bad++; else if (!r) open++;
+    }
+    const par = new Int32Array(nv); for (let i = 0; i < nv; i++) par[i] = i;
+    const find = function (x) { while (par[x] !== x) { par[x] = par[par[x]]; x = par[x]; } return x; };
+    const used = new Uint8Array(nv);
+    for (let t = 0; t < I.length; t += 3) { const a = find(I[t]); used[I[t]] = used[I[t + 1]] = used[I[t + 2]] = 1; par[find(I[t + 1])] = a; par[find(I[t + 2])] = a; }
+    let parts = 0; for (let i = 0; i < nv; i++) if (used[i] && find(i) === i) parts++;
+    return { open: open, bad: bad, parts: parts };
+  }
+  function m2sMaxT() { const v = parseFloat($('m2sMaxT').value); return isFinite(v) && v >= 5 ? v : 180; }
   function m2sTol() { const v = parseFloat($('m2sTol').value); return isFinite(v) && v > 0 ? Math.min(5, v) : 0.01; }
   // ---------- side by side: the mesh left of the divider, the solid right of it (one camera) ----------
   function m2sSplitOn() {
@@ -87,7 +109,12 @@
     if (src.geo.brep || src.geo.surf || src.geo.walls) { flash(L('Hãy tick một body mesh kín (STL)', 'Tick a closed mesh body (STL)'), true); return; }
     const nt = src.geo.indices.length / 3;
     if (nt > M2S_MAX) { flash(L(src.name + ' có ' + fmtN(nt) + ' tam giác, quá ' + fmtN(M2S_MAX) + ': hãy Decimate trước', src.name + ' has ' + fmtN(nt) + ' triangles, more than ' + fmtN(M2S_MAX) + ': Decimate it first'), true); return; }
-    const wm = worldMesh(src), tol = m2sTol();
+    const ck = m2sCheck(src.geo), why = [];
+    if (ck.open) why.push(L(ck.open + ' cạnh hở (lỗ): hãy vá lỗ', ck.open + ' open edges (holes): fill the holes'));
+    if (ck.bad) why.push(L(ck.bad + ' cạnh lỗi (dùng chung bởi hơn 2 tam giác hoặc lật chiều): hãy sửa lưới', ck.bad + ' bad edges (shared by more than 2 triangles or flipped): repair the mesh'));
+    if (ck.parts > 1) why.push(L(ck.parts + ' khối rời: hãy Tách body rồi chuyển từng khối', ck.parts + ' separate pieces: split the body and convert one at a time'));
+    if (why.length) { flash(L('Không chuyển được ', 'Cannot convert ') + src.name + ': ' + why.join('; '), true); return; }
+    const wm = worldMesh(src), tol = m2sTol(), maxS = m2sMaxT();
     let job;
     try { job = brepRecon({ pos: Array.from(wm.positions), tri: Array.from(wm.indices), tol: tol, groups: fromRegions ? m2sGroups() : null }); }
     catch (e) { showError(e); return; }
@@ -98,10 +125,15 @@
     const tick = setInterval(function () {
       const s = (performance.now() - t0) / 1000;
       $('busyText').textContent = what + '... ' + Math.round(s) + ' s';
-      setProgress(1 - Math.exp(-s / 40));                     // no stages are told: a bar that slows down
+      setProgress(Math.min(1, s / maxS));                    // no stages are told: the bar is the time limit
+      if (s > maxS && !S.m2s.late) { S.m2s.late = true; job.stop(); }
     }, 500);
+    S.m2s.late = false;
     let res = null;
-    try { res = await job.done; } catch (e) { showError(e); }
+    try { res = await job.done; } catch (e) {
+      if (S.m2s.late) flash(L('Dừng sau ' + maxS + ' s: mesh quá phức tạp cho thời gian này (nhiều mặt cong tự do, chữ nổi, lưới dày). Thử tăng Dung sai, Decimate thêm, hoặc tăng Thời gian tối đa', 'Stopped after ' + maxS + ' s: the mesh is too complex for this time (much freeform, embossed text, dense mesh). Try a larger Tolerance, decimate more, or raise the Time limit'), true);
+      else showError(e);
+    }
     clearInterval(tick); $('busyStop').style.display = 'none'; setBusy(false); S.m2s.job = null;
     if (!res || S.bodies.indexOf(src) < 0) { refresh(); return; }
     pushUndo();
@@ -134,6 +166,8 @@
     if (M.isIdent(cad.matrix)) { download([cad.geo.step], safe(cad.name) + '.step'); flash(L('Đã lưu STEP', 'STEP saved')); return; }
     S.sel = new Set([cad]); exportStep();
   });
+  $('m2sMaxTR').addEventListener('input', function () { $('m2sMaxT').value = $('m2sMaxTR').value; });
+  $('m2sMaxT').addEventListener('input', function () { $('m2sMaxTR').value = $('m2sMaxT').value; });
   $('m2sTolR').addEventListener('input', function () { $('m2sTol').value = $('m2sTolR').value; });
   $('m2sTol').addEventListener('input', function () { $('m2sTolR').value = $('m2sTol').value; });
   $('m2sDivR').addEventListener('input', function () { m2sSetFrac(+$('m2sDivR').value / 100); });

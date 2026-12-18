@@ -1,4 +1,4 @@
-# Browser test (v1.17.1): Mesh -> STEP. A turned part exported from CAD becomes a solid on 6 exact faces (2 planes ends,
+# Browser test (v1.17.2): Mesh -> STEP. A turned part exported from CAD becomes a solid on 6 exact faces (2 planes ends,
 # shoulder plane, 2 cylinders, chamfer cone), the face groups come back as Segment regions coloured by type, the
 # mesh | solid view has a divider (slider + handle), a region set to Freeform by hand is built as facets, Save STEP
 # and the ribbon STEP button write the solid.
@@ -14,9 +14,9 @@ with sync_playwright() as p:
     ctx=b.new_context(viewport={'width':1600,'height':900},offline=True,accept_downloads=True); pg=ctx.new_page()
     errs=[]; pg.on('pageerror',lambda e: errs.append(str(e)))
     pg.goto('file://'+os.path.abspath(PAGE))
-    ok('Version 1.17.1',pg.evaluate("document.getElementById('appVer').textContent")=='v1.17.1')
+    ok('Version 1.17.2',pg.evaluate("document.getElementById('appVer').textContent")=='v1.17.2')
     ok('Mesh -> STEP section right after Segment tool',pg.evaluate("(()=>{const s=[...document.querySelectorAll('#leftScroll > .sec')]; const i=s.findIndex(x=>x.id=='segSec'); return s[i+1]&&s[i+1].id=='m2sSec'})()"))
-    ok('Sliders with number boxes',pg.evaluate("['m2sTol','m2sDiv'].every(k=>document.getElementById(k+'R').type=='range'&&document.getElementById(k).type=='number')"))
+    ok('Sliders with number boxes',pg.evaluate("['m2sTol','m2sDiv','m2sMaxT'].every(k=>document.getElementById(k+'R').type=='range'&&document.getElementById(k).type=='number')"))
     pg.set_input_files('#file',[S+'/m2s_part.stl']); pg.wait_for_function("__mrt.S.bodies.length==1"); pg.wait_for_timeout(300)
     pg.set_input_files('#file',[S+'/block.stl']); pg.wait_for_function("__mrt.S.bodies.length==2"); pg.wait_for_timeout(300)
     pg.evaluate("(()=>{__mrt.S.sel.clear();__mrt.S.bodies.forEach(b=>__mrt.S.sel.add(b))})()"); pg.click('#m2sRun'); pg.wait_for_timeout(300)
@@ -69,6 +69,13 @@ with sync_playwright() as p:
     ok('Undo goes back to the previous solid',pg.evaluate("__mrt.S.bodies.length==2&&__mrt.S.bodies[1].geo.step.indexOf('CONICAL_SURFACE(')<0"))
     n=pg.evaluate("__mrt.sesRoundTrip()"); pg.wait_for_timeout(500)
     ok('Session file keeps the solid (STEP and its edges)',pg.evaluate("(()=>{const b=__mrt.S.bodies.find(x=>x.name=='m2s_part_solid');return !!(b&&b.geo.step&&b.geo.step.indexOf('CYLINDRICAL_SURFACE(')>0&&b.geo.brepE&&b.geo.brepE.length)})()"))
+    # quick refusals: an open mesh and a mesh of two pieces are refused at once, without running the engine
+    pg.evaluate("(()=>{const b=__mrt.S.bodies.find(x=>x.name=='m2s_part');__mrt.S.bodies.forEach(x=>x.visible=true);const P=Array.from(b.geo.positions),I=Array.from(b.geo.indices);__mrt.setGeo(b,new Float32Array(P),new Uint32Array(I.slice(0,I.length-3)));__mrt.S.sel.clear();__mrt.S.sel.add(b)})()")
+    t0=pg.evaluate("performance.now()"); pg.click('#m2sRun'); pg.wait_for_timeout(200)
+    ok('Open mesh refused at once with the count of open edges',('3' in pg.inner_text('#status')) and ('hở' in pg.inner_text('#status')) and pg.evaluate("document.getElementById('busy').style.display")!='flex',pg.inner_text('#status'))
+    pg.evaluate("(()=>{const b=__mrt.S.bodies.find(x=>x.name=='m2s_part');const P=Array.from(b.geo.positions),I=Array.from(b.geo.indices),n=P.length/3;const P2=P.concat(P.map((v,i)=>i%3==0?v+100:v));const I2=I.concat(I.map(v=>v+n));__mrt.setGeo(b,new Float32Array(P2),new Uint32Array(I2))})()")
+    pg.click('#m2sRun'); pg.wait_for_timeout(200)
+    ok('Two pieces refused at once',('rời' in pg.inner_text('#status')),pg.inner_text('#status'))
     ok('No page errors',not errs,errs)
     b.close()
 print('FAILS %d'%fails if fails else 'ALL OK')
