@@ -2,7 +2,7 @@
 <html lang="vi" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="mx-version" content="1.17.0">
+<meta name="mx-version" content="1.17.1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https://raw.githubusercontent.com; media-src 'none'; object-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MeshExpert</title>
@@ -7335,7 +7335,7 @@ var wasm_bindgen = (function(exports) {
   // body list columns: drag the edge of a header cell to widen / narrow it (double-click: default width)
   // version of the app: shown next to the name, in the Drawing Workspace header and the window title; raised with every
   // published fix (patch number) or feature set (minor number)
-  const APP_VER = '1.17.0';
+  const APP_VER = '1.17.1';
   (function () { const v = 'v' + APP_VER; $('appVer').textContent = v; document.title = 'MeshExpert ' + v; })();
   const BL_DEF = { cn: 200, ct: 58, cm: 58 };
   let blCols = Object.assign({}, BL_DEF);
@@ -14059,13 +14059,16 @@ var wasm_bindgen = (function(exports) {
       if (!S.seg.labels || !segValid()) { flash(L('Chưa có vùng nào ở Segment tool', 'There are no regions in the Segment tool')); return; }
       src = S.seg.body;
     } else {
-      const l = needSel(); if (!l.length) return;
-      src = l[0];
-      if (src.uid === S.m2s.cad && m2sSrc()) src = m2sSrc();     // the solid ticked: convert its mesh again
+      const l0 = needSel(); if (!l0.length) return;
+      // the ticked mesh bodies (a ticked solid of this tool stands for its mesh)
+      const l = [];
+      for (const b of l0) { const m = b.uid === S.m2s.cad && m2sSrc() ? m2sSrc() : b; if (!m.geo.brep && !m.geo.step && l.indexOf(m) < 0) l.push(m); }
+      if (l.length > 1) { flash(L('Đang tick ' + l.length + ' body mesh (' + l.map(function (b) { return b.name; }).join(', ') + '): hãy tick chỉ một body', l.length + ' mesh bodies are ticked (' + l.map(function (b) { return b.name; }).join(', ') + '): tick only one'), true); return; }
+      src = l[0] || l0[0];
     }
     if (src.geo.brep || src.geo.surf || src.geo.walls) { flash(L('Hãy tick một body mesh kín (STL)', 'Tick a closed mesh body (STL)'), true); return; }
     const nt = src.geo.indices.length / 3;
-    if (nt > M2S_MAX) { flash(L('Mesh có ' + fmtN(nt) + ' tam giác, quá ' + fmtN(M2S_MAX) + ': hãy Decimate trước', 'The mesh has ' + fmtN(nt) + ' triangles, more than ' + fmtN(M2S_MAX) + ': Decimate it first'), true); return; }
+    if (nt > M2S_MAX) { flash(L(src.name + ' có ' + fmtN(nt) + ' tam giác, quá ' + fmtN(M2S_MAX) + ': hãy Decimate trước', src.name + ' has ' + fmtN(nt) + ' triangles, more than ' + fmtN(M2S_MAX) + ': Decimate it first'), true); return; }
     const wm = worldMesh(src), tol = m2sTol();
     let job;
     try { job = brepRecon({ pos: Array.from(wm.positions), tri: Array.from(wm.indices), tol: tol, groups: fromRegions ? m2sGroups() : null }); }

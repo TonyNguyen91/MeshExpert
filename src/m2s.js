@@ -77,13 +77,16 @@
       if (!S.seg.labels || !segValid()) { flash(L('Chưa có vùng nào ở Segment tool', 'There are no regions in the Segment tool')); return; }
       src = S.seg.body;
     } else {
-      const l = needSel(); if (!l.length) return;
-      src = l[0];
-      if (src.uid === S.m2s.cad && m2sSrc()) src = m2sSrc();     // the solid ticked: convert its mesh again
+      const l0 = needSel(); if (!l0.length) return;
+      // the ticked mesh bodies (a ticked solid of this tool stands for its mesh)
+      const l = [];
+      for (const b of l0) { const m = b.uid === S.m2s.cad && m2sSrc() ? m2sSrc() : b; if (!m.geo.brep && !m.geo.step && l.indexOf(m) < 0) l.push(m); }
+      if (l.length > 1) { flash(L('Đang tick ' + l.length + ' body mesh (' + l.map(function (b) { return b.name; }).join(', ') + '): hãy tick chỉ một body', l.length + ' mesh bodies are ticked (' + l.map(function (b) { return b.name; }).join(', ') + '): tick only one'), true); return; }
+      src = l[0] || l0[0];
     }
     if (src.geo.brep || src.geo.surf || src.geo.walls) { flash(L('Hãy tick một body mesh kín (STL)', 'Tick a closed mesh body (STL)'), true); return; }
     const nt = src.geo.indices.length / 3;
-    if (nt > M2S_MAX) { flash(L('Mesh có ' + fmtN(nt) + ' tam giác, quá ' + fmtN(M2S_MAX) + ': hãy Decimate trước', 'The mesh has ' + fmtN(nt) + ' triangles, more than ' + fmtN(M2S_MAX) + ': Decimate it first'), true); return; }
+    if (nt > M2S_MAX) { flash(L(src.name + ' có ' + fmtN(nt) + ' tam giác, quá ' + fmtN(M2S_MAX) + ': hãy Decimate trước', src.name + ' has ' + fmtN(nt) + ' triangles, more than ' + fmtN(M2S_MAX) + ': Decimate it first'), true); return; }
     const wm = worldMesh(src), tol = m2sTol();
     let job;
     try { job = brepRecon({ pos: Array.from(wm.positions), tri: Array.from(wm.indices), tol: tol, groups: fromRegions ? m2sGroups() : null }); }

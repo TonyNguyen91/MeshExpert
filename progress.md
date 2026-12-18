@@ -1,6 +1,6 @@
 # MeshExpert — bàn giao tiến độ
 
-Cập nhật: 18/12/2026 · Phiên bản hiện tại: **v1.17.0** (Mesh → STEP: mesh thành solid mặt giải tích, sửa tay theo vùng Segment, so sánh mesh | solid; v1.16.0: nút kiểm tra / cập nhật app) ( nhánh `main`, repo `TonyNguyen91/MeshExpert`)
+Cập nhật: 18/12/2026 · Phiên bản hiện tại: **v1.17.1** (Mesh → STEP: mesh thành solid mặt giải tích, sửa tay theo vùng Segment, so sánh mesh | solid; v1.16.0: nút kiểm tra / cập nhật app) ( nhánh `main`, repo `TonyNguyen91/MeshExpert`)
 
 ## Quy ước dự án (bắt buộc)
 - App là **một file `index.html` chạy offline** (máy công ty không có mạng): không tải gì từ internet hay mạng nội bộ. Ngoại lệ duy nhất (v1.16.0): nút Kiểm tra cập nhật gọi `raw.githubusercontent.com` (CSP connect-src chỉ mở địa chỉ này), chỉ khi người dùng bấm.
@@ -139,5 +139,5 @@ Yêu cầu: công cụ giống Auto Segment / Region của Geomagic Design X, đ
 - Giao diện: `brepRecon(job)` (brep.js) chạy trong worker của STEP (nhánh `q.recon`: reconstruct → mesh display → step → free), trả `{done, stop}`; nút `#busyStop` trên hộp chờ. Kết quả: body `…_solid` (geo.brep, brepE, **geo.step** = text STEP, toạ độ thế giới, ma trận đơn vị); `exportStep` đọc lại geo.step bằng `stepImport` + `transform` theo ma trận body. Phiên `.mrtl` lưu `step` + `brepE` của body.
 - Bản đồ mặt = vùng Segment trên mesh gốc (`S.seg.labels = owner`, `S.seg.byType` → `segCompact` tô màu theo loại bằng `m2sColor`). Segment có thêm kiểu Torus (core không fit torus: chỉ đặt type / forced). **Dựng theo vùng**: kind = `forced` || type (free → auto).
 - Hiển thị `#m2sView` map / cad / split. Split: `m2sSplitOn()` + `m2sDrawSplit` trong `render()` (scissor: trái mesh + vùng Segment, phải solid, cùng một camera), tay nắm `#m2sDivH` trong `#main` + thanh kéo `#m2sDivR`.
-- Giới hạn `M2S_MAX` 150 000 tam giác. Test `tests/ui54.py` (`tests/fixtures/m2s_part.stl` từ `tests/make_m2s_meshes.py`: 6 mặt, 640 tam giác).
+- Giới hạn `M2S_MAX` 150 000 tam giác. v1.17.1: chỉ nhận đúng một body mesh tick (solid của tool thay bằng mesh gốc), thông báo ghi tên body. Test `tests/ui54.py` (`tests/fixtures/m2s_part.stl` từ `tests/make_m2s_meshes.py`: 6 mặt, 640 tam giác).
 - Chưa có: tiến độ theo giai đoạn (lõi chạy một lệnh dài, thanh chờ chỉ ước lượng), mặt freeform / NURBS (vùng không nhận ra thành mặt lưới), sửa lưới tự động trước khi chuyển (dùng công cụ vá lỗ sẵn có), kiểu Tube như Cutaway.

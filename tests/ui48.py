@@ -20,7 +20,7 @@ with sync_playwright() as p:
     ctx=b.new_context(viewport={'width':1600,'height':900},offline=True); pg=ctx.new_page()
     errs=[]; pg.on('pageerror',lambda e: errs.append(str(e)))
     pg.goto('file://'+os.path.abspath(PAGE))
-    ok('Version 1.17.0',pg.evaluate("document.getElementById('appVer').textContent")=='v1.17.0')
+    ok('Version 1.17.1',pg.evaluate("document.getElementById('appVer').textContent")=='v1.17.1')
     ok('Dynamesh section right after Decimate',pg.evaluate("(()=>{const s=[...document.querySelectorAll('#leftScroll > .sec')]; const i=s.findIndex(x=>x.contains(document.getElementById('bApply'))); return s[i+1]&&s[i+1].id=='dynSec'})()"))
     ok('Sliders with number boxes',pg.evaluate("['dynRes','dynH','dynSm'].every(k=>document.getElementById(k+'R').type=='range'&&document.getElementById(k).type=='number')"))
     pg.set_input_files('#file',[S+'/m_plate.stl',S+'/m_peg.stl']); pg.wait_for_function("__mrt.S.bodies.length==2"); pg.wait_for_timeout(300)
