@@ -32,15 +32,17 @@
   function dwCur() { const d = dwDoc(); return dwSheet(d.active) || d.sheets[0]; }
   // compare two drawing states by what they hold (defaults filled in; note counter and the open ribbon tab ignored)
   function dwCanon(st) {
-    st = st || {}; const I = [[1, 0, 0], [0, 1, 0], [0, 0, 1]], out = { cfg: {}, st: {}, notes: {}, rects: {}, dims: {}, secs: {}, hide: st.hide || [] };
+    st = st || {}; const I = [[1, 0, 0], [0, 1, 0], [0, 0, 1]], out = { cfg: {}, st: {}, notes: {}, rects: {}, dims: {}, secs: {}, xvs: {}, pics: {}, hide: st.hide || [] };
     for (const m of ['6v', 'exp']) {
       out.cfg[m] = Object.assign({}, V6S.def, v6CfgMig((st.cfg || {})[m]));
       const t = (st.st || {})[m] || {};
-      out.st[m] = { R: t.R || I, pos: t.pos || null, iso: t.iso || null, off: t.off || {}, tot: t.tot || null, grp: t.grp || {}, odo: t.odo || {}, ods: t.ods || {} };
+      out.st[m] = { R: t.R || I, pos: t.pos || null, iso: t.iso || null, off: t.off || {}, tot: t.tot || null, grp: t.grp || {}, odo: t.odo || {}, ods: t.ods || {}, loff: t.loff || {} };
       out.notes[m] = (st.notes || {})[m] || [];
       out.rects[m] = (st.rects || {})[m] || [];
       out.dims[m] = ((st.dims || {})[m] || []).map(function (d) { return [d.id, d.view, d.a, d.b, d.t, d.o, d.s || 0]; });
       out.secs[m] = (st.secs || {})[m] || [];
+      out.xvs[m] = (st.xvs || {})[m] || [];
+      out.pics[m] = ((st.pics || {})[m] || []).map(function (p) { return [p.id, p.x, p.y, p.w, p.h, p.rot || 0, p.src.length]; });
     }
     return JSON.stringify(out);
   }
@@ -131,6 +133,7 @@
     const d = dwDoc(), src = dwSheet(id || d.active); if (!src) return null;
     const s = { id: dwUid('s'), name: dwNextName(src.name + ' Copy'), work: dwClone(src.work) };
     if (src.fxOwn) s.fxOwn = true;
+    if (src.snt) s.snt = src.snt;
     d.sheets.splice(d.sheets.indexOf(src) + 1, 0, s); d.modified = Date.now(); dwShow(s); dwRefresh(true);
     flash(L('Đã tạo ', 'Created ') + s.name);
     return s;
@@ -168,7 +171,7 @@
     const d = dwDoc(); dwCapture();
     const f = function (k) { return dwUidOf(k); };
     return { v: DW_VER, id: d.id, name: d.name, created: d.created, modified: d.modified, active: d.active, fresh: d.fresh || undefined, fx: d.fx || undefined, sn: d.sn || undefined,
-      sheets: d.sheets.map(function (s) { return { id: s.id, name: s.name, work: v6MapIds(s.work, f), fxOwn: s.fxOwn || undefined }; }) };
+      sheets: d.sheets.map(function (s) { return { id: s.id, name: s.name, snt: s.snt || undefined, work: v6MapIds(s.work, f), fxOwn: s.fxOwn || undefined }; }) };
   }
   // d = meta.drawDoc of a session, or null: a new document whose Sheet 1 is the drawing now on the engine (sessions
   // saved before the workspace existed). Older documents: version 1 referred to bodies by their order; versions 2-3 had
@@ -187,6 +190,7 @@
           delete w.src;
           const o = { id: s.id || dwUid('s'), name: s.name || 'Sheet', work: w };
           if (s.fxOwn) o.fxOwn = true;
+          if (s.snt) o.snt = s.snt;
           return o;
         }) };
       if (!dwSheet(DW.doc.active)) DW.doc.active = DW.doc.sheets[0].id;
@@ -226,7 +230,7 @@
   }
   function dwClose() {
     if (DW.ren) DW.ren.done(true);
-    v6DimTool(false); v6SecTool(false);
+    v6DimTool(false); v6SecTool(false); v6XTool(null);
     dwCapture(); v6Activate(false);
     DW.open = false; document.body.classList.remove('dws-on'); closeMenu();
     if (typeof dirty !== 'undefined') dirty = true;
@@ -378,6 +382,7 @@
         dwSliderS('Chữ', 'Text', 'v6FsR', 'v6Fs', 'Cỡ chữ của kích thước, tên view, tên linh kiện (mm)', 'Size of dimension, view and part texts (mm)') +
         dwRow(dwSel('v6Unit', 'Đơn vị ghi kích thước', 'Units of the dimensions') + dwGB('data-chk="#v6Fb"', '<b>B</b>', 'Chữ kích thước, tên view, tên linh kiện đậm', 'Bold dimension, view and part texts'))));
     const notes = dwGrp('Ghi chú', 'Notes', dwCol(dwRow(dwIB('data-click="#v6AddT"', 'text', 'Thêm ghi chú chữ (kéo để dời, bấm đúp để sửa, chuột phải: căn lề / kiểu chữ / xoá, Delete để xoá)', 'Add a text note (drag to move, double-click to edit, right-click: alignment / style / delete, Delete to remove)') +
+          dwIB('data-act="pic"', 'pic', 'Chèn ảnh vào bản vẽ: kéo để dời, ô góc = phóng đều, ô cạnh = kéo giãn, núm tròn = xoay (Shift: bước 15°), chuột phải: xoay 90° / tỉ lệ gốc / xoá', 'Insert a picture: drag to move, corner box = uniform scale, edge boxes = stretch, round knob = turn (Shift: 15° steps), right-click: turn 90° / own proportions / delete') +
           dwSel('v6Nf', 'Font chữ của ghi chú đang chọn', 'Font of the selected note'), 'ibar') +
         dwRow(dwGB('data-chk="#v6Nb"', '<b>B</b>', 'Ghi chú đang chọn in đậm', 'Selected note in bold') + dwGB('data-chk="#v6Ni"', '<i>I</i>', 'Ghi chú đang chọn in nghiêng', 'Selected note in italics') +
           dwGB('data-chk="#v6Nu"', '<u>U</u>', 'Gạch chân ghi chú đang chọn', 'Underline the selected note') + '<input type="color" data-bind="v6Nc"' + dwTip('Màu chữ của ghi chú đang chọn', 'Colour of the selected note') + '>', 'ibar') +
@@ -394,7 +399,9 @@
         dwCol(dwSB('data-act="sec"', 'sec', 'Mặt cắt', 'Section View', 'Hình cắt: bấm 1 điểm trên view để đặt đường cắt, rồi bấm bên trái / phải view (cắt dọc, căn ngang) hoặc trên / dưới (cắt ngang, căn dọc) để đặt hình cắt. Kéo hình cắt để dời dọc đường căn, kéo đường cắt để đổi chỗ cắt, chuột phải: đảo hướng / xoá. Esc để thôi', 'Section view: click a point on a view for the cutting line, then click left / right of the view (vertical cut, aligned horizontally) or above / below it (horizontal cut, aligned vertically) to place the section. Drag the section along its alignment, drag the cutting line to move the cut, right-click: flip / delete. Esc to stop') + dwSliderS('Cỡ iso', 'Iso size', 'v6IsoKR', 'v6IsoK', 'Cỡ hình iso (%) — bật Isometric để dùng', 'Size of the iso picture (%) — switch Isometric on to use'))) +
       dwGrp('Chú thích', 'Annotation', dwCol(dwSB('data-chk="#v6Lbl"', 'name', 'Tên view', 'View Names') + dwSB('data-chk="#v6ScN"', 'scale', 'Ghi tỉ lệ', 'Scale Note') +
           dwSB('data-act="dim"', 'dimt', 'Dimension', 'Dimension', 'Ghi kích thước: chọn 2 điểm trên một view rồi bấm chỗ đặt đường kích thước (ngang / dọc / theo hướng tuỳ chỗ đặt). Esc để thôi', 'Dimension: pick 2 points on a view, then click where the line goes (horizontal / vertical / aligned from where you place it). Esc to stop')) +
-        dwCol(dwSB('data-chk="#v6DimW"', 'dim', 'Dài', 'Length', 'Kích thước bao: chiều dài (kéo đường kích thước để dời)', 'Overall size: length (drag the dimension line to move it)') + dwSB('data-chk="#v6DimD"', 'dim', 'Rộng', 'Width', 'Kích thước bao: chiều rộng (kéo đường kích thước để dời)', 'Overall size: width (drag the dimension line to move it)') + dwSB('data-chk="#v6DimH"', 'dim', 'Cao', 'Height', 'Kích thước bao: chiều cao (kéo đường kích thước để dời)', 'Overall size: height (drag the dimension line to move it)')));
+        dwCol(dwSB('data-chk="#v6DimW"', 'dim', 'Dài', 'Length', 'Kích thước bao: chiều dài (kéo đường kích thước để dời)', 'Overall size: length (drag the dimension line to move it)') + dwSB('data-chk="#v6DimD"', 'dim', 'Rộng', 'Width', 'Kích thước bao: chiều rộng (kéo đường kích thước để dời)', 'Overall size: width (drag the dimension line to move it)') + dwSB('data-chk="#v6DimH"', 'dim', 'Cao', 'Height', 'Kích thước bao: chiều cao (kéo đường kích thước để dời)', 'Overall size: height (drag the dimension line to move it)')) +
+        dwCol(dwSB('data-act="xview"', 'front', 'Thêm view', 'Insert View', 'Thêm một hình chiếu (chọn hướng rồi bấm chỗ đặt). Chuột phải lên view: crop view, tỉ lệ, hiện / ẩn tỉ lệ, xoá; kéo ô góc để phóng to / thu nhỏ', 'Insert a view (pick the direction, then click where it goes). Right-click the view: crop, scale, show / hide the scale, delete; drag its corner box to zoom') +
+          dwSB('data-act="detail"', 'look', 'Detail', 'Detail View', 'Detail view: bấm tâm trên một view, bấm lần 2 cho bán kính, bấm lần 3 chỗ đặt hình phóng to (mặc định 2:1). Kéo vòng tròn để dời, kéo mép vòng để đổi cỡ; chuột phải: tỉ lệ, hiện / ẩn tỉ lệ, xoá', 'Detail view: click the centre on a view, click again for the radius, a third time where the enlarged view goes (2:1 to start). Drag the circle to move it, its rim to resize; right-click: scale, show / hide the scale, delete')));
     // ---- Exploded View
     const exp = dwGrp('Cụm lắp', 'Assembly', dwColS(dwSliderS('Explode', 'Explode', 'v6ExR', 'v6Ex', 'Kéo để tách các linh kiện ra khỏi tâm cụm (0 = cụm lắp nguyên, %)', 'Drag to pull the parts out from the centre (0 = assembled, %)') +
           dwSliderS('Xoay', 'Turn', 'v6AzR', 'v6Az', 'Góc nhìn cả cụm quanh trục đứng (°)', 'View angle about the vertical axis (°)') +
@@ -428,7 +435,8 @@
         dwRow(dwSel('v6SnPos', 'Góc đặt tên Sheet: trên / dưới, trái / phải', 'Corner of the sheet name: top / bottom, left / right')) +
         dwRow(dwGB('data-chk="#v6SnB"', '<b>B</b>', 'Tên Sheet in đậm', 'Sheet name in bold') + dwGB('data-chk="#v6SnI"', '<i>I</i>', 'Tên Sheet in nghiêng', 'Sheet name in italics') +
           dwGB('data-chk="#v6SnH"', '<b class="snHl">A</b>', 'Bôi đen: chữ trắng trên nền đen', 'Highlight: white letters on a black box'), 'ibar')) +
-      dwColS(dwSliderS('Cỡ', 'Size', 'v6SnSR', 'v6SnS', 'Cỡ chữ tên Sheet (mm)', 'Size of the sheet name (mm)')));
+      dwCol(dwSliderS('Cỡ', 'Size', 'v6SnSR', 'v6SnS', 'Cỡ chữ tên Sheet (mm)', 'Size of the sheet name (mm)') +
+        dwRow('<input type="text" class="dwsTxt dwsSnTxt" list="dwsSnList" style="width:100%;min-width:0;box-sizing:border-box"' + dwTip('Chữ ghi trên bản vẽ của Sheet này (để trống = tên Sheet). Gợi ý: tên body, tên file trong mô hình', 'Text written on this sheet (empty = the sheet name). Suggestions: body and file names of the model') + '>')));
     const common = orient + look + notes + snG + pic;
     return '<div class="rpage dwp" data-k="6v">' + sheetG(true) + six + common + typ + '</div><div class="rpage dwp" data-k="exp">' + sheetG(false) + exp + common + typ + '</div><div class="rpage" data-k="set">' + set + '</div><div class="rpage zbp" data-k="fx">' + dwFxHtml() + '</div>';
   }
@@ -472,7 +480,13 @@
     pdf: function () { const s = dwCur(); dwExportPdf([s.id], s.name).catch(showError); },
     pdfAll: function () { dwExportPdf(dwDoc().sheets.map(function (s) { return s.id; }), dwDocName()).catch(showError); },
     dim: function () { v6SecTool(false); v6DimTool(!V6S.dt); },
-    sec: function () { v6SecTool(!V6S.sct); },
+    sec: function () { v6XTool(null); v6SecTool(!V6S.sct); },
+    pic: function () { v6PicInsert(); },
+    detail: function () { v6SecTool(false); v6DimTool(false); v6XTool(V6S.xt && V6S.xt.k === 'det' ? null : { k: 'det', a: null }); },
+    xview: function (b) {
+      const r = b.getBoundingClientRect(), it = function (d, t) { return [t, function () { v6SecTool(false); v6DimTool(false); v6XTool({ k: 'xv', dir: d }); }, 'dot']; };
+      showMenu(V6X_DIRS.map(function (d) { return it(d, L(V6_VIEWS[d].vi, V6_VIEWS[d].en)); }).concat([it('iso', 'ISO')]), r.left, r.bottom + 2);
+    },
     fit: function () { v6Fit(); },
     png: function () { dwExport(null, 'png').catch(showError); },
     type2d: function (b) { dwTypeMenu(b); },
@@ -521,7 +535,28 @@
     const el = e.target; if (!el.dataset || !el.dataset.bind || (el.tagName !== 'SELECT' && el.type !== 'text')) return;
     const t = $(el.dataset.bind); t.value = el.value; dwFire(t); dwSyncRibbon();
   });
-  $('dwsRibbon').addEventListener('keydown', function (e) { if (e.target.tagName === 'INPUT') e.stopPropagation(); });
+  $('dwsRibbon').addEventListener('keydown', function (e) { if (e.target.tagName === 'INPUT') e.stopPropagation(); if (e.key === 'Enter' && e.target.classList.contains('dwsSnTxt')) e.target.blur(); });
+  // text written on the sheet instead of its name (this sheet only); suggestions: names found in the model
+  function dwSnSet(v) {
+    const s = dwCur(); v = String(v || '').trim();
+    if (!v || v === s.name) delete s.snt; else s.snt = v;
+    dwDoc().modified = Date.now();
+    if (!$('v6SnOn').checked) { $('v6SnOn').checked = true; dwFire($('v6SnOn')); }
+    if (V6S.prev) v6Paint(); dwSyncRibbon();
+  }
+  $('dwsRibbon').addEventListener('change', function (e) { if (e.target.classList && e.target.classList.contains('dwsSnTxt')) dwSnSet(e.target.value); });
+  $('dwsRibbon').addEventListener('focusin', function (e) { if (e.target.classList && e.target.classList.contains('dwsSnTxt')) dwSnList(); });
+  function dwSnNames() {
+    const out = [], add = function (t) { t = String(t || '').trim(); if (t && out.indexOf(t) < 0) out.push(t); };
+    add(dwCur().name); add(dwModelName()); add(dwDocName()); if (S.sesName) add(S.sesName.replace(/\.mrtl$/i, ''));
+    S.bodies.forEach(function (b) { add(b.name); add(String(b.name || '').replace(/\.(stl|obj|step|stp|3mf|ply)$/i, '')); if (b.file) add(b.file); if (b.src) add(b.src); });
+    dwDoc().sheets.forEach(function (x) { add(x.name); });
+    return out;
+  }
+  function dwSnList() {
+    let dl = $('dwsSnList'); if (!dl) { dl = document.createElement('datalist'); dl.id = 'dwsSnList'; document.body.appendChild(dl); }
+    dl.innerHTML = ''; dwSnNames().forEach(function (t) { const o = document.createElement('option'); o.value = t; dl.appendChild(o); });
+  }
   // ---------- ZBrush-style controls of the Effects tab
   const DW_ZDEF = { v6FxW: 0.05, v6FxBs: 4, v6FxAs: 30, v6FxS: 30, v6FxC: 30 };      // what a switch turns an effect back on to
   function dwZbsDraw(z) {
@@ -645,6 +680,9 @@
     r.querySelectorAll('button[data-act=comb]').forEach(function (b) { b.classList.toggle('hl', V6S.comb !== null); });
     r.querySelectorAll('button[data-act=dim]').forEach(function (b) { b.classList.toggle('hl', !!V6S.dt); });
     r.querySelectorAll('button[data-act=sec]').forEach(function (b) { b.classList.toggle('hl', !!V6S.sct); });
+    r.querySelectorAll('button[data-act=detail]').forEach(function (b) { b.classList.toggle('hl', !!(V6S.xt && V6S.xt.k === 'det')); });
+    r.querySelectorAll('button[data-act=xview]').forEach(function (b) { b.classList.toggle('hl', !!(V6S.xt && V6S.xt.k === 'xv')); });
+    if (DW.doc) { const cs = dwCur(); r.querySelectorAll('.dwsSnTxt').forEach(function (el) { el.placeholder = cs.name; if (document.activeElement !== el) el.value = cs.snt || ''; }); }
     r.querySelectorAll('button[data-act=rect]').forEach(function (b) { b.classList.toggle('on', !!V6S.rt); });
     r.querySelectorAll('button[data-act=sep]').forEach(function (b) { b.disabled = !(sel && (V6S.grp[V6S.psel] || []).length); });
   }
@@ -705,7 +743,7 @@
       // the open sheet: its views and the bodies of the model (eye = hide / show in this sheet)
       node('grp', '<span class="nm">' + dwEsc(L('Views', 'Views')) + ' (' + views.length + ')</span>');
       views.forEach(function (v) {
-        const vn = node('child view' + (V6S.vsel === v ? ' on' : ''), dwIco(v === 'iso' ? 'iso' : v === 'Exploded view' ? 'explode' : v.slice(0, 2) === 's:' ? 'sec' : 'front', 13) + '<span class="nm"></span>', { view: v });
+        const vn = node('child view' + (V6S.vsel === v ? ' on' : ''), dwIco(v === 'iso' ? 'iso' : v === 'Exploded view' ? 'explode' : v.slice(0, 2) === 's:' ? 'sec' : v.slice(0, 2) === 'x:' ? 'look' : 'front', 13) + '<span class="nm"></span>', { view: v });
         vn.querySelector('.nm').textContent = dwViewName(v);
       });
       node('grp', '<span class="nm">' + dwEsc(L('Body của Sheet', 'Bodies of the sheet')) + ' (' + S.bodies.length + (hide.length ? ', ' + L('ẩn ', 'hidden ') + hide.length : '') + ')</span>', { grp: 'body' });

@@ -27,10 +27,12 @@
     if (c.v6Iso) n.push('iso');
     // section views of the views shown ('s:<id>')
     ((st.secs || {})['6v'] || []).forEach(function (x) { if (n.indexOf(x.view) >= 0) n.push('s:' + x.id); });
+    ((st.xvs || {})['6v'] || []).forEach(function (x) { n.push('x:' + x.id); });
     return n;
   }
   function dwViewName(n) {
     if (String(n).slice(0, 2) === 's:') { const x = v6Sec(+n.slice(2)); return x ? v6SecName(x) : n; }
+    if (String(n).slice(0, 2) === 'x:') { const x = v6Xv(+n.slice(2)); return x ? v6XvName(x) + (x.t === 'view' ? ' (' + L('view thêm', 'inserted') + ')' : '') : n; }
     return n === 'iso' ? 'ISO' : n === 'Exploded view' ? n : L(V6_VIEWS[n].vi, V6_VIEWS[n].en);
   }
   // what changed for one sheet

@@ -7305,7 +7305,7 @@ var wasm_bindgen = (function(exports) {
   // body list columns: drag the edge of a header cell to widen / narrow it (double-click: default width)
   // version of the app: shown next to the name, in the Drawing Workspace header and the window title; raised with every
   // published fix (patch number) or feature set (minor number)
-  const APP_VER = '1.14.0';
+  const APP_VER = '1.15.0';
   (function () { const v = 'v' + APP_VER; $('appVer').textContent = v; document.title = 'MeshExpert ' + v; })();
   const BL_DEF = { cn: 200, ct: 58, cm: 58 };
   let blCols = Object.assign({}, BL_DEF);
@@ -14269,7 +14269,7 @@ var wasm_bindgen = (function(exports) {
   // the 6-view sheet and the exploded view are two separate drawings: each keeps its own panel values (cfg) and its own
   // placements (st: model turn, view / iso / part / totals positions); both are saved with the session (.mrtl)
   const V6S = { mode: '6v', R: [[1, 0, 0], [0, 1, 0], [0, 0, 1]], pos: null, iso: null, off: {}, prot: {}, psels: [], box: null, tot: null, notes: { '6v': [], exp: [] }, nsel: null, nsels: [], clip: null, odo: {}, ods: {}, psel: null, rects: { '6v': [], exp: [] }, rsel: null, rt: null, hl: null,
-    prev: null, vc: new Map(), vg: new Map(), gen: 0, fine: new Map(), seq: 1, cfg: null, st: { '6v': {}, exp: {} }, def: null, grp: {}, comb: null, dims: { '6v': [], exp: [] }, secs: { '6v': [], exp: [] }, sct: null, src: null, hide: [], dt: null, dsel: null, vsel: null, vz: 1, vp: [0, 0], lay: null, est: 0 };
+    prev: null, vc: new Map(), vg: new Map(), gen: 0, fine: new Map(), seq: 1, cfg: null, st: { '6v': {}, exp: {} }, def: null, grp: {}, comb: null, dims: { '6v': [], exp: [] }, secs: { '6v': [], exp: [] }, sct: null, xvs: { '6v': [], exp: [] }, pics: { '6v': [], exp: [] }, xt: null, isel: null, loff: {}, src: null, hide: [], dt: null, dsel: null, vsel: null, vz: 1, vp: [0, 0], lay: null, est: 0 };
   const V6_PREVPX = 12e6;
   const V6_REST = 3000;     // ms of rest after zoom / pan before the sheet is drawn sharp again   // the preview never renders the sheet above this many pixels (zooming further only scales)
   let v6Act = false;   // the Drawing Workspace is open and shows the sheet
@@ -14537,10 +14537,11 @@ var wasm_bindgen = (function(exports) {
   function v6View(G, sc6, preps, D, sc, ss, lwPx, o) {
     const g = G.g, U = G.U, r = D.r, u = D.u, d = D.d;
     // size, depth range and extreme points of the view: kept with the view's slot while bodies, direction and size stay
-    const gk = o.slot ? [preps.map(function (p) { return p.pid + ':' + p.off.join(','); }).join(';'), r.join(), u.join(), d.join(), sc, ss, lwPx, G.max, sc6.ctr.join()].join('|') : null;
+    const gk = o.slot ? [preps.map(function (p) { return p.pid + ':' + p.off.join(','); }).join(';'), r.join(), u.join(), d.join(), sc, ss, lwPx, G.max, sc6.ctr.join(), o.win ? o.win.join() : ''].join('|') : null;
     const gc = gk && V6S.vg.get(o.slot);
     const GV = gc && gc.gk === gk ? gc : (function () {
-      const rg = v6Ranges(preps, sc6.ctr, r, u);
+      // o.win: only this window of the view (mm from the scene centre along r / u: crop and detail views)
+      const rg = o.win ? o.win.slice() : v6Ranges(preps, sc6.ctr, r, u);
       const er = Math.max(rg[1] - rg[0], 1e-6), eu = Math.max(rg[3] - rg[2], 1e-6);
       let s2 = ss, vw, vh, pad;
       for (;;) {
@@ -14620,6 +14621,8 @@ var wasm_bindgen = (function(exports) {
       for (let y = 0; y < vh; y++) for (let x = 0; x < vw; x++) { const i = y * vw + x; let m = tmp[i]; if (y > 0 && tmp[i - vw] > m) m = tmp[i - vw]; if (y < vh - 1 && tmp[i + vw] > m) m = tmp[i + vw]; dep[i] = m; }
       const vis = new Path2D(), hid = new Path2D(), tol = 1.5e-3, c = sc6.ctr, VL = [], HL = [];
       const zc = cut ? (cut.z - d0) / (d1 - d0) - 1e-4 : -Infinity;      // section: nothing in front of the cutting plane
+      // window views: nothing outside the picture (crop) or outside its circle (detail)
+      const wr = o.win ? (Math.min(vw, vh) - 2 * pad) / 2 : 0, out = function (x, y) { return o.win && (x < pad - 1 || y < pad - 1 || x > vw - pad + 1 || y > vh - pad + 1 || (o.wcirc && Math.hypot(x - vw / 2, y - vh / 2) > wr + 1)); };
       let cur = null;
       const proj = function (W, i) { const x = W[3 * i] - c[0], y = W[3 * i + 1] - c[1], z = W[3 * i + 2] - c[2]; return [(x * r[0] + y * r[1] + z * r[2] - R0) * S2, vh - (x * u[0] + y * u[1] + z * u[2] - U0) * S2, (x * d[0] + y * d[1] + z * d[2] - d0) / (d1 - d0)]; };
       const seg = function (A, B) {
@@ -14629,7 +14632,7 @@ var wasm_bindgen = (function(exports) {
         for (let i = 0; i <= n2; i++) {
           const t = i / n2, x = A[0] + (B[0] - A[0]) * t, y = A[1] + (B[1] - A[1]) * t, z = A[2] + (B[2] - A[2]) * t, ix = Math.floor(x), iy = Math.floor(y);
           // 1 = seen, 0 = hidden, 2 = cut away (section view)
-          const on = z < zc ? 2 : ix < 0 || iy < 0 || ix >= vw || iy >= vh || dep[iy * vw + ix] >= z - tol ? 1 : 0;
+          const on = z < zc || out(x, y) ? 2 : ix < 0 || iy < 0 || ix >= vw || iy >= vh || dep[iy * vw + ix] >= z - tol ? 1 : 0;
           if (on !== state) {
             if (state === 0 || state === 1) { (state ? vis : hid).lineTo(x, y); if (cur) cur.push(x, y); }
             cur = null;
@@ -14647,6 +14650,7 @@ var wasm_bindgen = (function(exports) {
         const k = p.b.id + ':' + i; if (seen.has(k)) return; seen.add(k);
         const q = proj(p.W, i), ix = Math.floor(q[0]), iy = Math.floor(q[1]);
         if (q[2] < zc) return;
+        if (out(q[0], q[1])) return;
         if (ix >= 0 && iy >= 0 && ix < vw && iy < vh && dep[iy * vw + ix] < q[2] - 4 * tol) return;
         snaps.push({ x: q[0], y: q[1], b: p.b.id, i: i });
       };
@@ -14701,7 +14705,7 @@ var wasm_bindgen = (function(exports) {
   function v6SecName(sec) { return L('MẶT CẮT ', 'SECTION ') + sec.n + '-' + sec.n; }
   // next free letter (I and O are skipped, as on drawings)
   function v6SecLetter() {
-    const used = new Set((V6S.secs['6v'] || []).map(function (x) { return x.n; }));
+    const used = new Set((V6S.secs['6v'] || []).concat(V6S.xvs['6v'] || []).map(function (x) { return x.n; }));
     for (const ch of 'ABCDEFGHJKLMNPQRSTUVWXYZ') if (!used.has(ch)) return ch;
     return 'S' + ((V6S.secs['6v'] || []).length + 1);
   }
@@ -14764,7 +14768,7 @@ var wasm_bindgen = (function(exports) {
     return sec.ax === 'v' ? [[P.x, fp.y - m], [P.x, fp.y + fp.h + m]] : [[fp.x - m, P.y], [fp.x + fp.w + m, P.y]];
   }
   // a view of the sheet by name: the six views, or a section view 's:<id>'
-  function v6VOf(R, n) { return R.views[n] || (String(n).slice(0, 2) === 's:' && R.secs ? R.secs[n.slice(2)] : null) || null; }
+  function v6VOf(R, n) { const p = String(n).slice(0, 2); return R.views[n] || (p === 's:' && R.secs ? R.secs[n.slice(2)] : null) || (p === 'x:' && R.xvs ? R.xvs[n.slice(2)] : null) || null; }
   // ---------- layout (full-size sheet px; positions are fractions of the sheet, item centres)
   function v6Names(o) { return o.exp ? [] : V6_ORDER.filter(function (n) { return o.views[n]; }); }
   const V6_COL = { left: 0, front: 1, top: 1, bottom: 1, right: 2, back: 3 }, V6_ROW = { top: 0, bottom: 2, front: 1, left: 1, right: 1, back: 1 };
@@ -14870,11 +14874,19 @@ var wasm_bindgen = (function(exports) {
           out.secs[sec.id] = mark(v6View(G, sc6, sc6.preps, D, sc * k, ss, M.lw * k, at(Object.assign({}, os, { clip: D.z, hpx: 2.5 * M.ppmm * k }), sl)), sl);
           if (quick) await quick.tick(out);
         }
+        out.xvs = {};
+        for (const xv of (V6S.xvs['6v'] || [])) {
+          const J = v6XvJob(xv, out, sc, M, k); if (!J) continue;
+          const sl = 'x:' + xv.id;
+          out.xvs[xv.id] = mark(v6View(G, sc6, sc6.preps, J.D, sc * k * J.m, ss, M.lw * k, at(Object.assign({}, os, J.o), sl)), sl);
+          if (quick) await quick.tick(out);
+        }
         if (o.iso) out.iso = mark(v6View(G, sc6, sc6.preps, v6Dirs(v6IsoSpec(o.az, o.el)), sc * k * o.isoK, ss, M.lw * k * Math.min(1, o.isoK), at(oi, 'iso')), 'iso', o.isoK);
         const v2 = {}; for (const n of v6Names(o)) v2[n] = out.views[n]; out.views = v2;       // keep the usual order
       }
     } finally { v6Release(G, sc6); }
     if (quick) v6VcDrop(used);
+    await v6PicsReady();
     return out;
   }
   const V6_STALE = { stale: true };
@@ -14893,6 +14905,8 @@ var wasm_bindgen = (function(exports) {
       if (!M.iso) delete M.iso;
       M.secs = {};
       for (const sec of (V6S.secs['6v'] || [])) { const v = (R.secs || {})[sec.id] || (old.secs || {})[sec.id]; if (v && M.views[sec.view]) M.secs[sec.id] = v; }
+      M.xvs = {};
+      for (const xv of (V6S.xvs['6v'] || [])) { const v = (R.xvs || {})[xv.id] || (old.xvs || {})[xv.id]; if (v) M.xvs[xv.id] = v; }
     } else {
       const have = new Map(R.parts.map(function (p) { return [p.id, p]; })), was = new Map((old.parts || []).map(function (p) { return [p.id, p]; }));
       M.parts = [];
@@ -14945,7 +14959,7 @@ var wasm_bindgen = (function(exports) {
   // with white letters, size in mm on paper; read from the panel at draw time so a change needs no new render
   function v6SheetName(c2, o, M, k, W, H, font) {
     if (!$('v6SnOn').checked || typeof DW === 'undefined' || !DW.doc) return;
-    const sh = dwCur(), t = sh && String(sh.name || '').trim(); if (!t) return;
+    const sh = dwCur(), t = sh && String(sh.snt || sh.name || '').trim(); if (!t) return;
     const pos = $('v6SnPos').value || 'tl', hl = $('v6SnH').checked, px = Math.max(1, v6Num('v6SnS', 6)) * M.ppmm * k;
     const mg = 5 * M.ppmm * k, pad = hl ? 0.35 * px : 0, top = pos[0] === 't', left = pos[1] === 'l';
     c2.save(); c2.setLineDash([]);
@@ -14986,6 +15000,7 @@ var wasm_bindgen = (function(exports) {
       const pos = V6S.pos ? Object.assign({}, R.pos, V6S.pos) : R.pos;
       for (const n of Object.keys(R.views)) { const c = v6Centre(pos, n); frames[n] = put(R.views[n], c[0] * W, c[1] * H); hits.push({ kind: 'view', n: n, r: frames[n] }); }
       v6SecPut(c2, o, R, frames, hits, put, W, H, font, lw, fnt);
+      v6XvPut(c2, o, R, frames, hits, put, W, H, font, lw, fnt, k);
       // points a dimension can be picked on (sheet px)
       R.snaps = [];
       for (const n of Object.keys(frames)) {
@@ -15075,14 +15090,21 @@ var wasm_bindgen = (function(exports) {
         const lines = [];
         if (o.pn) lines.push([pt.b.name + (pt.n > 1 ? '  x' + pt.n : ''), true]);
         if (o.pm) { const m = v6Mat(pt.b), g = v6Mass(pt.b); if (m || g) lines.push([[m, g].filter(Boolean).join('  ·  '), false]); }
-        let y = f.y + f.h + 0.5 * font, wmax = 0;
+        // the label sits under the part, moved by V6S.loff[id] (fraction of the sheet) when dragged; away from the part a
+        // thin leader line runs from the label to the part's picture
+        const lo = (V6S.loff || {})[pt.id] || [0, 0], lx = cx + lo[0] * W, ly0 = f.y + f.h + 0.4 * font + lo[1] * H;
+        let y = ly0 + 0.1 * font, wmax = 0;
         c2.textAlign = 'center'; c2.textBaseline = 'top';
         for (const ln of lines) {
           c2.font = v6Font(ln[1] ? font : font * 0.88, ln[1] ? true : o.fb); c2.fillStyle = ln[1] ? '#111' : '#444';
-          c2.fillText(ln[0], cx, y); wmax = Math.max(wmax, c2.measureText(ln[0]).width); y += (ln[1] ? font : font * 0.88) * 1.3;
+          c2.fillText(ln[0], lx, y); wmax = Math.max(wmax, c2.measureText(ln[0]).width); y += (ln[1] ? font : font * 0.88) * 1.3;
         }
         c2.fillStyle = '#111';
-        if (lines.length) hits.push({ kind: 'label', id: pt.id, r: { x: cx - wmax / 2 - 3, y: f.y + f.h + 0.4 * font, w: wmax + 6, h: y - (f.y + f.h + 0.4 * font) } });
+        if (lines.length) {
+          const lb = { x: lx - wmax / 2 - 3, y: ly0, w: wmax + 6, h: y - ly0 };
+          if (lo[0] || lo[1]) v6LabelLeader(c2, lb, f, font, lw);
+          hits.push({ kind: 'label', id: pt.id, r: lb });
+        }
       }
       // total mass per material, one line each; the box's lower right corner sits at V6S.tot (bottom right by default)
       const tl = v6Totals(R.sc6.preps.map(function (p) { return p.b; }));
@@ -15102,6 +15124,7 @@ var wasm_bindgen = (function(exports) {
       c2.fillText(L('Tỉ lệ ', 'Scale ') + v6Ratio(R.sc, o) + '    ' + L('Đơn vị: mm (in)', 'Units: mm (in)'), W - 1.5 * font, H - 1.2 * font);
     }
     v6SheetName(c2, o, M, k, W, H, font);
+    v6PicsDraw(c2, W, H, hits);
     // notes
     for (const n of V6S.notes[V6S.mode]) {
       const px = n.size * M.ppmm * k, ls = n.text.split('\n'), col = n.color || '#111111', al = n.align || 'left';
@@ -15113,7 +15136,9 @@ var wasm_bindgen = (function(exports) {
         if (n.under && t.trim()) { c2.strokeStyle = col; c2.lineWidth = Math.max(1, px * 0.06); c2.setLineDash([]); c2.beginPath(); c2.moveTo(x, y + px * 1.02); c2.lineTo(x + ws[i], y + px * 1.02); c2.stroke(); }
       });
       c2.fillStyle = '#111'; c2.strokeStyle = '#111';
-      hits.push({ kind: 'note', id: n.id, r: { x: n.x * W - 3, y: n.y * H - 3, w: wm + 6, h: ls.length * px * 1.25 + 6 } });
+      const nb = { x: n.x * W - 3, y: n.y * H - 3, w: wm + 6, h: ls.length * px * 1.25 + 6 };
+      if (n.ld && n.ld.length) v6LeadDraw(c2, n, nb, px, M.lw * k, W, H, hits);
+      hits.push({ kind: 'note', id: n.id, r: nb });
     }
     // frames around groups of parts, the group name over the top left corner
     for (const f of (V6S.rects[V6S.mode] || [])) {
@@ -15339,6 +15364,13 @@ var wasm_bindgen = (function(exports) {
   }
   // one view at a time: delete it, or send it back to its automatic place
   function v6DelView(n) {
+    if (String(n).slice(0, 2) === 'x:') {
+      const id = +n.slice(2), L2 = V6S.xvs['6v'] || [], xv = v6Xv(id); if (xv) L2.splice(L2.indexOf(xv), 1);
+      // details of this view go with it
+      V6S.xvs['6v'] = L2.filter(function (x) { return x.par !== n; });
+      V6S.dims['6v'] = (V6S.dims['6v'] || []).filter(function (d) { return d.view !== n; });
+      V6S.vsel = null; v6Preview(); if (typeof dwRefresh === 'function') dwRefresh(true); return;
+    }
     if (String(n).slice(0, 2) === 's:') {
       const L2 = V6S.secs['6v'] || [], sc = v6Sec(+n.slice(2)); if (sc) L2.splice(L2.indexOf(sc), 1);
       V6S.dims['6v'] = (V6S.dims['6v'] || []).filter(function (d) { return d.view !== n; });
@@ -15349,6 +15381,7 @@ var wasm_bindgen = (function(exports) {
     V6S.vsel = null; v6Preview();
   }
   function v6ViewAuto(n) {
+    if (String(n).slice(0, 2) === 'x:') return;
     // a section view: back beside its parent, a gap of 4 text heights away
     if (String(n).slice(0, 2) === 's:') {
       const sc = v6Sec(+n.slice(2)), R = V6S.prev, f = sc && R && R.frames && R.frames[sc.view], g = R && R.frames && R.frames[n]; if (!f || !g) return;
@@ -15811,6 +15844,7 @@ var wasm_bindgen = (function(exports) {
       if (V6S.dt.hov) dot(V6S.dt.hov, false);
     }
     if (V6S.sct) v6SecGhost(c2, q, u);
+    v6XOverlay(c2, q, u, hover);
     const isoH = q.hits.find(function (h) { return h.kind === 'isoR'; });
     if (isoH && hover && (hover.kind === 'iso' || hover.kind === 'isoR')) {
       c2.save(); c2.fillStyle = '#2f8cff'; c2.strokeStyle = '#fff'; c2.lineWidth = u;
@@ -15834,7 +15868,7 @@ var wasm_bindgen = (function(exports) {
       // a part only where its picture shows the body (the empty corners of its box are empty sheet)
       if (h.kind === 'part' && !v6OnPart(q, h, x, y, m)) continue;
       // notes and labels over pictures
-      const rank = { isoR: 4, rectR: 4, note: 3, tot: 3, dim: 3, odim: 3, cut: 3.2, rect: 2.5, label: 2, part: 1, iso: 1, sec: 1, view: 0 };
+      const rank = { picS: 4.5, picX: 4.5, picY: 4.5, picR: 4.5, ldtip: 4.2, xvR: 4, isoR: 4, rectR: 4, note: 3, tot: 3, dim: 3, odim: 3, cut: 3.2, dcirc: 2.9, rect: 2.5, label: 2, pic: 1.5, part: 1, iso: 1, sec: 1, xv: 1, view: 0 };
       if (!best || rank[h.kind] >= rank[best.kind]) best = h;
     }
     return { h: best, x: x, y: y };
@@ -15967,6 +16001,9 @@ var wasm_bindgen = (function(exports) {
       }
       if (V6S.dt) { V6S.dt.hov = v6DimSnap(t); v6DimClick(t); e.preventDefault(); return; }
       if (V6S.sct) { v6SecClick(t); e.preventDefault(); return; }
+      if (V6S.xt) { v6XClick(t, e); e.preventDefault(); return; }
+      V6S.isel = h && /^pic/.test(h.kind) ? h.id : null;
+      if (h && v6XDown(h, t, e)) { e.preventDefault(); return; }
       if (V6S.rt) { V6S.rt.a = [t.x, t.y]; V6S.rt.b = null; e.preventDefault(); return; }
       V6S.rsel = h && (h.kind === 'rect' || h.kind === 'rectR') ? h.id : null;
       if (V6S.rsel !== null) v6RectCtl();
@@ -16011,7 +16048,7 @@ var wasm_bindgen = (function(exports) {
         if (!V6S.iso) V6S.iso = iso0;
         e.preventDefault(); return;
       }
-      V6S.drag = { tot: tot0.slice(), h: h, x: t.x, y: t.y, pos: JSON.parse(JSON.stringify(pos0)), iso: iso0 && iso0.slice(), off: (V6S.off[h.id] || [0, 0]).slice(), note: h.kind === 'note' ? [v6Note(h.id).x, v6Note(h.id).y] : null,
+      V6S.drag = { tot: tot0.slice(), h: h, x: t.x, y: t.y, pos: JSON.parse(JSON.stringify(pos0)), iso: iso0 && iso0.slice(), off: (V6S.off[h.id] || [0, 0]).slice(), note: h.kind === 'note' ? [v6Note(h.id).x, v6Note(h.id).y] : null, lof: ((V6S.loff || {})[h.id] || [0, 0]).slice(),
         notes: h.kind === 'note' ? v6NSel().map(function (n) { return [n, n.x, n.y]; }) : null,
         parts: h.kind === 'part' || h.kind === 'label' ? v6PSel().map(function (id) { return [id, (V6S.off[id] || [0, 0]).slice()]; }) : null };
       e.preventDefault();
@@ -16034,6 +16071,8 @@ var wasm_bindgen = (function(exports) {
       const t = v6Hit(e), h = t && t.h;
       if (V6S.dt) { v6DimTool(false); return; }
       if (V6S.sct) { v6SecTool(false); return; }
+      if (V6S.xt) { v6XTool(null); return; }
+      if (h && v6XMenu(h, e)) return;
       if (h && (h.kind === 'sec' || h.kind === 'cut')) {
         const n = 's:' + h.id; V6S.vsel = n; v6Paint(h);
         showMenu([[L('Đảo hướng nhìn', 'Flip the viewing direction'), function () { v6SecFlip(h.id); }, 'dot'], [L('Về sát hình gốc', 'Back next to its parent'), function () { v6ViewAuto(n); }, 'home'],
@@ -16061,7 +16100,8 @@ var wasm_bindgen = (function(exports) {
           [L('Căn trên khổ giấy', 'Align to paper top') + cnt, al('top'), 'dot'], [L('Căn giữa theo chiều dọc', 'Centre vertically') + cnt, al('middle'), 'dot'], [L('Căn dưới khổ giấy', 'Align to paper bottom') + cnt, al('bottom'), 'dot'], null,
           [ck(n.bold, L('Đậm', 'Bold')), tg('bold'), 'dot'], [ck(n.italic, L('Nghiêng', 'Italic')), tg('italic'), 'dot'], [ck(n.under, L('Gạch chân', 'Underline')), tg('under'), 'dot'], null,
           [L('Sao chép', 'Copy') + '  Ctrl+C', function () { v6NoteCopy(); }, 'dot'], [L('Dán', 'Paste') + '  Ctrl+V', function () { v6NotePaste(); }, 'dot'],
-          [L('Sửa chữ', 'Edit text'), function () { v6Edit(h); }, 'ren'], [L('Xoá ghi chú', 'Delete note') + cnt, function () { v6DelNote(); }, 'del']], e.clientX, e.clientY);
+          [L('Thêm leader (bấm điểm mũi tên)', 'Add a leader (click the arrow point)'), function () { v6XTool({ k: 'ld', n: n.id }); }, 'edit']].concat(n.ld && n.ld.length ? [[L('Xoá mọi leader', 'Delete every leader'), function () { delete n.ld; v6Paint(); }, 'del']] : []).concat([null,
+          [L('Sửa chữ', 'Edit text'), function () { v6Edit(h); }, 'ren'], [L('Xoá ghi chú', 'Delete note') + cnt, function () { v6DelNote(); }, 'del']]), e.clientX, e.clientY);
         return;
       }
       if (h && (h.kind === 'rect' || h.kind === 'rectR')) {
@@ -16076,8 +16116,9 @@ var wasm_bindgen = (function(exports) {
         return;
       }
       if (!h || V6S.mode !== 'exp' || (h.kind !== 'part' && h.kind !== 'label')) return;
+      if (V6S.psels.indexOf(h.id) < 0) V6S.psels = [h.id];
       V6S.psel = h.id; v6PartRow(); v6Paint(h);
-      const items = [[L('Combine (gộp body cùng khối lượng)', 'Combine (bodies of the same mass)'), function () { v6CombStart(h.id); }, 'merge']];
+      const items = v6PartMenu(h, e).concat([null, [L('Combine (gộp body cùng khối lượng)', 'Combine (bodies of the same mass)'), function () { v6CombStart(h.id); }, 'merge']]);
       if ((V6S.grp[h.id] || []).length) items.push([L('Tách ra', 'Uncombine'), function () { v6Uncomb(h.id); }, 'split']);
       showMenu(items, e.clientX, e.clientY);
     });
@@ -16087,6 +16128,8 @@ var wasm_bindgen = (function(exports) {
       const t = v6Hit(e); if (!t) return;
       if (V6S.box) { V6S.box.x1 = t.x; V6S.box.y1 = t.y; V6S.box.moved = V6S.box.moved || Math.abs(t.x - V6S.box.x0) + Math.abs(t.y - V6S.box.y0) > 3 * V6S.lay.dpr / V6S.lay.s; pc.style.cursor = 'crosshair'; v6PaintFast(); return; }
       if (V6S.rt) { if (V6S.rt.a) { V6S.rt.b = [t.x, t.y]; v6PaintFast(); } if (e.target === pc) pc.style.cursor = 'crosshair'; return; }
+      if (V6S.xt && !V6S.drag) { if (e.target !== pc) return; v6XMove(t); pc.style.cursor = 'crosshair'; v6PaintSoon(); return; }
+      if (V6S.drag && V6S.drag.x2) { v6XDrag(V6S.drag, t, e); v6PaintSoon(V6S.drag.h); return; }
       if (V6S.sct && !V6S.drag) {
         if (e.target !== pc) return;
         const st = V6S.sct;
@@ -16135,7 +16178,8 @@ var wasm_bindgen = (function(exports) {
         else P[h.n] += dx;
         V6S.pos = P;
       } else if (h.kind === 'iso') V6S.iso = [D.iso[0] + dx, D.iso[1] + dy];
-      else if (h.kind === 'part' || h.kind === 'label') { for (const q of (D.parts || [[h.id, D.off]])) V6S.off[q[0]] = [q[1][0] + dx, q[1][1] + dy]; }   // the picked parts move together
+      else if (h.kind === 'label') { if (!V6S.loff) V6S.loff = {}; V6S.loff[h.id] = [D.lof[0] + dx, D.lof[1] + dy]; }      // the label moves, the part stays
+      else if (h.kind === 'part') { for (const q of (D.parts || [[h.id, D.off]])) V6S.off[q[0]] = [q[1][0] + dx, q[1][1] + dy]; }   // the picked parts move together
       else if (h.kind === 'note') { for (const q of D.notes) { q[0].x = q[1] + dx; q[0].y = q[2] + dy; } }
       else if (h.kind === 'odim') {
         // overall size: across moves the line away from the part, along slides the text (Shift: only the larger)
@@ -16166,6 +16210,7 @@ var wasm_bindgen = (function(exports) {
       if (V6S.rt && V6S.rt.a) { v6RectMake(V6S.rt.a, V6S.rt.b); return; }
       const D = V6S.drag; if (!D) return;
       V6S.drag = null; V6S.snapG = null;
+      if (D.x2) { v6XUp(D); return; }
       if (D.h.kind === 'isoR' && D.k !== D.k0) { $('v6IsoK').value = $('v6IsoKR').value = Math.round(D.k * 100); v6Paint(V6S.hov); v6Preview(); return; }
       if (D.moved && (D.h.kind === 'sec' || D.h.kind === 'cut')) {
         // dragged past its parent: it looks from the other side now
@@ -16182,6 +16227,7 @@ var wasm_bindgen = (function(exports) {
     window.addEventListener('keydown', function (e) {
       if (!v6Act || V6S.edit) return;
       if (V6S.comb !== null && e.key === 'Escape') { v6CombEnd(); e.preventDefault(); e.stopPropagation(); return; }
+      if (V6S.xt && e.key === 'Escape') { v6XTool(null); e.preventDefault(); e.stopPropagation(); return; }
       if (V6S.sct && e.key === 'Escape') { if (V6S.sct.a) { V6S.sct.a = null; V6S.sct.pl = null; v6Paint(); } else v6SecTool(false); e.preventDefault(); e.stopPropagation(); return; }
       if (V6S.rt && e.key === 'Escape') { V6S.rt = null; $('v6Prev').style.cursor = 'default'; v6Paint(); e.preventDefault(); e.stopPropagation(); return; }
       if (V6S.dt && e.key === 'Escape') {
@@ -16193,7 +16239,7 @@ var wasm_bindgen = (function(exports) {
       if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && (e.key === 'c' || e.key === 'C') && v6NSel().length) { v6NoteCopy(); e.preventDefault(); e.stopPropagation(); return; }
       if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && (e.key === 'v' || e.key === 'V') && V6S.clip && V6S.clip.length) { v6NotePaste(); e.preventDefault(); e.stopPropagation(); return; }
       if (e.key === 'Delete' || e.key === 'Backspace') {
-        if (V6S.nsel) v6DelNote(); else if (V6S.rsel !== null) v6DelRect(); else if (V6S.dsel) v6DelDim(); else if (V6S.vsel && V6S.mode === '6v') v6DelView(V6S.vsel); else return;
+        if (V6S.isel) v6PicDel(V6S.isel); else if (V6S.nsel) v6DelNote(); else if (V6S.rsel !== null) v6DelRect(); else if (V6S.dsel) v6DelDim(); else if (V6S.vsel && V6S.mode === '6v') v6DelView(V6S.vsel); else return;
         e.preventDefault(); e.stopPropagation();
       }
     }, true);
@@ -16439,11 +16485,11 @@ var wasm_bindgen = (function(exports) {
     v6Ctls().forEach(function (el) { const k = v6Key(el); if (!k || !(k in c)) return; if (el.type === 'checkbox') el.checked = !!c[k]; else el.value = c[k]; });
     V6_PAIRS.forEach(function (p) { $(p[0]).value = $(p[1]).value; }); v6ScSync();
   }
-  function v6StGet() { return { R: V6S.R, pos: V6S.pos, iso: V6S.iso, off: V6S.off, prot: V6S.prot, tot: V6S.tot, grp: V6S.grp, odo: V6S.odo, ods: V6S.ods }; }
-  function v6StSet(t) { t = t || {}; V6S.R = t.R || [[1, 0, 0], [0, 1, 0], [0, 0, 1]]; V6S.pos = t.pos || null; V6S.iso = t.iso || null; V6S.off = t.off || {}; V6S.prot = t.prot || {}; V6S.tot = t.tot || null; V6S.grp = t.grp || {}; V6S.odo = t.odo || {}; V6S.ods = t.ods || {}; }
+  function v6StGet() { return { R: V6S.R, pos: V6S.pos, iso: V6S.iso, off: V6S.off, prot: V6S.prot, tot: V6S.tot, grp: V6S.grp, odo: V6S.odo, ods: V6S.ods, loff: V6S.loff }; }
+  function v6StSet(t) { t = t || {}; V6S.R = t.R || [[1, 0, 0], [0, 1, 0], [0, 0, 1]]; V6S.pos = t.pos || null; V6S.iso = t.iso || null; V6S.off = t.off || {}; V6S.prot = t.prot || {}; V6S.tot = t.tot || null; V6S.grp = t.grp || {}; V6S.odo = t.odo || {}; V6S.ods = t.ods || {}; V6S.loff = t.loff || {}; }
   function v6SetMode(m) {
     if (V6S.edit) v6EditDone(false);
-    V6S.dt = null; V6S.sct = null; V6S.dsel = null; V6S.vsel = null;
+    V6S.dt = null; V6S.sct = null; V6S.xt = null; V6S.isel = null; V6S.dsel = null; V6S.vsel = null;
     V6S.comb = null;
     if (m !== V6S.mode) { V6S.cfg[V6S.mode] = v6Snap(); V6S.st[V6S.mode] = v6StGet(); V6S.mode = m; v6Apply(V6S.cfg[m]); v6StSet(V6S.st[m]); }
     V6S.nsel = null; V6S.nsels = []; V6S.psel = null; V6S.psels = []; V6S.rsel = null; V6S.rt = null; v6Sync(); v6Preview();
@@ -16453,37 +16499,40 @@ var wasm_bindgen = (function(exports) {
   // ---------- drawing state: one plain object (copy) per sheet; v6Grab reads it from the panel + V6S, v6Put writes it back
   function v6Grab() {
     V6S.cfg[V6S.mode] = v6Snap(); V6S.st[V6S.mode] = v6StGet();
-    return JSON.parse(JSON.stringify({ mode: V6S.mode, cfg: V6S.cfg, st: V6S.st, notes: V6S.notes, rects: V6S.rects, seq: V6S.seq, dims: V6S.dims, secs: V6S.secs, hide: V6S.hide }));
+    return JSON.parse(JSON.stringify({ mode: V6S.mode, cfg: V6S.cfg, st: V6S.st, notes: V6S.notes, rects: V6S.rects, seq: V6S.seq, dims: V6S.dims, secs: V6S.secs, xvs: V6S.xvs, pics: V6S.pics, hide: V6S.hide }));
   }
   function v6Blank() {
-    return { mode: '6v', cfg: { '6v': Object.assign({}, V6S.def), exp: Object.assign({}, V6S.def) }, st: { '6v': {}, exp: {} }, notes: { '6v': [], exp: [] }, rects: { '6v': [], exp: [] }, seq: 1, dims: { '6v': [], exp: [] }, secs: { '6v': [], exp: [] }, hide: [] };
+    return { mode: '6v', cfg: { '6v': Object.assign({}, V6S.def), exp: Object.assign({}, V6S.def) }, st: { '6v': {}, exp: {} }, notes: { '6v': [], exp: [] }, rects: { '6v': [], exp: [] }, seq: 1, dims: { '6v': [], exp: [] }, secs: { '6v': [], exp: [] }, xvs: { '6v': [], exp: [] }, pics: { '6v': [], exp: [] }, hide: [] };
   }
   function v6Put(d) {
     if (V6S.edit) v6EditDone(false);
     d = JSON.parse(JSON.stringify(d || v6Blank()));
     const cf = d.cfg || {}, sd = d.st || {};
     V6S.cfg = { '6v': Object.assign({}, V6S.def, v6CfgMig(cf['6v'])), exp: Object.assign({}, V6S.def, v6CfgMig(cf.exp)) };
-    for (const m of ['6v', 'exp']) { const t = sd[m] || {}; V6S.st[m] = { R: t.R, pos: t.pos, iso: t.iso, tot: t.tot, off: t.off || {}, prot: t.prot || {}, grp: t.grp || {}, odo: t.odo || {}, ods: t.ods || {} }; }
+    for (const m of ['6v', 'exp']) { const t = sd[m] || {}; V6S.st[m] = { R: t.R, pos: t.pos, iso: t.iso, tot: t.tot, off: t.off || {}, prot: t.prot || {}, grp: t.grp || {}, odo: t.odo || {}, ods: t.ods || {}, loff: t.loff || {} }; }
     const nt = d.notes || {};
     V6S.notes = { '6v': nt['6v'] || [], exp: nt.exp || [] };
     const rc = d.rects || {}; V6S.rects = { '6v': rc['6v'] || [], exp: rc.exp || [] };
     const dd = d.dims || {}; V6S.dims = { '6v': dd['6v'] || [], exp: dd.exp || [] };
     const ds = d.secs || {}; V6S.secs = { '6v': ds['6v'] || [], exp: [] };
+    const dx = d.xvs || {}; V6S.xvs = { '6v': dx['6v'] || [], exp: [] };
+    const dp = d.pics || {}; V6S.pics = { '6v': dp['6v'] || [], exp: dp.exp || [] };
     V6S.hide = Array.isArray(d.hide) ? d.hide.slice() : [];
-    V6S.seq = Math.max(d.seq || 1, 1 + Math.max.apply(null, [0].concat(V6S.notes['6v'], V6S.notes.exp, V6S.rects['6v'], V6S.rects.exp, V6S.dims['6v'], V6S.secs['6v']).map(function (n) { return n.id || 0; })));
+    V6S.seq = Math.max(d.seq || 1, 1 + Math.max.apply(null, [0].concat(V6S.notes['6v'], V6S.notes.exp, V6S.rects['6v'], V6S.rects.exp, V6S.dims['6v'], V6S.secs['6v'], V6S.xvs['6v'], V6S.pics['6v'], V6S.pics.exp).map(function (n) { return n.id || 0; })));
     V6S.mode = d.mode === 'exp' ? 'exp' : '6v'; v6Apply(V6S.cfg[V6S.mode]); v6StSet(V6S.st[V6S.mode]);
-    V6S.nsel = null; V6S.nsels = []; V6S.psel = null; V6S.psels = []; V6S.rsel = null; V6S.rt = null; V6S.prev = null; V6S.comb = null; V6S.dt = null; V6S.sct = null; V6S.dsel = null; V6S.vsel = null; v6Sync(); v6Preview();
+    V6S.nsel = null; V6S.nsels = []; V6S.psel = null; V6S.psels = []; V6S.rsel = null; V6S.rt = null; V6S.prev = null; V6S.comb = null; V6S.dt = null; V6S.sct = null; V6S.xt = null; V6S.isel = null; V6S.dsel = null; V6S.vsel = null; v6Sync(); v6Preview();
   }
   // body references (hand placements, combined groups) through f: id -> other key (undefined = drop)
   function v6MapIds(d, f) {
     d = JSON.parse(JSON.stringify(d));
     for (const m of ['6v', 'exp']) {
       const t = (d.st || {})[m]; if (!t) continue;
-      const off = {}, grp = {}, prot = {};
+      const off = {}, grp = {}, prot = {}, loff = {};
       for (const k in (t.off || {})) { const n = f(k); if (n !== undefined) off[n] = t.off[k]; }
+      for (const k in (t.loff || {})) { const n = f(k); if (n !== undefined) loff[n] = t.loff[k]; }
       for (const k in (t.prot || {})) { const n = f(k); if (n !== undefined) prot[n] = t.prot[k]; }
       for (const k in (t.grp || {})) { const n = f(k); if (n !== undefined) grp[n] = t.grp[k].map(function (x) { return f(String(x)); }).filter(function (x) { return x !== undefined; }); }
-      t.off = off; t.grp = grp; t.prot = prot;
+      t.off = off; t.grp = grp; t.prot = prot; t.loff = loff;
     }
     return d;
   }
@@ -16516,6 +16565,387 @@ var wasm_bindgen = (function(exports) {
       return navigator.clipboard.write([new ClipboardItem({ 'image/png': r.blob })]).then(function () { flash(L('Đã chép ảnh vào clipboard (', 'Picture copied to the clipboard (') + r.w + ' × ' + r.h + ' px)'); });
     }).catch(function (e) { setBusy(false); showError(e); });
   });
+
+  // ================= Drawing extras: pictures, note leaders, inserted / crop views, detail views, part menu =================
+  // Pictures   V6S.pics[mode] = [{ id, src (data URL), x, y (centre, fraction of the sheet), w, h (fraction of W / H), rot (°), ar }]
+  //            drag = move; handles (picked picture): corner = uniform scale, right / bottom edge = stretch, round knob = turn
+  // Leaders    note.ld = [[x, y], ...] arrow tips (fraction of the sheet): arrow -> slanted line -> short shoulder -> text
+  // Views      V6S.xvs['6v'] = [{ id, t: 'view' | 'det', ... }]
+  //            'view': dir (front..bottom | iso with az / el), x, y (centre), k (scale x the sheet's), crop [r0, r1, u0, u1]
+  //                    (mm in the view, null = whole), scl (scale written under it)
+  //            'det':  n (letter), par (parent view name: a view, 's:<id>' or 'x:<id>'), dc [r, u, radius] (mm in the
+  //                    parent), k (scale x the sheet's), x, y, scl
+  //            named 'x:<id>' like the sections ('s:<id>'): dimensions can be put on them
+  // Labels     exploded part labels moved by V6S.loff[id] (fraction of the sheet) relative to their part
+  const V6X_DIRS = ['front', 'back', 'left', 'right', 'top', 'bottom'];
+  function v6Xv(id) { return (V6S.xvs['6v'] || []).find(function (x) { return x.id === id; }); }
+  function v6Pic(id) { return (V6S.pics[V6S.mode] || []).find(function (p) { return p.id === id; }); }
+  // directions (and section cut) of a view of the sheet by name
+  function v6DirsOf(n) {
+    n = String(n);
+    if (V6_VIEWS[n]) return { D: v6Dirs(V6_VIEWS[n]) };
+    if (n.slice(0, 2) === 's:') { const sc = v6Sec(+n.slice(2)); if (!sc) return null; const D = v6SecDirs(sc); return { D: D, clip: D.z }; }
+    if (n.slice(0, 2) === 'x:') { const xv = v6Xv(+n.slice(2)); if (!xv || xv.t !== 'view') return null; return { D: v6XvDirs(xv) }; }
+    return null;
+  }
+  function v6XvDirs(xv) { return xv.dir === 'iso' ? v6Dirs(v6IsoSpec(xv.az || 45, xv.el || 30)) : v6Dirs(V6_VIEWS[xv.dir] || V6_VIEWS.front); }
+  // what to render for an extra view: directions, scale (x the sheet's) and the view options (window, cut)
+  function v6XvJob(xv, out, sc, M, k) {
+    if (xv.t === 'view') return { D: v6XvDirs(xv), m: xv.k || 1, o: xv.crop ? { win: xv.crop.slice() } : {} };
+    const par = String(xv.par), pd = v6DirsOf(par); if (!pd || !xv.dc) return null;
+    if (V6_VIEWS[par] && !out.views[par]) return null;
+    if (par.slice(0, 2) === 's:' && !(out.secs || {})[par.slice(2)]) return null;
+    const c = xv.dc, o = { win: [c[0] - c[2], c[0] + c[2], c[1] - c[2], c[1] + c[2]], wcirc: true };
+    if (pd.clip !== undefined) { o.clip = pd.clip; o.hpx = 2.5 * M.ppmm * k; }
+    return { D: pd.D, m: xv.k || 2, o: o };
+  }
+  function v6XvName(xv) {
+    if (xv.t === 'det') return L('CHI TIẾT ', 'DETAIL ') + xv.n;
+    return xv.dir === 'iso' ? 'ISO' : L(V6_VIEWS[xv.dir].vi, V6_VIEWS[xv.dir].en);
+  }
+  // ---------- sheet: extra views (inserted / crop views first, then the details) and the detail circles on their parents
+  function v6XvPut(c2, o, R, frames, hits, put, W, H, font, lw, fnt) {
+    const list = (V6S.xvs['6v'] || []).slice().sort(function (a, b) { return (a.t === 'det' ? 1 : 0) - (b.t === 'det' ? 1 : 0); });
+    const hs = V6S.hs || 7;
+    for (const xv of list) {
+      const v = R.xvs && R.xvs[xv.id]; if (!v) continue;
+      const cx = xv.x * W, cy = xv.y * H, sk = v.sc && v.k ? (R.sc * (R.k || 1)) / (v.sc * v.k) : 1, w = v.w * sk, h = v.h * sk;
+      c2.save(); c2.beginPath();
+      if (xv.t === 'det') c2.arc(cx, cy, w / 2, 0, Math.PI * 2); else c2.rect(cx - w / 2, cy - h / 2, w, h);
+      c2.clip();
+      const f = put(v, cx, cy);
+      c2.restore();
+      frames['x:' + xv.id] = f; hits.push({ kind: 'xv', id: xv.id, n: 'x:' + xv.id, r: f });
+      hits.push({ kind: 'xvR', id: xv.id, r: { x: f.x + f.w - hs, y: f.y + f.h - hs, w: 2 * hs, h: 2 * hs } });
+      c2.save(); c2.strokeStyle = c2.fillStyle = '#111'; c2.setLineDash([]);
+      if (xv.t === 'det') { c2.lineWidth = Math.max(1, lw * 0.7); c2.beginPath(); v6XCircle(c2, cx, cy, f.w / 2); c2.stroke(); }
+      c2.font = fnt; c2.textAlign = 'center'; c2.textBaseline = 'top';
+      let ty = f.y + f.h + 0.8 * font;
+      c2.fillText(v6XvName(xv), cx, ty); ty += 1.3 * font;
+      if (xv.scl) c2.fillText(L('TỈ LỆ ', 'SCALE ') + v6Ratio(R.sc * (xv.k || 1), o), cx, ty);
+      c2.restore();
+    }
+    // detail circles on the parent views: chain-dashed circle, the letter outside its upper left
+    for (const xv of list) {
+      if (xv.t !== 'det' || !xv.dc) continue;
+      const pv = v6VOf(R, xv.par), pf = frames[xv.par]; if (!pv || !pf || !pv.map) continue;
+      const P = v6RuToSheet(pv, pf, xv.dc[0], xv.dc[1]), rad = xv.dc[2] * pv.map.S2 * pf.tr.s;
+      c2.save(); c2.strokeStyle = c2.fillStyle = '#111'; c2.lineWidth = Math.max(1, lw * 0.55); c2.setLineDash([1.4 * font, 0.3 * font, 0.2 * font, 0.3 * font]);
+      c2.beginPath(); v6XCircle(c2, P.x, P.y, rad); c2.stroke(); c2.setLineDash([]);
+      c2.font = v6Font(font * 1.25, true); c2.textAlign = 'center'; c2.textBaseline = 'middle';
+      c2.fillText(xv.n, P.x - rad * 0.72 - 0.8 * font, P.y - rad * 0.72 - 0.8 * font);
+      c2.restore();
+      hits.push({ kind: 'dcirc', id: xv.id, c: [P.x, P.y], rad: rad, r: { x: P.x - rad, y: P.y - rad, w: 2 * rad, h: 2 * rad } });
+    }
+  }
+  // a circle as line segments (the PDF record has no arcs)
+  function v6XCircle(c2, x, y, r) { const n = 72; for (let i = 0; i <= n; i++) { const a = i / n * Math.PI * 2; if (i) c2.lineTo(x + r * Math.cos(a), y + r * Math.sin(a)); else c2.moveTo(x + r, y); } }
+  // ---------- exploded part labels: leader from a moved label to its part
+  function v6LabelLeader(c2, lb, f, font, lw) {
+    const lx = lb.x + lb.w / 2, ly = lb.y + lb.h / 2;
+    const px = Math.max(f.x, Math.min(f.x + f.w, lx)), py = Math.max(f.y, Math.min(f.y + f.h, ly));
+    if (Math.hypot(lx - px, ly - py) < 1.5 * font) return;
+    // from the label's nearest edge to the nearest point of the part's box
+    const ex = lx < f.x ? lb.x + lb.w : lx > f.x + f.w ? lb.x : lx, ey = ly < f.y ? lb.y + lb.h : ly > f.y + f.h ? lb.y : ly;
+    c2.save(); c2.strokeStyle = c2.fillStyle = '#555'; c2.lineWidth = Math.max(1, lw * 0.5); c2.setLineDash([]);
+    c2.beginPath(); c2.moveTo(ex, ey); c2.lineTo(px, py); c2.stroke();
+    c2.beginPath(); v6XCircle(c2, px, py, Math.max(1.5, 0.18 * font)); c2.fill(); c2.restore();
+  }
+  // ---------- note leaders
+  function v6LeadDraw(c2, n, nb, px, lw, W, H, hits) {
+    const hs = V6S.hs || 7, al = Math.max(lw * 9, px * 0.75), aw = al * 0.28;
+    c2.save(); c2.strokeStyle = c2.fillStyle = '#111'; c2.lineWidth = Math.max(1, lw * 0.6); c2.setLineDash([]);
+    n.ld.forEach(function (tp, i) {
+      const T = [tp[0] * W, tp[1] * H], left = T[0] < nb.x + nb.w / 2, A = [left ? nb.x : nb.x + nb.w, nb.y + 3 + px * 0.62], S2 = [A[0] + (left ? -1.2 : 1.2) * px, A[1]];
+      c2.beginPath(); c2.moveTo(A[0], A[1]); c2.lineTo(S2[0], S2[1]); c2.lineTo(T[0], T[1]); c2.stroke();
+      const dx = T[0] - S2[0], dy = T[1] - S2[1], l = Math.hypot(dx, dy) || 1, ux = dx / l, uy = dy / l;
+      c2.beginPath(); c2.moveTo(T[0], T[1]); c2.lineTo(T[0] - ux * al - uy * aw, T[1] - uy * al + ux * aw); c2.lineTo(T[0] - ux * al + uy * aw, T[1] - uy * al - ux * aw); c2.closePath(); c2.fill();
+      hits.push({ kind: 'ldtip', id: n.id, i: i, r: { x: T[0] - 1.5 * hs, y: T[1] - 1.5 * hs, w: 3 * hs, h: 3 * hs } });
+    });
+    c2.restore();
+  }
+  // ---------- pictures
+  const v6Img = new Map();
+  function v6PicImg(p) {
+    let im = v6Img.get(p.src);
+    if (!im) {
+      im = new Image(); im.onload = function () { if (v6Act && V6S.prev) v6Paint(); }; im.src = p.src; v6Img.set(p.src, im);
+      if (v6Img.size > 40) { const k0 = v6Img.keys().next().value; v6Img.delete(k0); }
+    }
+    return im;
+  }
+  // every picture of the drawing loaded (exports wait for them)
+  function v6PicsReady() {
+    const ps = (V6S.pics[V6S.mode] || []).map(function (p) {
+      const im = v6PicImg(p); if (im.complete) return null;
+      return new Promise(function (ok) { const t = setTimeout(ok, 3000); im.addEventListener('load', function () { clearTimeout(t); ok(); }); im.addEventListener('error', function () { clearTimeout(t); ok(); }); });
+    }).filter(Boolean);
+    return ps.length ? Promise.all(ps) : Promise.resolve();
+  }
+  // corners / handles of a picture on the sheet: centre c, angle a (rad), half sizes
+  function v6PicGeo(p, W, H) {
+    const c = [p.x * W, p.y * H], hw = p.w * W / 2, hh = p.h * H / 2, a = (p.rot || 0) * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a);
+    const at = function (lx, ly) { return [c[0] + lx * ca - ly * sa, c[1] + lx * sa + ly * ca]; };
+    return { c: c, a: a, hw: hw, hh: hh, at: at, pts: [at(-hw, -hh), at(hw, -hh), at(hw, hh), at(-hw, hh)] };
+  }
+  function v6PicsDraw(c2, W, H, hits) {
+    const hs = V6S.hs || 7;
+    for (const p of (V6S.pics[V6S.mode] || [])) {
+      const im = v6PicImg(p), G = v6PicGeo(p, W, H);
+      if (im.complete && im.naturalWidth) { c2.save(); c2.translate(G.c[0], G.c[1]); c2.rotate(G.a); c2.drawImage(im, -G.hw, -G.hh, 2 * G.hw, 2 * G.hh); c2.restore(); }
+      const xs = G.pts.map(function (q) { return q[0]; }), ys = G.pts.map(function (q) { return q[1]; }), x0 = Math.min.apply(null, xs), y0 = Math.min.apply(null, ys);
+      hits.push({ kind: 'pic', id: p.id, r: { x: x0, y: y0, w: Math.max.apply(null, xs) - x0, h: Math.max.apply(null, ys) - y0 } });
+      if (V6S.isel === p.id) {
+        const hb = function (k, q) { hits.push({ kind: k, id: p.id, r: { x: q[0] - hs, y: q[1] - hs, w: 2 * hs, h: 2 * hs } }); };
+        hb('picS', G.at(G.hw, G.hh)); hb('picX', G.at(G.hw, 0)); hb('picY', G.at(0, G.hh)); hb('picR', G.at(0, -G.hh - 3 * hs));
+      }
+    }
+  }
+  function v6PicInsert() {
+    if (!V6S.prev) return;
+    const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
+    inp.addEventListener('change', function () {
+      const f = inp.files && inp.files[0]; if (!f) return;
+      const rd = new FileReader();
+      rd.onload = function () {
+        const im = new Image();
+        im.onload = function () { v6PicAdd(im, /png|gif|svg|webp/i.test(f.type)); };
+        im.onerror = function () { flash(L('Không đọc được ảnh', 'Could not read the picture')); };
+        im.src = rd.result;
+      };
+      rd.readAsDataURL(f);
+    });
+    inp.click();
+  }
+  // a picture onto the sheet (at most 1600 px on its long side), a quarter of the sheet wide, in the middle
+  function v6PicAdd(im, alpha) {
+    const q = V6S.prev, o = q ? q.o : v6Opt(), k = Math.min(1, 1600 / Math.max(im.naturalWidth, im.naturalHeight, 1));
+    const cv = document.createElement('canvas'); cv.width = Math.max(1, Math.round(im.naturalWidth * k)); cv.height = Math.max(1, Math.round(im.naturalHeight * k));
+    const g = cv.getContext('2d'); if (!alpha) { g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height); } g.drawImage(im, 0, 0, cv.width, cv.height);
+    const ar = cv.height / cv.width, w = 0.25, p = { id: V6S.seq++, src: cv.toDataURL(alpha ? 'image/png' : 'image/jpeg', 0.92), x: 0.5, y: 0.5, w: w, h: w * ar * o.W / o.H, rot: 0, ar: ar };
+    (V6S.pics[V6S.mode] || (V6S.pics[V6S.mode] = [])).push(p);
+    V6S.isel = p.id; v6Paint();
+    return p;
+  }
+  function v6PicDel(id) { const L2 = V6S.pics[V6S.mode] || [], p = v6Pic(id); if (p) L2.splice(L2.indexOf(p), 1); V6S.isel = null; v6Paint(); }
+  // ---------- tools: insert a view, detail view, crop, leader (V6S.xt)
+  function v6XTool(t) {
+    V6S.xt = t;
+    if (t) { V6S.dt = null; V6S.sct = null; V6S.rt = null; V6S.dsel = null; if (t.k !== 'ld' && V6S.mode !== '6v') { V6S.xt = null; flash(L('Dùng trên bản vẽ 6 Views', 'For 6 Views sheets')); } }
+    $('v6Prev').style.cursor = V6S.xt ? 'crosshair' : 'default';
+    v6Paint();
+    if (typeof dwSyncRibbon === 'function') dwSyncRibbon();
+  }
+  // the view of the sheet under a point (views, sections, inserted views; details only when asked)
+  function v6XViewAt(x, y, det) {
+    const q = V6S.prev; if (!q || !q.hits) return null;
+    let best = null;
+    for (const h of q.hits) {
+      if (!(h.kind === 'view' || h.kind === 'sec' || h.kind === 'xv')) continue;
+      if (h.kind === 'xv' && !det && (v6Xv(h.id) || {}).t === 'det') continue;
+      if (x >= h.r.x && x <= h.r.x + h.r.w && y >= h.r.y && y <= h.r.y + h.r.h) best = h;
+    }
+    return best ? (best.kind === 'view' ? best.n : best.n) : null;
+  }
+  function v6XClick(t, e) {
+    const T = V6S.xt, q = V6S.prev, Wd = V6S.lay.W, Hd = V6S.lay.H;
+    if (T.k === 'xv') {
+      const xv = { id: V6S.seq++, t: 'view', dir: T.dir, x: t.x / Wd, y: t.y / Hd, k: 1, crop: null, scl: false };
+      if (T.dir === 'iso') { xv.az = v6Num('v6Az', 45); xv.el = v6Num('v6El', 30); }
+      V6S.xvs['6v'].push(xv); V6S.vsel = 'x:' + xv.id; v6XTool(null); v6Preview(); if (typeof dwRefresh === 'function') dwRefresh(true); return;
+    }
+    if (T.k === 'ld') {
+      const n = v6Note(T.n); if (n) { (n.ld || (n.ld = [])).push([t.x / Wd, t.y / Hd]); }
+      v6XTool(null); return;
+    }
+    if (T.k === 'crop') {
+      const xv = v6Xv(T.id), f = q.frames['x:' + T.id], v = q.xvs && q.xvs[T.id]; if (!xv || !f || !v) { v6XTool(null); return; }
+      if (!T.a) { T.a = [t.x, t.y]; v6Paint(); return; }
+      const A = v6SheetToRu(v, f, T.a[0], T.a[1]), B = v6SheetToRu(v, f, t.x, t.y);
+      if (Math.abs(A.r - B.r) < 1e-3 || Math.abs(A.u - B.u) < 1e-3) return;
+      xv.crop = [Math.min(A.r, B.r), Math.max(A.r, B.r), Math.min(A.u, B.u), Math.max(A.u, B.u)];
+      xv.x = (T.a[0] + t.x) / 2 / Wd; xv.y = (T.a[1] + t.y) / 2 / Hd;
+      v6XTool(null); v6Preview(); return;
+    }
+    if (T.k === 'det') {
+      if (!T.a) {
+        const n = v6XViewAt(t.x, t.y, false); if (!n) { flash(L('Bấm vào một hình chiếu để đặt tâm vòng chi tiết', 'Click a view for the centre of the detail circle')); return; }
+        const v = v6VOf(q, n), f = q.frames[n]; if (!v || !f || !v.map) return;
+        T.a = { n: n, x: t.x, y: t.y, ru: v6SheetToRu(v, f, t.x, t.y), s: v.map.S2 * f.tr.s }; v6Paint(); return;
+      }
+      if (!T.rad) { const r = Math.hypot(t.x - T.a.x, t.y - T.a.y); if (r < 3) return; T.rad = r; v6Paint(); return; }
+      const xv = { id: V6S.seq++, t: 'det', n: v6SecLetter(), par: T.a.n, dc: [T.a.ru.r, T.a.ru.u, T.rad / T.a.s], k: 2, x: t.x / Wd, y: t.y / Hd, scl: true };
+      V6S.xvs['6v'].push(xv); V6S.vsel = 'x:' + xv.id; v6XTool(null); v6Preview(); if (typeof dwRefresh === 'function') dwRefresh(true);
+    }
+  }
+  function v6XMove(t) { if (V6S.xt) V6S.xt.m = [t.x, t.y]; }
+  // ghosts of the tools, the picked picture's frame and handles
+  function v6XOverlay(c2, q, u, hover) {
+    const T = V6S.xt, W2 = q.o.W * q.k, H2 = q.o.H * q.k;
+    c2.save(); c2.strokeStyle = c2.fillStyle = '#2f8cff'; c2.lineWidth = 1.5 * u; c2.setLineDash([8 * u, 4 * u]);
+    if (T && T.m) {
+      const m = T.m;
+      if (T.k === 'crop' && T.a) c2.strokeRect(Math.min(T.a[0], m[0]), Math.min(T.a[1], m[1]), Math.abs(m[0] - T.a[0]), Math.abs(m[1] - T.a[1]));
+      if (T.k === 'ld') {
+        const n = v6Note(T.n), h = n && q.hits.find(function (x) { return x.kind === 'note' && x.id === n.id; });
+        if (h) { c2.beginPath(); c2.moveTo(m[0] < h.r.x + h.r.w / 2 ? h.r.x : h.r.x + h.r.w, h.r.y + h.r.h / 2); c2.lineTo(m[0], m[1]); c2.stroke(); }
+      }
+      if (T.k === 'xv') { c2.beginPath(); c2.moveTo(m[0] - 20 * u, m[1]); c2.lineTo(m[0] + 20 * u, m[1]); c2.moveTo(m[0], m[1] - 20 * u); c2.lineTo(m[0], m[1] + 20 * u); c2.stroke(); }
+      if (T.k === 'det') {
+        if (T.a) { const r = T.rad || Math.hypot(m[0] - T.a.x, m[1] - T.a.y); c2.beginPath(); v6XCircle(c2, T.a.x, T.a.y, r); c2.stroke(); if (T.rad) { c2.beginPath(); v6XCircle(c2, m[0], m[1], r * 2); c2.stroke(); } }
+        else { c2.beginPath(); v6XCircle(c2, m[0], m[1], 4 * u); c2.stroke(); }
+      }
+    }
+    c2.setLineDash([]);
+    const p = V6S.isel && v6Pic(V6S.isel);
+    if (p) {
+      const G = v6PicGeo(p, W2, H2), hs = 5 * u;
+      c2.beginPath(); G.pts.forEach(function (pt, i) { if (i) c2.lineTo(pt[0], pt[1]); else c2.moveTo(pt[0], pt[1]); }); c2.closePath(); c2.stroke();
+      const top = G.at(0, -G.hh), knob = G.at(0, -G.hh - 3 * (V6S.hs || 7 * u));
+      c2.beginPath(); c2.moveTo(top[0], top[1]); c2.lineTo(knob[0], knob[1]); c2.stroke();
+      [G.at(G.hw, G.hh), G.at(G.hw, 0), G.at(0, G.hh)].forEach(function (pt) { c2.fillRect(pt[0] - hs, pt[1] - hs, 2 * hs, 2 * hs); });
+      c2.beginPath(); c2.arc(knob[0], knob[1], hs * 1.1, 0, Math.PI * 2); c2.fill();
+    }
+    // the picked extra view: its scale handle
+    const xs = V6S.vsel && String(V6S.vsel).slice(0, 2) === 'x:' ? q.hits.find(function (h) { return h.kind === 'xvR' && 'x:' + h.id === V6S.vsel; }) : null;
+    if (xs) { const r = xs.r, a = r.w * 0.36; c2.fillRect(r.x + r.w / 2 - a, r.y + r.h / 2 - a, 2 * a, 2 * a); }
+    c2.restore();
+  }
+  // ---------- dragging what this file adds (V6S.drag.x2)
+  function v6XDown(h, t, e) {
+    const q = V6S.prev, k = h.kind;
+    if (k === 'pic' || k === 'picS' || k === 'picX' || k === 'picY' || k === 'picR') {
+      const p = v6Pic(h.id); if (!p) return false;
+      V6S.isel = p.id; V6S.nsel = null; V6S.nsels = []; V6S.rsel = null; V6S.vsel = null;
+      V6S.drag = { x2: 1, h: h, x: t.x, y: t.y, p0: { x: p.x, y: p.y, w: p.w, h: p.h, rot: p.rot || 0 }, G: v6PicGeo(p, V6S.lay.W, V6S.lay.H) };
+      v6Paint(h); return true;
+    }
+    if (k === 'ldtip') { const n = v6Note(h.id); if (!n || !n.ld) return false; V6S.drag = { x2: 1, h: h, x: t.x, y: t.y, p0: n.ld[h.i].slice() }; v6Paint(h); return true; }
+    if (k === 'xv' || k === 'xvR') {
+      const xv = v6Xv(h.id); if (!xv) return false;
+      V6S.vsel = 'x:' + xv.id; V6S.dsel = null;
+      const f = q.frames['x:' + xv.id], c = f ? [f.x + f.w / 2, f.y + f.h / 2] : [t.x, t.y];
+      V6S.drag = { x2: 1, h: h, x: t.x, y: t.y, p0: [xv.x, xv.y], k0: xv.k || 1, c: c, d0: Math.max(4, Math.hypot(t.x - c[0], t.y - c[1])) };
+      v6Paint(h); if (typeof dwRefresh === 'function') dwRefresh(false); return true;
+    }
+    if (k === 'dcirc') {
+      const xv = v6Xv(h.id); if (!xv) return false;
+      const d = Math.hypot(t.x - h.c[0], t.y - h.c[1]), tol = 8 * V6S.lay.dpr / V6S.lay.s;
+      V6S.vsel = 'x:' + xv.id;
+      V6S.drag = { x2: 1, h: h, x: t.x, y: t.y, ring: Math.abs(d - h.rad) < tol, dc0: xv.dc.slice(), s: h.rad / Math.max(1e-9, xv.dc[2]) };
+      v6Paint(h); return true;
+    }
+    return false;
+  }
+  function v6XDrag(D, t, e) {
+    const h = D.h, k = h.kind, Wd = V6S.lay.W, Hd = V6S.lay.H, dx = t.x - D.x, dy = t.y - D.y;
+    if (Math.abs(dx) + Math.abs(dy) > 2 * V6S.lay.dpr / V6S.lay.s) D.moved = true;
+    if (!D.moved) return;
+    if (k.slice(0, 3) === 'pic') {
+      const p = v6Pic(h.id), G = D.G; if (!p) return;
+      const loc = function (x, y) { const X = x - G.c[0], Y = y - G.c[1], ca = Math.cos(-G.a), sa = Math.sin(-G.a); return [X * ca - Y * sa, X * sa + Y * ca]; };
+      if (k === 'pic') { p.x = D.p0.x + dx / Wd; p.y = D.p0.y + dy / Hd; }
+      else if (k === 'picS') { const a = loc(D.x, D.y), b = loc(t.x, t.y), f = Math.max(0.02, Math.hypot(b[0], b[1]) / Math.max(1e-6, Math.hypot(a[0], a[1]))); p.w = D.p0.w * f; p.h = D.p0.h * f; }
+      else if (k === 'picX') { p.w = Math.max(0.005, 2 * Math.abs(loc(t.x, t.y)[0]) / Wd); }
+      else if (k === 'picY') { p.h = Math.max(0.005, 2 * Math.abs(loc(t.x, t.y)[1]) / Hd); }
+      else if (k === 'picR') {
+        let a = D.p0.rot + (Math.atan2(t.y - G.c[1], t.x - G.c[0]) - Math.atan2(D.y - G.c[1], D.x - G.c[0])) * 180 / Math.PI;
+        if (e.shiftKey) a = Math.round(a / 15) * 15;
+        a = ((a + 180) % 360 + 360) % 360 - 180; p.rot = Math.round(a * 10) / 10;
+      }
+      return;
+    }
+    if (k === 'ldtip') { const n = v6Note(h.id); if (n && n.ld && n.ld[h.i]) n.ld[h.i] = [D.p0[0] + dx / Wd, D.p0[1] + dy / Hd]; return; }
+    const xv = v6Xv(h.id); if (!xv) return;
+    if (k === 'xv') { xv.x = D.p0[0] + dx / Wd; xv.y = D.p0[1] + dy / Hd; return; }
+    if (k === 'xvR') { xv.k = Math.round(Math.max(0.1, Math.min(20, D.k0 * Math.hypot(t.x - D.c[0], t.y - D.c[1]) / D.d0)) * 100) / 100; D.rerender = true; return; }
+    if (k === 'dcirc') {
+      if (D.ring) xv.dc[2] = Math.max(0.2, Math.hypot(t.x - h.c[0], t.y - h.c[1]) / D.s);
+      else { xv.dc[0] = D.dc0[0] + dx / D.s; xv.dc[1] = D.dc0[1] - dy / D.s; }
+      D.rerender = true;
+    }
+  }
+  function v6XUp(D) {
+    if (D.rerender) { v6Paint(V6S.hov); v6Preview(); return; }
+    v6Paint(V6S.hov);
+  }
+  // ---------- right-click menus
+  function v6XScaleMenu(xv, x, y) {
+    const q = V6S.prev, ms = [0.25, 0.5, 1, 1.5, 2, 2.5, 3, 4, 5, 10];
+    showMenu(ms.map(function (m) { return [(Math.abs((xv.k || 1) - m) < 1e-6 ? '✓ ' : '') + v6Ratio(q.sc * m, q.o), function () { xv.k = m; v6Preview(); }, 'dot']; }), x, y);
+  }
+  function v6XMenu(h, e) {
+    const k = h.kind, x = e.clientX, y = e.clientY;
+    if (k.slice(0, 3) === 'pic') {
+      const p = v6Pic(h.id); if (!p) return false;
+      V6S.isel = p.id; v6Paint(h);
+      showMenu([[L('Xoay 90°', 'Turn 90°'), function () { p.rot = (((p.rot || 0) + 90 + 180) % 360 + 360) % 360 - 180; v6Paint(); }, 'dot'],
+        [L('Về tỉ lệ gốc của ảnh', 'Back to the picture\'s own proportions'), function () { const o = V6S.prev.o; p.h = p.w * (p.ar || 1) * o.W / o.H; v6Paint(); }, 'home'],
+        [L('Bỏ xoay', 'No rotation'), function () { p.rot = 0; v6Paint(); }, 'home'], null,
+        [L('Xoá ảnh', 'Delete picture'), function () { v6PicDel(p.id); }, 'del']], x, y);
+      return true;
+    }
+    if (k === 'ldtip') {
+      const n = v6Note(h.id); if (!n) return false;
+      showMenu([[L('Xoá leader này', 'Delete this leader'), function () { n.ld.splice(h.i, 1); if (!n.ld.length) delete n.ld; v6Paint(); }, 'del']], x, y);
+      return true;
+    }
+    if (k === 'xv' || k === 'xvR' || k === 'dcirc') {
+      const xv = v6Xv(h.id); if (!xv) return false;
+      const n = 'x:' + xv.id; V6S.vsel = n; v6Paint(h);
+      const items = [];
+      if (xv.t === 'view') {
+        items.push([L('Crop view (bấm 2 góc)', 'Crop view (click 2 corners)'), function () { v6XTool({ k: 'crop', id: xv.id }); }, 'edit']);
+        if (xv.crop) items.push([L('Bỏ crop', 'Remove crop'), function () { xv.crop = null; v6Preview(); }, 'home']);
+      }
+      items.push([L('Tỉ lệ…', 'Scale…'), function () { v6XScaleMenu(xv, x, y); }, 'dot'],
+        [(xv.scl ? '✓ ' : '') + L('Hiện tỉ lệ', 'Show scale'), function () { xv.scl = !xv.scl; v6Paint(); }, 'dot'], null,
+        [xv.t === 'det' ? L('Xoá detail view', 'Delete detail view') : L('Xoá view', 'Delete view'), function () { v6DelView(n); }, 'del']);
+      showMenu(items, x, y);
+      return true;
+    }
+    return false;
+  }
+  // ---------- exploded parts: right-click on picked parts
+  function v6PickedBodies() { return v6PSel().map(function (id) { return S.bodies.find(function (b) { return b.id === id; }); }).filter(Boolean); }
+  function v6PartMenu(h, e) {
+    const bs = v6PickedBodies(), cnt = bs.length > 1 ? ' (' + bs.length + ')' : '', x = e.clientX, y = e.clientY;
+    const items = [];
+    if (bs.length === 1) items.push([L('Đổi tên…', 'Rename…'), function () { v6Edit(Object.assign({}, h, { kind: 'part' })); }, 'ren']);
+    items.push([L('Gán vật liệu', 'Set material') + cnt + '…', function () { v6MatMenu(bs, x, y); }, 'dot'],
+      [L('Đổi màu', 'Change colour') + cnt + '…', function () { v6ColorPick(bs); }, 'dot'],
+      [L('Ẩn trong Sheet này', 'Hide in this sheet') + cnt, function () { v6HideBodies(bs); }, 'hide'],
+      [L('Chỉ hiện các part này', 'Show only these parts') + cnt, function () { dwSrcOnly(bs.map(function (b) { return b.uid; })); }, 'show']);
+    if (bs.some(function (b) { return (V6S.loff || {})[b.id]; })) items.push([L('Nhãn về dưới part', 'Label back under the part') + cnt, function () { bs.forEach(function (b) { delete V6S.loff[b.id]; }); v6Paint(); }, 'home']);
+    return items;
+  }
+  // one material for several bodies (a list of the materials)
+  function v6MatMenu(bs, x, y) {
+    showMenu(MATS.filter(function (m) { return m[0]; }).map(function (m) {
+      const on = bs.length && bs.every(function (b) { return b.material === m[0]; });
+      return [(on ? '✓ ' : '') + (lang === 'en' ? m[2] : m[1]) + (m[3] && m[0] !== 'custom' ? ' (' + m[3] + ')' : ''), function () { bs.forEach(function (b) { v6SetMat(b, m[0]); }); v6PartRow(); v6Paint(); v6Preview(); }, 'dot'];
+    }), x, y);
+  }
+  // one colour for several bodies (the system colour picker; changes the bodies in 3D too, one undo step)
+  function v6ColorPick(bs) {
+    if (!bs.length) return;
+    const inp = document.createElement('input'), c0 = bs[0].color; inp.type = 'color';
+    inp.value = '#' + c0.map(function (v) { return ('0' + Math.round(v).toString(16)).slice(-2); }).join('');
+    inp.style.cssText = 'position:fixed;left:-100px;top:-100px;opacity:0'; document.body.appendChild(inp);
+    let undo = false;
+    const set = function () {
+      const v = inp.value, c = [parseInt(v.substr(1, 2), 16), parseInt(v.substr(3, 2), 16), parseInt(v.substr(5, 2), 16)];
+      if (!undo) { pushUndo(); undo = true; }
+      bs.forEach(function (b) { b.color = c.slice(); }); dirty = true; updateList(); v6Preview();
+    };
+    inp.addEventListener('input', set); inp.addEventListener('change', function () { set(); if (inp.parentNode) inp.parentNode.removeChild(inp); });
+    inp.click();
+  }
+  function v6HideBodies(bs) {
+    bs.forEach(function (b) { if (V6S.hide.indexOf(b.uid) < 0) V6S.hide.push(b.uid); });
+    v6PClear(); V6S.prev = null; v6Preview();
+    if (typeof dwCapture === 'function' && typeof DW !== 'undefined' && DW.doc) { dwCapture(); dwRefresh(true); }
+  }
   // ---------- drawing effects (Drawing Workspace, Effects tab): run on the depth picture of each view after it is drawn
   // Depth step lines: a line where the depth jumps, put on the lower (farther) side and thicker for a higher step, so
   // two faces at different heights with the same normal are told apart and the reader sees which one is lower.
@@ -17129,15 +17559,17 @@ var wasm_bindgen = (function(exports) {
   function dwCur() { const d = dwDoc(); return dwSheet(d.active) || d.sheets[0]; }
   // compare two drawing states by what they hold (defaults filled in; note counter and the open ribbon tab ignored)
   function dwCanon(st) {
-    st = st || {}; const I = [[1, 0, 0], [0, 1, 0], [0, 0, 1]], out = { cfg: {}, st: {}, notes: {}, rects: {}, dims: {}, secs: {}, hide: st.hide || [] };
+    st = st || {}; const I = [[1, 0, 0], [0, 1, 0], [0, 0, 1]], out = { cfg: {}, st: {}, notes: {}, rects: {}, dims: {}, secs: {}, xvs: {}, pics: {}, hide: st.hide || [] };
     for (const m of ['6v', 'exp']) {
       out.cfg[m] = Object.assign({}, V6S.def, v6CfgMig((st.cfg || {})[m]));
       const t = (st.st || {})[m] || {};
-      out.st[m] = { R: t.R || I, pos: t.pos || null, iso: t.iso || null, off: t.off || {}, tot: t.tot || null, grp: t.grp || {}, odo: t.odo || {}, ods: t.ods || {} };
+      out.st[m] = { R: t.R || I, pos: t.pos || null, iso: t.iso || null, off: t.off || {}, tot: t.tot || null, grp: t.grp || {}, odo: t.odo || {}, ods: t.ods || {}, loff: t.loff || {} };
       out.notes[m] = (st.notes || {})[m] || [];
       out.rects[m] = (st.rects || {})[m] || [];
       out.dims[m] = ((st.dims || {})[m] || []).map(function (d) { return [d.id, d.view, d.a, d.b, d.t, d.o, d.s || 0]; });
       out.secs[m] = (st.secs || {})[m] || [];
+      out.xvs[m] = (st.xvs || {})[m] || [];
+      out.pics[m] = ((st.pics || {})[m] || []).map(function (p) { return [p.id, p.x, p.y, p.w, p.h, p.rot || 0, p.src.length]; });
     }
     return JSON.stringify(out);
   }
@@ -17228,6 +17660,7 @@ var wasm_bindgen = (function(exports) {
     const d = dwDoc(), src = dwSheet(id || d.active); if (!src) return null;
     const s = { id: dwUid('s'), name: dwNextName(src.name + ' Copy'), work: dwClone(src.work) };
     if (src.fxOwn) s.fxOwn = true;
+    if (src.snt) s.snt = src.snt;
     d.sheets.splice(d.sheets.indexOf(src) + 1, 0, s); d.modified = Date.now(); dwShow(s); dwRefresh(true);
     flash(L('Đã tạo ', 'Created ') + s.name);
     return s;
@@ -17265,7 +17698,7 @@ var wasm_bindgen = (function(exports) {
     const d = dwDoc(); dwCapture();
     const f = function (k) { return dwUidOf(k); };
     return { v: DW_VER, id: d.id, name: d.name, created: d.created, modified: d.modified, active: d.active, fresh: d.fresh || undefined, fx: d.fx || undefined, sn: d.sn || undefined,
-      sheets: d.sheets.map(function (s) { return { id: s.id, name: s.name, work: v6MapIds(s.work, f), fxOwn: s.fxOwn || undefined }; }) };
+      sheets: d.sheets.map(function (s) { return { id: s.id, name: s.name, snt: s.snt || undefined, work: v6MapIds(s.work, f), fxOwn: s.fxOwn || undefined }; }) };
   }
   // d = meta.drawDoc of a session, or null: a new document whose Sheet 1 is the drawing now on the engine (sessions
   // saved before the workspace existed). Older documents: version 1 referred to bodies by their order; versions 2-3 had
@@ -17284,6 +17717,7 @@ var wasm_bindgen = (function(exports) {
           delete w.src;
           const o = { id: s.id || dwUid('s'), name: s.name || 'Sheet', work: w };
           if (s.fxOwn) o.fxOwn = true;
+          if (s.snt) o.snt = s.snt;
           return o;
         }) };
       if (!dwSheet(DW.doc.active)) DW.doc.active = DW.doc.sheets[0].id;
@@ -17323,7 +17757,7 @@ var wasm_bindgen = (function(exports) {
   }
   function dwClose() {
     if (DW.ren) DW.ren.done(true);
-    v6DimTool(false); v6SecTool(false);
+    v6DimTool(false); v6SecTool(false); v6XTool(null);
     dwCapture(); v6Activate(false);
     DW.open = false; document.body.classList.remove('dws-on'); closeMenu();
     if (typeof dirty !== 'undefined') dirty = true;
@@ -17475,6 +17909,7 @@ var wasm_bindgen = (function(exports) {
         dwSliderS('Chữ', 'Text', 'v6FsR', 'v6Fs', 'Cỡ chữ của kích thước, tên view, tên linh kiện (mm)', 'Size of dimension, view and part texts (mm)') +
         dwRow(dwSel('v6Unit', 'Đơn vị ghi kích thước', 'Units of the dimensions') + dwGB('data-chk="#v6Fb"', '<b>B</b>', 'Chữ kích thước, tên view, tên linh kiện đậm', 'Bold dimension, view and part texts'))));
     const notes = dwGrp('Ghi chú', 'Notes', dwCol(dwRow(dwIB('data-click="#v6AddT"', 'text', 'Thêm ghi chú chữ (kéo để dời, bấm đúp để sửa, chuột phải: căn lề / kiểu chữ / xoá, Delete để xoá)', 'Add a text note (drag to move, double-click to edit, right-click: alignment / style / delete, Delete to remove)') +
+          dwIB('data-act="pic"', 'pic', 'Chèn ảnh vào bản vẽ: kéo để dời, ô góc = phóng đều, ô cạnh = kéo giãn, núm tròn = xoay (Shift: bước 15°), chuột phải: xoay 90° / tỉ lệ gốc / xoá', 'Insert a picture: drag to move, corner box = uniform scale, edge boxes = stretch, round knob = turn (Shift: 15° steps), right-click: turn 90° / own proportions / delete') +
           dwSel('v6Nf', 'Font chữ của ghi chú đang chọn', 'Font of the selected note'), 'ibar') +
         dwRow(dwGB('data-chk="#v6Nb"', '<b>B</b>', 'Ghi chú đang chọn in đậm', 'Selected note in bold') + dwGB('data-chk="#v6Ni"', '<i>I</i>', 'Ghi chú đang chọn in nghiêng', 'Selected note in italics') +
           dwGB('data-chk="#v6Nu"', '<u>U</u>', 'Gạch chân ghi chú đang chọn', 'Underline the selected note') + '<input type="color" data-bind="v6Nc"' + dwTip('Màu chữ của ghi chú đang chọn', 'Colour of the selected note') + '>', 'ibar') +
@@ -17491,7 +17926,9 @@ var wasm_bindgen = (function(exports) {
         dwCol(dwSB('data-act="sec"', 'sec', 'Mặt cắt', 'Section View', 'Hình cắt: bấm 1 điểm trên view để đặt đường cắt, rồi bấm bên trái / phải view (cắt dọc, căn ngang) hoặc trên / dưới (cắt ngang, căn dọc) để đặt hình cắt. Kéo hình cắt để dời dọc đường căn, kéo đường cắt để đổi chỗ cắt, chuột phải: đảo hướng / xoá. Esc để thôi', 'Section view: click a point on a view for the cutting line, then click left / right of the view (vertical cut, aligned horizontally) or above / below it (horizontal cut, aligned vertically) to place the section. Drag the section along its alignment, drag the cutting line to move the cut, right-click: flip / delete. Esc to stop') + dwSliderS('Cỡ iso', 'Iso size', 'v6IsoKR', 'v6IsoK', 'Cỡ hình iso (%) — bật Isometric để dùng', 'Size of the iso picture (%) — switch Isometric on to use'))) +
       dwGrp('Chú thích', 'Annotation', dwCol(dwSB('data-chk="#v6Lbl"', 'name', 'Tên view', 'View Names') + dwSB('data-chk="#v6ScN"', 'scale', 'Ghi tỉ lệ', 'Scale Note') +
           dwSB('data-act="dim"', 'dimt', 'Dimension', 'Dimension', 'Ghi kích thước: chọn 2 điểm trên một view rồi bấm chỗ đặt đường kích thước (ngang / dọc / theo hướng tuỳ chỗ đặt). Esc để thôi', 'Dimension: pick 2 points on a view, then click where the line goes (horizontal / vertical / aligned from where you place it). Esc to stop')) +
-        dwCol(dwSB('data-chk="#v6DimW"', 'dim', 'Dài', 'Length', 'Kích thước bao: chiều dài (kéo đường kích thước để dời)', 'Overall size: length (drag the dimension line to move it)') + dwSB('data-chk="#v6DimD"', 'dim', 'Rộng', 'Width', 'Kích thước bao: chiều rộng (kéo đường kích thước để dời)', 'Overall size: width (drag the dimension line to move it)') + dwSB('data-chk="#v6DimH"', 'dim', 'Cao', 'Height', 'Kích thước bao: chiều cao (kéo đường kích thước để dời)', 'Overall size: height (drag the dimension line to move it)')));
+        dwCol(dwSB('data-chk="#v6DimW"', 'dim', 'Dài', 'Length', 'Kích thước bao: chiều dài (kéo đường kích thước để dời)', 'Overall size: length (drag the dimension line to move it)') + dwSB('data-chk="#v6DimD"', 'dim', 'Rộng', 'Width', 'Kích thước bao: chiều rộng (kéo đường kích thước để dời)', 'Overall size: width (drag the dimension line to move it)') + dwSB('data-chk="#v6DimH"', 'dim', 'Cao', 'Height', 'Kích thước bao: chiều cao (kéo đường kích thước để dời)', 'Overall size: height (drag the dimension line to move it)')) +
+        dwCol(dwSB('data-act="xview"', 'front', 'Thêm view', 'Insert View', 'Thêm một hình chiếu (chọn hướng rồi bấm chỗ đặt). Chuột phải lên view: crop view, tỉ lệ, hiện / ẩn tỉ lệ, xoá; kéo ô góc để phóng to / thu nhỏ', 'Insert a view (pick the direction, then click where it goes). Right-click the view: crop, scale, show / hide the scale, delete; drag its corner box to zoom') +
+          dwSB('data-act="detail"', 'look', 'Detail', 'Detail View', 'Detail view: bấm tâm trên một view, bấm lần 2 cho bán kính, bấm lần 3 chỗ đặt hình phóng to (mặc định 2:1). Kéo vòng tròn để dời, kéo mép vòng để đổi cỡ; chuột phải: tỉ lệ, hiện / ẩn tỉ lệ, xoá', 'Detail view: click the centre on a view, click again for the radius, a third time where the enlarged view goes (2:1 to start). Drag the circle to move it, its rim to resize; right-click: scale, show / hide the scale, delete')));
     // ---- Exploded View
     const exp = dwGrp('Cụm lắp', 'Assembly', dwColS(dwSliderS('Explode', 'Explode', 'v6ExR', 'v6Ex', 'Kéo để tách các linh kiện ra khỏi tâm cụm (0 = cụm lắp nguyên, %)', 'Drag to pull the parts out from the centre (0 = assembled, %)') +
           dwSliderS('Xoay', 'Turn', 'v6AzR', 'v6Az', 'Góc nhìn cả cụm quanh trục đứng (°)', 'View angle about the vertical axis (°)') +
@@ -17525,7 +17962,8 @@ var wasm_bindgen = (function(exports) {
         dwRow(dwSel('v6SnPos', 'Góc đặt tên Sheet: trên / dưới, trái / phải', 'Corner of the sheet name: top / bottom, left / right')) +
         dwRow(dwGB('data-chk="#v6SnB"', '<b>B</b>', 'Tên Sheet in đậm', 'Sheet name in bold') + dwGB('data-chk="#v6SnI"', '<i>I</i>', 'Tên Sheet in nghiêng', 'Sheet name in italics') +
           dwGB('data-chk="#v6SnH"', '<b class="snHl">A</b>', 'Bôi đen: chữ trắng trên nền đen', 'Highlight: white letters on a black box'), 'ibar')) +
-      dwColS(dwSliderS('Cỡ', 'Size', 'v6SnSR', 'v6SnS', 'Cỡ chữ tên Sheet (mm)', 'Size of the sheet name (mm)')));
+      dwCol(dwSliderS('Cỡ', 'Size', 'v6SnSR', 'v6SnS', 'Cỡ chữ tên Sheet (mm)', 'Size of the sheet name (mm)') +
+        dwRow('<input type="text" class="dwsTxt dwsSnTxt" list="dwsSnList" style="width:100%;min-width:0;box-sizing:border-box"' + dwTip('Chữ ghi trên bản vẽ của Sheet này (để trống = tên Sheet). Gợi ý: tên body, tên file trong mô hình', 'Text written on this sheet (empty = the sheet name). Suggestions: body and file names of the model') + '>')));
     const common = orient + look + notes + snG + pic;
     return '<div class="rpage dwp" data-k="6v">' + sheetG(true) + six + common + typ + '</div><div class="rpage dwp" data-k="exp">' + sheetG(false) + exp + common + typ + '</div><div class="rpage" data-k="set">' + set + '</div><div class="rpage zbp" data-k="fx">' + dwFxHtml() + '</div>';
   }
@@ -17569,7 +18007,13 @@ var wasm_bindgen = (function(exports) {
     pdf: function () { const s = dwCur(); dwExportPdf([s.id], s.name).catch(showError); },
     pdfAll: function () { dwExportPdf(dwDoc().sheets.map(function (s) { return s.id; }), dwDocName()).catch(showError); },
     dim: function () { v6SecTool(false); v6DimTool(!V6S.dt); },
-    sec: function () { v6SecTool(!V6S.sct); },
+    sec: function () { v6XTool(null); v6SecTool(!V6S.sct); },
+    pic: function () { v6PicInsert(); },
+    detail: function () { v6SecTool(false); v6DimTool(false); v6XTool(V6S.xt && V6S.xt.k === 'det' ? null : { k: 'det', a: null }); },
+    xview: function (b) {
+      const r = b.getBoundingClientRect(), it = function (d, t) { return [t, function () { v6SecTool(false); v6DimTool(false); v6XTool({ k: 'xv', dir: d }); }, 'dot']; };
+      showMenu(V6X_DIRS.map(function (d) { return it(d, L(V6_VIEWS[d].vi, V6_VIEWS[d].en)); }).concat([it('iso', 'ISO')]), r.left, r.bottom + 2);
+    },
     fit: function () { v6Fit(); },
     png: function () { dwExport(null, 'png').catch(showError); },
     type2d: function (b) { dwTypeMenu(b); },
@@ -17618,7 +18062,28 @@ var wasm_bindgen = (function(exports) {
     const el = e.target; if (!el.dataset || !el.dataset.bind || (el.tagName !== 'SELECT' && el.type !== 'text')) return;
     const t = $(el.dataset.bind); t.value = el.value; dwFire(t); dwSyncRibbon();
   });
-  $('dwsRibbon').addEventListener('keydown', function (e) { if (e.target.tagName === 'INPUT') e.stopPropagation(); });
+  $('dwsRibbon').addEventListener('keydown', function (e) { if (e.target.tagName === 'INPUT') e.stopPropagation(); if (e.key === 'Enter' && e.target.classList.contains('dwsSnTxt')) e.target.blur(); });
+  // text written on the sheet instead of its name (this sheet only); suggestions: names found in the model
+  function dwSnSet(v) {
+    const s = dwCur(); v = String(v || '').trim();
+    if (!v || v === s.name) delete s.snt; else s.snt = v;
+    dwDoc().modified = Date.now();
+    if (!$('v6SnOn').checked) { $('v6SnOn').checked = true; dwFire($('v6SnOn')); }
+    if (V6S.prev) v6Paint(); dwSyncRibbon();
+  }
+  $('dwsRibbon').addEventListener('change', function (e) { if (e.target.classList && e.target.classList.contains('dwsSnTxt')) dwSnSet(e.target.value); });
+  $('dwsRibbon').addEventListener('focusin', function (e) { if (e.target.classList && e.target.classList.contains('dwsSnTxt')) dwSnList(); });
+  function dwSnNames() {
+    const out = [], add = function (t) { t = String(t || '').trim(); if (t && out.indexOf(t) < 0) out.push(t); };
+    add(dwCur().name); add(dwModelName()); add(dwDocName()); if (S.sesName) add(S.sesName.replace(/\.mrtl$/i, ''));
+    S.bodies.forEach(function (b) { add(b.name); add(String(b.name || '').replace(/\.(stl|obj|step|stp|3mf|ply)$/i, '')); if (b.file) add(b.file); if (b.src) add(b.src); });
+    dwDoc().sheets.forEach(function (x) { add(x.name); });
+    return out;
+  }
+  function dwSnList() {
+    let dl = $('dwsSnList'); if (!dl) { dl = document.createElement('datalist'); dl.id = 'dwsSnList'; document.body.appendChild(dl); }
+    dl.innerHTML = ''; dwSnNames().forEach(function (t) { const o = document.createElement('option'); o.value = t; dl.appendChild(o); });
+  }
   // ---------- ZBrush-style controls of the Effects tab
   const DW_ZDEF = { v6FxW: 0.05, v6FxBs: 4, v6FxAs: 30, v6FxS: 30, v6FxC: 30 };      // what a switch turns an effect back on to
   function dwZbsDraw(z) {
@@ -17742,6 +18207,9 @@ var wasm_bindgen = (function(exports) {
     r.querySelectorAll('button[data-act=comb]').forEach(function (b) { b.classList.toggle('hl', V6S.comb !== null); });
     r.querySelectorAll('button[data-act=dim]').forEach(function (b) { b.classList.toggle('hl', !!V6S.dt); });
     r.querySelectorAll('button[data-act=sec]').forEach(function (b) { b.classList.toggle('hl', !!V6S.sct); });
+    r.querySelectorAll('button[data-act=detail]').forEach(function (b) { b.classList.toggle('hl', !!(V6S.xt && V6S.xt.k === 'det')); });
+    r.querySelectorAll('button[data-act=xview]').forEach(function (b) { b.classList.toggle('hl', !!(V6S.xt && V6S.xt.k === 'xv')); });
+    if (DW.doc) { const cs = dwCur(); r.querySelectorAll('.dwsSnTxt').forEach(function (el) { el.placeholder = cs.name; if (document.activeElement !== el) el.value = cs.snt || ''; }); }
     r.querySelectorAll('button[data-act=rect]').forEach(function (b) { b.classList.toggle('on', !!V6S.rt); });
     r.querySelectorAll('button[data-act=sep]').forEach(function (b) { b.disabled = !(sel && (V6S.grp[V6S.psel] || []).length); });
   }
@@ -17802,7 +18270,7 @@ var wasm_bindgen = (function(exports) {
       // the open sheet: its views and the bodies of the model (eye = hide / show in this sheet)
       node('grp', '<span class="nm">' + dwEsc(L('Views', 'Views')) + ' (' + views.length + ')</span>');
       views.forEach(function (v) {
-        const vn = node('child view' + (V6S.vsel === v ? ' on' : ''), dwIco(v === 'iso' ? 'iso' : v === 'Exploded view' ? 'explode' : v.slice(0, 2) === 's:' ? 'sec' : 'front', 13) + '<span class="nm"></span>', { view: v });
+        const vn = node('child view' + (V6S.vsel === v ? ' on' : ''), dwIco(v === 'iso' ? 'iso' : v === 'Exploded view' ? 'explode' : v.slice(0, 2) === 's:' ? 'sec' : v.slice(0, 2) === 'x:' ? 'look' : 'front', 13) + '<span class="nm"></span>', { view: v });
         vn.querySelector('.nm').textContent = dwViewName(v);
       });
       node('grp', '<span class="nm">' + dwEsc(L('Body của Sheet', 'Bodies of the sheet')) + ' (' + S.bodies.length + (hide.length ? ', ' + L('ẩn ', 'hidden ') + hide.length : '') + ')</span>', { grp: 'body' });
@@ -17953,10 +18421,12 @@ var wasm_bindgen = (function(exports) {
     if (c.v6Iso) n.push('iso');
     // section views of the views shown ('s:<id>')
     ((st.secs || {})['6v'] || []).forEach(function (x) { if (n.indexOf(x.view) >= 0) n.push('s:' + x.id); });
+    ((st.xvs || {})['6v'] || []).forEach(function (x) { n.push('x:' + x.id); });
     return n;
   }
   function dwViewName(n) {
     if (String(n).slice(0, 2) === 's:') { const x = v6Sec(+n.slice(2)); return x ? v6SecName(x) : n; }
+    if (String(n).slice(0, 2) === 'x:') { const x = v6Xv(+n.slice(2)); return x ? v6XvName(x) + (x.t === 'view' ? ' (' + L('view thêm', 'inserted') + ')' : '') : n; }
     return n === 'iso' ? 'ISO' : n === 'Exploded view' ? n : L(V6_VIEWS[n].vi, V6_VIEWS[n].en);
   }
   // what changed for one sheet

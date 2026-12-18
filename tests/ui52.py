@@ -1,0 +1,118 @@
+# Browser test (v1.15.0): Drawing extras.
+# - sheet name text per sheet (suggestions from the model's names); pictures (move, uniform scale, stretch, turn);
+#   note leaders; inserted views (crop, scale, scale note); detail views (circle on the parent, enlarged view);
+#   exploded: labels dragged apart from their part (part stays), right-click on picked parts: material / hide
+# Run: python3 ui52.py <fixtures folder> [path to index.html]
+import sys,os,base64
+from playwright.sync_api import sync_playwright
+S=sys.argv[1]; PAGE=sys.argv[2] if len(sys.argv)>2 and sys.argv[2] else os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','index.html'); fails=0
+def ok(n,c,x=''):
+    global fails
+    print(('ok   ' if c else 'FAIL ')+n+('  '+str(x) if x!='' else ''));  fails+= (not c); sys.stdout.flush()
+with sync_playwright() as p:
+    b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
+    ctx=b.new_context(viewport={'width':1600,'height':900},offline=True); pg=ctx.new_page()
+    errs=[]; pg.on('pageerror',lambda e: errs.append(str(e))); pg.on('dialog',lambda d: d.accept())
+    pg.goto('file://'+os.path.abspath(PAGE))
+    J=lambda e: pg.evaluate(e)
+    ok('Version 1.15.0',J("document.getElementById('appVer').textContent")=='v1.15.0')
+    pg.set_input_files('#file',[S+'/steps.stl',S+'/boss.stl']); pg.wait_for_function("__mrt.S.bodies.length==2"); pg.wait_for_timeout(300)
+    pg.click('#b_dws'); pg.wait_for_function("(__mrt.v6().nprev||0)>=1",timeout=60000); pg.wait_for_timeout(500)
+    def settle(n0):
+        pg.wait_for_function("(__mrt.v6().nprev||0)>%d"%n0,timeout=60000); pg.wait_for_timeout(400)
+    def setv(k,v):
+        J("(()=>{const e=document.getElementById('%s');if(e.type==='checkbox')e.checked=%s;else e.value='%s';e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));})()"%(k,'true' if v is True else 'false' if v is False else 'null',v)); pg.wait_for_timeout(300)
+    scr=lambda x,y: J("(()=>{const r=__mrt.v6Scr({x:%f,y:%f,w:0,h:0});return [r.x,r.y]})()"%(x,y))
+    hit=lambda k,extra='': J("__mrt.v6().prev.hits.find(h=>h.kind==='%s'%s)"%(k,extra))
+    mid=lambda r: scr(r['x']+r['w']/2,r['y']+r['h']/2)
+    menu=lambda rx: J("(()=>{const d=[...document.querySelectorAll('#ctx > div')].find(d=>%s.test(d.textContent));if(d)d.click();return !!d})()"%rx)
+    def drag(a,bb,steps=8):
+        pg.mouse.move(*a); pg.mouse.down(); pg.mouse.move(*bb,steps=steps); pg.mouse.up(); pg.wait_for_timeout(300)
+    n0=J("__mrt.v6().nprev")
+    J("document.querySelectorAll('.v6v').forEach(c=>{c.checked=c.dataset.v==='front';c.dispatchEvent(new Event('change',{bubbles:true}))})")
+    setv('v6Iso',False); setv('v6Zm','40'); settle(n0)
+    W=J("__mrt.v6().lay.W"); H=J("__mrt.v6().lay.H")
+    # ---------- sheet name text
+    inp="document.querySelector('#dwsRibbon .rpage.on .dwsSnTxt')"
+    J(inp+".focus()"); pg.wait_for_timeout(100)
+    names=J("[...document.querySelectorAll('#dwsSnList option')].map(o=>o.value)")
+    ok('Suggestions: names from the model',any('steps' in n for n in names) and any('boss' in n for n in names),names)
+    J("(()=>{const e=%s;e.value='KHUNG TRƯỚC';e.dispatchEvent(new Event('change',{bubbles:true}));e.blur()})()"%inp); pg.wait_for_timeout(300)
+    ok('Sheet text set on this sheet only, name shown switched on',J("__mrt.dw().doc.sheets.map(s=>s.snt||'')")==['KHUNG TRƯỚC',''] and J("document.getElementById('v6SnOn').checked"))
+    # ---------- picture
+    with pg.expect_file_chooser() as fc: J("document.querySelector('#dwsRibbon .rpage.on button[data-act=pic]').click()")
+    fc.value.set_files(S+'/g1.png'); pg.wait_for_function("__mrt.v6().pics['6v'].length==1"); pg.wait_for_timeout(500)
+    pic=J("__mrt.v6().pics['6v'][0]"); ok('Picture inserted and picked',pic and J("__mrt.v6().isel")==pic['id'])
+    J("__mrt.v6Paint()"); pg.wait_for_timeout(200)
+    h=hit('pic'); drag(mid(h['r']),[mid(h['r'])[0]+80,mid(h['r'])[1]+40])
+    p2=J("__mrt.v6().pics['6v'][0]"); ok('Drag moves it',p2['x']>pic['x'] and p2['y']>pic['y'] and abs(p2['w']-pic['w'])<1e-9)
+    h=hit('picS'); a=mid(h['r']); drag(a,[a[0]+60,a[1]+40])
+    p3=J("__mrt.v6().pics['6v'][0]"); ok('Corner box: uniform scale',p3['w']>p2['w']*1.05 and abs(p3['w']/p3['h']-p2['w']/p2['h'])<1e-6,(p3['w'],p3['h']))
+    h=hit('picX'); a=mid(h['r']); drag(a,[a[0]+50,a[1]])
+    p4=J("__mrt.v6().pics['6v'][0]"); ok('Edge box: stretch one way',p4['w']>p3['w'] and abs(p4['h']-p3['h'])<1e-9)
+    h=hit('picR'); a=mid(h['r']); G=J("__mrt.v6().prev.hits.find(h=>h.kind==='pic')"); c=mid(G['r']); drag(a,[c[0]+120,c[1]-120])
+    ok('Knob turns it',abs(J("__mrt.v6().pics['6v'][0].rot"))>20,J("__mrt.v6().pics['6v'][0].rot"))
+    pg.mouse.click(*scr(W*0.02,H*0.02)); pg.wait_for_timeout(200)
+    J("(()=>{const p=__mrt.v6().pics['6v'][0];p.x=0.1;p.y=0.12;p.w=0.12;p.h=0.1;__mrt.v6Paint()})()")
+    ok('Click elsewhere drops the pick',J("__mrt.v6().isel")==None)
+    # ---------- note with a leader
+    J("document.getElementById('v6AddT').click()"); pg.wait_for_timeout(300); pg.keyboard.press('Enter'); pg.wait_for_timeout(200)
+    h=hit('note'); pg.mouse.click(*mid(h['r']),button='right'); pg.wait_for_timeout(200)
+    ok('Note menu: add leader',menu("/Thêm leader/"))
+    F=J("__mrt.v6().prev.frames.front"); pg.mouse.move(*scr(F['x']+F['w']*0.3,F['y']+F['h']*0.3),steps=3); pg.mouse.click(*scr(F['x']+F['w']*0.3,F['y']+F['h']*0.3)); pg.wait_for_timeout(300)
+    ok('Leader added to the note',len(J("__mrt.v6().notes['6v'][0].ld||[]"))==1)
+    h=hit('ldtip'); a=mid(h['r']); t0=J("__mrt.v6().notes['6v'][0].ld[0]"); drag(a,[a[0]+40,a[1]+30])
+    t1=J("__mrt.v6().notes['6v'][0].ld[0]"); ok('Arrow point dragged',t1[0]>t0[0] and t1[1]>t0[1])
+    # ---------- inserted view: top, placed right; crop; scale; scale note
+    n0=J("__mrt.v6().nprev")
+    J("document.querySelector('#dwsRibbon .rpage.on button[data-act=xview]').click()"); pg.wait_for_timeout(200)
+    ok('Insert View menu',menu("/^TRÊN$/"))
+    pg.mouse.move(*scr(W*0.78,H*0.3),steps=3); pg.mouse.click(*scr(W*0.78,H*0.3)); settle(n0)
+    xv=J("__mrt.v6().xvs['6v'][0]"); X=J("__mrt.v6().prev.frames['x:%d']"%xv['id'])
+    ok('Inserted view drawn where clicked',xv and xv['dir']=='top' and X and abs(X['x']+X['w']/2-W*0.78)<2,(xv,X))
+    ok('Inserted view in the Drawing Tree',J("[...document.querySelectorAll('#dwsTree .dwsNode.view')].some(n=>/TRÊN/.test(n.textContent))"))
+    pg.mouse.click(*mid(X),button='right'); pg.wait_for_timeout(200); menu("/^Crop view/")
+    n0=J("__mrt.v6().nprev")
+    pg.mouse.click(*scr(X['x']+X['w']*0.1,X['y']+X['h']*0.1)); pg.mouse.move(*scr(X['x']+X['w']*0.55,X['y']+X['h']*0.6),steps=3); pg.mouse.click(*scr(X['x']+X['w']*0.55,X['y']+X['h']*0.6)); settle(n0)
+    X2=J("__mrt.v6().prev.frames['x:%d']"%xv['id'])
+    ok('Crop: only the picked window is drawn',J("!!__mrt.v6().xvs['6v'][0].crop") and X2['w']<X['w']*0.6 and X2['h']<X['h']*0.65,(X2['w'],X['w']))
+    n0=J("__mrt.v6().nprev")
+    pg.mouse.click(*mid(X2),button='right'); pg.wait_for_timeout(200); menu("/^Tỉ lệ…/"); pg.wait_for_timeout(200)
+    J("[...document.querySelectorAll('#ctx > div')][7].click()"); settle(n0)
+    X3=J("__mrt.v6().prev.frames['x:%d']"%xv['id']); ok('Scale from the menu: crop view zoomed',J("__mrt.v6().xvs['6v'][0].k")==4 and X3['w']>X2['w']*3,(J("__mrt.v6().xvs['6v'][0].k"),X3['w'],X2['w']))
+    pg.mouse.click(*mid(X3),button='right'); pg.wait_for_timeout(200); menu("/Hiện tỉ lệ/"); pg.wait_for_timeout(200)
+    ok('Scale note switched on',J("__mrt.v6().xvs['6v'][0].scl")==True)
+    n0=J("__mrt.v6().nprev"); J("(()=>{const x=__mrt.v6().xvs['6v'][0];x.k=1;x.x=0.85;x.y=0.2;__mrt.v6Paint()})()"); J("document.getElementById('v6Lw').dispatchEvent(new Event('input',{bubbles:true}))"); settle(n0)
+    # ---------- detail view on the front view
+    n0=J("__mrt.v6().nprev"); F=J("__mrt.v6().prev.frames.front")
+    J("__mrt.dwAct('detail')"); c=scr(F['x']+F['w']*0.25,F['y']+F['h']*0.5)
+    pg.mouse.click(*c); pg.mouse.move(c[0]+30,c[1],steps=3); pg.mouse.click(c[0]+30,c[1]); pg.wait_for_timeout(100)
+    pl=scr(W*0.2,H*0.8); pg.mouse.move(*pl,steps=3); pg.mouse.click(*pl); settle(n0)
+    dv=J("__mrt.v6().xvs['6v'].find(x=>x.t==='det')"); D=dv and J("__mrt.v6().prev.frames['x:%d']"%dv['id'])
+    ok('Detail view: letter, parent, 2:1, drawn',dv and dv['n']=='A' and dv['par']=='front' and dv['k']==2 and D is not None,dv)
+    dc=hit('dcirc'); ok('Detail circle on the parent',dc is not None and abs(D['w']-2*dc['rad']*2)<3,(D and D['w'],dc and dc['rad']))
+    n0=J("__mrt.v6().nprev"); r0=dv['dc'][2]
+    drag(scr(dc['c'][0]+dc['rad'],dc['c'][1]),scr(dc['c'][0]+dc['rad']*1.6,dc['c'][1])); settle(n0)
+    ok('Dragging the rim makes the circle larger',J("__mrt.v6().xvs['6v'].find(x=>x.t==='det').dc[2]")>r0*1.3)
+    J("__mrt.v6Paint()"); open('/tmp/ui52_sheet.png','wb').write(base64.b64decode(J("__mrt.v6Png()").split(',')[1]))
+    pdf=bytes(J("__mrt.dwPdf()")); ok('PDF with pictures, leaders, inserted and detail views',pdf[:4]==b'%PDF' and len(pdf)>2000)
+    # ---------- exploded sheet: label drag, part menu
+    J("document.querySelectorAll('#dwsTabsS .dwsTab')[1].click()"); pg.wait_for_timeout(500)
+    n0=J("__mrt.v6().nprev"); setv('v6PN',True); setv('v6PM',True); settle(n0)
+    lab=hit('label'); pid=lab['id']; off0=J("JSON.stringify(__mrt.v6().off[%d]||null)"%pid)
+    drag(mid(lab['r']),[mid(lab['r'])[0]+90,mid(lab['r'])[1]-60])
+    lo=J("__mrt.v6().loff[%d]"%pid); ok('Label dragged apart, the part stays',lo and lo[0]>0 and lo[1]<0 and J("JSON.stringify(__mrt.v6().off[%d]||null)"%pid)==off0,(lo,off0))
+    lab=hit('label',"&&h.id===%d"%pid); pg.mouse.click(*mid(lab['r']),button='right'); pg.wait_for_timeout(200)
+    items=J("[...document.querySelectorAll('#ctx > div')].map(d=>d.textContent)")
+    ok('Part menu: material, colour, hide, show only, label back',all(any(k in t for t in items) for k in ['Gán vật liệu','Đổi màu','Ẩn trong Sheet','Chỉ hiện','Nhãn về']),items)
+    menu("/Gán vật liệu/"); pg.wait_for_timeout(200); J("[...document.querySelectorAll('#ctx > div')][1].click()"); pg.wait_for_timeout(300)
+    ok('Material set from the menu',J("__mrt.S.bodies.find(b=>b.id===%d).material"%pid) not in ('',None))
+    before=J("JSON.stringify([__mrt.dw().doc.sheets.map(s=>s.snt||''),__mrt.v6Dump?1:1])")
+    J("__mrt.sesRoundTrip()"); pg.wait_for_timeout(2500)
+    sh=J("__mrt.dw().doc.sheets.map(s=>[s.snt||'',(s.work.xvs||{})['6v'].length,(s.work.pics||{})['6v'].length,((s.work.notes||{})['6v'][0]||{}).ld?1:0,Object.keys(((s.work.st||{}).exp||{}).loff||{}).length])")
+    ok('Kept through session save / open',sh[0]==['KHUNG TRƯỚC',2,1,1,0] and sh[1][4]==1,sh)
+    pt=hit('part'); pg.mouse.click(*mid(pt['r'])); pg.mouse.click(*mid(pt['r']),button='right'); pg.wait_for_timeout(200); menu("/Ẩn trong Sheet/"); pg.wait_for_timeout(1500)
+    ok('Hide in this sheet from the part menu',len(J("__mrt.v6().hide"))==1)
+    ok('No page errors',not errs,errs)
+    b.close()
+print('ALL OK' if not fails else 'FAILS %d'%fails)
