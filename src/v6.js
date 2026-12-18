@@ -17,8 +17,8 @@
   const V6_MAXPX = 150e6, V6_MAXVIEW = 64e6;
   // the 6-view sheet and the exploded view are two separate drawings: each keeps its own panel values (cfg) and its own
   // placements (st: model turn, view / iso / part / totals positions); both are saved with the session (.mrtl)
-  const V6S = { mode: '6v', R: [[1, 0, 0], [0, 1, 0], [0, 0, 1]], pos: null, iso: null, off: {}, prot: {}, psels: [], box: null, tot: null, notes: { '6v': [], exp: [] }, nsel: null, nsels: [], clip: null, odo: {}, psel: null, rects: { '6v': [], exp: [] }, rsel: null, rt: null, hl: null,
-    prev: null, vc: new Map(), vg: new Map(), gen: 0, fine: new Map(), seq: 1, cfg: null, st: { '6v': {}, exp: {} }, def: null, grp: {}, comb: null, dims: { '6v': [], exp: [] }, src: null, hide: [], dt: null, dsel: null, vsel: null, vz: 1, vp: [0, 0], lay: null, est: 0 };
+  const V6S = { mode: '6v', R: [[1, 0, 0], [0, 1, 0], [0, 0, 1]], pos: null, iso: null, off: {}, prot: {}, psels: [], box: null, tot: null, notes: { '6v': [], exp: [] }, nsel: null, nsels: [], clip: null, odo: {}, ods: {}, psel: null, rects: { '6v': [], exp: [] }, rsel: null, rt: null, hl: null,
+    prev: null, vc: new Map(), vg: new Map(), gen: 0, fine: new Map(), seq: 1, cfg: null, st: { '6v': {}, exp: {} }, def: null, grp: {}, comb: null, dims: { '6v': [], exp: [] }, secs: { '6v': [], exp: [] }, sct: null, src: null, hide: [], dt: null, dsel: null, vsel: null, vz: 1, vp: [0, 0], lay: null, est: 0 };
   const V6_PREVPX = 12e6;
   const V6_REST = 3000;     // ms of rest after zoom / pan before the sheet is drawn sharp again   // the preview never renders the sheet above this many pixels (zooming further only scales)
   let v6Act = false;   // the Drawing Workspace is open and shows the sheet
@@ -149,14 +149,21 @@
     const g = c.getContext('webgl2', { antialias: false, preserveDrawingBuffer: false, powerPreference: 'high-performance' });
     if (!g) throw new Error(L('Trình duyệt không có WebGL2', 'WebGL2 is not available'));
     const sh = function (type, src) { const s = g.createShader(type); g.shaderSource(s, src); g.compileShader(s); if (!g.getShaderParameter(s, g.COMPILE_STATUS)) throw new Error(g.getShaderInfoLog(s)); return s; };
-    const vs = '#version 300 es\nprecision highp float;layout(location=0) in vec3 aP;layout(location=1) in vec3 aN;uniform vec3 uR,uU,uD,uO;uniform vec4 uBox;uniform vec2 uZ;out vec3 vN;\n' +
-      'void main(){vec3 q=aP+uO;float x=dot(q,uR),y=dot(q,uU),z=dot(q,uD);vN=vec3(dot(aN,uR),dot(aN,uU),-dot(aN,uD));' +
+    const vs = '#version 300 es\nprecision highp float;layout(location=0) in vec3 aP;layout(location=1) in vec3 aN;uniform vec3 uR,uU,uD,uO;uniform vec4 uBox;uniform vec2 uZ;out vec3 vN;out float vZ;\n' +
+      'void main(){vec3 q=aP+uO;float x=dot(q,uR),y=dot(q,uU),z=dot(q,uD);vZ=z;vN=vec3(dot(aN,uR),dot(aN,uU),-dot(aN,uD));' +
       'gl_Position=vec4((x-uBox.x)/uBox.z*2.0-1.0,(y-uBox.y)/uBox.w*2.0-1.0,(z-uZ.x)/uZ.y*2.0-1.0,1.0);}';
-    // four outputs: 0 depth packed in RGBA, 1 colour, 2 body number, 3 normal (towards the viewer)
-    const fs = '#version 300 es\nprecision highp float;in vec3 vN;uniform int uLight;uniform vec3 uC;uniform vec2 uId;\n' +
+    // four outputs: 0 depth packed in RGBA, 1 colour, 2 body number, 3 normal (towards the viewer).
+    // Section views (uCut.x = 1): what lies in front of the cutting plane (depth uCut.y) is left out; where the inside of
+    // a body shows through the cut (a face turned away from the viewer) the pixel is hatched at 45° (lines uCut.z px
+    // apart, uCut.w px wide, the direction alternating from body to body) and marked in the depth picture's alpha
+    const fs = '#version 300 es\nprecision highp float;in vec3 vN;in float vZ;uniform int uLight;uniform vec3 uC;uniform vec2 uId;uniform vec4 uCut;\n' +
       'layout(location=0) out vec4 oD;layout(location=1) out vec4 oC;layout(location=2) out vec4 oI;layout(location=3) out vec4 oN;\n' +
-      'void main(){float v=floor(gl_FragCoord.z*16777215.0);float r=floor(v/65536.0);float gg=floor((v-r*65536.0)/256.0);float b=v-r*65536.0-gg*256.0;oD=vec4(r,gg,b,255.0)/255.0;' +
-      'oI=vec4(uId,0.0,1.0);vec3 n=normalize(vN);if(n.z<0.0)n=-n;oN=vec4(n*0.5+0.5,1.0);' +
+      'void main(){if(uCut.x>0.5&&vZ<uCut.y)discard;bool cs=uCut.x>0.5&&vN.z<0.0;' +
+      'float v=floor(gl_FragCoord.z*16777215.0);float r=floor(v/65536.0);float gg=floor((v-r*65536.0)/256.0);float b=v-r*65536.0-gg*256.0;oD=vec4(r,gg,b,cs?128.0:255.0)/255.0;' +
+      'oI=vec4(uId,0.0,1.0);vec3 n=normalize(vN);if(n.z<0.0)n=-n;' +
+      'if(cs){oN=vec4(0.5,0.5,1.0,1.0);float sg=mod(floor(uId.x*255.0+0.5),2.0)<0.5?1.0:-1.0;float t=mod(gl_FragCoord.x+sg*gl_FragCoord.y,uCut.z);' +
+      'vec3 bc=uLight==2?vec3(1.0):mix(uC,vec3(1.0),0.55);oC=vec4(t<uCut.w?vec3(0.1):bc,1.0);return;}' +
+      'oN=vec4(n*0.5+0.5,1.0);' +
       'if(uLight==2){oC=vec4(uC,1.0);return;}vec3 c;' +
       'if(uLight==0)c=uC*(n.z*0.72+0.28);' +
       'else{vec3 l1=normalize(vec3(-0.45,0.6,0.66)),l2=normalize(vec3(0.7,-0.3,0.62));float d1=max(dot(n,l1),0.0),d2=max(dot(n,l2),0.0);' +
@@ -164,7 +171,7 @@
       'oC=vec4(min(c,vec3(1.0)),1.0);}';
     const p = g.createProgram(); g.attachShader(p, sh(g.VERTEX_SHADER, vs)); g.attachShader(p, sh(g.FRAGMENT_SHADER, fs)); g.linkProgram(p);
     if (!g.getProgramParameter(p, g.LINK_STATUS)) throw new Error(g.getProgramInfoLog(p));
-    const U = {}; ['uR', 'uU', 'uD', 'uO', 'uBox', 'uZ', 'uLight', 'uC', 'uId'].forEach(function (n) { U[n] = g.getUniformLocation(p, n); });
+    const U = {}; ['uR', 'uU', 'uD', 'uO', 'uBox', 'uZ', 'uLight', 'uC', 'uId', 'uCut'].forEach(function (n) { U[n] = g.getUniformLocation(p, n); });
     v6gl = { g: g, p: p, U: U, max: Math.min(g.getParameter(g.MAX_RENDERBUFFER_SIZE), g.getParameter(g.MAX_VIEWPORT_DIMS)[0], g.getParameter(g.MAX_TEXTURE_SIZE)) };
     return v6gl;
   }
@@ -215,7 +222,9 @@
   // the GPU pictures of one view, drawn in one pass (multiple render targets): depth (packed in RGBA), colour, and when
   // asked the body numbers and normals; returns raw depth (top-down, 0..1), base colour picture (top-down RGBA), body
   // numbers per pixel (preview highlight) and, for the effects, the body-number / normal pictures left on the GPU
-  function v6Raster(G, preps, vw, vh, r, u, d, box, d0, d1, light, colOf, idm, keep) {
+  // cut (section views): { z: depth of the cutting plane (mm along d from the scene centre), sp / w: hatch line spacing /
+  // width (px) } -> E.cut = 1 where the picture shows a cut face
+  function v6Raster(G, preps, vw, vh, r, u, d, box, d0, d1, light, colOf, idm, keep, cut) {
     const g = G.g, U = G.U, made = [];
     const tx = function () { const t = v6FxTex(g, vw, vh, g.RGBA8, g.RGBA, g.UNSIGNED_BYTE, null); made.push(t); return t; };
     const fb = g.createFramebuffer(), db = g.createRenderbuffer(), tD = tx(), tC = tx(), tI = idm || (keep && keep.id) ? tx() : null, tN = keep && keep.n ? tx() : null;
@@ -232,6 +241,7 @@
     if (tN) g.clearBufferfv(g.COLOR, 3, [0, 0, 0, 0]);
     g.clearBufferfv(g.DEPTH, 0, [1]);
     g.uniform3fv(U.uR, r); g.uniform3fv(U.uU, u); g.uniform3fv(U.uD, d); g.uniform4fv(U.uBox, box); g.uniform2fv(U.uZ, [d0, d1 - d0]); g.uniform1i(U.uLight, light);
+    g.uniform4fv(U.uCut, cut ? [1, cut.z, Math.max(2, cut.sp), Math.max(1, cut.w)] : [0, 0, 1, 1]);
     preps.forEach(function (p, i) {
       const k = i + 1;
       g.uniform3fv(U.uC, colOf(p)); g.uniform2fv(U.uId, [(k & 255) / 255, ((k >> 8) & 255) / 255]);
@@ -240,8 +250,8 @@
     g.bindVertexArray(null);
     const px = new Uint8Array(vw * vh * 4);
     g.readBuffer(g.COLOR_ATTACHMENT0); g.readPixels(0, 0, vw, vh, g.RGBA, g.UNSIGNED_BYTE, px);
-    const raw = new Float32Array(vw * vh);
-    for (let y = 0; y < vh; y++) { const ro = (vh - 1 - y) * vw * 4, wo = y * vw; for (let x = 0; x < vw; x++) { const k = ro + 4 * x; raw[wo + x] = (px[k] * 65536 + px[k + 1] * 256 + px[k + 2]) / 16777215; } }
+    const raw = new Float32Array(vw * vh), cm = cut ? new Uint8Array(vw * vh) : null;
+    for (let y = 0; y < vh; y++) { const ro = (vh - 1 - y) * vw * 4, wo = y * vw; for (let x = 0; x < vw; x++) { const k = ro + 4 * x; raw[wo + x] = (px[k] * 65536 + px[k + 1] * 256 + px[k + 2]) / 16777215; if (cm && px[k + 3] < 200) cm[wo + x] = 1; } }
     const base = new Uint8ClampedArray(vw * vh * 4);
     g.readBuffer(g.COLOR_ATTACHMENT1); g.readPixels(0, 0, vw, vh, g.RGBA, g.UNSIGNED_BYTE, px);
     for (let y = 0; y < vh; y++) { const ro = (vh - 1 - y) * vw * 4; base.set(px.subarray(ro, ro + 4 * vw), y * vw * 4); }
@@ -255,7 +265,7 @@
     g.readBuffer(g.COLOR_ATTACHMENT0);
     g.bindFramebuffer(g.FRAMEBUFFER, null); g.deleteFramebuffer(fb); g.deleteRenderbuffer(db);
     g.deleteTexture(tD); g.deleteTexture(tC);
-    const E = { raw: raw, base: base, ids: ids, tId: keep && keep.id ? tI : null, tN: tN, tex: [] };
+    const E = { raw: raw, base: base, ids: ids, tId: keep && keep.id ? tI : null, tN: tN, tex: [], cut: cm };
     if (tI && !E.tId) g.deleteTexture(tI); else if (tI) E.tex.push(tI);
     if (tN) E.tex.push(tN);
     return E;
@@ -323,11 +333,13 @@
     const light = o.col === 'white' ? 2 : o.light === 'studio' ? 1 : 0, fxOn = !!(o.fx && v6FxOn(o.fx));
     const needN = fxOn && (o.fx.ss > 0 || o.fx.cs > 0), needT = fxOn && !!o.fx.id && preps.length > 1, needId = !!o.idm || needT;
     const colOf = function (p) { return o.col === 'white' ? [1, 1, 1] : o.col === 'one' ? o.one : p.color; };
-    const rk = [preps.map(function (p) { return p.pid + ':' + p.off.join(',') + ':' + colOf(p).join(','); }).join(';'), r.join(), u.join(), d.join(), S2, vw, vh, R0, U0, d0, d1, light, !!o.idm, needT, needN].join('|');
+    // section view: the cutting plane at depth o.clip (mm along d), hatch lines o.hpx px apart on paper
+    const cut = o.clip !== undefined && o.clip !== null ? { z: o.clip, sp: (o.hpx || 12) * s2, w: Math.max(1, 0.6 * lwPx * s2) } : null;
+    const rk = [preps.map(function (p) { return p.pid + ':' + p.off.join(',') + ':' + colOf(p).join(','); }).join(';'), r.join(), u.join(), d.join(), S2, vw, vh, R0, U0, d0, d1, light, !!o.idm, needT, needN, cut ? [cut.z, cut.sp, cut.w].join(',') : ''].join('|');
     let E = o.slot ? V6S.vc.get(o.slot) : null;
     if (E && (E.rk !== rk || E.g !== g)) { v6VcFree(E); E = null; }
     if (!E) {
-      E = v6Raster(G, preps, vw, vh, r, u, d, box, d0, d1, light, colOf, o.idm, needT || needN ? { id: needT, n: needN } : null);
+      E = v6Raster(G, preps, vw, vh, r, u, d, box, d0, d1, light, colOf, o.idm, needT || needN ? { id: needT, n: needN } : null, cut);
       E.rk = rk; E.g = g;
       if (o.slot) V6S.vc.set(o.slot, E);
     }
@@ -343,7 +355,7 @@
       E.fk = fk; E.fxd = fd; E.ek = null; E.out = null;
     }
     if (!o.slot) v6VcFree(E);
-    const ek = [o.edge, o.col === 'white', !!o.snap, !!o.vec, !!o.hidden, lwPx * s2, o.slot ? preps.map(function (p) { return p.b.uid; }).join() : ''].join('|');
+    const ek = [o.edge, o.col === 'white', !!o.snap, !!o.vec, !!o.hidden, lwPx * s2, o.slot ? preps.map(function (p) { return p.b.uid; }).join() : '', cut ? cut.z : ''].join('|');
     if (E.out && E.ek === ek) return E.out;
     const fill = new ImageData(E.fxd, vw, vh);
     const cv = document.createElement('canvas'); cv.width = vw; cv.height = vh;
@@ -356,20 +368,24 @@
       for (let y = 0; y < vh; y++) for (let x = 0; x < vw; x++) { const i = y * vw + x; let m = raw[i]; if (x > 0 && raw[i - 1] > m) m = raw[i - 1]; if (x < vw - 1 && raw[i + 1] > m) m = raw[i + 1]; tmp[i] = m; }
       for (let y = 0; y < vh; y++) for (let x = 0; x < vw; x++) { const i = y * vw + x; let m = tmp[i]; if (y > 0 && tmp[i - vw] > m) m = tmp[i - vw]; if (y < vh - 1 && tmp[i + vw] > m) m = tmp[i + vw]; dep[i] = m; }
       const vis = new Path2D(), hid = new Path2D(), tol = 1.5e-3, c = sc6.ctr, VL = [], HL = [];
+      const zc = cut ? (cut.z - d0) / (d1 - d0) - 1e-4 : -Infinity;      // section: nothing in front of the cutting plane
       let cur = null;
       const proj = function (W, i) { const x = W[3 * i] - c[0], y = W[3 * i + 1] - c[1], z = W[3 * i + 2] - c[2]; return [(x * r[0] + y * r[1] + z * r[2] - R0) * S2, vh - (x * u[0] + y * u[1] + z * u[2] - U0) * S2, (x * d[0] + y * d[1] + z * d[2] - d0) / (d1 - d0)]; };
       const seg = function (A, B) {
         const n2 = Math.max(1, Math.ceil(Math.hypot(B[0] - A[0], B[1] - A[1]) / 0.75));
+        if (A[2] < zc && B[2] < zc) return;
         let state = -1;
         for (let i = 0; i <= n2; i++) {
           const t = i / n2, x = A[0] + (B[0] - A[0]) * t, y = A[1] + (B[1] - A[1]) * t, z = A[2] + (B[2] - A[2]) * t, ix = Math.floor(x), iy = Math.floor(y);
-          const on = ix < 0 || iy < 0 || ix >= vw || iy >= vh || dep[iy * vw + ix] >= z - tol ? 1 : 0;
+          // 1 = seen, 0 = hidden, 2 = cut away (section view)
+          const on = z < zc ? 2 : ix < 0 || iy < 0 || ix >= vw || iy >= vh || dep[iy * vw + ix] >= z - tol ? 1 : 0;
           if (on !== state) {
-            if (state >= 0) { (state ? vis : hid).lineTo(x, y); if (cur) cur.push(x, y); }
-            (on ? vis : hid).moveTo(x, y); state = on;
-            if (o.vec) { cur = [x, y]; (on ? VL : HL).push(cur); }
+            if (state === 0 || state === 1) { (state ? vis : hid).lineTo(x, y); if (cur) cur.push(x, y); }
+            cur = null;
+            if (on !== 2) { (on ? vis : hid).moveTo(x, y); if (o.vec) { cur = [x, y]; (on ? VL : HL).push(cur); } }
+            state = on;
           }
-          if (i === n2) { (state ? vis : hid).lineTo(x, y); if (cur) cur.push(x, y); }
+          if (i === n2 && state !== 2) { (state ? vis : hid).lineTo(x, y); if (cur) cur.push(x, y); }
         }
         cur = null;
       };
@@ -379,6 +395,7 @@
       const snap = function (p, i) {
         const k = p.b.id + ':' + i; if (seen.has(k)) return; seen.add(k);
         const q = proj(p.W, i), ix = Math.floor(q[0]), iy = Math.floor(q[1]);
+        if (q[2] < zc) return;
         if (ix >= 0 && iy >= 0 && ix < vw && iy < vh && dep[iy * vw + ix] < q[2] - 4 * tol) return;
         snaps.push({ x: q[0], y: q[1], b: p.b.id, i: i });
       };
@@ -393,6 +410,7 @@
         }
       }
       const lw = lwPx * s2;
+      if (E.cut) v6CutLine(c2, E.cut, vw, vh, lw);
       if (drawE && o.vec) vec = { vis: VL, hid: o.hidden ? HL : [], lw: lw };
       else if (drawE) {
         c2.lineCap = 'round'; c2.lineJoin = 'round';
@@ -405,6 +423,97 @@
     return out;
   }
 
+  // section view: the outline of the cut faces (border pixels of the cut mask), drawn as thick as the edges
+  function v6CutLine(c2, m, vw, vh, lw) {
+    const P = new Path2D(), h = Math.max(1, lw) / 2;
+    for (let y = 0; y < vh; y++) for (let x = 0; x < vw; x++) {
+      const i = y * vw + x; if (!m[i]) continue;
+      if (x > 0 && y > 0 && x < vw - 1 && y < vh - 1 && m[i - 1] && m[i + 1] && m[i - vw] && m[i + vw]) continue;
+      P.rect(x + 0.5 - h, y + 0.5 - h, 2 * h, 2 * h);
+    }
+    c2.save(); c2.fillStyle = '#111111'; c2.fill(P); c2.restore();
+  }
+  // ---------- section views (6 Views): V6S.secs['6v'] = [{ id, n: letter, view: parent view, ax: 'v' | 'h' (cut line
+  // vertical / horizontal on the parent), c: where the line cuts (mm from the scene centre along the parent's r / u),
+  // sd: 'l' | 'r' | 't' | 'b' = the side of the parent the section view sits on (it looks from there, third angle like
+  // the other views), p: its centre along the sheet (fraction of W for l / r, of H for t / b) }]
+  // The section view is aligned with its parent: same height (l / r) or same column (t / b), and moves only along that line.
+  function v6Sec(id) { return (V6S.secs['6v'] || []).find(function (x) { return x.id === id; }); }
+  function v6SecDirs(sec) {
+    const P = v6Dirs(V6_VIEWS[sec.view]);
+    const d = sec.sd === 'l' ? P.r : sec.sd === 'r' ? V.mul(P.r, -1) : sec.sd === 't' ? V.mul(P.u, -1) : P.u;
+    const u = sec.sd === 't' ? P.d : sec.sd === 'b' ? V.mul(P.d, -1) : P.u;
+    const ax = sec.ax === 'v' ? P.r : P.u;
+    return { r: V.cross(d, u), u: u, d: d, z: sec.c * V.dot(ax, d) };
+  }
+  function v6SecDir(sd) { return sd === 'l' ? [1, 0] : sd === 'r' ? [-1, 0] : sd === 't' ? [0, 1] : [0, -1]; }      // looking direction on the sheet
+  function v6SecName(sec) { return L('MẶT CẮT ', 'SECTION ') + sec.n + '-' + sec.n; }
+  // next free letter (I and O are skipped, as on drawings)
+  function v6SecLetter() {
+    const used = new Set((V6S.secs['6v'] || []).map(function (x) { return x.n; }));
+    for (const ch of 'ABCDEFGHJKLMNPQRSTUVWXYZ') if (!used.has(ch)) return ch;
+    return 'S' + ((V6S.secs['6v'] || []).length + 1);
+  }
+  // the section views on the sheet (next to their parents) and their cutting lines on the parents: chain line, thick
+  // ends, arrows looking the way the section looks, the letter at each arrow; "SECTION A-A" under the section view
+  function v6SecPut(c2, o, R, frames, hits, put, W, H, font, lw, fnt) {
+    const tw = Math.max(1, lw * 0.55);
+    for (const sec of (V6S.secs['6v'] || [])) {
+      const pv = R.views[sec.view], fp = frames[sec.view]; if (!pv || !fp || !pv.map) continue;
+      const v = R.secs && R.secs[sec.id], cl = v6SecLine(sec, pv, fp, font);
+      if (v) {
+        const f = sec.ax === 'v' ? put(v, sec.p * W, fp.y + fp.h / 2) : put(v, fp.x + fp.w / 2, sec.p * H);
+        frames['s:' + sec.id] = f; hits.push({ kind: 'sec', id: sec.id, n: 's:' + sec.id, r: f });
+        c2.save(); c2.fillStyle = '#111'; c2.font = fnt; c2.textAlign = 'center'; c2.textBaseline = 'top';
+        c2.fillText(v6SecName(sec), f.x + f.w / 2, f.y + f.h + 0.8 * font); c2.restore();
+      }
+      // cutting line
+      const dv = v6SecDir(sec.sd), a = cl[0], b = cl[1], ux = b[0] - a[0], uy = b[1] - a[1], ul = Math.hypot(ux, uy) || 1, ex = ux / ul, ey = uy / ul, te = Math.min(font, ul / 4);
+      c2.save(); c2.strokeStyle = c2.fillStyle = '#111'; c2.lineCap = 'butt';
+      c2.lineWidth = tw; c2.setLineDash([1.6 * font, 0.35 * font, 0.25 * font, 0.35 * font]);
+      c2.beginPath(); c2.moveTo(a[0], a[1]); c2.lineTo(b[0], b[1]); c2.stroke(); c2.setLineDash([]);
+      c2.lineWidth = Math.max(1.5, lw * 1.6); c2.beginPath(); c2.moveTo(a[0], a[1]); c2.lineTo(a[0] + ex * te, a[1] + ey * te); c2.moveTo(b[0], b[1]); c2.lineTo(b[0] - ex * te, b[1] - ey * te); c2.stroke();
+      c2.font = v6Font(font * 1.25, true); c2.textAlign = 'center'; c2.textBaseline = 'middle';
+      for (const q of [a, b]) {
+        const al = 1.8 * font, hx = q[0] + dv[0] * al, hy = q[1] + dv[1] * al, hl = font * 0.9, hw = hl * 0.32;
+        c2.lineWidth = tw; c2.beginPath(); c2.moveTo(q[0], q[1]); c2.lineTo(hx, hy); c2.stroke();
+        c2.beginPath(); c2.moveTo(hx, hy); c2.lineTo(hx - dv[0] * hl - dv[1] * hw, hy - dv[1] * hl + dv[0] * hw); c2.lineTo(hx - dv[0] * hl + dv[1] * hw, hy - dv[1] * hl - dv[0] * hw); c2.closePath(); c2.fill();
+        // the letter beside the arrow, on the outer side of the line end
+        const sx = q === a ? -ex : ex, sy = q === a ? -ey : ey;
+        c2.fillText(sec.n, q[0] + dv[0] * al * 0.55 + sx * 0.9 * font, q[1] + dv[1] * al * 0.55 + sy * 0.9 * font);
+      }
+      c2.restore();
+      const m = 0.6 * font, x0 = Math.min(a[0], b[0]) - m, y0 = Math.min(a[1], b[1]) - m;
+      hits.push({ kind: 'cut', id: sec.id, r: { x: x0, y: y0, w: Math.max(a[0], b[0]) + m - x0, h: Math.max(a[1], b[1]) + m - y0 } });
+    }
+  }
+  // section tool on screen: the picked point, the cutting line it gives and a dashed box where the section view goes
+  function v6SecGhost(c2, q, u) {
+    const st = V6S.sct, pt = st.a || st.hov; if (!pt || !q.frames) return;
+    const f = q.frames[pt.view]; if (!f) return;
+    c2.save(); c2.strokeStyle = c2.fillStyle = '#2f8cff'; c2.lineWidth = 1.5 * u;
+    c2.beginPath(); c2.arc(pt.x, pt.y, 5 * u, 0, Math.PI * 2); if (st.a) c2.fill(); c2.stroke();
+    const pl = st.a ? st.pl : null, m = 12 * u;
+    c2.setLineDash([8 * u, 4 * u]); c2.beginPath();
+    if (!pl || pl.ax === 'v') { c2.moveTo(pt.x, f.y - m); c2.lineTo(pt.x, f.y + f.h + m); }
+    if (!pl || pl.ax === 'h') { c2.moveTo(f.x - m, pt.y); c2.lineTo(f.x + f.w + m, pt.y); }
+    c2.stroke();
+    if (pl) {
+      const W2 = q.o.W * q.k, H2 = q.o.H * q.k, cx = pl.ax === 'v' ? pl.p * W2 : f.x + f.w / 2, cy = pl.ax === 'v' ? f.y + f.h / 2 : pl.p * H2;
+      const w = pl.w || f.w, h = pl.h || f.h;
+      c2.strokeRect(cx - w / 2, cy - h / 2, w, h);
+      c2.setLineDash([]); c2.font = Math.round(14 * u) + 'px sans-serif'; c2.textAlign = 'center'; c2.textBaseline = 'middle';
+      c2.fillText(v6SecLetter() + '-' + v6SecLetter(), cx, cy);
+    }
+    c2.restore();
+  }
+  // the cutting line of a section on its parent view (sheet px): from beyond one side of the picture to the other
+  function v6SecLine(sec, pv, fp, font) {
+    const m = 0.9 * font, P = v6RuToSheet(pv, fp, sec.ax === 'v' ? sec.c : 0, sec.ax === 'v' ? 0 : sec.c);
+    return sec.ax === 'v' ? [[P.x, fp.y - m], [P.x, fp.y + fp.h + m]] : [[fp.x - m, P.y], [fp.x + fp.w + m, P.y]];
+  }
+  // a view of the sheet by name: the six views, or a section view 's:<id>'
+  function v6VOf(R, n) { return R.views[n] || (String(n).slice(0, 2) === 's:' && R.secs ? R.secs[n.slice(2)] : null) || null; }
   // ---------- layout (full-size sheet px; positions are fractions of the sheet, item centres)
   function v6Names(o) { return o.exp ? [] : V6_ORDER.filter(function (n) { return o.views[n]; }); }
   const V6_COL = { left: 0, front: 1, top: 1, bottom: 1, right: 2, back: 3 }, V6_ROW = { top: 0, bottom: 2, front: 1, left: 1, right: 1, back: 1 };
@@ -502,6 +611,14 @@
         // the view the eye goes to first (front), then the others; the iso view last
         const names = v6Names(o).slice().sort(function (a, b) { return (a === 'front' ? 0 : 1) - (b === 'front' ? 0 : 1); });
         for (const n of names) { out.views[n] = mark(v6View(G, sc6, sc6.preps, v6Dirs(V6_VIEWS[n]), sc * k, ss, M.lw * k, at(os, 'v:' + n)), 'v:' + n); if (quick) await quick.tick(out); }
+        // section views of the views on the sheet: the bodies beyond the cutting plane, cut faces hatched (2.5 mm apart on paper)
+        out.secs = {};
+        for (const sec of (V6S.secs['6v'] || [])) {
+          if (!out.views[sec.view]) continue;
+          const D = v6SecDirs(sec), sl = 's:' + sec.id;
+          out.secs[sec.id] = mark(v6View(G, sc6, sc6.preps, D, sc * k, ss, M.lw * k, at(Object.assign({}, os, { clip: D.z, hpx: 2.5 * M.ppmm * k }), sl)), sl);
+          if (quick) await quick.tick(out);
+        }
         if (o.iso) out.iso = mark(v6View(G, sc6, sc6.preps, v6Dirs(v6IsoSpec(o.az, o.el)), sc * k * o.isoK, ss, M.lw * k * Math.min(1, o.isoK), at(oi, 'iso')), 'iso', o.isoK);
         const v2 = {}; for (const n of v6Names(o)) v2[n] = out.views[n]; out.views = v2;       // keep the usual order
       }
@@ -523,6 +640,8 @@
       for (const n of v6Names(o)) { const v = R.views[n] || old.views[n]; if (v) M.views[n] = v; }
       M.iso = R.iso || (o.iso ? old.iso : null);
       if (!M.iso) delete M.iso;
+      M.secs = {};
+      for (const sec of (V6S.secs['6v'] || [])) { const v = (R.secs || {})[sec.id] || (old.secs || {})[sec.id]; if (v && M.views[sec.view]) M.secs[sec.id] = v; }
     } else {
       const have = new Map(R.parts.map(function (p) { return [p.id, p]; })), was = new Map((old.parts || []).map(function (p) { return [p.id, p]; }));
       M.parts = [];
@@ -615,10 +734,12 @@
     if (!o.exp) {
       const pos = V6S.pos ? Object.assign({}, R.pos, V6S.pos) : R.pos;
       for (const n of Object.keys(R.views)) { const c = v6Centre(pos, n); frames[n] = put(R.views[n], c[0] * W, c[1] * H); hits.push({ kind: 'view', n: n, r: frames[n] }); }
+      v6SecPut(c2, o, R, frames, hits, put, W, H, font, lw, fnt);
       // points a dimension can be picked on (sheet px)
       R.snaps = [];
-      for (const n of Object.keys(R.views)) {
-        const v = R.views[n], tr = frames[n].tr;
+      for (const n of Object.keys(frames)) {
+        const v = v6VOf(R, n); if (!v) continue;
+        const tr = frames[n].tr;
         for (const q of (v.snaps || [])) R.snaps.push({ x: tr.x0 + q.x * tr.s, y: tr.y0 + q.y * tr.s, view: n, b: q.b, i: q.i });
       }
       if (R.iso) {
@@ -653,27 +774,35 @@
         // overall size: length (W), width (D), height (H), each on / off. Extension lines start right at the extreme
         // points of the bodies; the dimension line sits V6S.odo[key] paper mm away from them (drag it to move)
         const pk = M.ppmm * k, offOf = function (key, d0) { const v = V6S.odo && V6S.odo[key]; return v ? v * pk : d0; };
+        // text slid along the line: V6S.ods[key] paper mm from the middle (s of v6DimText in sheet px: view = null)
+        const slOf = function (key) { return ((V6S.ods || {})[key] || 0) * pk; };
         const gp = 0.15 * font, nx = function (n) { const fr = frames[n], v = R.views[n]; return fr && v && v.xp ? { tr: fr.tr, xp: v.xp } : null; };
         const odH = function (n, key, val) {
           const q = nx(n); if (!q) return;
           const sx = function (x) { return q.tr.x0 + x * q.tr.s; }, sy = function (y) { return q.tr.y0 + y * q.tr.s; };
           const x0 = sx(q.xp.x0), x1 = sx(q.xp.x1), base = sy(q.xp.y1), a = sy(q.xp.L[1]), b = sy(q.xp.R[1]), yd = base + offOf(key, 2.4 * font);
+          c2.font = fnt; const tx = v6Txt(val, o.unit), tw = c2.measureText(tx).width, T = v6DimText(null, null, { x: x0, y: yd }, { x: x1, y: yd }, slOf(key), tw, font);
           c2.lineWidth = Math.max(1, lw * 0.55); c2.beginPath();
           c2.moveTo(x0, a + gp); c2.lineTo(x0, yd + 0.5 * font); c2.moveTo(x1, b + gp); c2.lineTo(x1, yd + 0.5 * font);
-          c2.moveTo(x0, yd); c2.lineTo(x1, yd); c2.stroke(); arrow(x1, yd, x0, yd); arrow(x0, yd, x1, yd);
-          c2.font = fnt; c2.textAlign = 'center'; c2.textBaseline = 'bottom'; const tx = v6Txt(val, o.unit); c2.fillText(tx, (x0 + x1) / 2, yd - 0.25 * font);
-          hits.push({ kind: 'odim', key: key, t: 'h', base: base, pk: pk, min: 0.8 * font, r: { x: x0, y: yd - 1.4 * font, w: x1 - x0, h: 1.9 * font } });
+          c2.moveTo(x0, yd); c2.lineTo(x1, yd); if (T.ext) { c2.moveTo(T.ext[0], T.ext[1]); c2.lineTo(T.ext[2], T.ext[3]); }
+          c2.stroke(); arrow(x1, yd, x0, yd); arrow(x0, yd, x1, yd);
+          c2.textAlign = 'center'; c2.textBaseline = 'bottom'; c2.fillText(tx, T.x, yd - 0.25 * font);
+          const rx = Math.min(x0, T.x - tw / 2), rw = Math.max(x1, T.x + tw / 2) - rx;
+          hits.push({ kind: 'odim', key: key, t: 'h', base: base, pk: pk, d0: 2.4 * font, min: 0.8 * font, r: { x: rx, y: yd - 1.4 * font, w: rw, h: 1.9 * font } });
         };
         const odV = function (n, key, val) {
           const q = nx(n); if (!q) return;
           const sx = function (x) { return q.tr.x0 + x * q.tr.s; }, sy = function (y) { return q.tr.y0 + y * q.tr.s; };
           const y0 = sy(q.xp.y0), y1 = sy(q.xp.y1), base = sx(q.xp.x0), a = sx(q.xp.T[0]), b = sx(q.xp.B[0]), xd = base - offOf(key, 1.6 * font);
+          c2.font = fnt; const tx = v6Txt(val, o.unit), tw = c2.measureText(tx).width, T = v6DimText(null, null, { x: xd, y: y0 }, { x: xd, y: y1 }, slOf(key), tw, font);
           c2.lineWidth = Math.max(1, lw * 0.55); c2.beginPath();
           c2.moveTo(a - gp, y0); c2.lineTo(xd - 0.5 * font, y0); c2.moveTo(b - gp, y1); c2.lineTo(xd - 0.5 * font, y1);
-          c2.moveTo(xd, y0); c2.lineTo(xd, y1); c2.stroke(); arrow(xd, y1, xd, y0); arrow(xd, y0, xd, y1);
-          c2.save(); c2.translate(xd - 0.25 * font, (y0 + y1) / 2); c2.rotate(-Math.PI / 2);
-          c2.font = fnt; c2.textAlign = 'center'; c2.textBaseline = 'bottom'; c2.fillText(v6Txt(val, o.unit), 0, 0); c2.restore();
-          hits.push({ kind: 'odim', key: key, t: 'v', base: base, pk: pk, min: 0.8 * font, r: { x: xd - 1.4 * font, y: y0, w: 1.9 * font, h: y1 - y0 } });
+          c2.moveTo(xd, y0); c2.lineTo(xd, y1); if (T.ext) { c2.moveTo(T.ext[0], T.ext[1]); c2.lineTo(T.ext[2], T.ext[3]); }
+          c2.stroke(); arrow(xd, y1, xd, y0); arrow(xd, y0, xd, y1);
+          c2.save(); c2.translate(xd - 0.25 * font, T.y); c2.rotate(-Math.PI / 2);
+          c2.textAlign = 'center'; c2.textBaseline = 'bottom'; c2.fillText(tx, 0, 0); c2.restore();
+          const ry = Math.min(y0, T.y - tw / 2), rh = Math.max(y1, T.y + tw / 2) - ry;
+          hits.push({ kind: 'odim', key: key, t: 'v', base: base, pk: pk, d0: 1.6 * font, min: 0.8 * font, r: { x: xd - 1.4 * font, y: ry, w: 1.9 * font, h: rh } });
         };
         const fx = ['front', 'back', 'top', 'bottom'].find(function (n) { return frames[n]; });
         if (o.dimW && fx) odH(fx, 'W', ext[0]);
@@ -770,7 +899,7 @@
   function v6RuToSheet(v, fr, r, u) { const m = v.map; return { x: fr.tr.x0 + (r - m.R0) * m.S2 * fr.tr.s, y: fr.tr.y0 + (m.vh - (u - m.U0) * m.S2) * fr.tr.s, r: r, u: u }; }
   function v6SheetToRu(v, fr, x, y) { const m = v.map, px = (x - fr.tr.x0) / fr.tr.s, py = (y - fr.tr.y0) / fr.tr.s; return { r: px / m.S2 + m.R0, u: (m.vh - py) / m.S2 + m.U0 }; }
   function v6DimLoc(R, frames, n, ref) {
-    const v = R.views[n], fr = frames[n]; if (!v || !fr || !ref || !v.map) return null;
+    const v = v6VOf(R, n), fr = frames[n]; if (!v || !fr || !ref || !v.map) return null;
     const id = dwIdOf(ref.uid), p = R.sc6.preps.find(function (q) { return q.b.id === id; }); if (!p) return null;
     const i = v6DimVert(p, ref.L); if (i < 0) return null;
     const m = v.map, c = m.ctr, D = m.D, x = p.W[3 * i] - c[0], y = p.W[3 * i + 1] - c[1], z = p.W[3 * i + 2] - c[2];
@@ -794,11 +923,22 @@
     const dr = B.r - A.r, du = B.u - A.u, l = Math.hypot(dr, du) || 1, nr = -du / l, nu = dr / l;
     return { val: l, P1: v6RuToSheet(v, fr, A.r + nr * dm.o, A.u + nu * dm.o), P2: v6RuToSheet(v, fr, B.r + nr * dm.o, B.u + nu * dm.o) };
   }
+  // where the text of a dimension sits: its centre (x, y), its angle and, when it was slid past an arrow, the piece of
+  // line that runs on to it. s = offset along P1 -> P2 from the middle, mm in the view (v, fr: the view and its frame)
+  function v6DimText(v, fr, P1, P2, s, tw, font) {
+    const dx = P2.x - P1.x, dy = P2.y - P1.y, l = Math.hypot(dx, dy), ux = l > 1e-6 ? dx / l : 1, uy = l > 1e-6 ? dy / l : 0;
+    const off = (s || 0) * (v && v.map ? v.map.S2 * fr.tr.s : 1), x = (P1.x + P2.x) / 2 + ux * off, y = (P1.y + P2.y) / 2 + uy * off;
+    let ang = Math.atan2(dy, dx); if (ang > Math.PI / 2) ang -= Math.PI; if (ang < -Math.PI / 2) ang += Math.PI;
+    const out = Math.abs(off) + tw / 2 > l / 2 + 0.2 * font;
+    let ext = null;
+    if (out) { const sg = off >= 0 ? 1 : -1, e0 = sg * l / 2, e1 = sg * (Math.abs(off) + tw / 2 + 0.3 * font), mx = (P1.x + P2.x) / 2, my = (P1.y + P2.y) / 2; ext = [mx + ux * e0, my + uy * e0, mx + ux * e1, my + uy * e1]; }
+    return { x: x, y: y, ang: ang, ext: ext };
+  }
   function v6DrawDims(c2, o, R, frames, font, lw, fnt, arrow, hits, W, H) {
     const list = (V6S.dims['6v'] || []).slice(), lost = [];
     if (V6S.dt && V6S.dt.tmp) list.push(V6S.dt.tmp);
     for (const dm of list) {
-      const v = R.views[dm.view], fr = frames[dm.view]; if (!v || !fr) continue;
+      const v = v6VOf(R, dm.view), fr = frames[dm.view]; if (!v || !fr) continue;
       const A = v6DimLoc(R, frames, dm.view, dm.a), B = v6DimLoc(R, frames, dm.view, dm.b), tmp = V6S.dt && dm === V6S.dt.tmp;
       c2.save(); c2.lineWidth = Math.max(1, lw * 0.55); c2.font = fnt; c2.textAlign = 'center'; c2.textBaseline = 'bottom';
       if (!A || !B) {
@@ -819,14 +959,19 @@
         const g0 = Math.min(0.4 * font, l * 0.3), ux = dx / l, uy = dy / l;
         c2.moveTo(S0.x + ux * g0, S0.y + uy * g0); c2.lineTo(E.x + ux * 0.5 * font, E.y + uy * 0.5 * font);
       };
-      c2.beginPath(); ext(A, P1); ext(B, P2); c2.moveTo(P1.x, P1.y); c2.lineTo(P2.x, P2.y); c2.stroke();
+      // the text slides along the dimension line (dm.s, mm in the view from the middle); outside the arrows the line
+      // runs on to the text
+      const txt = v6Txt(g.val, o.unit), tw = c2.measureText(txt).width, T = v6DimText(v, fr, P1, P2, dm.s, tw, font);
+      c2.beginPath(); ext(A, P1); ext(B, P2); c2.moveTo(P1.x, P1.y); c2.lineTo(P2.x, P2.y);
+      if (T.ext) { c2.moveTo(T.ext[0], T.ext[1]); c2.lineTo(T.ext[2], T.ext[3]); }
+      c2.stroke();
       if (Math.hypot(P2.x - P1.x, P2.y - P1.y) > 1e-6) { arrow(P2.x, P2.y, P1.x, P1.y); arrow(P1.x, P1.y, P2.x, P2.y); }
-      let ang = Math.atan2(P2.y - P1.y, P2.x - P1.x); if (ang > Math.PI / 2) ang -= Math.PI; if (ang < -Math.PI / 2) ang += Math.PI;
-      const mx = (P1.x + P2.x) / 2, my = (P1.y + P2.y) / 2, txt = v6Txt(g.val, o.unit), tw = c2.measureText(txt).width;
-      c2.translate(mx, my); c2.rotate(ang); c2.fillText(txt, 0, -0.25 * font);
+      const mx = T.x, my = T.y;
+      c2.translate(mx, my); c2.rotate(T.ang); c2.fillText(txt, 0, -0.25 * font);
       c2.restore();
       if (!tmp) {
-        const xs = [A.x, B.x, P1.x, P2.x, mx - tw / 2, mx + tw / 2], ys = [A.y, B.y, P1.y, P2.y, my - 1.3 * font, my + 0.3 * font];
+        const hw = Math.abs(Math.cos(T.ang)) * tw / 2 + Math.abs(Math.sin(T.ang)) * 1.3 * font, hh = Math.abs(Math.sin(T.ang)) * tw / 2 + Math.abs(Math.cos(T.ang)) * 1.3 * font;
+        const xs = [A.x, B.x, P1.x, P2.x, mx - hw, mx + hw], ys = [A.y, B.y, P1.y, P2.y, my - hh, my + hh];
         const x0 = Math.min.apply(null, xs), y0 = Math.min.apply(null, ys);
         hits.push({ kind: 'dim', id: dm.id, r: { x: x0, y: y0, w: Math.max.apply(null, xs) - x0, h: Math.max.apply(null, ys) - y0 }, P1: P1, P2: P2 });
       }
@@ -836,7 +981,7 @@
   function v6DimVal(id) {
     const R = V6S.prev, dm = v6Dim(id); if (!R || !dm || !R.frames) return null;
     const A = v6DimLoc(R, R.frames, dm.view, dm.a), B = v6DimLoc(R, R.frames, dm.view, dm.b); if (!A || !B) return null;
-    return v6DimGeom(R.views[dm.view], R.frames[dm.view], dm, A, B).val;
+    return v6DimGeom(v6VOf(R, dm.view), R.frames[dm.view], dm, A, B).val;
   }
   function v6Dim(id) { return (V6S.dims['6v'] || []).find(function (d) { return d.id === id; }); }
   // dimension tool: pick two points on one view, then place the line (its direction picks horizontal / vertical / aligned)
@@ -853,7 +998,7 @@
     return { uid: dwUidOf(q.b), L: [p.P[3 * q.i], p.P[3 * q.i + 1], p.P[3 * q.i + 2]] };
   }
   function v6DimPlace(t) {
-    const dt = V6S.dt, R = V6S.prev, fr = R.frames[dt.view], v = R.views[dt.view];
+    const dt = V6S.dt, R = V6S.prev, fr = R.frames[dt.view], v = v6VOf(R, dt.view);
     const A = v6DimLoc(R, R.frames, dt.view, dt.a), B = v6DimLoc(R, R.frames, dt.view, dt.b); if (!A || !B) return null;
     const M = v6SheetToRu(v, fr, t.x, t.y), r0 = Math.min(A.r, B.r), r1 = Math.max(A.r, B.r), u0 = Math.min(A.u, B.u), u1 = Math.max(A.u, B.u);
     const oU = M.u > u1 ? M.u - u1 : M.u < u0 ? u0 - M.u : 0, oR = M.r > r1 ? M.r - r1 : M.r < r0 ? r0 - M.r : 0;
@@ -885,13 +1030,83 @@
     if (typeof dwSyncRibbon === 'function') dwSyncRibbon();
   }
   function v6DelDim(id) { const L2 = V6S.dims['6v'], d = v6Dim(id || V6S.dsel); if (d) L2.splice(L2.indexOf(d), 1); V6S.dsel = null; v6Paint(); }
+  // section tool (like Onshape): click a point on a view = where the cut goes; then move the mouse beside the view and click
+  // where the section view goes: left / right of it = vertical cut (aligned horizontally), above / below = horizontal cut
+  // (aligned vertically). Esc / right-click to stop
+  function v6SecTool(on) {
+    V6S.sct = on ? { a: null, hov: null, pl: null } : null;
+    if (on && V6S.mode !== '6v') { V6S.sct = null; flash(L('Mặt cắt dùng trên các view của bản vẽ 6 Views', 'Section views go on the views of a 6 Views sheet')); }
+    if (V6S.sct) { V6S.dt = null; V6S.rt = null; V6S.dsel = null; }
+    $('v6Prev').style.cursor = V6S.sct ? 'crosshair' : 'default';
+    v6Paint();
+    if (typeof dwSyncRibbon === 'function') dwSyncRibbon();
+  }
+  // the point picked on a view: a vertex near the mouse (10 screen px) or the mouse itself
+  function v6SecPoint(t) {
+    const R = V6S.prev, Ly = V6S.lay; if (!R || !R.frames || !Ly) return null;
+    // the view under the mouse, even below a dimension or a cutting line drawn over it
+    let n = t.h && t.h.kind === 'view' ? t.h.n : null;
+    if (!n) for (const h of (R.hits || [])) if (h.kind === 'view' && t.x >= h.r.x && t.x <= h.r.x + h.r.w && t.y >= h.r.y && t.y <= h.r.y + h.r.h) { n = h.n; break; }
+    if (!n || !R.views[n] || !R.frames[n]) return null;
+    const lim = 10 * Ly.dpr / Ly.s; let x = t.x, y = t.y, bd = lim * lim;
+    for (const q of (R.snaps || [])) { if (q.view !== n) continue; const d = (q.x - t.x) * (q.x - t.x) + (q.y - t.y) * (q.y - t.y); if (d < bd) { bd = d; x = q.x; y = q.y; } }
+    return { view: n, x: x, y: y, ru: v6SheetToRu(R.views[n], R.frames[n], x, y) };
+  }
+  // where the section view would go for the mouse at t (null while the mouse is over the parent view)
+  function v6SecPlan(t) {
+    const st = V6S.sct, R = V6S.prev; if (!st || !st.a || !R || !R.frames[st.a.view]) return null;
+    const f = R.frames[st.a.view], ox = t.x < f.x ? f.x - t.x : t.x > f.x + f.w ? t.x - f.x - f.w : 0, oy = t.y < f.y ? f.y - t.y : t.y > f.y + f.h ? t.y - f.y - f.h : 0;
+    if (!ox && !oy) return null;
+    const pl = ox >= oy ? { ax: 'v', sd: t.x < f.x ? 'l' : 'r', p: t.x / V6S.lay.W } : { ax: 'h', sd: t.y < f.y ? 't' : 'b', p: t.y / V6S.lay.H };
+    // size of the section view on the sheet (for the box shown while placing it), worked out once per side
+    const key = st.a.view + pl.sd;
+    if (!st.sz || st.sz.k !== key) {
+      const D = v6SecDirs({ view: st.a.view, ax: pl.ax, sd: pl.sd, c: 0 }), rg = v6Ranges(R.sc6.preps, R.sc6.ctr, D.r, D.u), s2 = R.sc * R.k;
+      st.sz = { k: key, w: (rg[1] - rg[0]) * s2, h: (rg[3] - rg[2]) * s2 };
+    }
+    pl.w = st.sz.w; pl.h = st.sz.h;
+    return pl;
+  }
+  function v6SecClick(t) {
+    const st = V6S.sct;
+    if (!st.a) { const q = v6SecPoint(t); if (q) st.a = q; else flash(L('Bấm vào một hình chiếu để đặt đường cắt', 'Click a view to place the cutting line')); v6Paint(); return; }
+    const pl = v6SecPlan(t); if (!pl) return;
+    const sec = { id: V6S.seq++, n: v6SecLetter(), view: st.a.view, ax: pl.ax, c: Math.round((pl.ax === 'v' ? st.a.ru.r : st.a.ru.u) * 1000) / 1000, sd: pl.sd, p: pl.p };
+    (V6S.secs['6v'] || (V6S.secs['6v'] = [])).push(sec);
+    V6S.sct = null; V6S.vsel = 's:' + sec.id; $('v6Prev').style.cursor = 'default';
+    v6Preview();
+    if (typeof dwSyncRibbon === 'function') dwSyncRibbon();
+    if (typeof dwRefresh === 'function') dwRefresh(true);
+  }
+  // look the other way (the cut stays, the section view moves to the other side of its parent)
+  function v6SecFlip(id) {
+    const sc = v6Sec(id), R = V6S.prev; if (!sc) return;
+    const f = R && R.frames && R.frames[sc.view], o = { l: 'r', r: 'l', t: 'b', b: 't' };
+    sc.sd = o[sc.sd];
+    if (f) { if (sc.ax === 'v') sc.p = (2 * (f.x + f.w / 2) - sc.p * V6S.lay.W) / V6S.lay.W; else sc.p = (2 * (f.y + f.h / 2) - sc.p * V6S.lay.H) / V6S.lay.H; }
+    v6Preview();
+  }
   // one view at a time: delete it, or send it back to its automatic place
   function v6DelView(n) {
+    if (String(n).slice(0, 2) === 's:') {
+      const L2 = V6S.secs['6v'] || [], sc = v6Sec(+n.slice(2)); if (sc) L2.splice(L2.indexOf(sc), 1);
+      V6S.dims['6v'] = (V6S.dims['6v'] || []).filter(function (d) { return d.view !== n; });
+      V6S.vsel = null; v6Preview(); if (typeof dwRefresh === 'function') dwRefresh(true); return;
+    }
     if (n === 'iso') { $('v6Iso').checked = false; $('v6Iso').dispatchEvent(new Event('change', { bubbles: true })); }
     else { const c = document.querySelector('.v6v[data-v=' + n + ']'); if (c) { c.checked = false; c.dispatchEvent(new Event('change', { bubbles: true })); } }
     V6S.vsel = null; v6Preview();
   }
-  function v6ViewAuto(n) { if (n === 'iso') V6S.iso = null; else if (V6S.pos) delete V6S.pos[n]; v6Preview(); }
+  function v6ViewAuto(n) {
+    // a section view: back beside its parent, a gap of 4 text heights away
+    if (String(n).slice(0, 2) === 's:') {
+      const sc = v6Sec(+n.slice(2)), R = V6S.prev, f = sc && R && R.frames && R.frames[sc.view], g = R && R.frames && R.frames[n]; if (!f || !g) return;
+      const gap = 4 * v6Metrics(R.o).font * R.k;
+      if (sc.ax === 'v') sc.p = (sc.sd === 'l' ? f.x - gap - g.w / 2 : f.x + f.w + gap + g.w / 2) / V6S.lay.W;
+      else sc.p = (sc.sd === 't' ? f.y - gap - g.h / 2 : f.y + f.h + gap + g.h / 2) / V6S.lay.H;
+      v6Paint(); return;
+    }
+    if (n === 'iso') V6S.iso = null; else if (V6S.pos) delete V6S.pos[n]; v6Preview(); }
   // Auto Arrange (6 views): the views keep their size and stay on their projection lines; columns and rows are
   // spread so the gaps between them equal the gaps to the sheet border. Each box includes its view name and the
   // overall dimensions drawn beside it; the scale note at the bottom counts as the border. The iso picture takes the
@@ -1313,7 +1528,7 @@
       else if (hover && h === hover) box(h, '#2f8cff');
     }
     if (V6S.comb === null) for (const h of q.hits) {
-      if ((h.kind === 'view' && h.n === V6S.vsel) || (h.kind === 'iso' && V6S.vsel === 'iso') || (h.kind === 'dim' && h.id === V6S.dsel)) box(h, '#f0a030');
+      if ((h.kind === 'view' && h.n === V6S.vsel) || (h.kind === 'iso' && V6S.vsel === 'iso') || (h.kind === 'sec' && h.n === V6S.vsel) || (h.kind === 'dim' && h.id === V6S.dsel)) box(h, '#f0a030');
     }
     // the picked frame: dashed outline + resize handle
     const fr0 = V6S.rsel !== null && (V6S.rects[V6S.mode] || []).find(function (f) { return f.id === V6S.rsel; });
@@ -1344,6 +1559,7 @@
       if (V6S.dt.ap) dot(V6S.dt.ap, true);
       if (V6S.dt.hov) dot(V6S.dt.hov, false);
     }
+    if (V6S.sct) v6SecGhost(c2, q, u);
     const isoH = q.hits.find(function (h) { return h.kind === 'isoR'; });
     if (isoH && hover && (hover.kind === 'iso' || hover.kind === 'isoR')) {
       c2.save(); c2.fillStyle = '#2f8cff'; c2.strokeStyle = '#fff'; c2.lineWidth = u;
@@ -1367,7 +1583,7 @@
       // a part only where its picture shows the body (the empty corners of its box are empty sheet)
       if (h.kind === 'part' && !v6OnPart(q, h, x, y, m)) continue;
       // notes and labels over pictures
-      const rank = { isoR: 4, rectR: 4, note: 3, tot: 3, dim: 3, odim: 3, rect: 2.5, label: 2, part: 1, iso: 1, view: 0 };
+      const rank = { isoR: 4, rectR: 4, note: 3, tot: 3, dim: 3, odim: 3, cut: 3.2, rect: 2.5, label: 2, part: 1, iso: 1, sec: 1, view: 0 };
       if (!best || rank[h.kind] >= rank[best.kind]) best = h;
     }
     return { h: best, x: x, y: y };
@@ -1499,13 +1715,14 @@
         e.preventDefault(); return;
       }
       if (V6S.dt) { V6S.dt.hov = v6DimSnap(t); v6DimClick(t); e.preventDefault(); return; }
+      if (V6S.sct) { v6SecClick(t); e.preventDefault(); return; }
       if (V6S.rt) { V6S.rt.a = [t.x, t.y]; V6S.rt.b = null; e.preventDefault(); return; }
       V6S.rsel = h && (h.kind === 'rect' || h.kind === 'rectR') ? h.id : null;
       if (V6S.rsel !== null) v6RectCtl();
-      V6S.vsel = h && h.kind === 'view' ? h.n : h && (h.kind === 'iso' || h.kind === 'isoR') ? 'iso' : null;
+      V6S.vsel = h && h.kind === 'view' ? h.n : h && (h.kind === 'iso' || h.kind === 'isoR') ? 'iso' : h && (h.kind === 'sec' || h.kind === 'cut') ? 's:' + h.id : null;
       V6S.dsel = h && h.kind === 'dim' ? h.id : null;
-      if (h && h.kind === 'dim') { V6S.drag = { h: h, x: t.x, y: t.y, dim: h.id }; v6Paint(h); e.preventDefault(); return; }
-      if (h && h.kind === 'odim') { V6S.nsel = null; V6S.nsels = []; V6S.drag = { h: h, x: t.x, y: t.y }; v6Paint(h); e.preventDefault(); return; }
+      if (h && h.kind === 'dim') { const d0 = v6Dim(h.id); V6S.drag = { h: h, x: t.x, y: t.y, dim: h.id, o0: d0 ? d0.o : 0, s0: d0 && d0.s || 0 }; v6Paint(h); e.preventDefault(); return; }
+      if (h && h.kind === 'odim') { V6S.nsel = null; V6S.nsels = []; V6S.drag = { h: h, x: t.x, y: t.y, oo: (V6S.odo || {})[h.key] || 0, os: (V6S.ods || {})[h.key] || 0 }; v6Paint(h); e.preventDefault(); return; }
       if (V6S.edit) v6EditDone(true);
       // empty sheet: everything picked is dropped (Shift / Ctrl keep it), and a drag draws a box that picks
       // parts and notes (the middle mouse button, or Space + drag, moves the sheet)
@@ -1529,6 +1746,8 @@
       v6PickToList(h);
       if (typeof dwRefresh === 'function') dwRefresh(false);
       if (!h) return;
+      // section view: slides along its alignment line; its cutting line moves across the parent view
+      if (h.kind === 'sec' || h.kind === 'cut') { const sc = v6Sec(h.id); if (sc) V6S.drag = { h: h, x: t.x, y: t.y, p0: sc.p, c0: sc.c }; e.preventDefault(); return; }
       // placements are taken over only when something is really moved (a click alone changes nothing)
       const pos0 = Object.assign({}, V6S.prev.pos, V6S.pos || {}), iso0 = V6S.iso || ((h.kind === 'iso' || h.kind === 'isoR') && V6S.prev.iso ? v6IsoDefault(V6S.prev.o, V6S.prev, pos0) : null);
       const tot0 = V6S.tot || (V6S.prev.totPos || [0.95, 0.95]).slice();
@@ -1563,9 +1782,22 @@
       if (V6S.comb !== null) { v6CombEnd(); return; }
       const t = v6Hit(e), h = t && t.h;
       if (V6S.dt) { v6DimTool(false); return; }
+      if (V6S.sct) { v6SecTool(false); return; }
+      if (h && (h.kind === 'sec' || h.kind === 'cut')) {
+        const n = 's:' + h.id; V6S.vsel = n; v6Paint(h);
+        showMenu([[L('Đảo hướng nhìn', 'Flip the viewing direction'), function () { v6SecFlip(h.id); }, 'dot'], [L('Về sát hình gốc', 'Back next to its parent'), function () { v6ViewAuto(n); }, 'home'],
+          [L('Xoá mặt cắt', 'Delete section view'), function () { v6DelView(n); }, 'del']], e.clientX, e.clientY);
+        return;
+      }
       if (h && h.kind === 'dim') {
         V6S.dsel = h.id; v6Paint(h);
-        showMenu([[L('Chọn lại điểm', 'Pick the points again'), function () { v6DimTool(true); if (V6S.dt) V6S.dt.redo = h.id; }, 'edit'], [L('Xoá kích thước', 'Delete dimension'), function () { v6DelDim(h.id); }, 'del']], e.clientX, e.clientY);
+        showMenu([[L('Chữ về giữa', 'Text back to the middle'), function () { const d = v6Dim(h.id); if (d) { delete d.s; v6Paint(); } }, 'home'],
+          [L('Chọn lại điểm', 'Pick the points again'), function () { v6DimTool(true); if (V6S.dt) V6S.dt.redo = h.id; }, 'edit'], [L('Xoá kích thước', 'Delete dimension'), function () { v6DelDim(h.id); }, 'del']], e.clientX, e.clientY);
+        return;
+      }
+      if (h && h.kind === 'odim') {
+        showMenu([[L('Chữ về giữa', 'Text back to the middle'), function () { if (V6S.ods) delete V6S.ods[h.key]; v6Paint(); }, 'home'],
+          [L('Về vị trí mặc định', 'Back to the default place'), function () { if (V6S.ods) delete V6S.ods[h.key]; if (V6S.odo) delete V6S.odo[h.key]; v6Paint(); }, 'home']], e.clientX, e.clientY);
         return;
       }
       if (h && h.kind === 'note') {
@@ -1604,6 +1836,12 @@
       const t = v6Hit(e); if (!t) return;
       if (V6S.box) { V6S.box.x1 = t.x; V6S.box.y1 = t.y; V6S.box.moved = V6S.box.moved || Math.abs(t.x - V6S.box.x0) + Math.abs(t.y - V6S.box.y0) > 3 * V6S.lay.dpr / V6S.lay.s; pc.style.cursor = 'crosshair'; v6PaintFast(); return; }
       if (V6S.rt) { if (V6S.rt.a) { V6S.rt.b = [t.x, t.y]; v6PaintFast(); } if (e.target === pc) pc.style.cursor = 'crosshair'; return; }
+      if (V6S.sct && !V6S.drag) {
+        if (e.target !== pc) return;
+        const st = V6S.sct;
+        if (!st.a) st.hov = v6SecPoint(t); else st.pl = v6SecPlan(t);
+        st.t = [t.x, t.y]; pc.style.cursor = 'crosshair'; v6PaintSoon(); return;
+      }
       if (V6S.dt && !V6S.drag) {
         if (e.target !== pc) return;
         V6S.dt.hov = v6DimSnap(t);
@@ -1611,17 +1849,28 @@
         pc.style.cursor = 'crosshair'; v6PaintSoon(); return;
       }
       if (V6S.drag && V6S.drag.dim) {
-        const dm = v6Dim(V6S.drag.dim), R = V6S.prev, v = dm && R.views[dm.view], fr = dm && R.frames[dm.view];
-        if (dm && v && fr) {
-          const A = v6DimLoc(R, R.frames, dm.view, dm.a), B = v6DimLoc(R, R.frames, dm.view, dm.b), M = v6SheetToRu(v, fr, t.x, t.y);
-          if (A && B) { if (dm.t === 'h') dm.o = M.u; else if (dm.t === 'v') dm.o = M.r; else { const dr = B.r - A.r, du = B.u - A.u, l = Math.hypot(dr, du) || 1; dm.o = ((M.r - A.r) * -du + (M.u - A.u) * dr) / l; } }
+        // a dimension follows the mouse both ways: across its line moves the line, along it slides the text (Shift: only
+        // the larger of the two)
+        const D = V6S.drag, dm = v6Dim(D.dim), R = V6S.prev, v = dm && v6VOf(R, dm.view), fr = dm && R.frames[dm.view];
+        if (dm && v && fr && v.map) {
+          const A = v6DimLoc(R, R.frames, dm.view, dm.a), B = v6DimLoc(R, R.frames, dm.view, dm.b);
+          if (A && B) {
+            const k = v.map.S2 * fr.tr.s, dr = (t.x - D.x) / k, du = -(t.y - D.y) / k;
+            let nr, nu;
+            if (dm.t === 'h') { nr = 0; nu = 1; } else if (dm.t === 'v') { nr = 1; nu = 0; } else { const ar = B.r - A.r, au = B.u - A.u, l = Math.hypot(ar, au) || 1; nr = -au / l; nu = ar / l; }
+            const g = v6DimGeom(v, fr, Object.assign({}, dm, { o: D.o0 }), A, B), lx = g.P2.x - g.P1.x, ly = g.P2.y - g.P1.y, ll = Math.hypot(lx, ly) || 1;
+            let po = dr * nr + du * nu, pa = ((t.x - D.x) * lx + (t.y - D.y) * ly) / ll / k;
+            if (e.shiftKey) { if (Math.abs(po) >= Math.abs(pa)) pa = 0; else po = 0; }
+            dm.o = D.o0 + po; dm.s = Math.round((D.s0 + pa) * 100) / 100; if (!dm.s) delete dm.s;
+            D.moved = true;
+          }
         }
-        v6PaintSoon(V6S.drag.h); return;
+        v6PaintSoon(D.h); return;
       }
       if (!V6S.drag) {
         if (e.target !== pc) return;
         const h = t.h;
-        pc.style.cursor = V6S.comb !== null ? (h && v6CombCands().has(h.id) ? 'copy' : 'default') : !h ? 'default' : h.kind === 'isoR' || h.kind === 'rectR' ? 'nwse-resize' : h.kind === 'odim' ? (h.t === 'h' ? 'ns-resize' : 'ew-resize') : h.kind === 'view' ? (h.n === 'front' ? 'move' : (h.n === 'top' || h.n === 'bottom') ? 'ns-resize' : 'ew-resize') : 'move';
+        pc.style.cursor = V6S.comb !== null ? (h && v6CombCands().has(h.id) ? 'copy' : 'default') : !h ? 'default' : h.kind === 'isoR' || h.kind === 'rectR' ? 'nwse-resize' : h.kind === 'sec' || h.kind === 'cut' ? ((v6Sec(h.id) || {}).ax === 'v' ? 'ew-resize' : 'ns-resize') : h.kind === 'view' ? (h.n === 'front' ? 'move' : (h.n === 'top' || h.n === 'bottom') ? 'ns-resize' : 'ew-resize') : 'move';
         if (h !== V6S.hov) { V6S.hov = h; v6PaintFast(); }
         return;
       }
@@ -1637,8 +1886,20 @@
       } else if (h.kind === 'iso') V6S.iso = [D.iso[0] + dx, D.iso[1] + dy];
       else if (h.kind === 'part' || h.kind === 'label') { for (const q of (D.parts || [[h.id, D.off]])) V6S.off[q[0]] = [q[1][0] + dx, q[1][1] + dy]; }   // the picked parts move together
       else if (h.kind === 'note') { for (const q of D.notes) { q[0].x = q[1] + dx; q[0].y = q[2] + dy; } }
-      else if (h.kind === 'odim') { if (!V6S.odo) V6S.odo = {}; const px = h.t === 'h' ? t.y - h.base : h.base - t.x; V6S.odo[h.key] = Math.round(Math.max(h.min, px) / h.pk * 100) / 100; }
+      else if (h.kind === 'odim') {
+        // overall size: across moves the line away from the part, along slides the text (Shift: only the larger)
+        if (!V6S.odo) V6S.odo = {}; if (!V6S.ods) V6S.ods = {};
+        let ax = h.t === 'h' ? t.y - D.y : D.x - t.x, al = h.t === 'h' ? t.x - D.x : t.y - D.y;
+        if (e.shiftKey) { if (Math.abs(ax) >= Math.abs(al)) al = 0; else ax = 0; }
+        V6S.odo[h.key] = Math.round(Math.max(h.min, (D.oo ? D.oo * h.pk : h.d0) + ax) / h.pk * 100) / 100;
+        const sv = Math.round((D.os + al / h.pk) * 100) / 100; if (sv) V6S.ods[h.key] = sv; else delete V6S.ods[h.key];
+      }
       else if (h.kind === 'tot') V6S.tot = [D.tot[0] + dx, D.tot[1] + dy];
+      else if (h.kind === 'sec') { const sc = v6Sec(h.id); if (sc) sc.p = sc.ax === 'v' ? D.p0 + dx : D.p0 + dy; }
+      else if (h.kind === 'cut') {
+        const sc = v6Sec(h.id), R = V6S.prev, pv = sc && R.views[sc.view], fp = sc && R.frames[sc.view];
+        if (pv && fp) { const ru = v6SheetToRu(pv, fp, t.x, t.y); sc.c = Math.round((sc.ax === 'v' ? ru.r : ru.u) * 1000) / 1000; }
+      }
       else if (h.kind === 'rect') { const f = v6Rect(h.id); f.x = D.rect[0] + dx; f.y = D.rect[1] + dy; v6RectSnap(f, false); }
       else if (h.kind === 'rectR') { const f = v6Rect(h.id); f.w = Math.max(0.01, D.rect[2] + dx); f.h = Math.max(0.01, D.rect[3] + dy); v6RectSnap(f, true); }
       else if (h.kind === 'isoR') D.k = Math.max(0.1, Math.min(5, D.k0 * Math.hypot(t.x - D.c[0], t.y - D.c[1]) / D.d0));
@@ -1655,12 +1916,22 @@
       const D = V6S.drag; if (!D) return;
       V6S.drag = null; V6S.snapG = null;
       if (D.h.kind === 'isoR' && D.k !== D.k0) { $('v6IsoK').value = $('v6IsoKR').value = Math.round(D.k * 100); v6Paint(V6S.hov); v6Preview(); return; }
+      if (D.moved && (D.h.kind === 'sec' || D.h.kind === 'cut')) {
+        // dragged past its parent: it looks from the other side now
+        const sc = v6Sec(D.h.id), f = sc && V6S.prev && V6S.prev.frames[sc.view];
+        if (sc && f && D.h.kind === 'sec') {
+          const sd = sc.ax === 'v' ? (sc.p * V6S.lay.W < f.x + f.w / 2 ? 'l' : 'r') : (sc.p * V6S.lay.H < f.y + f.h / 2 ? 't' : 'b');
+          if (sd !== sc.sd) { sc.sd = sd; v6Paint(V6S.hov); v6Preview(); return; }
+        }
+        if (D.h.kind === 'cut' && sc && sc.c !== D.c0) { v6Paint(V6S.hov); v6Preview(); return; }
+      }
       v6Paint(V6S.hov);
     });
     pc.addEventListener('mouseleave', function () { if (!V6S.drag && V6S.hov) { V6S.hov = null; v6PaintFast(); } });
     window.addEventListener('keydown', function (e) {
       if (!v6Act || V6S.edit) return;
       if (V6S.comb !== null && e.key === 'Escape') { v6CombEnd(); e.preventDefault(); e.stopPropagation(); return; }
+      if (V6S.sct && e.key === 'Escape') { if (V6S.sct.a) { V6S.sct.a = null; V6S.sct.pl = null; v6Paint(); } else v6SecTool(false); e.preventDefault(); e.stopPropagation(); return; }
       if (V6S.rt && e.key === 'Escape') { V6S.rt = null; $('v6Prev').style.cursor = 'default'; v6Paint(); e.preventDefault(); e.stopPropagation(); return; }
       if (V6S.dt && e.key === 'Escape') {
         if (V6S.dt.a && !V6S.dt.redo) { V6S.dt = { a: null, b: null, view: null, hov: null, tmp: null, redo: null }; v6Paint(); } else v6DimTool(false);
@@ -1917,11 +2188,11 @@
     v6Ctls().forEach(function (el) { const k = v6Key(el); if (!k || !(k in c)) return; if (el.type === 'checkbox') el.checked = !!c[k]; else el.value = c[k]; });
     V6_PAIRS.forEach(function (p) { $(p[0]).value = $(p[1]).value; }); v6ScSync();
   }
-  function v6StGet() { return { R: V6S.R, pos: V6S.pos, iso: V6S.iso, off: V6S.off, prot: V6S.prot, tot: V6S.tot, grp: V6S.grp, odo: V6S.odo }; }
-  function v6StSet(t) { t = t || {}; V6S.R = t.R || [[1, 0, 0], [0, 1, 0], [0, 0, 1]]; V6S.pos = t.pos || null; V6S.iso = t.iso || null; V6S.off = t.off || {}; V6S.prot = t.prot || {}; V6S.tot = t.tot || null; V6S.grp = t.grp || {}; V6S.odo = t.odo || {}; }
+  function v6StGet() { return { R: V6S.R, pos: V6S.pos, iso: V6S.iso, off: V6S.off, prot: V6S.prot, tot: V6S.tot, grp: V6S.grp, odo: V6S.odo, ods: V6S.ods }; }
+  function v6StSet(t) { t = t || {}; V6S.R = t.R || [[1, 0, 0], [0, 1, 0], [0, 0, 1]]; V6S.pos = t.pos || null; V6S.iso = t.iso || null; V6S.off = t.off || {}; V6S.prot = t.prot || {}; V6S.tot = t.tot || null; V6S.grp = t.grp || {}; V6S.odo = t.odo || {}; V6S.ods = t.ods || {}; }
   function v6SetMode(m) {
     if (V6S.edit) v6EditDone(false);
-    V6S.dt = null; V6S.dsel = null; V6S.vsel = null;
+    V6S.dt = null; V6S.sct = null; V6S.dsel = null; V6S.vsel = null;
     V6S.comb = null;
     if (m !== V6S.mode) { V6S.cfg[V6S.mode] = v6Snap(); V6S.st[V6S.mode] = v6StGet(); V6S.mode = m; v6Apply(V6S.cfg[m]); v6StSet(V6S.st[m]); }
     V6S.nsel = null; V6S.nsels = []; V6S.psel = null; V6S.psels = []; V6S.rsel = null; V6S.rt = null; v6Sync(); v6Preview();
@@ -1931,25 +2202,26 @@
   // ---------- drawing state: one plain object (copy) per sheet; v6Grab reads it from the panel + V6S, v6Put writes it back
   function v6Grab() {
     V6S.cfg[V6S.mode] = v6Snap(); V6S.st[V6S.mode] = v6StGet();
-    return JSON.parse(JSON.stringify({ mode: V6S.mode, cfg: V6S.cfg, st: V6S.st, notes: V6S.notes, rects: V6S.rects, seq: V6S.seq, dims: V6S.dims, hide: V6S.hide }));
+    return JSON.parse(JSON.stringify({ mode: V6S.mode, cfg: V6S.cfg, st: V6S.st, notes: V6S.notes, rects: V6S.rects, seq: V6S.seq, dims: V6S.dims, secs: V6S.secs, hide: V6S.hide }));
   }
   function v6Blank() {
-    return { mode: '6v', cfg: { '6v': Object.assign({}, V6S.def), exp: Object.assign({}, V6S.def) }, st: { '6v': {}, exp: {} }, notes: { '6v': [], exp: [] }, rects: { '6v': [], exp: [] }, seq: 1, dims: { '6v': [], exp: [] }, hide: [] };
+    return { mode: '6v', cfg: { '6v': Object.assign({}, V6S.def), exp: Object.assign({}, V6S.def) }, st: { '6v': {}, exp: {} }, notes: { '6v': [], exp: [] }, rects: { '6v': [], exp: [] }, seq: 1, dims: { '6v': [], exp: [] }, secs: { '6v': [], exp: [] }, hide: [] };
   }
   function v6Put(d) {
     if (V6S.edit) v6EditDone(false);
     d = JSON.parse(JSON.stringify(d || v6Blank()));
     const cf = d.cfg || {}, sd = d.st || {};
     V6S.cfg = { '6v': Object.assign({}, V6S.def, v6CfgMig(cf['6v'])), exp: Object.assign({}, V6S.def, v6CfgMig(cf.exp)) };
-    for (const m of ['6v', 'exp']) { const t = sd[m] || {}; V6S.st[m] = { R: t.R, pos: t.pos, iso: t.iso, tot: t.tot, off: t.off || {}, prot: t.prot || {}, grp: t.grp || {}, odo: t.odo || {} }; }
+    for (const m of ['6v', 'exp']) { const t = sd[m] || {}; V6S.st[m] = { R: t.R, pos: t.pos, iso: t.iso, tot: t.tot, off: t.off || {}, prot: t.prot || {}, grp: t.grp || {}, odo: t.odo || {}, ods: t.ods || {} }; }
     const nt = d.notes || {};
     V6S.notes = { '6v': nt['6v'] || [], exp: nt.exp || [] };
     const rc = d.rects || {}; V6S.rects = { '6v': rc['6v'] || [], exp: rc.exp || [] };
     const dd = d.dims || {}; V6S.dims = { '6v': dd['6v'] || [], exp: dd.exp || [] };
+    const ds = d.secs || {}; V6S.secs = { '6v': ds['6v'] || [], exp: [] };
     V6S.hide = Array.isArray(d.hide) ? d.hide.slice() : [];
-    V6S.seq = Math.max(d.seq || 1, 1 + Math.max.apply(null, [0].concat(V6S.notes['6v'], V6S.notes.exp, V6S.rects['6v'], V6S.rects.exp, V6S.dims['6v']).map(function (n) { return n.id || 0; })));
+    V6S.seq = Math.max(d.seq || 1, 1 + Math.max.apply(null, [0].concat(V6S.notes['6v'], V6S.notes.exp, V6S.rects['6v'], V6S.rects.exp, V6S.dims['6v'], V6S.secs['6v']).map(function (n) { return n.id || 0; })));
     V6S.mode = d.mode === 'exp' ? 'exp' : '6v'; v6Apply(V6S.cfg[V6S.mode]); v6StSet(V6S.st[V6S.mode]);
-    V6S.nsel = null; V6S.nsels = []; V6S.psel = null; V6S.psels = []; V6S.rsel = null; V6S.rt = null; V6S.prev = null; V6S.comb = null; V6S.dt = null; V6S.dsel = null; V6S.vsel = null; v6Sync(); v6Preview();
+    V6S.nsel = null; V6S.nsels = []; V6S.psel = null; V6S.psels = []; V6S.rsel = null; V6S.rt = null; V6S.prev = null; V6S.comb = null; V6S.dt = null; V6S.sct = null; V6S.dsel = null; V6S.vsel = null; v6Sync(); v6Preview();
   }
   // body references (hand placements, combined groups) through f: id -> other key (undefined = drop)
   function v6MapIds(d, f) {
