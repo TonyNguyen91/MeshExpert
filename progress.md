@@ -1,9 +1,9 @@
 # MeshExpert — bàn giao tiến độ
 
-Cập nhật: 18/12/2026 · Phiên bản hiện tại: **v1.15.1** (sửa vị trí bảng màu) (nhóm Chèn: ảnh, view thêm, detail; leader; nhãn part kéo được; menu part) ( nhánh `main`, repo `TonyNguyen91/MeshExpert`)
+Cập nhật: 18/12/2026 · Phiên bản hiện tại: **v1.16.0** (nút kiểm tra / cập nhật app) (nhóm Chèn: ảnh, view thêm, detail; leader; nhãn part kéo được; menu part) ( nhánh `main`, repo `TonyNguyen91/MeshExpert`)
 
 ## Quy ước dự án (bắt buộc)
-- App là **một file `index.html` chạy offline** (máy công ty không có mạng): không tải gì từ internet hay mạng nội bộ.
+- App là **một file `index.html` chạy offline** (máy công ty không có mạng): không tải gì từ internet hay mạng nội bộ. Ngoại lệ duy nhất (v1.16.0): nút Kiểm tra cập nhật gọi `raw.githubusercontent.com` (CSP connect-src chỉ mở địa chỉ này), chỉ khi người dùng bấm.
 - Sửa code trong `src/`, rồi build bằng `python3 src/build.py`. Lệnh này sinh lại `index.html` (và `src/core.js`, file không commit).
 - **Mỗi bản vá tăng số phiên bản:** `APP_VER` trong `src/app2.js`, kèm số phiên bản trong các test và dòng mới trong *Nhật ký thay đổi* của `README.md`.
   - Bản vá tăng số cuối (1.8.2 → 1.8.3). Đợt tính năng mới tăng số giữa (1.7.x → 1.8.0).
@@ -13,6 +13,7 @@ Cập nhật: 18/12/2026 · Phiên bản hiện tại: **v1.15.1** (sửa vị t
 - Trả lời người dùng bằng tiếng Việt.
 
 ## Chạy test
+- v1.16.0: `tests/ui53.py` (không cần fixtures) giả máy chủ GitHub bằng page.route: không gọi mạng lúc mở app, offline báo nhẹ, cùng bản / bản mới, ghi đè qua File System Access (handle lưu IndexedDB `mx-update`), tải về khi không có FSA. Mã ở `src/upd.js` (cuối chuỗi MODEL trong build.py); `build.py` thay `<!--VER-->` trong head.html bằng APP_VER và sinh `version.txt`.
 - v1.12.0: `tests/ui49.py <thư mục tạm>` tự tạo quả cầu 160k tam giác, kiểm tra Edges mờ khi xa / rõ khi gần, thanh kéo Làm mờ cạnh dày (`wFade`) và Độ đậm (`wDark`), lưu ở `localStorage['mx.wire']`. Shader: chế độ uMode 1 dùng `uWire` (ngưỡng px, độ đậm, px/đơn vị) và thuộc tính `aLen` (độ dài cạnh TB tại đỉnh, buffer `lenB` trong `ensureLines`).
 - v1.15.0: `tests/ui52.py tests/fixtures`. Mã mới ở `src/v6x.js` (thêm vào build.py sau v6.js): ảnh `V6S.pics[mode]`, leader `note.ld`, view thêm / detail `V6S.xvs['6v']` (tên 'x:<id>', render bằng `o.win` = cửa sổ mm trong view, `o.wcirc` cho detail), nhãn part `V6S.loff` (trong st, map id body), tên trên bản vẽ `sheet.snt`. Công cụ chung `V6S.xt`, kéo `V6S.drag.x2`.
 - v1.14.0: `tests/ui51.py tests/fixtures` kiểm tra kéo kích thước hai hướng (dm.s = chữ trượt mm trong view, V6S.ods = chữ trượt của kích thước bao, mm giấy) và Mặt cắt (V6S.secs['6v'] = {id, n, view, ax 'v'|'h', c, sd 'l'|'r'|'t'|'b', p}). Mã: `v6SecDirs` / `v6SecPut` / `v6SecTool` trong `src/v6.js`; shader cắt bằng uniform `uCut` (bỏ phần trước mặt cắt, gạch chéo mặt trong lộ ra, đánh dấu alpha ảnh độ sâu → `v6CutLine` vẽ viền); hình cắt tên view 's:<id>' (`v6VOf`).

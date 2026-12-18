@@ -17,7 +17,7 @@ with sync_playwright() as p:
     pg.on('pageerror',lambda e: errs.append(str(e))); pg.on('dialog',lambda d: d.accept())
     pg.goto('file://'+os.path.abspath(PAGE))
     pg.evaluate("delete window.showDirectoryPicker")
-    ok('Version 1.15.1 shown',pg.evaluate("document.getElementById('appVer').textContent")=='v1.15.1')
+    ok('Version 1.16.0 shown',pg.evaluate("document.getElementById('appVer').textContent")=='v1.16.0')
     def idle(t=30000): pg.wait_for_function("document.getElementById('busy').style.display!='flex'",timeout=t); pg.wait_for_timeout(200)
     pg.set_input_files('#file',[S+'/block.stl',S+'/cyl.stl',S+'/m_box.stl']); pg.wait_for_function("__mrt.S.bodies.length==3"); idle()
     pg.click('#b_dws'); pg.wait_for_timeout(1600)

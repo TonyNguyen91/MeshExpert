@@ -2,7 +2,8 @@
 <html lang="vi" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="mx-version" content="<!--VER-->">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https://raw.githubusercontent.com; media-src 'none'; object-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MeshExpert</title>
 <link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3QgeD0iMiIgeT0iMiIgd2lkdGg9IjYwIiBoZWlnaHQ9IjYwIiByeD0iMTMiIGZpbGw9IiMxNzFjMjIiIHN0cm9rZT0iI2YwYTAzMCIgc3Ryb2tlLXdpZHRoPSIyLjUiLz48cGF0aCBkPSJNMzIgOUw1MyAyMUwzMiAzM0wxMSAyMVoiIGZpbGw9IiNmMGEwMzAiLz48cGF0aCBkPSJNMTEgMjFMMzIgMzNWNTdMMTEgNDVaIiBmaWxsPSIjM2Q2ZmE4Ii8+PHBhdGggZD0iTTUzIDIxTDMyIDMzVjU3TDUzIDQ1WiIgZmlsbD0iIzI0NTA3ZiIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2U4ZWVmNSIgc3Ryb2tlLXdpZHRoPSIxLjYiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLW9wYWNpdHk9Ii45Ij48cGF0aCBkPSJNMzIgOUw1MyAyMUwzMiAzM0wxMSAyMVoiLz48cGF0aCBkPSJNMTEgMjFMMzIgMzNWNTdMMTEgNDVaIi8+PHBhdGggZD0iTTUzIDIxTDMyIDMzVjU3TDUzIDQ1WiIvPjxwYXRoIGQ9Ik0xMSAyMUw1MyAyMU0yMS41IDE1TDQyLjUgMjciLz48cGF0aCBkPSJNMTEgMjFMMzIgNDVNMTEgNDVMMjEuNSAzOSIvPjxwYXRoIGQ9Ik01MyAyMUwzMiA0NU00Mi41IDI3VjUxIi8+PC9nPjxnIGZpbGw9IiNmZmYiPjxjaXJjbGUgY3g9IjMyIiBjeT0iOSIgcj0iMi4zIi8+PGNpcmNsZSBjeD0iNTMiIGN5PSIyMSIgcj0iMi4zIi8+PGNpcmNsZSBjeD0iMTEiIGN5PSIyMSIgcj0iMi4zIi8+PGNpcmNsZSBjeD0iMzIiIGN5PSIzMyIgcj0iMi4zIi8+PGNpcmNsZSBjeD0iMzIiIGN5PSI1NyIgcj0iMi4zIi8+PGNpcmNsZSBjeD0iMTEiIGN5PSI0NSIgcj0iMi4zIi8+PGNpcmNsZSBjeD0iNTMiIGN5PSI0NSIgcj0iMi4zIi8+PC9nPjwvc3ZnPgo=">
@@ -15,7 +16,7 @@
 <body>
 <div id="top">
  <div class="trow">
-  <h1><span>Mesh</span>Expert<small class="appVer" id="appVer"></small></h1>
+  <h1><span>Mesh</span>Expert<small class="appVer" id="appVer" title="Kiểm tra cập nhật" data-en-title="Check for updates"></small></h1>
   <div id="rtabs"><button class="rtab on" data-tab="home">Home</button></div>
   <span class="grow"></span>
   <button id="bNew" class="tbi" title="Phiên mới (bỏ phiên hiện tại)" data-en-title="New session (drops the current one)"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z" stroke="#9cc4ee"/><path d="M14 3v4h4" stroke="#9cc4ee"/><path d="M12 11v6M9 14h6" stroke="#52d06a"/></svg><span data-en="New session">Phiên mới</span></button>
@@ -241,6 +242,8 @@
     <div class="setPg" data-k="gen">
     <div class="row"><span class="lbl" data-en="Appearance">Giao diện</span><span class="seg" id="themeSeg"><button data-t="dark" data-en="Dark">Tối</button><button data-t="light" data-en="Light">Sáng</button></span></div>
     <div class="row"><label title="Lăn chuột lên để thu nhỏ, lăn xuống để phóng to" data-en-title="Wheel up zooms out, wheel down zooms in"><input type="checkbox" id="cZoomInv"> <span data-en="Invert zoom">Đảo chiều zoom</span></label></div>
+    <div class="row updRow"><span class="lbl" data-en="Update">Cập nhật</span><button id="updCheck" data-en="Check for updates">Kiểm tra cập nhật</button><button id="updNow" class="primary" style="display:none" data-en="Update now">Cập nhật ngay</button><button id="updReload" class="primary" style="display:none" data-en="Reload">Tải lại</button></div>
+    <div id="updMsg" class="updMsg"></div>
     </div>
     <div class="setPg" data-k="view" id="zsPanel"></div>
     <div class="setPg" data-k="keys">
