@@ -1,6 +1,6 @@
 # MeshExpert — bàn giao tiến độ
 
-Cập nhật: 18/12/2026 · Phiên bản hiện tại: **v1.15.0** (nhóm Chèn: ảnh, view thêm, detail; leader; nhãn part kéo được; menu part) ( nhánh `main`, repo `TonyNguyen91/MeshExpert`)
+Cập nhật: 18/12/2026 · Phiên bản hiện tại: **v1.15.1** (sửa vị trí bảng màu) (nhóm Chèn: ảnh, view thêm, detail; leader; nhãn part kéo được; menu part) ( nhánh `main`, repo `TonyNguyen91/MeshExpert`)
 
 ## Quy ước dự án (bắt buộc)
 - App là **một file `index.html` chạy offline** (máy công ty không có mạng): không tải gì từ internet hay mạng nội bộ.

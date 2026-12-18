@@ -1,4 +1,4 @@
-# Browser test (v1.15.0): Drawing extras.
+# Browser test (v1.15.1): Drawing extras.
 # - sheet name text per sheet (suggestions from the model's names); pictures (move, uniform scale, stretch, turn);
 #   note leaders; inserted views (crop, scale, scale note); detail views (circle on the parent, enlarged view);
 #   exploded: labels dragged apart from their part (part stays), right-click on picked parts: material / hide
@@ -15,7 +15,7 @@ with sync_playwright() as p:
     errs=[]; pg.on('pageerror',lambda e: errs.append(str(e))); pg.on('dialog',lambda d: d.accept())
     pg.goto('file://'+os.path.abspath(PAGE))
     J=lambda e: pg.evaluate(e)
-    ok('Version 1.15.0',J("document.getElementById('appVer').textContent")=='v1.15.0')
+    ok('Version 1.15.1',J("document.getElementById('appVer').textContent")=='v1.15.1')
     pg.set_input_files('#file',[S+'/steps.stl',S+'/boss.stl']); pg.wait_for_function("__mrt.S.bodies.length==2"); pg.wait_for_timeout(300)
     pg.click('#b_dws'); pg.wait_for_function("(__mrt.v6().nprev||0)>=1",timeout=60000); pg.wait_for_timeout(500)
     def settle(n0):
@@ -105,6 +105,11 @@ with sync_playwright() as p:
     lab=hit('label',"&&h.id===%d"%pid); pg.mouse.click(*mid(lab['r']),button='right'); pg.wait_for_timeout(200)
     items=J("[...document.querySelectorAll('#ctx > div')].map(d=>d.textContent)")
     ok('Part menu: material, colour, hide, show only, label back',all(any(k in t for t in items) for k in ['Gán vật liệu','Đổi màu','Ẩn trong Sheet','Chỉ hiện','Nhãn về']),items)
+    J("(()=>{window.__ci=null;const P=HTMLInputElement.prototype;window.__oc=P.click;P.click=function(){if(this.type==='color'){window.__ci=this.getBoundingClientRect().toJSON();return}return window.__oc.call(this)};return 1})()")
+    menu("/Đổi màu/"); pg.wait_for_timeout(200); ci=J("window.__ci")
+    ok('Colour picker opens inside the window, near the click',ci and 0<ci['x']<1600-200 and 0<ci['y']<900-300,ci)
+    J("(()=>{HTMLInputElement.prototype.click=window.__oc;return 1})()")
+    pg.mouse.click(*mid(lab['r']),button='right'); pg.wait_for_timeout(200)
     menu("/Gán vật liệu/"); pg.wait_for_timeout(200); J("[...document.querySelectorAll('#ctx > div')][1].click()"); pg.wait_for_timeout(300)
     ok('Material set from the menu',J("__mrt.S.bodies.find(b=>b.id===%d).material"%pid) not in ('',None))
     before=J("JSON.stringify([__mrt.dw().doc.sheets.map(s=>s.snt||''),__mrt.v6Dump?1:1])")

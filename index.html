@@ -7305,7 +7305,7 @@ var wasm_bindgen = (function(exports) {
   // body list columns: drag the edge of a header cell to widen / narrow it (double-click: default width)
   // version of the app: shown next to the name, in the Drawing Workspace header and the window title; raised with every
   // published fix (patch number) or feature set (minor number)
-  const APP_VER = '1.15.0';
+  const APP_VER = '1.15.1';
   (function () { const v = 'v' + APP_VER; $('appVer').textContent = v; document.title = 'MeshExpert ' + v; })();
   const BL_DEF = { cn: 200, ct: 58, cm: 58 };
   let blCols = Object.assign({}, BL_DEF);
@@ -16913,7 +16913,7 @@ var wasm_bindgen = (function(exports) {
     const items = [];
     if (bs.length === 1) items.push([L('Đổi tên…', 'Rename…'), function () { v6Edit(Object.assign({}, h, { kind: 'part' })); }, 'ren']);
     items.push([L('Gán vật liệu', 'Set material') + cnt + '…', function () { v6MatMenu(bs, x, y); }, 'dot'],
-      [L('Đổi màu', 'Change colour') + cnt + '…', function () { v6ColorPick(bs); }, 'dot'],
+      [L('Đổi màu', 'Change colour') + cnt + '…', function () { v6ColorPick(bs, x, y); }, 'dot'],
       [L('Ẩn trong Sheet này', 'Hide in this sheet') + cnt, function () { v6HideBodies(bs); }, 'hide'],
       [L('Chỉ hiện các part này', 'Show only these parts') + cnt, function () { dwSrcOnly(bs.map(function (b) { return b.uid; })); }, 'show']);
     if (bs.some(function (b) { return (V6S.loff || {})[b.id]; })) items.push([L('Nhãn về dưới part', 'Label back under the part') + cnt, function () { bs.forEach(function (b) { delete V6S.loff[b.id]; }); v6Paint(); }, 'home']);
@@ -16927,11 +16927,15 @@ var wasm_bindgen = (function(exports) {
     }), x, y);
   }
   // one colour for several bodies (the system colour picker; changes the bodies in 3D too, one undo step)
-  function v6ColorPick(bs) {
+  // (x, y): where the menu was opened; the colour picker opens there, inside the window
+  function v6ColorPick(bs, x, y) {
     if (!bs.length) return;
     const inp = document.createElement('input'), c0 = bs[0].color; inp.type = 'color';
     inp.value = '#' + c0.map(function (v) { return ('0' + Math.round(v).toString(16)).slice(-2); }).join('');
-    inp.style.cssText = 'position:fixed;left:-100px;top:-100px;opacity:0'; document.body.appendChild(inp);
+    const px = Math.max(8, Math.min(window.innerWidth - 260, x === undefined ? window.innerWidth / 2 : x)), py = Math.max(8, Math.min(window.innerHeight - 330, y === undefined ? window.innerHeight / 2 : y));
+    inp.style.cssText = 'position:fixed;left:' + px + 'px;top:' + py + 'px;width:1px;height:1px;opacity:0;border:0;padding:0;z-index:99999'; document.body.appendChild(inp);
+    const gone = function () { setTimeout(function () { if (inp.parentNode) inp.parentNode.removeChild(inp); }, 0); };
+    inp.addEventListener('blur', gone);
     let undo = false;
     const set = function () {
       const v = inp.value, c = [parseInt(v.substr(1, 2), 16), parseInt(v.substr(3, 2), 16), parseInt(v.substr(5, 2), 16)];
