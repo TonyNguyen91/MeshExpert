@@ -1,4 +1,4 @@
-# Browser test (v1.17.3): Mesh -> STEP. A turned part exported from CAD becomes a solid on 6 exact faces (2 planes ends,
+# Browser test (v1.18.0): Mesh -> STEP. A turned part exported from CAD becomes a solid on 6 exact faces (2 planes ends,
 # shoulder plane, 2 cylinders, chamfer cone), the face groups come back as Segment regions coloured by type, the
 # mesh | solid view has a divider (slider + handle), a region set to Freeform by hand is built as facets, Save STEP
 # and the ribbon STEP button write the solid.
@@ -14,8 +14,9 @@ with sync_playwright() as p:
     ctx=b.new_context(viewport={'width':1600,'height':900},offline=True,accept_downloads=True); pg=ctx.new_page()
     errs=[]; pg.on('pageerror',lambda e: errs.append(str(e)))
     pg.goto('file://'+os.path.abspath(PAGE))
-    ok('Version 1.17.3',pg.evaluate("document.getElementById('appVer').textContent")=='v1.17.3')
+    ok('Version 1.18.0',pg.evaluate("document.getElementById('appVer').textContent")=='v1.18.0')
     ok('Mesh -> STEP section right after Segment tool',pg.evaluate("(()=>{const s=[...document.querySelectorAll('#leftScroll > .sec')]; const i=s.findIndex(x=>x.id=='segSec'); return s[i+1]&&s[i+1].id=='m2sSec'})()"))
+    pg.click('#rtabs [data-tab=mesh]')   # Decimate / Dynamesh / Segment / Mesh -> STEP live on the Mesh tab (v1.18.0)
     ok('Sliders with number boxes',pg.evaluate("['m2sTol','m2sDiv','m2sMaxT'].every(k=>document.getElementById(k+'R').type=='range'&&document.getElementById(k).type=='number')"))
     pg.set_input_files('#file',[S+'/m2s_part.stl']); pg.wait_for_function("__mrt.S.bodies.length==1"); pg.wait_for_timeout(300)
     pg.set_input_files('#file',[S+'/block.stl']); pg.wait_for_function("__mrt.S.bodies.length==2"); pg.wait_for_timeout(300)

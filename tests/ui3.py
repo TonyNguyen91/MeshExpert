@@ -24,7 +24,7 @@ with sync_playwright() as p:
     pg.click(row(1)); pg.select_option('#mat','ABS'); print('info',pg.inner_text('#infoTbl').replace('\n',' | ')); print('row',pg.inner_text(row(1)).replace('\n',' | '))
     pg.wait_for_timeout(200); pg.screenshot(path=S+'/n1.png')
     # decimate requires tick
-    pg.click('#bSelNone'); pg.click('#bApply'); print('no tick ->',pg.inner_text('#status'))
+    pg.click('#bSelNone'); pg.click('#rtabs [data-tab=mesh]'); pg.click('#bApply'); pg.click('#rtabs [data-tab=home]'); print('no tick ->',pg.inner_text('#status'))
     # invert / all
     pg.click('#bSelInv'); print('invert',names()); pg.click('#bSelNone')
     # move + undo/redo + home

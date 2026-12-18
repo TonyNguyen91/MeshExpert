@@ -898,6 +898,7 @@
   function showTab(t) {
     document.querySelectorAll('#rtabs .rtab').forEach(function (b) { b.classList.toggle('on', b.dataset.tab === t); });
     document.querySelectorAll('#ribbon .rpage').forEach(function (p) { p.classList.toggle('on', p.dataset.page === t); });
+    document.body.classList.toggle('tabMesh', t === 'mesh');   // Decimate / Dynamesh / Segment / Mesh → STEP live on the Mesh tab
     try { localStorage.setItem('mrt_tab', t); } catch (e) { /* not kept */ }
     dirty = true;
   }
@@ -927,7 +928,15 @@
   if (window.ResizeObserver) { let rw = -1; new ResizeObserver(function () { const w = $('ribbon').clientWidth; if (w !== rw) { rw = w; ribFit(); } }).observe($('ribbon')); }
   window.addEventListener('resize', ribFit);
   document.querySelectorAll('#rtabs .rtab').forEach(function (b) { b.addEventListener('click', function () { showTab(b.dataset.tab); ribFit(); }); });
-  try { const t = localStorage.getItem('mrt_tab'); if (t === 'home') showTab(t); } catch (e) { /* default tab */ }
+  try { const t = localStorage.getItem('mrt_tab'); if (t === 'home' || t === 'mesh') showTab(t); } catch (e) { /* default tab */ }
+  // Mesh tab buttons: bring that tool's panel into view on the left and mark it
+  function meshSecGo(k) {
+    const el = $(k); if (!el) return;
+    document.querySelectorAll('#leftScroll .sec.mtab').forEach(function (x) { x.classList.toggle('mfocus', x === el); });
+    document.querySelectorAll('#ribbon .mtb').forEach(function (b) { b.classList.toggle('on', b.dataset.sec === k); });
+    el.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }
+  document.querySelectorAll('#ribbon .mtb').forEach(function (b) { b.addEventListener('click', function () { meshSecGo(b.dataset.sec); }); });
 
   // ---------- floating panels opened from the ribbon (several may be open) ----------
   function openPop(k, on) {

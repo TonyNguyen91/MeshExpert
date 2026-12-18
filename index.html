@@ -2,7 +2,7 @@
 <html lang="vi" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="mx-version" content="1.17.3">
+<meta name="mx-version" content="1.18.0">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https://raw.githubusercontent.com; media-src 'none'; object-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MeshExpert</title>
@@ -351,6 +351,8 @@ button.primary:hover:not(:disabled), button.on:hover:not(:disabled) {
   html { overflow: hidden; }
   .rpage { display: none; align-items: stretch; height: 84px; }
   .rpage.on { display: flex; }
+  body:not(.tabMesh) #leftScroll .sec.mtab { display: none; }
+  #leftScroll .sec.mtab.mfocus { border-color: var(--accent); }
   .rgrp { display: flex; flex-direction: column; border-right: 1px solid var(--line); padding: 3px 6px 0; }
   .rbody { flex: 1; display: flex; align-items: flex-start; gap: 4px; }
   .rtitle { text-align: center; font-size: 10.5px; color: #6f8fb3; padding: 1px 0 2px; white-space: nowrap; }
@@ -890,7 +892,7 @@ html.light .dwsNode .eye { color: #3f74ad; } html.light .dwsNode .eye.off { colo
 <div id="top">
  <div class="trow">
   <h1><span>Mesh</span>Expert<small class="appVer" id="appVer" title="Kiểm tra cập nhật" data-en-title="Check for updates"></small></h1>
-  <div id="rtabs"><button class="rtab on" data-tab="home">Home</button></div>
+  <div id="rtabs"><button class="rtab on" data-tab="home">Home</button><button class="rtab" data-tab="mesh" data-en="Mesh Tools">Xử lý Mesh</button></div>
   <span class="grow"></span>
   <button id="bNew" class="tbi" title="Phiên mới (bỏ phiên hiện tại)" data-en-title="New session (drops the current one)"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z" stroke="#9cc4ee"/><path d="M14 3v4h4" stroke="#9cc4ee"/><path d="M12 11v6M9 14h6" stroke="#52d06a"/></svg><span data-en="New session">Phiên mới</span></button>
   <button id="bOpen" class="tbi"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5h6l2 2h10v3" stroke="#9cc4ee"/><path d="M3 7v12h15l3-9H6L3 19" fill="rgba(240,160,48,.25)" stroke="#f0a030"/></svg><span data-en="Open file / session">Mở file / phiên</span></button>
@@ -921,6 +923,10 @@ html.light .dwsNode .eye { color: #3f74ad; } html.light .dwsNode .eye.off { colo
    <div class="rgrp"><div class="rbody"><button class="bb popb" data-pop="sla" title="SLA control panel: xoay tối ưu, dàn đều, nâng, khối chắn" data-en-title="SLA control panel: orient, lay out, lift, guard blocks"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 15l10 5 10-5-10-5z" fill="#3d6fa8" stroke="#9cc4ee"/><path d="M8 13.5V6.5l2 1v7M13 15V4l2.2 1v11" fill="#f0a030" stroke="#ffd28a"/><path d="M4.5 13.6l2.2-1.1" stroke="#eb783c" stroke-width="2.2"/><path d="M17.3 17.4l2.2-1.1" stroke="#eb783c" stroke-width="2.2"/><path d="M2 21.5h20" stroke="#52d06a" stroke-width="1.8"/></svg><span data-en="SLA control panel">SLA control panel</span></button><div class="rcol"><button id="bSlaTable" class="sb" title="Hiện / ẩn bàn in trong 3D" data-en-title="Show / hide the print table in 3D"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12l10 5 10-5-10-5z" fill="#9ea8b5" stroke="#dfe6ee"/><path d="M2 12v3l10 5 10-5v-3" fill="#5a6676" stroke="#b8c4d2"/><path d="M7 11.5l10-5M9.5 13l10-5" stroke="#3d6fa8" stroke-width="1"/></svg><span>SLA table</span></button></div></div><div class="rtitle" data-en="Print plate">Bàn in</div></div>
    <div class="rgrp rcap"><div class="rbody"><button id="bShot" class="bb" title="Chép ảnh màn hình 3D vào clipboard" data-en-title="Copy a picture of the 3D view to the clipboard"><svg viewBox="0 0 24 24" width="32" height="32" stroke-width="1.5"><rect x="3" y="7" width="18" height="13" rx="2" fill="#3d6fa8" stroke="#9cc4ee"/><path d="M8 7l1.5-3h5L16 7" fill="#3d6fa8" stroke="#9cc4ee"/><circle cx="12" cy="13.5" r="4" fill="#14181d" stroke="#f0a030" stroke-width="1.8"/></svg><span data-en="Copy image">Chép ảnh</span></button><button class="bb" id="b_dws" title="Drawing Workspace: bản vẽ 2D nhiều Sheet (6 view, Exploded view), lưu cùng phiên" data-en-title="Drawing Workspace: multi-sheet 2D drawings (6 views, exploded view), saved with the session"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke-width="1.3" stroke-linejoin="round"><path d="M3 2h13l5 5v15H3z" fill="#e8eef5" stroke="#9cc4ee"/><path d="M16 2v5h5" stroke="#9cc4ee"/><rect x="5.5" y="5" width="4.5" height="3.5" fill="#3d6fa8" stroke="#2b557f" stroke-width=".8"/><rect x="5.5" y="10" width="4.5" height="4.5" fill="#4f86c4" stroke="#2b557f" stroke-width=".8"/><rect x="11.5" y="10" width="3.5" height="4.5" fill="#3d6fa8" stroke="#2b557f" stroke-width=".8"/><path d="M12 18.5l2.5-1.3 2.5 1.3-2.5 1.3zM16 15l2-1 2 1-2 1z" fill="#f0a030" stroke="#b06a10" stroke-width=".6"/><path d="M5 19.5h5" stroke="#f0a030"/></svg><span>Drawing</span></button></div><div class="rtitle" data-en="Capture">Chụp</div></div>
    <div class="rgrp rlast"><div class="rbody"><button class="bb popb" data-pop="split" title="Tách / gộp body" data-en-title="Split / merge bodies"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="8" height="14" fill="#3d6fa8" stroke="#9cc4ee"/><rect x="13" y="5" width="8" height="14" fill="#5d8fc8" stroke="#9cc4ee"/><path d="M12 2v20" stroke="#f0a030" stroke-dasharray="2 2"/></svg><span data-en="Split / merge">Tách / gộp</span></button><button class="bb popb" data-pop="repair" title="Vá lưới hở" data-en-title="Repair open meshes"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4z" fill="#3d6fa8" stroke="#9cc4ee"/><path d="M9 9h6v6H9z" fill="#14181d" stroke="#ff3b30"/><path d="M8 16l8-8" stroke="#f0a030" stroke-width="2"/></svg><span data-en="Repair">Vá lưới</span></button></div><div class="rtitle" data-en="Mesh">Mesh</div></div>
+  </div>
+  <div class="rpage" data-page="mesh">
+   <div class="rgrp"><div class="rbody"><button class="bb mtb" data-sec="decSec" title="Decimate: giảm số tam giác" data-en-title="Decimate: fewer triangles"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19L8 5l5 14z" fill="rgba(156,196,238,.15)" stroke="#9cc4ee"/><path d="M5.5 12h5M8 5v14M4.3 15.5h7.4" stroke="#9cc4ee" stroke-width=".7"/><path d="M14 12h3" stroke="#f0a030"/><path d="M16 10l2 2-2 2" stroke="#f0a030"/><path d="M19 19l2-7 2 7z" stroke="#3ce0ff" transform="translate(-1 0)"/></svg><span data-en="Decimate">Decimate</span></button><button class="bb mtb" data-sec="dynSec" title="Dynamesh: tạo lại lưới đều" data-en-title="Dynamesh: rebuild an even mesh"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8" fill="rgba(156,196,238,.15)" stroke="#9cc4ee"/><path d="M4 12h16M12 4v16M6.3 6.3l11.4 11.4M17.7 6.3L6.3 17.7" stroke="#3ce0ff" stroke-width=".7"/></svg><span data-en="Dynamesh">Dynamesh</span></button></div><div class="rtitle" data-en="Mesh">Lưới</div></div>
+   <div class="rgrp rlast"><div class="rbody"><button class="bb mtb" data-sec="segSec" title="Segment tool: chia vùng bề mặt" data-en-title="Segment tool: split the surface into regions"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l4-10 6 2 6-5 2 9-6 6z" fill="rgba(156,196,238,.12)" stroke="#9cc4ee"/><path d="M7 7l6 2-2 8-8 0z" fill="rgba(238,42,31,.45)" stroke="#ff8a7a" stroke-width=".8"/><path d="M13 9l6-5 2 9-10 4z" fill="rgba(60,224,255,.35)" stroke="#3ce0ff" stroke-width=".8"/></svg><span data-en="Segment tool">Segment</span></button><button class="bb mtb" data-sec="m2sSec" title="Mesh → STEP: dựng khối solid từ mesh" data-en-title="Mesh → STEP: build a solid from the mesh"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18l3-8 4 2 2-5" stroke="#9cc4ee" stroke-width="1"/><path d="M11 12h3" stroke="#f0a030"/><path d="M13 10l2 2-2 2" stroke="#f0a030"/><path d="M16 9l4-2 3 2v7l-3 2-4-2z" fill="rgba(240,160,48,.18)" stroke="#f0a030"/><path d="M16 9l4 2 3-2M20 11v7" stroke="#f0a030" stroke-width=".8"/></svg><span data-en="Mesh → STEP">Mesh → STEP</span></button></div><div class="rtitle" data-en="Mesh to CAD">Mesh sang CAD</div></div>
   </div>
  </div>
 </div>
@@ -968,7 +974,7 @@ html.light .dwsNode .eye { color: #3f74ad; } html.light .dwsNode .eye.off { colo
     <div class="btns"><button id="bMeasClr" data-en="Clear all measurements">Xóa hết phép đo</button></div>
   </div></div>
 
-  <div class="sec"><div class="hd">Decimate</div><div class="c">
+  <div class="sec mtab" id="decSec"><div class="hd">Decimate</div><div class="c">
     <div class="row">
       <label><input type="radio" name="mode" value="chordal" checked> Chordal Deviation</label>
       <label><input type="radio" name="mode" value="edge"> Edge Length</label>
@@ -985,7 +991,7 @@ html.light .dwsNode .eye { color: #3f74ad; } html.light .dwsNode .eye.off { colo
     <div class="box" id="result" data-en="Applies only to the ticked bodies.">Chỉ áp dụng cho các body đang tick.</div>
   </div></div>
 
-  <div class="sec" id="dynSec"><div class="hd">Dynamesh</div><div class="c">
+  <div class="sec mtab" id="dynSec"><div class="hd">Dynamesh</div><div class="c">
     <div class="row" title="Số ô lưới theo cạnh dài nhất của các body đang tick" data-en-title="Grid cells along the longest side of the ticked bodies"><span class="lbl" data-en="Resolution">Độ phân giải</span><input type="range" id="dynResR" min="16" max="1024" step="1" value="128" style="width:110px"><input type="number" id="dynRes" class="s" value="128" min="8" max="4096" step="1"><span class="unit"></span></div>
     <div class="row" title="Cạnh ô lưới (gần bằng cạnh tam giác của mesh mới)" data-en-title="Grid cell size (about the edge length of the new mesh)"><span class="lbl" data-en="Cell size">Cỡ ô lưới</span><input type="range" id="dynHR" min="0.01" max="5" step="0.01" value="0.5" style="width:110px"><input type="number" id="dynH" class="s" value="0.5" min="0.001" max="100" step="0.01"><span class="unit">mm</span></div>
     <div class="row" title="Số lượt làm mượt (Polish) sau khi dựng lại" data-en-title="Smoothing passes (Polish) after the rebuild"><span class="lbl" data-en="Smooth">Làm mượt</span><input type="range" id="dynSmR" min="0" max="20" step="1" value="0" style="width:110px"><input type="number" id="dynSm" class="s" value="0" min="0" max="50" step="1"><span class="unit"></span></div>
@@ -995,7 +1001,7 @@ html.light .dwsNode .eye { color: #3f74ad; } html.light .dwsNode .eye.off { colo
     <div class="box" id="dynRes2"></div>
   </div></div>
 
-  <div class="sec" id="segSec"><div class="hd" data-en="Segment tool">Segment tool</div><div class="c">
+  <div class="sec mtab" id="segSec"><div class="hd" data-en="Segment tool">Segment tool</div><div class="c">
     <div class="row" title="Cao: chia nhiều vùng nhỏ hơn, sai lệch cho phép nhỏ hơn" data-en-title="Higher: more, smaller regions and a tighter fit"><span class="lbl" data-en="Sensitivity">Độ nhạy</span><input type="range" id="segSensR" min="1" max="100" step="1" value="50" style="width:110px"><input type="number" id="segSens" class="s" value="50" min="1" max="100" step="1"><span class="unit"></span></div>
     <div class="row" title="Mesh càng nhám (scan nhiễu) càng kéo sang phải" data-en-title="The noisier the mesh (scan), the further right"><span class="lbl" data-en="Mesh roughness">Độ nhám mesh</span><input type="range" id="segRoughR" min="0" max="100" step="1" value="30" style="width:110px"><input type="number" id="segRough" class="s" value="30" min="0" max="100" step="1"><span class="unit"></span></div>
     <div class="row" title="Vùng nhỏ hơn mức này (theo % diện tích) được gộp vào vùng bên cạnh" data-en-title="Regions smaller than this (% of the area) go to their neighbours"><span class="lbl" data-en="Smallest region">Vùng nhỏ nhất</span><input type="range" id="segMinR" min="0" max="2" step="0.01" value="0.1" style="width:110px"><input type="number" id="segMin" class="s" value="0.1" min="0" max="10" step="0.01"><span class="unit">%</span></div>
@@ -1020,7 +1026,7 @@ html.light .dwsNode .eye { color: #3f74ad; } html.light .dwsNode .eye.off { colo
     <div class="btns"><button class="primary" id="segMake" title="Tạo mỗi vùng thành một body mặt (surface hở) trong danh sách body" data-en-title="Make each region a surface body (open) in the body list" data-en="Create surfaces">Tạo surface</button></div>
   </div></div>
 
-  <div class="sec" id="m2sSec"><div class="hd" data-en="Mesh → STEP">Mesh → STEP</div><div class="c">
+  <div class="sec mtab" id="m2sSec"><div class="hd" data-en="Mesh → STEP">Mesh → STEP</div><div class="c">
     <div class="row" title="Đỉnh của mesh được phép lệch khỏi mặt fit bao nhiêu (mm); mesh xuất từ CAD dùng mức nhỏ, mesh thô dùng mức lớn hơn" data-en-title="How far the mesh's corners may lie from a fitted surface (mm); small for meshes exported from CAD, larger for coarse meshes"><span class="lbl" data-en="Tolerance">Dung sai</span><input type="range" id="m2sTolR" min="0.001" max="0.2" step="0.001" value="0.01" style="width:110px"><input type="number" id="m2sTol" class="s" value="0.01" min="0.001" max="5" step="0.001"><span class="unit">mm</span></div>
     <div class="row" title="Chạy quá thời gian này thì tự dừng" data-en-title="Stops by itself past this time"><span class="lbl" data-en="Time limit">Thời gian tối đa</span><input type="range" id="m2sMaxTR" min="10" max="1800" step="10" value="180" style="width:110px"><input type="number" id="m2sMaxT" class="s" value="180" min="10" max="7200" step="10"><span class="unit">s</span></div>
     <div class="btns"><button class="primary" id="m2sRun" title="Nhận diện mặt phẳng, trụ, nón, cầu, xuyến của body đang tick và dựng thành khối solid xuất được STEP" data-en-title="Find the planes, cylinders, cones, spheres and tori of the ticked body and build a solid that can be saved as STEP" data-en="Convert">Chuyển sang solid</button><button id="m2sBuild" title="Dựng lại khối theo các vùng đang sửa ở Segment tool (kiểu mặt gán tay được giữ)" data-en-title="Build the solid again from the regions edited in the Segment tool (types set by hand are kept)" data-en="Build from regions">Dựng theo vùng</button></div>
@@ -7336,7 +7342,7 @@ var wasm_bindgen = (function(exports) {
   // body list columns: drag the edge of a header cell to widen / narrow it (double-click: default width)
   // version of the app: shown next to the name, in the Drawing Workspace header and the window title; raised with every
   // published fix (patch number) or feature set (minor number)
-  const APP_VER = '1.17.3';
+  const APP_VER = '1.18.0';
   (function () { const v = 'v' + APP_VER; $('appVer').textContent = v; document.title = 'MeshExpert ' + v; })();
   const BL_DEF = { cn: 200, ct: 58, cm: 58 };
   let blCols = Object.assign({}, BL_DEF);
@@ -10840,6 +10846,7 @@ var wasm_bindgen = (function(exports) {
   function showTab(t) {
     document.querySelectorAll('#rtabs .rtab').forEach(function (b) { b.classList.toggle('on', b.dataset.tab === t); });
     document.querySelectorAll('#ribbon .rpage').forEach(function (p) { p.classList.toggle('on', p.dataset.page === t); });
+    document.body.classList.toggle('tabMesh', t === 'mesh');   // Decimate / Dynamesh / Segment / Mesh → STEP live on the Mesh tab
     try { localStorage.setItem('mrt_tab', t); } catch (e) { /* not kept */ }
     dirty = true;
   }
@@ -10869,7 +10876,15 @@ var wasm_bindgen = (function(exports) {
   if (window.ResizeObserver) { let rw = -1; new ResizeObserver(function () { const w = $('ribbon').clientWidth; if (w !== rw) { rw = w; ribFit(); } }).observe($('ribbon')); }
   window.addEventListener('resize', ribFit);
   document.querySelectorAll('#rtabs .rtab').forEach(function (b) { b.addEventListener('click', function () { showTab(b.dataset.tab); ribFit(); }); });
-  try { const t = localStorage.getItem('mrt_tab'); if (t === 'home') showTab(t); } catch (e) { /* default tab */ }
+  try { const t = localStorage.getItem('mrt_tab'); if (t === 'home' || t === 'mesh') showTab(t); } catch (e) { /* default tab */ }
+  // Mesh tab buttons: bring that tool's panel into view on the left and mark it
+  function meshSecGo(k) {
+    const el = $(k); if (!el) return;
+    document.querySelectorAll('#leftScroll .sec.mtab').forEach(function (x) { x.classList.toggle('mfocus', x === el); });
+    document.querySelectorAll('#ribbon .mtb').forEach(function (b) { b.classList.toggle('on', b.dataset.sec === k); });
+    el.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }
+  document.querySelectorAll('#ribbon .mtb').forEach(function (b) { b.addEventListener('click', function () { meshSecGo(b.dataset.sec); }); });
 
   // ---------- floating panels opened from the ribbon (several may be open) ----------
   function openPop(k, on) {

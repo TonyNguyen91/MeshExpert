@@ -84,7 +84,7 @@ with sync_playwright() as p:
     # decimate sphere file + 6 stl download
     pg.set_input_files('#file',[S+'/a.stl']); pg.wait_for_function("__mrt.S.bodies.some(b=>b.name=='a')"); idle()
     pg.evaluate("__mrt.S.sel.clear();__mrt.S.sel.add(__mrt.S.bodies.find(b=>b.name=='a'))"); pg.click('#bodyList .item:last-child'); 
-    pg.fill('#vPct','20'); pg.click('#bApply'); idle(); print('decimate',pg.inner_text('#result'))
+    pg.click('#rtabs [data-tab=mesh]'); pg.fill('#vPct','20'); pg.click('#bApply'); idle(); pg.click('#rtabs [data-tab=home]'); print('decimate',pg.inner_text('#result'))
     with pg.expect_download() as d: pg.click('#bStl')
     d.value.save_as(S+'/dl.stl'); print('stl',d.value.suggested_filename)
     with pg.expect_download() as d: pg.click('#bZip')

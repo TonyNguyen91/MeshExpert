@@ -210,6 +210,8 @@
   html { overflow: hidden; }
   .rpage { display: none; align-items: stretch; height: 84px; }
   .rpage.on { display: flex; }
+  body:not(.tabMesh) #leftScroll .sec.mtab { display: none; }
+  #leftScroll .sec.mtab.mfocus { border-color: var(--accent); }
   .rgrp { display: flex; flex-direction: column; border-right: 1px solid var(--line); padding: 3px 6px 0; }
   .rbody { flex: 1; display: flex; align-items: flex-start; gap: 4px; }
   .rtitle { text-align: center; font-size: 10.5px; color: #6f8fb3; padding: 1px 0 2px; white-space: nowrap; }
