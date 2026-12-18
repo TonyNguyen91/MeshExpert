@@ -2,7 +2,7 @@
 
 `src/lib.rs` is a small wrapper around the SolidCraft kernel (solidcore B-rep), compiled to WebAssembly and
 embedded in `index.html` (`src/brep_embed.js`). It takes JSON commands (box, extrude, revolve, fillet, chamfer,
-shell, boolean, transform, draft, offsetFaces, deleteFaces, mesh ("display": SolidCraft's display tolerance), step, stepImport, stepBegin / stepStep / stepFinish) and keeps bodies in a table by id.
+shell, boolean, transform, draft, offsetFaces, deleteFaces, reconstruct (Mesh -> STEP, `src/recon.rs`), mesh ("display": SolidCraft's display tolerance), step, stepImport, stepBegin / stepStep / stepFinish) and keeps bodies in a table by id.
 
 Licences: solidcore is Apache-2.0, the SolidCraft kernel crates are MIT OR Apache-2.0. See `src/LICENSES-BREP.txt`.
 No SolidCraft brand or interface material is used.
@@ -10,6 +10,9 @@ No SolidCraft brand or interface material is used.
 ## Rebuild
 
 1. Get the SolidCraft source (github.com/tangency-labs/solidcraft) and copy this folder to `apps/mrtbrep`.
+1b. Apply `solidcraft-kernel.patch` (from the SolidCraft folder: `git apply <path>/solidcraft-kernel.patch`): it adds
+   `solid_from_faces_or_bad`, which builds the Mesh -> STEP solid without SMLib's slow check and names the faces the
+   STEP read leaves out, so `recon.rs` can turn those into facets and build again.
 2. Add a speed profile to the workspace `Cargo.toml` (the same optimisation as SolidCraft's release / web build; the
    older size profile `mrtw2` with `opt-level = "z"` reads STEP about 1.7 times slower):
 

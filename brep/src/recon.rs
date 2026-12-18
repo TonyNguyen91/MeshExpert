@@ -95,9 +95,29 @@ pub fn reconstruct(cmd: &Value) -> Result<(k::Body, Value), String> {
         Some(gs) => painted_of(&mesh, gs),
         None => un::paint::auto_paint(&mesh, &mut |_, _| {}),
     };
-    let brep = un::brep::build(&mesh, &painted)?;
-    if brep.bodies != 1 { return Err(format!("the mesh is {} separate bodies: one is rebuilt at a time", brep.bodies)); }
-    let body = k::solid_from_faces(&solid(&brep)).map_err(|x| x.to_string())?;
+    // faces the kernel leaves out (a loop with no area on its surface, a face around a surface of revolution with
+    // one bound) would leave the solid open: those groups become the mesh's facets and the solid is built again
+    let mut painted = painted;
+    let (mut demoted, mut rounds, mut wide) = (0usize, 0usize, false);
+    let (body, brep) = loop {
+        let brep = un::brep::build(&mesh, &painted)?;
+        if brep.bodies != 1 { return Err(format!("the mesh is {} separate bodies: one is rebuilt at a time", brep.bodies)); }
+        match k::solid_from_faces_or_bad(&solid(&brep)) {
+            Ok(b) => break (b, brep),
+            Err((err, bad)) => {
+                rounds += 1;
+                let surfs: Vec<un::surface::Surface> = bad.iter().filter_map(|&f| brep.faces.get(f).and_then(|x| x.fit)).collect();
+                let mut n = 0;
+                for g in painted.groups.iter_mut() {
+                    let hit = match g.fit { Some(f) => if surfs.is_empty() { !wide && f.surface.kind() != Kind::Plane } else { surfs.contains(&f.surface) }, None => false };
+                    if hit { g.kind = None; g.fit = None; n += 1; }
+                }
+                if surfs.is_empty() { wide = true; }
+                if n == 0 || rounds > 8 { return Err(err.to_string()); }
+                demoted += n;
+            }
+        }
+    };
     let mut max_dev = 0.0f64;
     let groups: Vec<Value> = painted.groups.iter().map(|g| {
         let kept = g.fit.is_some_and(|f| brep.faces.iter().any(|x| x.fit == Some(f.surface)));
@@ -108,7 +128,7 @@ pub fn reconstruct(cmd: &Value) -> Result<(k::Body, Value), String> {
     }).collect();
     let info = json!({
         "owner": painted.owner, "groups": groups, "tol": mesh.exact(),
-        "surface": brep.surface_faces(), "facet": brep.facet_faces(), "maxDev": max_dev,
+        "surface": brep.surface_faces(), "facet": brep.facet_faces(), "maxDev": max_dev, "demoted": demoted, "rounds": rounds,
     });
     Ok((body, info))
 }

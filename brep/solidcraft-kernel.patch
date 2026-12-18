@@ -1,0 +1,67 @@
+diff --git a/crates/kernel-solidcore/src/faces_solid.rs b/crates/kernel-solidcore/src/faces_solid.rs
+index 73bfc2fc..b631eb2f 100644
+--- a/crates/kernel-solidcore/src/faces_solid.rs
++++ b/crates/kernel-solidcore/src/faces_solid.rs
+@@ -11,6 +11,29 @@ use solidcraft_kernel_api::faces::{self, Frame};
+ use crate::body::Body;
+ use crate::{KernelError, Result};
+ 
++/// [`solid_from_faces`] without SMLib's check (a closed solid is enough for STEP), and when the read leaves faces out (so the solid does not close), the indices of those
++/// faces in `solid.faces` beside the error, so the caller can build them another way and try again.
++pub fn solid_from_faces_or_bad(solid: &faces::Solid) -> std::result::Result<Body, (KernelError, Vec<usize>)> {
++    let (step, ids) = crate::guard("building a solid from its faces", || step_text_ids(solid)).map_err(|e| (e, Vec::new()))?;
++    fits_the_reader(step.len(), crate::step_max_bytes()).map_err(|e| (e, Vec::new()))?;
++    // read without SMLib's check and heals: they can take minutes on a fitted mesh, and the solid only has to close
++    let read = crate::step_in::step_import_unchecked(&step).map_err(|e| (e, Vec::new()))?;
++    let mut bad = Vec::new();
++    for w in &read.warnings {
++        if let Some(i) = w.find("left out: face #") {
++            let n: String = w[i + 16..].chars().take_while(char::is_ascii_digit).collect();
++            if let Ok(n) = n.parse::<u64>() { if let Some(f) = ids.iter().position(|&x| x == n) { if !bad.contains(&f) { bad.push(f); } } }
++        }
++    }
++    let mut bodies = read.bodies.into_iter();
++    match (bodies.next(), bodies.next()) {
++        (Some(one), None) if one.closed => Ok(one.body),
++        (Some(_), None) => Err((KernelError::Invalid("the solid's faces do not close: an edge is used by one face only".into()), bad)),
++        (None, _) => Err((KernelError::Failed(format!("the solid's faces did not make a body: {}", read.warnings.join("; "))), bad)),
++        (Some(_), Some(_)) => Err((KernelError::Failed("the solid's faces made several bodies".into()), bad)),
++    }
++}
++
+ /// The body of `solid`.
+ ///
+ /// # Errors
+@@ -128,7 +151,9 @@ fn surface(f: &faces::Surface) -> Surface {
+ /// The solid as an AP214 exchange file: one MANIFOLD_SOLID_BREP, every face an ADVANCED_FACE on
+ /// its surface, every edge an EDGE_CURVE on its line, circle or B-spline, in millimetres and
+ /// radians, with the solid's tolerance as the context's accuracy.
+-fn step_text(b: &faces::Solid) -> Result<String> {
++fn step_text(b: &faces::Solid) -> Result<String> { step_text_ids(b).map(|x| x.0) }
++
++fn step_text_ids(b: &faces::Solid) -> Result<(String, Vec<u64>)> {
+     let broken = |what: &str| KernelError::Invalid(format!("the solid's faces {what}"));
+     let mut w = Writer::new();
+     let app = w.add_distinct("APPLICATION_CONTEXT", &[s("automotive design")]);
+@@ -209,7 +234,7 @@ fn step_text(b: &faces::Solid) -> Result<String> {
+     if w.non_finite() > 0 {
+         return Err(broken("have a coordinate that is not a finite number"));
+     }
+-    Ok(w.file("Solid.step", "AUTOMOTIVE_DESIGN { 1 0 10303 214 1 1 1 1 }"))
++    Ok((w.file("Solid.step", "AUTOMOTIVE_DESIGN { 1 0 10303 214 1 1 1 1 }"), shell))
+ }
+ 
+ #[cfg(test)]
+diff --git a/crates/kernel-solidcore/src/lib.rs b/crates/kernel-solidcore/src/lib.rs
+index a41642e0..f26226c7 100644
+--- a/crates/kernel-solidcore/src/lib.rs
++++ b/crates/kernel-solidcore/src/lib.rs
+@@ -459,7 +459,7 @@ pub use face_debug::FaceKind;
+ pub use face_debug::SplineNet;
+ pub use face_debug::face_debug;
+ pub use face_debug::face_kinds;
+-pub use faces_solid::solid_from_faces;
++pub use faces_solid::{solid_from_faces, solid_from_faces_or_bad};
+ pub use failure::ErrorCode;
+ pub use fair::FairCurve;
+ pub use fair::FairNet;

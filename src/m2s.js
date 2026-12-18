@@ -79,6 +79,7 @@
     r.groups.forEach(function (g) { cnt[g.kind] = (cnt[g.kind] || 0) + 1; });
     $('m2sRes').innerHTML = '<b>' + cad.name + '</b><br>' +
       L('Mặt chính xác: ', 'Exact faces: ') + r.surface + ' · ' + L('mặt lưới còn lại: ', 'facets left: ') + r.facet + '<br>' +
+      (r.demoted ? L(r.demoted + ' mặt suy biến (lõi không dựng được) đã thành mặt lưới<br>', r.demoted + ' degenerate faces (the engine could not build them) became facets<br>') : '') +
       L('Sai lệch lớn nhất so với mesh: ', 'Largest difference from the mesh: ') + f2(r.maxDev, 4) + ' mm<br>' +
       L('Dung sai đã dùng: ', 'Tolerance used: ') + f2(r.tol, 4) + ' mm · ' + (r.ms / 1000).toFixed(1) + ' s';
     $('m2sLeg').innerHTML = ['plane', 'cyl', 'cone', 'sphere', 'torus', 'free'].filter(function (k) { return cnt[k]; }).map(function (k) {
