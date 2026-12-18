@@ -3,7 +3,7 @@
   // Auto Segment runs core.segment in a worker; the hand tools work on the labels here; Create surfaces makes one
   // open mesh body per region (geo.surf: its open border is not a hole).
   S.seg = { body: null, geo: null, labels: null, regs: [], sel: new Set(), adj: null, tol: 0.05, nTol: 0.25, mode: null, hist: [], gpu: null, paint: null, cut: null, brushPx: null };
-  const SEG_NAME = { plane: ['Plane', 'Plane'], cyl: ['Cylinder', 'Cylinder'], cone: ['Cone', 'Cone'], sphere: ['Sphere', 'Sphere'], free: ['Freeform', 'Freeform'] };
+  const SEG_NAME = { plane: ['Plane', 'Plane'], cyl: ['Cylinder', 'Cylinder'], cone: ['Cone', 'Cone'], sphere: ['Sphere', 'Sphere'], torus: ['Torus', 'Torus'], free: ['Freeform', 'Freeform'] };
   const segNum = function (id, d) { const v = parseFloat($(id).value); return isFinite(v) ? v : d; };
   function segOpt() {
     return { sens: Math.max(1, Math.min(100, segNum('segSens', 50))), rough: Math.max(0, Math.min(100, segNum('segRough', 30))),
@@ -24,7 +24,7 @@
     return true;
   }
   function segReset() {
-    S.seg.body = null; S.seg.geo = null; S.seg.labels = null; S.seg.regs = []; S.seg.sel.clear(); S.seg.adj = null; S.seg.hist = []; S.seg.paint = null; S.seg.cut = null;
+    S.seg.body = null; S.seg.geo = null; S.seg.labels = null; S.seg.regs = []; S.seg.byType = false; S.seg.sel.clear(); S.seg.adj = null; S.seg.hist = []; S.seg.paint = null; S.seg.cut = null;
     segSetMode(null); segGpuFree(); segShow(); dirty = true;
   }
   function segAdj() { if (!S.seg.adj) S.seg.adj = core.segNeighbours(S.seg.geo); return S.seg.adj; }
@@ -48,6 +48,7 @@
     S.seg.regs = ids.map(function (r) { return S.seg.regs[r]; });
     const sel = new Set(); S.seg.sel.forEach(function (r) { if (re[r] >= 0) sel.add(re[r]); }); S.seg.sel = sel;
     const used = new Set();
+    if (S.seg.byType) { S.seg.regs.forEach(function (g) { g.color = m2sColor(g.type); }); return; }   // Mesh -> STEP face map: one colour per type
     S.seg.regs.forEach(function (g, i) { let c = g.color, k = 0; const key = function (x) { return x.join(','); }; while (!c || used.has(key(c))) c = segColor(i + 7 * k++); g.color = c; used.add(key(c)); });
   }
   function segAreas() {
@@ -108,6 +109,7 @@
       setBusy(false);
       if (S.seg.body !== b || S.seg.geo !== b.geo) { S.seg.adj = null; S.seg.hist = []; }
       else segPush();
+      S.seg.byType = false;
       S.seg.body = b; S.seg.uid = b.uid; S.seg.geo = b.geo; S.seg.labels = r.labels; S.seg.tol = r.tol; S.seg.nTol = r.nTol; S.seg.sel.clear();
       S.seg.regs = r.regions.map(function (g, i) { return Object.assign({ color: segColor(i) }, g); });
       segChanged(); if (!S.seg.mode) segSetMode('pick');
@@ -186,7 +188,10 @@
     const s = segSelList(); if (!s.length || !segValid()) return;
     segPush();
     const k = $('segType').value;
-    for (const r of s) segRefit(r, k === 'auto' ? null : k);
+    for (const r of s) {
+      segRefit(r, k === 'auto' || k === 'torus' ? null : k);
+      if (k === 'torus') { S.seg.regs[r].type = 'torus'; S.seg.regs[r].forced = 'torus'; S.seg.regs[r].fit = null; }   // the core has no torus: the type goes to Mesh -> STEP
+    }
     segChanged();
   }
   async function segReseg() {

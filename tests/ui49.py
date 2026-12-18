@@ -1,4 +1,4 @@
-# Browser test (v1.16.0): Edges on a dense mesh seen from far no longer turn the body black: edges packed closer than a
+# Browser test (v1.17.0): Edges on a dense mesh seen from far no longer turn the body black: edges packed closer than a
 # few pixels fade out (per vertex, from the mean length of its edges on screen). Edges panel: Fade dense edges and
 # Darkness sliders, kept between sessions; it opens with the Edges toggle.
 # Run: python3 ui49.py <any folder to write the test mesh in> [path to index.html]
@@ -27,7 +27,7 @@ with sync_playwright() as p:
     ctx=b.new_context(viewport={'width':1400,'height':900},offline=True); pg=ctx.new_page()
     errs=[]; pg.on('pageerror',lambda e: errs.append(str(e)))
     pg.goto('file://'+os.path.abspath(PAGE))
-    ok('Version 1.16.0',pg.evaluate("document.getElementById('appVer').textContent")=='v1.16.0')
+    ok('Version 1.17.0',pg.evaluate("document.getElementById('appVer').textContent")=='v1.17.0')
     pg.set_input_files('#file',[stl]); pg.wait_for_function("__mrt.S.bodies.length==1",timeout=60000); pg.wait_for_timeout(300)
     # keep the drawing buffer readable: draw then read in the same task
     import io

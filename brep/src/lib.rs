@@ -4,6 +4,8 @@ use solidcraft_kernel as k;
 use std::cell::RefCell;
 use std::collections::HashMap;
 
+mod recon;
+
 thread_local! {
     static BODIES: RefCell<HashMap<u32, k::Body>> = RefCell::new(HashMap::new());
     static NEXT: RefCell<u32> = const { RefCell::new(1) };
@@ -202,6 +204,7 @@ pub fn run(cmd: &Value) -> Result<Value, String> {
             let r = READING.with(|x| x.borrow_mut().take()).ok_or("no STEP reading")?;
             Ok(imported(r.finish().map_err(e)?))
         }
+        "reconstruct" => recon::reconstruct(cmd).map(|(b, mut info)| { info["id"] = json!(put(b)); info }),
         "free" => { let id = cmd["id"].as_u64().unwrap_or(0) as u32; BODIES.with(|m| m.borrow_mut().remove(&id)); Ok(json!({})) }
         _ => Err(format!("unknown op {op}")),
     }

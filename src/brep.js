@@ -183,12 +183,17 @@
   async function exportStep() {
     const l = selBodies();
     if (!l.length) { needSel(); return; }
-    const solids = l.filter(function (b) { return b.solid && brCan(b.solid); });
+    const solids = l.filter(function (b) { return (b.solid && brCan(b.solid)) || b.geo.step; });
     if (!solids.length) { flash(L('STEP (solid) chỉ xuất khối solid dựng từ sketch và đang là B-rep. Sketch / geometry xuất bằng nút STEP ở danh sách Sketches / Geos', 'STEP (solid) is only for B-rep solids built from sketches. Sketches / geometry go out with the STEP button on the Sketches / Geos list'), true); return; }
     showError(null); setBusy(true, 'STEP...');
     try {
       const ids = [];
       for (const b of solids) {
+        if (b.geo.step && !(b.solid && brCan(b.solid))) {         // a solid from Mesh -> STEP: read its STEP back, placed as the body
+          if (!(await brepLib())) throw new Error(L('Không khởi động được lõi B-rep', 'The B-rep engine could not start'));
+          for (const rb of brCall({ op: 'stepImport', text: b.geo.step }).bodies) { ids.push(brCall({ op: 'transform', id: rb.id, m: Array.from(b.matrix) }).id); brCall({ op: 'free', id: rb.id }); }
+          continue;
+        }
         const id = await brepSolid(b.solid);
         if (id === null) throw new Error(L('Không khởi động được lõi B-rep', 'The B-rep engine could not start'));
         ids.push(brCall({ op: 'transform', id: id, m: Array.from(b.matrix) }).id);   // both column-major
@@ -245,6 +250,13 @@
       const q = e.data;
       try {
         if (!w) w = await wasm_bindgen({ module_or_path: q.module });
+        if (q.recon) {                                        // mesh -> solid on fitted faces (Mesh -> STEP)
+          const t = performance.now(), r = call({ op: 'reconstruct', pos: q.recon.pos, tri: q.recon.tri, tol: q.recon.tol, groups: q.recon.groups || undefined });
+          const mesh = weld(call({ op: 'mesh', id: r.id, display: true })), step = call({ op: 'step', ids: [r.id] }).step;
+          call({ op: 'free', id: r.id }); delete r.id;
+          postMessage({ kind: 'done', recon: r, mesh: mesh, step: step, ms: performance.now() - t }, [mesh.positions.buffer, mesh.indices.buffer, mesh.edges.buffer]);
+          return;
+        }
         const t0 = performance.now();
         const total = call({ op: 'stepBegin', text: dec.decode(q.buf) }).total;
         postMessage({ kind: 'progress', done: 0, total: total });
@@ -298,6 +310,22 @@
       wk.onerror = function (e) { wk.terminate(); rej(new Error(L('lõi B-rep dừng: ', 'the B-rep engine stopped: ') + (e.message || ''))); };
       wk.postMessage({ module: mod, buf: buffer }, [buffer]);
     });
+  }
+  // Mesh -> STEP in a worker: {pos, tri, tol, groups?} -> {recon, mesh, step, ms}; the worker is returned at once
+  // (.stop() ends it) with the result as .done
+  function brepRecon(job) {
+    if (typeof BREP_GZ === 'undefined' || typeof wasm_bindgen === 'undefined') throw new Error(L('file không có lõi B-rep', 'this file has no B-rep engine'));
+    let wk = null, fail = null;
+    const done = brepModule().then(function (mod) {
+      return new Promise(function (res, rej) {
+        fail = rej;
+        wk = new Worker(brepWorkerUrl());
+        wk.onmessage = function (e) { const m = e.data; wk.terminate(); if (m.kind === 'done') res(m); else rej(new Error(m.message)); };
+        wk.onerror = function (e) { wk.terminate(); rej(new Error(L('lõi B-rep dừng: ', 'the B-rep engine stopped: ') + (e.message || ''))); };
+        wk.postMessage({ module: mod, recon: job });
+      });
+    });
+    return { done: done, stop: function () { if (wk) wk.terminate(); if (fail) fail(new Error(L('Đã dừng', 'Stopped'))); } };
   }
   // open a STEP file: each solid becomes a B-rep body (true edges, name and colour from the file); returns how many
   async function openStep(fname, buffer) {

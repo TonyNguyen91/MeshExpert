@@ -1,6 +1,6 @@
 # MeshExpert — bàn giao tiến độ
 
-Cập nhật: 18/12/2026 · Phiên bản hiện tại: **v1.16.0** (nút kiểm tra / cập nhật app) (nhóm Chèn: ảnh, view thêm, detail; leader; nhãn part kéo được; menu part) ( nhánh `main`, repo `TonyNguyen91/MeshExpert`)
+Cập nhật: 18/12/2026 · Phiên bản hiện tại: **v1.17.0** (Mesh → STEP: mesh thành solid mặt giải tích, sửa tay theo vùng Segment, so sánh mesh | solid; v1.16.0: nút kiểm tra / cập nhật app) ( nhánh `main`, repo `TonyNguyen91/MeshExpert`)
 
 ## Quy ước dự án (bắt buộc)
 - App là **một file `index.html` chạy offline** (máy công ty không có mạng): không tải gì từ internet hay mạng nội bộ. Ngoại lệ duy nhất (v1.16.0): nút Kiểm tra cập nhật gọi `raw.githubusercontent.com` (CSP connect-src chỉ mở địa chỉ này), chỉ khi người dùng bấm.
@@ -132,3 +132,12 @@ Yêu cầu: công cụ giống Auto Segment / Region của Geomagic Design X, đ
 - Giao diện: Độ phân giải (số ô theo cạnh dài nhất, như ZBrush) ↔ Cỡ ô lưới mm; Làm mượt; Ghép body: Từng body riêng (setGeo, theo hệ toạ độ body, h chia hệ số scale) / Add / Sub (body đầu trừ các body sau) / Giao → body mới `…_Dynamesh` (toạ độ thế giới), ẩn body gốc.
 - Test: `node src/test_dyna.js`, `tests/ui48.py`. Hiệu năng: cầu 200k tam giác, độ phân giải 400 → 1,5 triệu tam giác ~1,5 s (node).
 - Chưa có: Project (chiếu về mesh gốc), Blur trường voxel, bề dày cho mặt hở (mesh hở cho kết quả sai / rỗng), Groups.
+
+## Mesh → STEP (v1.17.0) — `brep/src/recon.rs` (lõi wasm, lệnh `reconstruct`) + `src/m2s.js` (giao diện `#m2sSec`, ngay dưới Segment tool)
+- Lõi: bộ fit Untessellator trong crate `feature-mesh-fit` của SolidCraft (`untessellator::paint::auto_paint` → `brep::build` → `solidcraft_kernel::solid_from_faces`), cách nối giống `crates/doc/src/mesh_reconstruct.rs` của SolidCraft. `{op:'reconstruct', pos, tri, tol, groups?}` → body id + `{owner (nhóm của từng tam giác, -1 không có), groups[{kind plane|cyl|cone|sphere|torus|free, dev, kept, n}], tol, surface, facet, maxDev}`. Có `groups` ([{tris, kind auto|plane|…|free}]) thì dùng nhóm của người dùng (`fit_region_as`, `type_final_group` cho auto, rồi `join_neighbours`). Nhóm "kept" = có mặt B-rep cùng `fit` (Surface có PartialEq). Mesh phải kín, hướng nhất quán, một body. Trong wasm chạy một luồng.
+- Build wasm: thêm `solidcraft-feature-mesh-fit = { workspace = true, features = ["solidcore"] }` và `features = ["solidcore"]` cho kernel trong `brep/Cargo.toml`; các bước khác như `brep/README.md` (Rust 1.99.1, wasm-bindgen-cli 0.2.129, profile mrtw3). Thêm `--remap-path-prefix=<thư mục SolidCraft>=solidcraft` để không lộ đường dẫn.
+- Giao diện: `brepRecon(job)` (brep.js) chạy trong worker của STEP (nhánh `q.recon`: reconstruct → mesh display → step → free), trả `{done, stop}`; nút `#busyStop` trên hộp chờ. Kết quả: body `…_solid` (geo.brep, brepE, **geo.step** = text STEP, toạ độ thế giới, ma trận đơn vị); `exportStep` đọc lại geo.step bằng `stepImport` + `transform` theo ma trận body. Phiên `.mrtl` lưu `step` + `brepE` của body.
+- Bản đồ mặt = vùng Segment trên mesh gốc (`S.seg.labels = owner`, `S.seg.byType` → `segCompact` tô màu theo loại bằng `m2sColor`). Segment có thêm kiểu Torus (core không fit torus: chỉ đặt type / forced). **Dựng theo vùng**: kind = `forced` || type (free → auto).
+- Hiển thị `#m2sView` map / cad / split. Split: `m2sSplitOn()` + `m2sDrawSplit` trong `render()` (scissor: trái mesh + vùng Segment, phải solid, cùng một camera), tay nắm `#m2sDivH` trong `#main` + thanh kéo `#m2sDivR`.
+- Giới hạn `M2S_MAX` 150 000 tam giác. Test `tests/ui54.py` (`tests/fixtures/m2s_part.stl` từ `tests/make_m2s_meshes.py`: 6 mặt, 640 tam giác).
+- Chưa có: tiến độ theo giai đoạn (lõi chạy một lệnh dài, thanh chờ chỉ ước lượng), mặt freeform / NURBS (vùng không nhận ra thành mặt lưới), sửa lưới tự động trước khi chuyển (dùng công cụ vá lỗ sẵn có), kiểu Tube như Cutaway.

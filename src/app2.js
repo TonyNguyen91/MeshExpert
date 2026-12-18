@@ -653,8 +653,8 @@
         for (const b of S.bodies) if (b.visible && !S.ghostHide.has(b)) (alphaOf(b) >= 0.999 ? opaque : trans).push(b);
         const post = zsPostOn() && zsPrepass(opaque, pw, ph);
         if (post) { gl.clearColor(VIEW_BG()[0], VIEW_BG()[1], VIEW_BG()[2], 1); setCamUniforms(); }
-        for (const b of opaque) drawBody(b, edges, false);
-        drawRdSel(); drawSegSel();
+        if (m2sSplitOn()) m2sDrawSplit(opaque, edges, pw, ph, dpr); else for (const b of opaque) drawBody(b, edges, false);
+        drawRdSel(); if (!m2sSplitOn()) drawSegSel();
         if (post) zsComposite(pw, ph);
         if (trans.length) {
           const w = viewer();
@@ -1434,7 +1434,7 @@
   // body list columns: drag the edge of a header cell to widen / narrow it (double-click: default width)
   // version of the app: shown next to the name, in the Drawing Workspace header and the window title; raised with every
   // published fix (patch number) or feature set (minor number)
-  const APP_VER = '1.16.0';
+  const APP_VER = '1.17.0';
   (function () { const v = 'v' + APP_VER; $('appVer').textContent = v; document.title = 'MeshExpert ' + v; })();
   const BL_DEF = { cn: 200, ct: 58, cm: 58 };
   let blCols = Object.assign({}, BL_DEF);
@@ -2877,7 +2877,8 @@
         geos.set(b.geo, g);
       }
       meta.bodies.push({ name: b.name, color: b.color, opacity: b.opacity, visible: vis && vis.has(b) ? vis.get(b) : b.visible, matrix: mq ? mq.matrix : b.matrix, matrix0: mq ? mq.matrix0 : b.matrix0,
-        material: b.material, density: b.density, solid: b.solid || null, sel: !aux && S.sel.has(b), uid: b.uid, pos: g.pos, nv: g.nv, idx: g.idx, nt: g.nt, sla: aux ? 1 : undefined, surf: b.geo.surf ? 1 : undefined });
+        material: b.material, density: b.density, solid: b.solid || null, sel: !aux && S.sel.has(b), uid: b.uid, pos: g.pos, nv: g.nv, idx: g.idx, nt: g.nt, sla: aux ? 1 : undefined, surf: b.geo.surf ? 1 : undefined,
+        step: b.geo.step || undefined, brepE: b.geo.step && b.geo.brepE ? Array.from(b.geo.brepE) : undefined });
     }
     let json = JSON.stringify(meta);
     let bytes = new TextEncoder().encode(json);
@@ -2901,6 +2902,7 @@
         geos.set(gk, g);
       }
       if (o.surf) g.surf = true;
+      if (o.step) { g.step = o.step; if (o.brepE) { g.brep = true; g.brepE = Uint32Array.from(o.brepE); } }   // a solid from Mesh -> STEP
       const b = addBody(o.name, g, o);
       if (o.sla) { S.bodies.splice(S.bodies.indexOf(b), 1); slaAux.push(b); continue; }
       if (o.sel) S.sel.add(b);
