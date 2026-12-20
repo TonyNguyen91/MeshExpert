@@ -210,8 +210,10 @@
   html { overflow: hidden; }
   .rpage { display: none; align-items: stretch; height: 84px; }
   .rpage.on { display: flex; }
-  body:not(.tabMesh) #leftScroll .sec.mtab { display: none; }
-  #leftScroll .sec.mtab.mfocus { border-color: var(--accent); }
+  .mpop { position: absolute; width: 364px; z-index: 9; max-height: calc(100% - 20px); overflow-y: auto; }
+  .mpop .pophd { cursor: move; user-select: none; position: sticky; top: -7px; background: var(--popover); z-index: 2; }
+  .mpop > .c { padding: 0; }
+  body:not(.tabMesh) .mpop { display: none; }
   .rgrp { display: flex; flex-direction: column; border-right: 1px solid var(--line); padding: 3px 6px 0; }
   .rbody { flex: 1; display: flex; align-items: flex-start; gap: 4px; }
   .rtitle { text-align: center; font-size: 10.5px; color: #6f8fb3; padding: 1px 0 2px; white-space: nowrap; }
@@ -231,8 +233,8 @@
   button.lb:hover { background: var(--surface-btn); border-color: var(--line); }
   button.lb.primary { background: rgba(240,160,48,.16); border-color: var(--accent); color: var(--accent); }
   button.lb:disabled { opacity: .45; }
-  #left input[type=number] { width: 70px; }
-  #left .row .lbl, #left .row label.grow { font-size: 12px; }
+  #left input[type=number], .mpop input[type=number] { width: 70px; }
+  #left .row .lbl, #left .row label.grow, .mpop .row .lbl, .mpop .row label.grow { font-size: 12px; }
   #dock { position: absolute; right: 10px; top: 132px; width: 320px; max-height: calc(100% - 150px); overflow-y: auto; display: flex; flex-direction: column; gap: 8px; z-index: 7; }
   .pop { display: none; background: var(--popover); border: 1px solid var(--line); border-radius: 6px; padding: 7px 9px 9px; box-shadow: 0 6px 18px rgba(0,0,0,.4); }
   .pop.on { display: block; }

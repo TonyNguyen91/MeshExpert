@@ -2,7 +2,7 @@
 <html lang="vi" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="mx-version" content="1.18.0">
+<meta name="mx-version" content="1.18.1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https://raw.githubusercontent.com; media-src 'none'; object-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MeshExpert</title>
@@ -351,8 +351,10 @@ button.primary:hover:not(:disabled), button.on:hover:not(:disabled) {
   html { overflow: hidden; }
   .rpage { display: none; align-items: stretch; height: 84px; }
   .rpage.on { display: flex; }
-  body:not(.tabMesh) #leftScroll .sec.mtab { display: none; }
-  #leftScroll .sec.mtab.mfocus { border-color: var(--accent); }
+  .mpop { position: absolute; width: 364px; z-index: 9; max-height: calc(100% - 20px); overflow-y: auto; }
+  .mpop .pophd { cursor: move; user-select: none; position: sticky; top: -7px; background: var(--popover); z-index: 2; }
+  .mpop > .c { padding: 0; }
+  body:not(.tabMesh) .mpop { display: none; }
   .rgrp { display: flex; flex-direction: column; border-right: 1px solid var(--line); padding: 3px 6px 0; }
   .rbody { flex: 1; display: flex; align-items: flex-start; gap: 4px; }
   .rtitle { text-align: center; font-size: 10.5px; color: #6f8fb3; padding: 1px 0 2px; white-space: nowrap; }
@@ -372,8 +374,8 @@ button.primary:hover:not(:disabled), button.on:hover:not(:disabled) {
   button.lb:hover { background: var(--surface-btn); border-color: var(--line); }
   button.lb.primary { background: rgba(240,160,48,.16); border-color: var(--accent); color: var(--accent); }
   button.lb:disabled { opacity: .45; }
-  #left input[type=number] { width: 70px; }
-  #left .row .lbl, #left .row label.grow { font-size: 12px; }
+  #left input[type=number], .mpop input[type=number] { width: 70px; }
+  #left .row .lbl, #left .row label.grow, .mpop .row .lbl, .mpop .row label.grow { font-size: 12px; }
   #dock { position: absolute; right: 10px; top: 132px; width: 320px; max-height: calc(100% - 150px); overflow-y: auto; display: flex; flex-direction: column; gap: 8px; z-index: 7; }
   .pop { display: none; background: var(--popover); border: 1px solid var(--line); border-radius: 6px; padding: 7px 9px 9px; box-shadow: 0 6px 18px rgba(0,0,0,.4); }
   .pop.on { display: block; }
@@ -925,8 +927,8 @@ html.light .dwsNode .eye { color: #3f74ad; } html.light .dwsNode .eye.off { colo
    <div class="rgrp rlast"><div class="rbody"><button class="bb popb" data-pop="split" title="Tách / gộp body" data-en-title="Split / merge bodies"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="8" height="14" fill="#3d6fa8" stroke="#9cc4ee"/><rect x="13" y="5" width="8" height="14" fill="#5d8fc8" stroke="#9cc4ee"/><path d="M12 2v20" stroke="#f0a030" stroke-dasharray="2 2"/></svg><span data-en="Split / merge">Tách / gộp</span></button><button class="bb popb" data-pop="repair" title="Vá lưới hở" data-en-title="Repair open meshes"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4z" fill="#3d6fa8" stroke="#9cc4ee"/><path d="M9 9h6v6H9z" fill="#14181d" stroke="#ff3b30"/><path d="M8 16l8-8" stroke="#f0a030" stroke-width="2"/></svg><span data-en="Repair">Vá lưới</span></button></div><div class="rtitle" data-en="Mesh">Mesh</div></div>
   </div>
   <div class="rpage" data-page="mesh">
-   <div class="rgrp"><div class="rbody"><button class="bb mtb" data-sec="decSec" title="Decimate: giảm số tam giác" data-en-title="Decimate: fewer triangles"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19L8 5l5 14z" fill="rgba(156,196,238,.15)" stroke="#9cc4ee"/><path d="M5.5 12h5M8 5v14M4.3 15.5h7.4" stroke="#9cc4ee" stroke-width=".7"/><path d="M14 12h3" stroke="#f0a030"/><path d="M16 10l2 2-2 2" stroke="#f0a030"/><path d="M19 19l2-7 2 7z" stroke="#3ce0ff" transform="translate(-1 0)"/></svg><span data-en="Decimate">Decimate</span></button><button class="bb mtb" data-sec="dynSec" title="Dynamesh: tạo lại lưới đều" data-en-title="Dynamesh: rebuild an even mesh"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8" fill="rgba(156,196,238,.15)" stroke="#9cc4ee"/><path d="M4 12h16M12 4v16M6.3 6.3l11.4 11.4M17.7 6.3L6.3 17.7" stroke="#3ce0ff" stroke-width=".7"/></svg><span data-en="Dynamesh">Dynamesh</span></button></div><div class="rtitle" data-en="Mesh">Lưới</div></div>
-   <div class="rgrp rlast"><div class="rbody"><button class="bb mtb" data-sec="segSec" title="Segment tool: chia vùng bề mặt" data-en-title="Segment tool: split the surface into regions"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l4-10 6 2 6-5 2 9-6 6z" fill="rgba(156,196,238,.12)" stroke="#9cc4ee"/><path d="M7 7l6 2-2 8-8 0z" fill="rgba(238,42,31,.45)" stroke="#ff8a7a" stroke-width=".8"/><path d="M13 9l6-5 2 9-10 4z" fill="rgba(60,224,255,.35)" stroke="#3ce0ff" stroke-width=".8"/></svg><span data-en="Segment tool">Segment</span></button><button class="bb mtb" data-sec="m2sSec" title="Mesh → STEP: dựng khối solid từ mesh" data-en-title="Mesh → STEP: build a solid from the mesh"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18l3-8 4 2 2-5" stroke="#9cc4ee" stroke-width="1"/><path d="M11 12h3" stroke="#f0a030"/><path d="M13 10l2 2-2 2" stroke="#f0a030"/><path d="M16 9l4-2 3 2v7l-3 2-4-2z" fill="rgba(240,160,48,.18)" stroke="#f0a030"/><path d="M16 9l4 2 3-2M20 11v7" stroke="#f0a030" stroke-width=".8"/></svg><span data-en="Mesh → STEP">Mesh → STEP</span></button></div><div class="rtitle" data-en="Mesh to CAD">Mesh sang CAD</div></div>
+   <div class="rgrp"><div class="rbody"><button class="bb popb mtb" data-pop="dec" title="Decimate: giảm số tam giác" data-en-title="Decimate: fewer triangles"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19L8 5l5 14z" fill="rgba(156,196,238,.15)" stroke="#9cc4ee"/><path d="M5.5 12h5M8 5v14M4.3 15.5h7.4" stroke="#9cc4ee" stroke-width=".7"/><path d="M14 12h3" stroke="#f0a030"/><path d="M16 10l2 2-2 2" stroke="#f0a030"/><path d="M19 19l2-7 2 7z" stroke="#3ce0ff" transform="translate(-1 0)"/></svg><span data-en="Decimate">Decimate</span></button><button class="bb popb mtb" data-pop="dyn" title="Dynamesh: tạo lại lưới đều" data-en-title="Dynamesh: rebuild an even mesh"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8" fill="rgba(156,196,238,.15)" stroke="#9cc4ee"/><path d="M4 12h16M12 4v16M6.3 6.3l11.4 11.4M17.7 6.3L6.3 17.7" stroke="#3ce0ff" stroke-width=".7"/></svg><span data-en="Dynamesh">Dynamesh</span></button></div><div class="rtitle" data-en="Mesh">Lưới</div></div>
+   <div class="rgrp rlast"><div class="rbody"><button class="bb popb mtb" data-pop="seg" title="Segment tool: chia vùng bề mặt" data-en-title="Segment tool: split the surface into regions"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l4-10 6 2 6-5 2 9-6 6z" fill="rgba(156,196,238,.12)" stroke="#9cc4ee"/><path d="M7 7l6 2-2 8-8 0z" fill="rgba(238,42,31,.45)" stroke="#ff8a7a" stroke-width=".8"/><path d="M13 9l6-5 2 9-10 4z" fill="rgba(60,224,255,.35)" stroke="#3ce0ff" stroke-width=".8"/></svg><span data-en="Segment tool">Segment</span></button><button class="bb popb mtb" data-pop="m2s" title="Mesh → STEP: dựng khối solid từ mesh" data-en-title="Mesh → STEP: build a solid from the mesh"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18l3-8 4 2 2-5" stroke="#9cc4ee" stroke-width="1"/><path d="M11 12h3" stroke="#f0a030"/><path d="M13 10l2 2-2 2" stroke="#f0a030"/><path d="M16 9l4-2 3 2v7l-3 2-4-2z" fill="rgba(240,160,48,.18)" stroke="#f0a030"/><path d="M16 9l4 2 3-2M20 11v7" stroke="#f0a030" stroke-width=".8"/></svg><span data-en="Mesh → STEP">Mesh → STEP</span></button></div><div class="rtitle" data-en="Mesh to CAD">Mesh sang CAD</div></div>
   </div>
  </div>
 </div>
@@ -974,68 +976,9 @@ html.light .dwsNode .eye { color: #3f74ad; } html.light .dwsNode .eye.off { colo
     <div class="btns"><button id="bMeasClr" data-en="Clear all measurements">Xóa hết phép đo</button></div>
   </div></div>
 
-  <div class="sec mtab" id="decSec"><div class="hd">Decimate</div><div class="c">
-    <div class="row">
-      <label><input type="radio" name="mode" value="chordal" checked> Chordal Deviation</label>
-      <label><input type="radio" name="mode" value="edge"> Edge Length</label>
-    </div>
-    <div class="row"><label class="grow"><input type="checkbox" id="cMax"> <span id="lMax">Maximum</span></label>
-      <input type="number" id="vMax" value="0.1" min="0" step="0.01" disabled><span class="unit">mm</span></div>
-    <div class="row"><label class="grow"><input type="checkbox" id="cPct" checked> <span data-en="Target Percentage (kept)">Target Percentage (giữ lại)</span></label>
-      <input type="number" id="vPct" value="50" min="0.1" max="100" step="1"><span class="unit">%</span></div>
-    <div class="row"><span class="lbl">Target Triangle Count</span><input type="number" id="vCnt" value="0" min="4" step="100"><span class="unit"></span></div>
-    <div class="row"><span class="lbl">Current Triangle Count</span><input type="number" id="vCur" value="0" disabled><span class="unit"></span></div>
-    <div class="row"><label class="grow"><input type="checkbox" id="cFree"> Free Edge Tolerance</label>
-      <input type="number" id="vFree" value="0" min="0" step="0.01" disabled><span class="unit">mm</span></div>
-    <div class="btns"><button class="primary" id="bApply">Apply</button><button id="bReset" data-en="Back to original mesh">Về mesh gốc</button></div>
-    <div class="box" id="result" data-en="Applies only to the ticked bodies.">Chỉ áp dụng cho các body đang tick.</div>
-  </div></div>
 
-  <div class="sec mtab" id="dynSec"><div class="hd">Dynamesh</div><div class="c">
-    <div class="row" title="Số ô lưới theo cạnh dài nhất của các body đang tick" data-en-title="Grid cells along the longest side of the ticked bodies"><span class="lbl" data-en="Resolution">Độ phân giải</span><input type="range" id="dynResR" min="16" max="1024" step="1" value="128" style="width:110px"><input type="number" id="dynRes" class="s" value="128" min="8" max="4096" step="1"><span class="unit"></span></div>
-    <div class="row" title="Cạnh ô lưới (gần bằng cạnh tam giác của mesh mới)" data-en-title="Grid cell size (about the edge length of the new mesh)"><span class="lbl" data-en="Cell size">Cỡ ô lưới</span><input type="range" id="dynHR" min="0.01" max="5" step="0.01" value="0.5" style="width:110px"><input type="number" id="dynH" class="s" value="0.5" min="0.001" max="100" step="0.01"><span class="unit">mm</span></div>
-    <div class="row" title="Số lượt làm mượt (Polish) sau khi dựng lại" data-en-title="Smoothing passes (Polish) after the rebuild"><span class="lbl" data-en="Smooth">Làm mượt</span><input type="range" id="dynSmR" min="0" max="20" step="1" value="0" style="width:110px"><input type="number" id="dynSm" class="s" value="0" min="0" max="50" step="1"><span class="unit"></span></div>
-    <div class="row"><span class="lbl" data-en="Combine">Ghép body</span><select id="dynOp"><option value="each" data-en="Each body on its own">Từng body riêng</option><option value="union" data-en="Merge into one (Add)">Gộp thành một (Add)</option><option value="sub" data-en="First minus the others (Sub)">Body đầu trừ các body sau (Sub)</option><option value="and" data-en="Intersect">Giao nhau</option></select></div>
-    <div class="row"><label title="Giữ cạnh và góc sắc của mesh gốc" data-en-title="Keep the sharp edges and corners of the original"><input type="checkbox" id="dynSharp" checked> <span data-en="Keep sharp edges">Giữ cạnh sắc</span></label><label><input type="checkbox" id="dynHide" checked> <span data-en="Hide the source bodies">Ẩn body gốc</span></label></div>
-    <div class="btns"><button class="primary" id="dynRun" title="Dựng lại các body đang tick thành lưới đều, kín, liền một khối" data-en-title="Rebuild the ticked bodies as an even, closed, solid mesh" data-en="Dynamesh">Dynamesh</button></div>
-    <div class="box" id="dynRes2"></div>
-  </div></div>
 
-  <div class="sec mtab" id="segSec"><div class="hd" data-en="Segment tool">Segment tool</div><div class="c">
-    <div class="row" title="Cao: chia nhiều vùng nhỏ hơn, sai lệch cho phép nhỏ hơn" data-en-title="Higher: more, smaller regions and a tighter fit"><span class="lbl" data-en="Sensitivity">Độ nhạy</span><input type="range" id="segSensR" min="1" max="100" step="1" value="50" style="width:110px"><input type="number" id="segSens" class="s" value="50" min="1" max="100" step="1"><span class="unit"></span></div>
-    <div class="row" title="Mesh càng nhám (scan nhiễu) càng kéo sang phải" data-en-title="The noisier the mesh (scan), the further right"><span class="lbl" data-en="Mesh roughness">Độ nhám mesh</span><input type="range" id="segRoughR" min="0" max="100" step="1" value="30" style="width:110px"><input type="number" id="segRough" class="s" value="30" min="0" max="100" step="1"><span class="unit"></span></div>
-    <div class="row" title="Vùng nhỏ hơn mức này (theo % diện tích) được gộp vào vùng bên cạnh" data-en-title="Regions smaller than this (% of the area) go to their neighbours"><span class="lbl" data-en="Smallest region">Vùng nhỏ nhất</span><input type="range" id="segMinR" min="0" max="2" step="0.01" value="0.1" style="width:110px"><input type="number" id="segMin" class="s" value="0.1" min="0" max="10" step="0.01"><span class="unit">%</span></div>
-    <div class="row"><label title="Các mặt phẳng cùng một mặt phẳng nằm rời nhau vẫn là một vùng" data-en-title="Planes on one same plane stay one region even when apart"><input type="checkbox" id="segPlanes"> <span data-en="Join coplanar planes">Gộp mặt phẳng đồng phẳng</span></label></div>
-    <div class="btns"><button class="primary" id="segAuto" title="Tự tách body đang tick thành các vùng" data-en-title="Split the ticked body into regions" data-en="Auto Segment">Tự tách vùng</button><button id="segClear" data-en="Clear regions">Xóa vùng</button></div>
-    <div class="box" id="segRes"></div>
-    <div class="list seglist" id="segList"></div>
-    <div class="segtools">
-      <button id="segPick" class="segm" data-m="pick" title="Bấm vùng để chọn; Shift+bấm thêm / bỏ" data-en-title="Click a region to select it; Shift+click adds / drops" data-en="Select">Chọn vùng</button>
-      <button id="segPaint" class="segm" data-m="paint" title="Bôi tam giác vào vùng đang chọn (chưa chọn: tạo vùng mới)" data-en-title="Paint triangles into the selected region (none selected: a new region)" data-en="Paint">Bút bôi</button>
-      <button id="segCut" class="segm" data-m="cut" title="Kéo một đường cắt ngang vùng chọn để tách đôi" data-en-title="Drag a line across the selected region to split it in two" data-en="Split">Tách đôi</button>
-      <button id="segMerge" title="Gộp các vùng đang chọn" data-en-title="Merge the selected regions" data-en="Merge">Gộp</button>
-      <button id="segSep" title="Tách vùng chọn thành các mảnh liền nhau" data-en-title="Split the selected regions into connected pieces" data-en="Separate">Tách rời</button>
-      <button id="segReseg" title="Tự tách lại riêng các vùng chọn với độ nhạy hiện tại" data-en-title="Auto segment only the selected regions again, at the current sensitivity" data-en="Resegment">Tách lại</button>
-      <button id="segGrow" title="Nới vùng chọn thêm một hàng tam giác" data-en-title="Grow the selected regions by one row of triangles" data-en="Enlarge">Nới vùng</button>
-      <button id="segShrink" title="Thu vùng chọn bớt một hàng tam giác" data-en-title="Shrink the selected regions by one row of triangles" data-en="Shrink">Thu vùng</button>
-      <button id="segDissolve" title="Trả tam giác của vùng chọn cho các vùng bên cạnh" data-en-title="Give the selected regions' triangles to their neighbours" data-en="Dissolve">Hòa vào vùng kề</button>
-    </div>
-    <div class="row"><span class="lbl" data-en="Surface type">Kiểu mặt</span><select id="segType"><option value="auto" data-en="Automatic">Tự động</option><option value="plane">Plane</option><option value="cyl">Cylinder</option><option value="cone">Cone</option><option value="sphere">Sphere</option><option value="torus">Torus</option><option value="free">Freeform</option></select><button id="segSetType" data-en="Apply">Gán</button><span class="grow"></span><button id="segUndo" title="Lùi một thao tác vùng" data-en-title="Undo one region edit">↶</button></div>
-    <div class="row" id="segBrushRow"><span class="lbl" data-en="Brush size">Cỡ bút</span><input type="range" id="segBrushR" min="2" max="150" step="1" value="20" style="width:110px"><input type="number" id="segBrush" class="s" value="20" min="1" max="400" step="1"><span class="unit">px</span></div>
-    <div class="row"><label><input type="checkbox" id="segOnlySel"> <span data-en="Selected regions only">Chỉ vùng đang chọn</span></label><label><input type="checkbox" id="segHide" checked> <span data-en="Hide the source body">Ẩn body gốc</span></label></div>
-    <div class="btns"><button class="primary" id="segMake" title="Tạo mỗi vùng thành một body mặt (surface hở) trong danh sách body" data-en-title="Make each region a surface body (open) in the body list" data-en="Create surfaces">Tạo surface</button></div>
-  </div></div>
 
-  <div class="sec mtab" id="m2sSec"><div class="hd" data-en="Mesh → STEP">Mesh → STEP</div><div class="c">
-    <div class="row" title="Đỉnh của mesh được phép lệch khỏi mặt fit bao nhiêu (mm); mesh xuất từ CAD dùng mức nhỏ, mesh thô dùng mức lớn hơn" data-en-title="How far the mesh's corners may lie from a fitted surface (mm); small for meshes exported from CAD, larger for coarse meshes"><span class="lbl" data-en="Tolerance">Dung sai</span><input type="range" id="m2sTolR" min="0.001" max="0.2" step="0.001" value="0.01" style="width:110px"><input type="number" id="m2sTol" class="s" value="0.01" min="0.001" max="5" step="0.001"><span class="unit">mm</span></div>
-    <div class="row" title="Chạy quá thời gian này thì tự dừng" data-en-title="Stops by itself past this time"><span class="lbl" data-en="Time limit">Thời gian tối đa</span><input type="range" id="m2sMaxTR" min="10" max="1800" step="10" value="180" style="width:110px"><input type="number" id="m2sMaxT" class="s" value="180" min="10" max="7200" step="10"><span class="unit">s</span></div>
-    <div class="btns"><button class="primary" id="m2sRun" title="Nhận diện mặt phẳng, trụ, nón, cầu, xuyến của body đang tick và dựng thành khối solid xuất được STEP" data-en-title="Find the planes, cylinders, cones, spheres and tori of the ticked body and build a solid that can be saved as STEP" data-en="Convert">Chuyển sang solid</button><button id="m2sBuild" title="Dựng lại khối theo các vùng đang sửa ở Segment tool (kiểu mặt gán tay được giữ)" data-en-title="Build the solid again from the regions edited in the Segment tool (types set by hand are kept)" data-en="Build from regions">Dựng theo vùng</button></div>
-    <div class="box" id="m2sRes"></div>
-    <div class="row m2sleg" id="m2sLeg"></div>
-    <div class="row"><span class="lbl" data-en="Show">Hiển thị</span><select id="m2sView"><option value="map" data-en="Face map">Bản đồ mặt</option><option value="cad" data-en="Solid">Khối solid</option><option value="split" data-en="Mesh | Solid">Mesh | Solid</option></select></div>
-    <div class="row" title="Kéo để dời vách chia: bên trái là mesh, bên phải là khối solid" data-en-title="Drag to move the divider: the mesh on the left, the solid on the right"><span class="lbl" data-en="Divider">Vách chia</span><input type="range" id="m2sDivR" min="2" max="98" step="1" value="50" style="width:110px"><input type="number" id="m2sDiv" class="s" value="50" min="2" max="98" step="1"><span class="unit">%</span></div>
-    <div class="btns"><button id="m2sExp" title="Lưu khối solid thành file STEP" data-en-title="Save the solid as a STEP file" data-en="Save STEP">Lưu STEP</button></div>
-  </div></div>
   </div>
 </div>
 
@@ -1164,6 +1107,65 @@ html.light .dwsNode .eye { color: #3f74ad; } html.light .dwsNode .eye.off { colo
     <div id="tpPivot" class="row"><span class="lbl" data-en="About">Tâm</span>
       <select id="pivot" style="width:140px"><option value="c" data-en="Selection centre">Tâm vùng chọn</option><option value="o" data-en="World origin">Gốc tọa độ</option><option value="p" data-en="Picked point">Điểm đã chọn</option></select><button id="bPivPick" title="Bấm rồi chọn tâm xoay trên mesh: đỉnh, tâm cung / lỗ, trục trụ, trọng tâm…" data-en-title="Press, then pick the rotation centre on a mesh: corner, arc / hole centre, cylinder axis, centre of mass…" data-en="⌖ Pick centre">⌖ Chọn tâm</button></div>
   </div>
+   <div class="pop mpop" id="pop_dec"><div class="pophd"><b>Decimate</b><span class="grow"></span><button class="popx" data-pop="dec">✕</button></div><div class="c" id="decSec">
+    <div class="row">
+      <label><input type="radio" name="mode" value="chordal" checked> Chordal Deviation</label>
+      <label><input type="radio" name="mode" value="edge"> Edge Length</label>
+    </div>
+    <div class="row"><label class="grow"><input type="checkbox" id="cMax"> <span id="lMax">Maximum</span></label>
+      <input type="number" id="vMax" value="0.1" min="0" step="0.01" disabled><span class="unit">mm</span></div>
+    <div class="row"><label class="grow"><input type="checkbox" id="cPct" checked> <span data-en="Target Percentage (kept)">Target Percentage (giữ lại)</span></label>
+      <input type="number" id="vPct" value="50" min="0.1" max="100" step="1"><span class="unit">%</span></div>
+    <div class="row"><span class="lbl">Target Triangle Count</span><input type="number" id="vCnt" value="0" min="4" step="100"><span class="unit"></span></div>
+    <div class="row"><span class="lbl">Current Triangle Count</span><input type="number" id="vCur" value="0" disabled><span class="unit"></span></div>
+    <div class="row"><label class="grow"><input type="checkbox" id="cFree"> Free Edge Tolerance</label>
+      <input type="number" id="vFree" value="0" min="0" step="0.01" disabled><span class="unit">mm</span></div>
+    <div class="btns"><button class="primary" id="bApply">Apply</button><button id="bReset" data-en="Back to original mesh">Về mesh gốc</button></div>
+    <div class="box" id="result" data-en="Applies only to the ticked bodies.">Chỉ áp dụng cho các body đang tick.</div>
+  </div></div>
+   <div class="pop mpop" id="pop_dyn"><div class="pophd"><b>Dynamesh</b><span class="grow"></span><button class="popx" data-pop="dyn">✕</button></div><div class="c" id="dynSec">
+    <div class="row" title="Số ô lưới theo cạnh dài nhất của các body đang tick" data-en-title="Grid cells along the longest side of the ticked bodies"><span class="lbl" data-en="Resolution">Độ phân giải</span><input type="range" id="dynResR" min="16" max="1024" step="1" value="128" style="width:110px"><input type="number" id="dynRes" class="s" value="128" min="8" max="4096" step="1"><span class="unit"></span></div>
+    <div class="row" title="Cạnh ô lưới (gần bằng cạnh tam giác của mesh mới)" data-en-title="Grid cell size (about the edge length of the new mesh)"><span class="lbl" data-en="Cell size">Cỡ ô lưới</span><input type="range" id="dynHR" min="0.01" max="5" step="0.01" value="0.5" style="width:110px"><input type="number" id="dynH" class="s" value="0.5" min="0.001" max="100" step="0.01"><span class="unit">mm</span></div>
+    <div class="row" title="Số lượt làm mượt (Polish) sau khi dựng lại" data-en-title="Smoothing passes (Polish) after the rebuild"><span class="lbl" data-en="Smooth">Làm mượt</span><input type="range" id="dynSmR" min="0" max="20" step="1" value="0" style="width:110px"><input type="number" id="dynSm" class="s" value="0" min="0" max="50" step="1"><span class="unit"></span></div>
+    <div class="row"><span class="lbl" data-en="Combine">Ghép body</span><select id="dynOp"><option value="each" data-en="Each body on its own">Từng body riêng</option><option value="union" data-en="Merge into one (Add)">Gộp thành một (Add)</option><option value="sub" data-en="First minus the others (Sub)">Body đầu trừ các body sau (Sub)</option><option value="and" data-en="Intersect">Giao nhau</option></select></div>
+    <div class="row"><label title="Giữ cạnh và góc sắc của mesh gốc" data-en-title="Keep the sharp edges and corners of the original"><input type="checkbox" id="dynSharp" checked> <span data-en="Keep sharp edges">Giữ cạnh sắc</span></label><label><input type="checkbox" id="dynHide" checked> <span data-en="Hide the source bodies">Ẩn body gốc</span></label></div>
+    <div class="btns"><button class="primary" id="dynRun" title="Dựng lại các body đang tick thành lưới đều, kín, liền một khối" data-en-title="Rebuild the ticked bodies as an even, closed, solid mesh" data-en="Dynamesh">Dynamesh</button></div>
+    <div class="box" id="dynRes2"></div>
+  </div></div>
+   <div class="pop mpop" id="pop_seg"><div class="pophd"><b data-en="Segment tool">Segment tool</b><span class="grow"></span><button class="popx" data-pop="seg">✕</button></div><div class="c" id="segSec">
+    <div class="row" title="Cao: chia nhiều vùng nhỏ hơn, sai lệch cho phép nhỏ hơn" data-en-title="Higher: more, smaller regions and a tighter fit"><span class="lbl" data-en="Sensitivity">Độ nhạy</span><input type="range" id="segSensR" min="1" max="100" step="1" value="50" style="width:110px"><input type="number" id="segSens" class="s" value="50" min="1" max="100" step="1"><span class="unit"></span></div>
+    <div class="row" title="Mesh càng nhám (scan nhiễu) càng kéo sang phải" data-en-title="The noisier the mesh (scan), the further right"><span class="lbl" data-en="Mesh roughness">Độ nhám mesh</span><input type="range" id="segRoughR" min="0" max="100" step="1" value="30" style="width:110px"><input type="number" id="segRough" class="s" value="30" min="0" max="100" step="1"><span class="unit"></span></div>
+    <div class="row" title="Vùng nhỏ hơn mức này (theo % diện tích) được gộp vào vùng bên cạnh" data-en-title="Regions smaller than this (% of the area) go to their neighbours"><span class="lbl" data-en="Smallest region">Vùng nhỏ nhất</span><input type="range" id="segMinR" min="0" max="2" step="0.01" value="0.1" style="width:110px"><input type="number" id="segMin" class="s" value="0.1" min="0" max="10" step="0.01"><span class="unit">%</span></div>
+    <div class="row"><label title="Các mặt phẳng cùng một mặt phẳng nằm rời nhau vẫn là một vùng" data-en-title="Planes on one same plane stay one region even when apart"><input type="checkbox" id="segPlanes"> <span data-en="Join coplanar planes">Gộp mặt phẳng đồng phẳng</span></label></div>
+    <div class="btns"><button class="primary" id="segAuto" title="Tự tách body đang tick thành các vùng" data-en-title="Split the ticked body into regions" data-en="Auto Segment">Tự tách vùng</button><button id="segClear" data-en="Clear regions">Xóa vùng</button></div>
+    <div class="box" id="segRes"></div>
+    <div class="list seglist" id="segList"></div>
+    <div class="segtools">
+      <button id="segPick" class="segm" data-m="pick" title="Bấm vùng để chọn; Shift+bấm thêm / bỏ" data-en-title="Click a region to select it; Shift+click adds / drops" data-en="Select">Chọn vùng</button>
+      <button id="segPaint" class="segm" data-m="paint" title="Bôi tam giác vào vùng đang chọn (chưa chọn: tạo vùng mới)" data-en-title="Paint triangles into the selected region (none selected: a new region)" data-en="Paint">Bút bôi</button>
+      <button id="segCut" class="segm" data-m="cut" title="Kéo một đường cắt ngang vùng chọn để tách đôi" data-en-title="Drag a line across the selected region to split it in two" data-en="Split">Tách đôi</button>
+      <button id="segMerge" title="Gộp các vùng đang chọn" data-en-title="Merge the selected regions" data-en="Merge">Gộp</button>
+      <button id="segSep" title="Tách vùng chọn thành các mảnh liền nhau" data-en-title="Split the selected regions into connected pieces" data-en="Separate">Tách rời</button>
+      <button id="segReseg" title="Tự tách lại riêng các vùng chọn với độ nhạy hiện tại" data-en-title="Auto segment only the selected regions again, at the current sensitivity" data-en="Resegment">Tách lại</button>
+      <button id="segGrow" title="Nới vùng chọn thêm một hàng tam giác" data-en-title="Grow the selected regions by one row of triangles" data-en="Enlarge">Nới vùng</button>
+      <button id="segShrink" title="Thu vùng chọn bớt một hàng tam giác" data-en-title="Shrink the selected regions by one row of triangles" data-en="Shrink">Thu vùng</button>
+      <button id="segDissolve" title="Trả tam giác của vùng chọn cho các vùng bên cạnh" data-en-title="Give the selected regions' triangles to their neighbours" data-en="Dissolve">Hòa vào vùng kề</button>
+    </div>
+    <div class="row"><span class="lbl" data-en="Surface type">Kiểu mặt</span><select id="segType"><option value="auto" data-en="Automatic">Tự động</option><option value="plane">Plane</option><option value="cyl">Cylinder</option><option value="cone">Cone</option><option value="sphere">Sphere</option><option value="torus">Torus</option><option value="free">Freeform</option></select><button id="segSetType" data-en="Apply">Gán</button><span class="grow"></span><button id="segUndo" title="Lùi một thao tác vùng" data-en-title="Undo one region edit">↶</button></div>
+    <div class="row" id="segBrushRow"><span class="lbl" data-en="Brush size">Cỡ bút</span><input type="range" id="segBrushR" min="2" max="150" step="1" value="20" style="width:110px"><input type="number" id="segBrush" class="s" value="20" min="1" max="400" step="1"><span class="unit">px</span></div>
+    <div class="row"><label><input type="checkbox" id="segOnlySel"> <span data-en="Selected regions only">Chỉ vùng đang chọn</span></label><label><input type="checkbox" id="segHide" checked> <span data-en="Hide the source body">Ẩn body gốc</span></label></div>
+    <div class="btns"><button class="primary" id="segMake" title="Tạo mỗi vùng thành một body mặt (surface hở) trong danh sách body" data-en-title="Make each region a surface body (open) in the body list" data-en="Create surfaces">Tạo surface</button></div>
+  </div></div>
+   <div class="pop mpop" id="pop_m2s"><div class="pophd"><b data-en="Mesh → STEP">Mesh → STEP</b><span class="grow"></span><button class="popx" data-pop="m2s">✕</button></div><div class="c" id="m2sSec">
+    <div class="row" title="Đỉnh của mesh được phép lệch khỏi mặt fit bao nhiêu (mm); mesh xuất từ CAD dùng mức nhỏ, mesh thô dùng mức lớn hơn" data-en-title="How far the mesh's corners may lie from a fitted surface (mm); small for meshes exported from CAD, larger for coarse meshes"><span class="lbl" data-en="Tolerance">Dung sai</span><input type="range" id="m2sTolR" min="0.001" max="0.2" step="0.001" value="0.01" style="width:110px"><input type="number" id="m2sTol" class="s" value="0.01" min="0.001" max="5" step="0.001"><span class="unit">mm</span></div>
+    <div class="row" title="Chạy quá thời gian này thì tự dừng" data-en-title="Stops by itself past this time"><span class="lbl" data-en="Time limit">Thời gian tối đa</span><input type="range" id="m2sMaxTR" min="10" max="1800" step="10" value="180" style="width:110px"><input type="number" id="m2sMaxT" class="s" value="180" min="10" max="7200" step="10"><span class="unit">s</span></div>
+    <div class="btns"><button class="primary" id="m2sRun" title="Nhận diện mặt phẳng, trụ, nón, cầu, xuyến của body đang tick và dựng thành khối solid xuất được STEP" data-en-title="Find the planes, cylinders, cones, spheres and tori of the ticked body and build a solid that can be saved as STEP" data-en="Convert">Chuyển sang solid</button><button id="m2sBuild" title="Dựng lại khối theo các vùng đang sửa ở Segment tool (kiểu mặt gán tay được giữ)" data-en-title="Build the solid again from the regions edited in the Segment tool (types set by hand are kept)" data-en="Build from regions">Dựng theo vùng</button></div>
+    <div class="box" id="m2sRes"></div>
+    <div class="row m2sleg" id="m2sLeg"></div>
+    <div class="row"><span class="lbl" data-en="Show">Hiển thị</span><select id="m2sView"><option value="map" data-en="Face map">Bản đồ mặt</option><option value="cad" data-en="Solid">Khối solid</option><option value="split" data-en="Mesh | Solid">Mesh | Solid</option></select></div>
+    <div class="row" title="Kéo để dời vách chia: bên trái là mesh, bên phải là khối solid" data-en-title="Drag to move the divider: the mesh on the left, the solid on the right"><span class="lbl" data-en="Divider">Vách chia</span><input type="range" id="m2sDivR" min="2" max="98" step="1" value="50" style="width:110px"><input type="number" id="m2sDiv" class="s" value="50" min="2" max="98" step="1"><span class="unit">%</span></div>
+    <div class="btns"><button id="m2sExp" title="Lưu khối solid thành file STEP" data-en-title="Save the solid as a STEP file" data-en="Save STEP">Lưu STEP</button></div>
+  </div></div>
   <div id="dock">
    <div class="pop" id="pop_measure"><div class="pophd"><b data-en="Measure">Đo đạc</b><span class="grow"></span><button class="popx" data-pop="measure">✕</button></div><div class="c" id="measPanel"></div></div>
    <div class="pop" id="pop_split"><div class="pophd"><b data-en="Split / merge bodies">Tách / gộp body</b><span class="grow"></span><button class="popx" data-pop="split">✕</button></div><div class="c">
@@ -7342,7 +7344,7 @@ var wasm_bindgen = (function(exports) {
   // body list columns: drag the edge of a header cell to widen / narrow it (double-click: default width)
   // version of the app: shown next to the name, in the Drawing Workspace header and the window title; raised with every
   // published fix (patch number) or feature set (minor number)
-  const APP_VER = '1.18.0';
+  const APP_VER = '1.18.1';
   (function () { const v = 'v' + APP_VER; $('appVer').textContent = v; document.title = 'MeshExpert ' + v; })();
   const BL_DEF = { cn: 200, ct: 58, cm: 58 };
   let blCols = Object.assign({}, BL_DEF);
@@ -10877,14 +10879,33 @@ var wasm_bindgen = (function(exports) {
   window.addEventListener('resize', ribFit);
   document.querySelectorAll('#rtabs .rtab').forEach(function (b) { b.addEventListener('click', function () { showTab(b.dataset.tab); ribFit(); }); });
   try { const t = localStorage.getItem('mrt_tab'); if (t === 'home' || t === 'mesh') showTab(t); } catch (e) { /* default tab */ }
-  // Mesh tab buttons: bring that tool's panel into view on the left and mark it
-  function meshSecGo(k) {
-    const el = $(k); if (!el) return;
-    document.querySelectorAll('#leftScroll .sec.mtab').forEach(function (x) { x.classList.toggle('mfocus', x === el); });
-    document.querySelectorAll('#ribbon .mtb').forEach(function (b) { b.classList.toggle('on', b.dataset.sec === k); });
-    el.scrollIntoView({ block: 'start', behavior: 'smooth' });
-  }
-  document.querySelectorAll('#ribbon .mtb').forEach(function (b) { b.addEventListener('click', function () { meshSecGo(b.dataset.sec); }); });
+  // Mesh tab tools open as floating dialogs over the 3D view: drag by the title (double-click: default place),
+  // the last one touched comes to the front, the place is remembered
+  (function () {
+    let zTop = 9;
+    document.querySelectorAll('.mpop').forEach(function (p, n) {
+      const hd = p.querySelector('.pophd'), key = 'mx.mpop.' + p.id;
+      const home = function () { p.style.left = (10 + n * 28) + 'px'; p.style.top = (44 + n * 28) + 'px'; };
+      home();
+      try { const s = JSON.parse(localStorage.getItem(key) || 'null'); if (s) { p.style.left = s.l; p.style.top = s.t; } } catch (e) { }
+      const front = function () { p.style.zIndex = ++zTop; };
+      p.addEventListener('mousedown', front);
+      new MutationObserver(function () { if (p.classList.contains('on')) front(); }).observe(p, { attributes: true, attributeFilter: ['class'] });
+      let dr = null;
+      hd.addEventListener('mousedown', function (e) {
+        if (e.button !== 0 || e.target.closest('button')) return; e.preventDefault();
+        dr = { x: e.clientX, y: e.clientY, l: p.offsetLeft, t: p.offsetTop, w: p.offsetWidth };
+      });
+      window.addEventListener('mousemove', function (e) {
+        if (!dr) return;
+        const par = p.offsetParent, W = par ? par.clientWidth : innerWidth, H = par ? par.clientHeight : innerHeight;
+        p.style.left = Math.max(0, Math.min(W - dr.w - 2, dr.l + e.clientX - dr.x)) + 'px';
+        p.style.top = Math.max(0, Math.min(H - 30, dr.t + e.clientY - dr.y)) + 'px';
+      });
+      window.addEventListener('mouseup', function () { if (dr) { dr = null; try { localStorage.setItem(key, JSON.stringify({ l: p.style.left, t: p.style.top })); } catch (e) { } } });
+      hd.addEventListener('dblclick', function (e) { if (e.target.closest('button')) return; home(); try { localStorage.removeItem(key); } catch (er) { } });
+    });
+  })();
 
   // ---------- floating panels opened from the ribbon (several may be open) ----------
   function openPop(k, on) {

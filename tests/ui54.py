@@ -1,4 +1,4 @@
-# Browser test (v1.18.0): Mesh -> STEP. A turned part exported from CAD becomes a solid on 6 exact faces (2 planes ends,
+# Browser test (v1.18.1): Mesh -> STEP. A turned part exported from CAD becomes a solid on 6 exact faces (2 planes ends,
 # shoulder plane, 2 cylinders, chamfer cone), the face groups come back as Segment regions coloured by type, the
 # mesh | solid view has a divider (slider + handle), a region set to Freeform by hand is built as facets, Save STEP
 # and the ribbon STEP button write the solid.
@@ -14,9 +14,12 @@ with sync_playwright() as p:
     ctx=b.new_context(viewport={'width':1600,'height':900},offline=True,accept_downloads=True); pg=ctx.new_page()
     errs=[]; pg.on('pageerror',lambda e: errs.append(str(e)))
     pg.goto('file://'+os.path.abspath(PAGE))
-    ok('Version 1.18.0',pg.evaluate("document.getElementById('appVer').textContent")=='v1.18.0')
-    ok('Mesh -> STEP section right after Segment tool',pg.evaluate("(()=>{const s=[...document.querySelectorAll('#leftScroll > .sec')]; const i=s.findIndex(x=>x.id=='segSec'); return s[i+1]&&s[i+1].id=='m2sSec'})()"))
-    pg.click('#rtabs [data-tab=mesh]')   # Decimate / Dynamesh / Segment / Mesh -> STEP live on the Mesh tab (v1.18.0)
+    ok('Version 1.18.1',pg.evaluate("document.getElementById('appVer').textContent")=='v1.18.1')
+    ok('Mesh -> STEP right after Segment tool on the Mesh tab',pg.evaluate("[...document.querySelectorAll('#ribbon .mtb')].map(b=>b.dataset.pop).slice(2).join()")=='seg,m2s')
+    pg.click('#rtabs [data-tab=mesh]')   # Mesh tab tools open as dialogs (v1.18.1)
+    pg.click('#ribbon .mtb[data-pop=seg]')
+    pg.click('#ribbon .mtb[data-pop=m2s]')
+    pg.evaluate("pop_seg.style.left='10px';pop_m2s.style.left=(pop_m2s.offsetParent.clientWidth-374)+'px'")   # keep the split divider and the region list uncovered
     ok('Sliders with number boxes',pg.evaluate("['m2sTol','m2sDiv','m2sMaxT'].every(k=>document.getElementById(k+'R').type=='range'&&document.getElementById(k).type=='number')"))
     pg.set_input_files('#file',[S+'/m2s_part.stl']); pg.wait_for_function("__mrt.S.bodies.length==1"); pg.wait_for_timeout(300)
     pg.set_input_files('#file',[S+'/block.stl']); pg.wait_for_function("__mrt.S.bodies.length==2"); pg.wait_for_timeout(300)
@@ -43,9 +46,11 @@ with sync_playwright() as p:
     ok('Mesh | Solid: both shown, divider handle visible',pg.evaluate("__mrt.S.bodies[0].visible&&__mrt.S.bodies[1].visible&&getComputedStyle(document.getElementById('m2sDivH')).display=='block'"))
     pg.fill('#m2sDiv','30'); pg.dispatch_event('#m2sDiv','input'); pg.wait_for_timeout(200)
     ok('Divider number moves the handle and the slider',pg.evaluate("parseFloat(document.getElementById('m2sDivH').style.left)==30&&document.getElementById('m2sDivR').value=='30'"))
+    pg.evaluate("pop_seg.style.visibility='hidden'")   # the drag path crosses the Segment dialog
     box=pg.locator('#main').bounding_box(); hb=pg.locator('#m2sDivH').bounding_box()
     pg.mouse.move(hb['x']+hb['width']/2,box['y']+200); pg.mouse.down(); pg.mouse.move(box['x']+box['width']*0.7,box['y']+200,steps=5); pg.mouse.up(); pg.wait_for_timeout(200)
     ok('Dragging the handle moves the divider',abs(pg.evaluate("__mrt.S.m2s.frac")-0.7)<0.02 and pg.input_value('#m2sDivR')=='70',pg.evaluate("__mrt.S.m2s.frac"))
+    pg.evaluate("pop_seg.style.visibility=''")
     pg.screenshot(path='/tmp/m2s_split.png')
     # phase 2: the cone region set to Freeform by hand -> built as facets
     pg.click('#segList .segrow[data-r="%d"]'%pg.evaluate("__mrt.S.seg.regs.findIndex(r=>r.type=='cone')"))

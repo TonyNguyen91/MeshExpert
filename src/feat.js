@@ -929,14 +929,33 @@
   window.addEventListener('resize', ribFit);
   document.querySelectorAll('#rtabs .rtab').forEach(function (b) { b.addEventListener('click', function () { showTab(b.dataset.tab); ribFit(); }); });
   try { const t = localStorage.getItem('mrt_tab'); if (t === 'home' || t === 'mesh') showTab(t); } catch (e) { /* default tab */ }
-  // Mesh tab buttons: bring that tool's panel into view on the left and mark it
-  function meshSecGo(k) {
-    const el = $(k); if (!el) return;
-    document.querySelectorAll('#leftScroll .sec.mtab').forEach(function (x) { x.classList.toggle('mfocus', x === el); });
-    document.querySelectorAll('#ribbon .mtb').forEach(function (b) { b.classList.toggle('on', b.dataset.sec === k); });
-    el.scrollIntoView({ block: 'start', behavior: 'smooth' });
-  }
-  document.querySelectorAll('#ribbon .mtb').forEach(function (b) { b.addEventListener('click', function () { meshSecGo(b.dataset.sec); }); });
+  // Mesh tab tools open as floating dialogs over the 3D view: drag by the title (double-click: default place),
+  // the last one touched comes to the front, the place is remembered
+  (function () {
+    let zTop = 9;
+    document.querySelectorAll('.mpop').forEach(function (p, n) {
+      const hd = p.querySelector('.pophd'), key = 'mx.mpop.' + p.id;
+      const home = function () { p.style.left = (10 + n * 28) + 'px'; p.style.top = (44 + n * 28) + 'px'; };
+      home();
+      try { const s = JSON.parse(localStorage.getItem(key) || 'null'); if (s) { p.style.left = s.l; p.style.top = s.t; } } catch (e) { }
+      const front = function () { p.style.zIndex = ++zTop; };
+      p.addEventListener('mousedown', front);
+      new MutationObserver(function () { if (p.classList.contains('on')) front(); }).observe(p, { attributes: true, attributeFilter: ['class'] });
+      let dr = null;
+      hd.addEventListener('mousedown', function (e) {
+        if (e.button !== 0 || e.target.closest('button')) return; e.preventDefault();
+        dr = { x: e.clientX, y: e.clientY, l: p.offsetLeft, t: p.offsetTop, w: p.offsetWidth };
+      });
+      window.addEventListener('mousemove', function (e) {
+        if (!dr) return;
+        const par = p.offsetParent, W = par ? par.clientWidth : innerWidth, H = par ? par.clientHeight : innerHeight;
+        p.style.left = Math.max(0, Math.min(W - dr.w - 2, dr.l + e.clientX - dr.x)) + 'px';
+        p.style.top = Math.max(0, Math.min(H - 30, dr.t + e.clientY - dr.y)) + 'px';
+      });
+      window.addEventListener('mouseup', function () { if (dr) { dr = null; try { localStorage.setItem(key, JSON.stringify({ l: p.style.left, t: p.style.top })); } catch (e) { } } });
+      hd.addEventListener('dblclick', function (e) { if (e.target.closest('button')) return; home(); try { localStorage.removeItem(key); } catch (er) { } });
+    });
+  })();
 
   // ---------- floating panels opened from the ribbon (several may be open) ----------
   function openPop(k, on) {

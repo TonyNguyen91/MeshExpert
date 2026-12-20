@@ -1,4 +1,4 @@
-# Browser test (v1.18.0): Drawing — sheet name written on the sheet (Drawing tab > Sheet Name).
+# Browser test (v1.18.1): Drawing — sheet name written on the sheet (Drawing tab > Sheet Name).
 # - one setting for every sheet (new sheets too, both drawing types), kept through a session save / open
 # - corner top / bottom, left / right; bold, italic, black box (white letters), size slider; in PNG and PDF exports
 # Run: python3 ui50.py <fixtures folder> [path to index.html]
@@ -13,7 +13,7 @@ with sync_playwright() as p:
     ctx=b.new_context(viewport={'width':1600,'height':900},offline=True); pg=ctx.new_page()
     errs=[]; pg.on('pageerror',lambda e: errs.append(str(e))); pg.on('dialog',lambda d: d.accept())
     pg.goto('file://'+os.path.abspath(PAGE))
-    ok('Version 1.18.0',pg.evaluate("document.getElementById('appVer').textContent")=='v1.18.0')
+    ok('Version 1.18.1',pg.evaluate("document.getElementById('appVer').textContent")=='v1.18.1')
     pg.set_input_files('#file',[S+'/steps.stl',S+'/boss.stl']); pg.wait_for_function("__mrt.S.bodies.length==2"); pg.wait_for_timeout(300)
     pg.click('#b_dws'); pg.wait_for_function("(__mrt.v6().nprev||0)>=1",timeout=60000); pg.wait_for_timeout(500)
     J=lambda e: pg.evaluate(e)
