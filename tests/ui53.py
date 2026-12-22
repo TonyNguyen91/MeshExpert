@@ -1,7 +1,7 @@
-# Browser test (v1.16.0): check for updates / update from inside the app.
+# Browser test (v1.19.1): check for updates / update from inside the app.
 # - no network request until the button is pressed; offline -> gentle message
-# - same version -> "latest"; newer version -> "Update now" writes the downloaded index.html over the picked file
-#   (File System Access handle, kept in IndexedDB so the second update does not ask again)
+# - same version -> "latest"; newer version -> "the update writes the downloaded index.html over the picked file
+#   (File System Access handle, kept in IndexedDB so the second update does not ask again), then the page reloads by itself
 # - without File System Access the new index.html is downloaded
 # The GitHub server is faked with page.route; no real network is used.
 # Run: python3 ui53.py [path to index.html]
@@ -12,7 +12,7 @@ def ok(n,c,x=''):
     global fails
     print(('ok   ' if c else 'FAIL ')+n+('  '+str(x) if x!='' else ''));  fails+= (not c); sys.stdout.flush()
 RAW='https://raw.githubusercontent.com/TonyNguyen91/MeshExpert/main/'
-srv={'ver':'1.19.0','up':True,'hits':[]}
+srv={'ver':'1.19.1','up':True,'hits':[]}
 NEW='<!DOCTYPE html>\n<html><head><meta charset="utf-8">\n<meta name="mx-version" content="9.1.0">\n</head><body>new</body></html>\n'
 def handler(route):
     u=route.request.url; srv['hits'].append(u)
@@ -21,13 +21,15 @@ def handler(route):
     if u.startswith(RAW+'version.txt'): return route.fulfill(status=200,headers=h,content_type='text/plain',body=srv['ver']+'\n')
     if u.startswith(RAW+'index.html'): return route.fulfill(status=200,headers=h,content_type='text/plain',body=NEW)
     return route.fulfill(status=404,headers=h,body='')
-FAKE_FSA="""(()=>{window.__wrote=[];window.__picks=0;
-  const mk=()=>({kind:'file',name:'index.html',queryPermission:async()=>'granted',requestPermission:async()=>'granted',
-    createWritable:async()=>{let parts=[];return {write:async b=>{parts.push(b)},close:async()=>{window.__wrote.push(await new Blob(parts).text())}}}});
-  window.showSaveFilePicker=async()=>{window.__picks++;return mk()};
-  // IndexedDB cannot keep this fake handle: keep it in memory instead
-  const put=IDBObjectStore.prototype.put;IDBObjectStore.prototype.put=function(v,k){if(v&&v.createWritable){window.__kept=v;return put.call(this,1,k)}return put.call(this,v,k)};
-  const get=IDBObjectStore.prototype.get;IDBObjectStore.prototype.get=function(k){const q=get.call(this,k);if(window.__kept)q.addEventListener('success',()=>{Object.defineProperty(q,'result',{value:window.__kept})});return q};
+FAKE_FSA="""(()=>{const ss=sessionStorage,J=k=>JSON.parse(ss.getItem(k)||'0');
+  window.__wrote=()=>JSON.parse(ss.getItem('wrote')||'[]');window.__picks=()=>J('picks');
+  const mk=n=>({kind:'file',name:n,queryPermission:async()=>'granted',requestPermission:async()=>'granted',
+    getFile:async()=>new File([n==='index.html'?'<!DOCTYPE html><title>MeshExpert v1</title>':'<html>x</html>'],n),
+    createWritable:async()=>{let parts=[];return {write:async b=>{parts.push(b)},close:async()=>{const w=window.__wrote();w.push(await new Blob(parts).text());ss.setItem('wrote',JSON.stringify(w))}}}});
+  window.showOpenFilePicker=async()=>{ss.setItem('picks',J('picks')+1);const n=ss.getItem('pickName')||'index.html';return [mk(n)]};
+  // IndexedDB cannot keep this fake handle: remember its name in sessionStorage instead
+  const put=IDBObjectStore.prototype.put;IDBObjectStore.prototype.put=function(v,k){if(v&&v.createWritable){ss.setItem('kept',v.name);return put.call(this,1,k)}return put.call(this,v,k)};
+  const get=IDBObjectStore.prototype.get;IDBObjectStore.prototype.get=function(k){const q=get.call(this,k);const n=ss.getItem('kept');if(n)q.addEventListener('success',()=>{Object.defineProperty(q,'result',{value:mk(n)})});return q};
 })()"""
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
@@ -39,8 +41,8 @@ with sync_playwright() as p:
     J=lambda e: pg.evaluate(e)
     msg=lambda: J("document.getElementById('updMsg').textContent")
     vis=lambda i: J("getComputedStyle(document.getElementById('%s')).display!=='none'"%i)
-    ok('Version 1.19.0',J("document.getElementById('appVer').textContent")=='v1.19.0')
-    ok('Version in the page head',J("document.querySelector('meta[name=mx-version]').content")=='1.19.0')
+    ok('Version 1.19.1',J("document.getElementById('appVer').textContent")=='v1.19.1')
+    ok('Version in the page head',J("document.querySelector('meta[name=mx-version]').content")=='1.19.1')
     ok('No network request when the app opens',not srv['hits'],srv['hits'])
     pg.click('#bSet'); pg.wait_for_timeout(200)
     ok('Button in Settings',vis('updCheck') and not vis('updNow'))
@@ -52,32 +54,37 @@ with sync_playwright() as p:
     pg.click('#updCheck'); pg.wait_for_timeout(800)
     ok('Same version: latest',('mới nhất' in msg()) and not vis('updNow'),msg())
     ok('Only version.txt fetched',all('version.txt' in h for h in srv['hits']),srv['hits'])
-    # newer version: update writes the file
-    srv['ver']='9.1.0'; pg.click('#updCheck'); pg.wait_for_timeout(800)
-    ok('Newer: offered',('v9.1.0' in msg()) and vis('updNow'),msg())
-    pg.click('#updNow'); pg.wait_for_function("window.__wrote.length==1",timeout=10000); pg.wait_for_timeout(300)
-    ok('Update: file written',J("window.__wrote[0]")==NEW)
-    ok('Update: done message + reload button',('9.1.0' in msg()) and vis('updReload') and not vis('updNow'),msg())
-    ok('Update: file picked once',J("window.__picks")==1)
-    pg.click('#updCheck'); pg.wait_for_timeout(800); pg.click('#updNow'); pg.wait_for_function("window.__wrote.length==2",timeout=10000)
-    ok('Second update: same file, no new pick',J("window.__picks")==1)
+    # newer version: found -> written over the open file straight away -> page reloads by itself
+    srv['ver']='9.1.0'; J("window.__mark=1")
+    pg.click('#updCheck'); pg.wait_for_function("!window.__mark && window.__wrote && window.__wrote().length==1",timeout=15000); pg.wait_for_timeout(1200)
+    ok('Update: file written, page reloaded by itself',J("window.__wrote()[0]")==NEW)
+    ok('Update: file picked once',J("window.__picks()")==1)
+    pg.click('#bSet'); pg.wait_for_timeout(200); J("window.__mark=1")
+    pg.click('#updCheck'); pg.wait_for_function("!window.__mark && window.__wrote && window.__wrote().length==2",timeout=15000); pg.wait_for_timeout(1200)
+    ok('Second update: same file, no new pick',J("window.__picks()")==1)
+    # a different file is refused
+    J("sessionStorage.removeItem('kept');sessionStorage.setItem('pickName','other.html')")
+    pg.click('#bSet'); pg.wait_for_timeout(200); pg.click('#updCheck'); pg.wait_for_timeout(1500)
+    ok('Other file refused (path shown)',J("window.__wrote().length")==2 and 'index.html' in msg() and vis('updNow'),msg())
+    J("sessionStorage.setItem('pickName','index.html')"); J("sessionStorage.setItem('kept','index.html')")
     # bad download is refused
     NEW0=NEW; NEW='<html>not the app</html>'
-    pg.click('#updCheck'); pg.wait_for_timeout(800); pg.click('#updNow'); pg.wait_for_timeout(1200)
-    ok('Bad download refused',J("window.__wrote.length")==2 and 'MeshExpert' in msg(),msg())
+    pg.click('#updCheck'); pg.wait_for_timeout(1500)
+    ok('Bad download refused',J("window.__wrote().length")==2 and 'MeshExpert' in msg(),msg())
     NEW=NEW0
     # English
-    pg.click('#bEn'); pg.click('#updCheck'); pg.wait_for_timeout(800)
-    ok('English message','New version' in msg(),msg())
+    srv['ver']='1.19.1'; pg.click('#bEn'); pg.click('#updCheck'); pg.wait_for_timeout(800)
+    ok('English message','latest version' in msg(),msg())
     pg.click('#bVi')
     # click the version label also checks
     pg.click('#setClose'); n=len(srv['hits']); pg.click('#appVer'); pg.wait_for_timeout(800)
     ok('Version label: opens Settings and checks',vis('setdlg') and len(srv['hits'])==n+1)
     # browser without File System Access: download
-    pg2=ctx.new_page(); pg2.add_init_script("delete window.showSaveFilePicker")
+    srv['ver']='9.1.0'
+    pg2=ctx.new_page(); pg2.add_init_script("delete window.showOpenFilePicker")
     pg2.goto('file://'+os.path.abspath(PAGE)); pg2.wait_for_timeout(1500)
-    pg2.click('#bSet'); pg2.click('#updCheck'); pg2.wait_for_timeout(800)
-    with pg2.expect_download() as dl: pg2.click('#updNow')
+    pg2.click('#bSet')
+    with pg2.expect_download() as dl: pg2.click('#updCheck')
     d=dl.value; ok('No FSA: index.html downloaded',d.suggested_filename=='index.html' and open(d.path(),encoding='utf8').read()==NEW)
     ok('No page errors',not errs,errs)
     b.close()
