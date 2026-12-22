@@ -1,4 +1,4 @@
-# Browser test (v1.19.1): check for updates / update from inside the app.
+# Browser test (v1.19.2): check for updates / update from inside the app.
 # - no network request until the button is pressed; offline -> gentle message
 # - same version -> "latest"; newer version -> "the update writes the downloaded index.html over the picked file
 #   (File System Access handle, kept in IndexedDB so the second update does not ask again), then the page reloads by itself
@@ -12,7 +12,7 @@ def ok(n,c,x=''):
     global fails
     print(('ok   ' if c else 'FAIL ')+n+('  '+str(x) if x!='' else ''));  fails+= (not c); sys.stdout.flush()
 RAW='https://raw.githubusercontent.com/TonyNguyen91/MeshExpert/main/'
-srv={'ver':'1.19.1','up':True,'hits':[]}
+srv={'ver':'1.19.2','up':True,'hits':[]}
 NEW='<!DOCTYPE html>\n<html><head><meta charset="utf-8">\n<meta name="mx-version" content="9.1.0">\n</head><body>new</body></html>\n'
 def handler(route):
     u=route.request.url; srv['hits'].append(u)
@@ -41,8 +41,8 @@ with sync_playwright() as p:
     J=lambda e: pg.evaluate(e)
     msg=lambda: J("document.getElementById('updMsg').textContent")
     vis=lambda i: J("getComputedStyle(document.getElementById('%s')).display!=='none'"%i)
-    ok('Version 1.19.1',J("document.getElementById('appVer').textContent")=='v1.19.1')
-    ok('Version in the page head',J("document.querySelector('meta[name=mx-version]').content")=='1.19.1')
+    ok('Version 1.19.2',J("document.getElementById('appVer').textContent")=='v1.19.2')
+    ok('Version in the page head',J("document.querySelector('meta[name=mx-version]').content")=='1.19.2')
     ok('No network request when the app opens',not srv['hits'],srv['hits'])
     pg.click('#bSet'); pg.wait_for_timeout(200)
     ok('Button in Settings',vis('updCheck') and not vis('updNow'))
@@ -72,8 +72,19 @@ with sync_playwright() as p:
     pg.click('#updCheck'); pg.wait_for_timeout(1500)
     ok('Bad download refused',J("window.__wrote().length")==2 and 'MeshExpert' in msg(),msg())
     NEW=NEW0
+    # unsaved session: file written, but no reload until the user says so
+    srv['ver']='9.1.0'; J("window.__mark=1")
+    pg.set_input_files('#file',os.path.join(os.path.dirname(os.path.abspath(__file__)),'fixtures','steps.stl')); pg.wait_for_function("__mrt.S.bodies.length==1"); pg.wait_for_timeout(300)
+    n0=J("window.__wrote().length"); pg.click('#updCheck'); pg.wait_for_function("window.__wrote().length==%d"%(n0+1),timeout=15000); pg.wait_for_timeout(1500)
+    ok('Unsaved session: no automatic reload',J("window.__mark")==1 and J("__mrt.S.bodies.length")==1)
+    ok('Unsaved session: warning + Reload button',('chưa lưu' in msg()) and ('steps' in msg()) and vis('updReload'),msg())
+    pg.once('dialog',lambda d: d.dismiss()); pg.click('#updReload'); pg.wait_for_timeout(800)
+    ok('Reload cancelled: session kept',J("window.__mark")==1 and J("__mrt.S.bodies.length")==1)
+    pg.once('dialog',lambda d: d.accept()); pg.click('#updReload'); pg.wait_for_function("!window.__mark",timeout=15000); pg.wait_for_timeout(1200)
+    ok('Reload confirmed: page reloaded',J("__mrt.S.bodies.length")==0)
+    pg.click('#bSet'); pg.wait_for_timeout(200)
     # English
-    srv['ver']='1.19.1'; pg.click('#bEn'); pg.click('#updCheck'); pg.wait_for_timeout(800)
+    srv['ver']='1.19.2'; pg.click('#bEn'); pg.click('#updCheck'); pg.wait_for_timeout(800)
     ok('English message','latest version' in msg(),msg())
     pg.click('#bVi')
     # click the version label also checks

@@ -2,7 +2,7 @@
 <html lang="vi" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="mx-version" content="1.19.1">
+<meta name="mx-version" content="1.19.2">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https://raw.githubusercontent.com; media-src 'none'; object-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MeshExpert</title>
@@ -1090,7 +1090,7 @@ html.light .dwsNode .eye { color: #3f74ad; } html.light .dwsNode .eye.off { colo
     <div class="row"><span class="lbl" data-en="Appearance">Giao diện</span><span class="seg" id="themeSeg"><button data-t="dark" data-en="Dark">Tối</button><button data-t="light" data-en="Light">Sáng</button></span></div>
     <div class="row"><label title="Lăn chuột lên để thu nhỏ, lăn xuống để phóng to" data-en-title="Wheel up zooms out, wheel down zooms in"><input type="checkbox" id="cZoomInv"> <span data-en="Invert zoom">Đảo chiều zoom</span></label></div>
     <div class="row" title="Drawing: ngừng zoom / kéo tờ giấy bao lâu thì bản vẽ tự vẽ nét lại. Bấm đúp thanh kéo để về 1,5 giây" data-en-title="Drawing: how long after zooming / panning the sheet is drawn sharp again. Double-click the slider for 1.5 s"><span class="lbl" data-en="Drawing redraw">Vẽ nét lại bản vẽ</span><input type="range" id="dwRest" min="0.2" max="5" step="0.1" value="1.5"><span class="unit" id="dwRestV">1.5 s</span></div>
-    <div class="row updRow"><span class="lbl" data-en="Update">Cập nhật</span><button id="updCheck" data-en="Check for updates">Kiểm tra cập nhật</button><button id="updNow" class="primary" style="display:none" data-en="Update now">Cập nhật ngay</button></div>
+    <div class="row updRow"><span class="lbl" data-en="Update">Cập nhật</span><button id="updCheck" data-en="Check for updates">Kiểm tra cập nhật</button><button id="updNow" class="primary" style="display:none" data-en="Update now">Cập nhật ngay</button><button id="updReload" class="primary" style="display:none" data-en="Reload">Tải lại</button></div>
     <div id="updMsg" class="updMsg"></div>
     </div>
     <div class="setPg" data-k="view" id="zsPanel"></div>
@@ -7358,7 +7358,7 @@ var wasm_bindgen = (function(exports) {
   // body list columns: drag the edge of a header cell to widen / narrow it (double-click: default width)
   // version of the app: shown next to the name, in the Drawing Workspace header and the window title; raised with every
   // published fix (patch number) or feature set (minor number)
-  const APP_VER = '1.19.1';
+  const APP_VER = '1.19.2';
   (function () { const v = 'v' + APP_VER; $('appVer').textContent = v; document.title = 'MeshExpert ' + v; })();
   const BL_DEF = { cn: 200, ct: 58, cm: 58 };
   let blCols = Object.assign({}, BL_DEF);
@@ -19193,7 +19193,7 @@ var wasm_bindgen = (function(exports) {
   function tbInit() { TB.cur = { id: TB.seq++, n: 1, label: null, st: null, used: 0, base: '' }; TB.list.push(TB.cur); TB.cur.base = tbContent(); tbRender(); }
   // ================= Kiểm tra / cập nhật app (chỉ gọi mạng khi người dùng bấm nút) =================
   const UPD_RAW = 'https://raw.githubusercontent.com/TonyNguyen91/MeshExpert/main/';
-  const UPD = { ver: '', busy: false, reload: 0 };
+  const UPD = { ver: '', busy: false, reload: 0, done: '' };
   function updCmp(a, b) {
     const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number);
     for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0 ? 1 : -1; }
@@ -19313,8 +19313,7 @@ var wasm_bindgen = (function(exports) {
       if (!/^<!DOCTYPE html>/i.test(head) || !m) throw new Error(L('file tải về không phải MeshExpert', 'the downloaded file is not MeshExpert'));
       if (h) {
         const w = await h.createWritable(); await w.write(blob); await w.close();
-        updSay('Đã cập nhật lên v' + m[1] + '. Đang tải lại…', 'Updated to v' + m[1] + '. Reloading…', 'ok');
-        UPD.reload = setTimeout(function () { location.reload(); }, 900);
+        UPD.done = m[1]; updReload();
       } else {
         const a = document.createElement('a'), u = URL.createObjectURL(blob);
         a.href = u; a.download = updSelf().name; document.body.appendChild(a); a.click(); a.remove();
@@ -19326,6 +19325,21 @@ var wasm_bindgen = (function(exports) {
       else { updSay('Không cập nhật được: ' + (e.message || e), 'Could not update: ' + (e.message || e), 'warn'); $('updNow').style.display = ''; }
     } finally { UPD.busy = false; }
   }
+  // tải lại sau khi ghi: phiên nào chưa lưu thì không tự tải lại (tải lại là mất các tab phiên)
+  function updUnsaved() { try { return TB.list.filter(tbModified).map(tbName); } catch (e) { return []; } }
+  function updReload(ask) {
+    const un = updUnsaved();
+    if (!un.length || (ask && confirm(L('Các phiên chưa lưu sẽ mất: ' + un.join(', ') + '. Vẫn tải lại?', 'Unsaved sessions will be lost: ' + un.join(', ') + '. Reload anyway?')))) {
+      updSay('Đã cập nhật lên v' + UPD.done + '. Đang tải lại…', 'Updated to v' + UPD.done + '. Reloading…', 'ok');
+      $('updReload').style.display = 'none';
+      UPD.reload = setTimeout(function () { location.reload(); }, ask ? 0 : 900);
+      return;
+    }
+    updSay('Đã cập nhật lên v' + UPD.done + '. Còn ' + un.length + ' phiên chưa lưu (' + un.join(', ') + '): lưu xong rồi bấm Tải lại để dùng bản mới.',
+      'Updated to v' + UPD.done + '. ' + un.length + ' unsaved session(s) (' + un.join(', ') + '): save them, then press Reload to use the new version.', 'warn');
+    $('updReload').style.display = '';
+  }
+  $('updReload').addEventListener('click', function () { updReload(true); });
   $('updCheck').addEventListener('click', updCheck);
   $('updNow').addEventListener('click', updNow);
   $('appVer').addEventListener('click', function () {

@@ -1,6 +1,6 @@
   // ================= Kiểm tra / cập nhật app (chỉ gọi mạng khi người dùng bấm nút) =================
   const UPD_RAW = 'https://raw.githubusercontent.com/TonyNguyen91/MeshExpert/main/';
-  const UPD = { ver: '', busy: false, reload: 0 };
+  const UPD = { ver: '', busy: false, reload: 0, done: '' };
   function updCmp(a, b) {
     const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number);
     for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0 ? 1 : -1; }
@@ -120,8 +120,7 @@
       if (!/^<!DOCTYPE html>/i.test(head) || !m) throw new Error(L('file tải về không phải MeshExpert', 'the downloaded file is not MeshExpert'));
       if (h) {
         const w = await h.createWritable(); await w.write(blob); await w.close();
-        updSay('Đã cập nhật lên v' + m[1] + '. Đang tải lại…', 'Updated to v' + m[1] + '. Reloading…', 'ok');
-        UPD.reload = setTimeout(function () { location.reload(); }, 900);
+        UPD.done = m[1]; updReload();
       } else {
         const a = document.createElement('a'), u = URL.createObjectURL(blob);
         a.href = u; a.download = updSelf().name; document.body.appendChild(a); a.click(); a.remove();
@@ -133,6 +132,21 @@
       else { updSay('Không cập nhật được: ' + (e.message || e), 'Could not update: ' + (e.message || e), 'warn'); $('updNow').style.display = ''; }
     } finally { UPD.busy = false; }
   }
+  // tải lại sau khi ghi: phiên nào chưa lưu thì không tự tải lại (tải lại là mất các tab phiên)
+  function updUnsaved() { try { return TB.list.filter(tbModified).map(tbName); } catch (e) { return []; } }
+  function updReload(ask) {
+    const un = updUnsaved();
+    if (!un.length || (ask && confirm(L('Các phiên chưa lưu sẽ mất: ' + un.join(', ') + '. Vẫn tải lại?', 'Unsaved sessions will be lost: ' + un.join(', ') + '. Reload anyway?')))) {
+      updSay('Đã cập nhật lên v' + UPD.done + '. Đang tải lại…', 'Updated to v' + UPD.done + '. Reloading…', 'ok');
+      $('updReload').style.display = 'none';
+      UPD.reload = setTimeout(function () { location.reload(); }, ask ? 0 : 900);
+      return;
+    }
+    updSay('Đã cập nhật lên v' + UPD.done + '. Còn ' + un.length + ' phiên chưa lưu (' + un.join(', ') + '): lưu xong rồi bấm Tải lại để dùng bản mới.',
+      'Updated to v' + UPD.done + '. ' + un.length + ' unsaved session(s) (' + un.join(', ') + '): save them, then press Reload to use the new version.', 'warn');
+    $('updReload').style.display = '';
+  }
+  $('updReload').addEventListener('click', function () { updReload(true); });
   $('updCheck').addEventListener('click', updCheck);
   $('updNow').addEventListener('click', updNow);
   $('appVer').addEventListener('click', function () {
