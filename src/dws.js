@@ -134,6 +134,7 @@
     const s = { id: dwUid('s'), name: dwNextName(src.name + ' Copy'), work: dwClone(src.work) };
     if (src.fxOwn) s.fxOwn = true;
     if (src.snt) s.snt = src.snt;
+    if (src.noExp) s.noExp = true;
     d.sheets.splice(d.sheets.indexOf(src) + 1, 0, s); d.modified = Date.now(); dwShow(s); dwRefresh(true);
     flash(L('Đã tạo ', 'Created ') + s.name);
     return s;
@@ -159,6 +160,20 @@
     s.name = name; dwDoc().modified = Date.now(); dwRefresh(true);
     if (dwDoc().active === id && $('v6SnOn').checked && V6S.prev) v6Paint();
   }
+  // camera button of a sheet: off (noExp) = left out of the exports that take every sheet (Per Sheet, All in 1 PDF)
+  function dwCamSet(id, on) {
+    const s = dwSheet(id); if (!s) return;
+    if (on) delete s.noExp; else s.noExp = true;
+    dwDoc().modified = Date.now(); dwRefresh(true);
+    flash(on ? L('Sẽ xuất ', 'Will export ') + s.name : L('Bỏ qua khi xuất: ', 'Skipped when exporting: ') + s.name);
+  }
+  // the sheets an export of every sheet takes; none left: says so and gives an empty list
+  function dwExpSheets() {
+    const l = dwDoc().sheets.filter(function (s) { return !s.noExp; });
+    if (!l.length) flash(L('Mọi Sheet đang tắt máy ảnh: bật ít nhất một Sheet để xuất', 'The camera is off on every sheet: switch on at least one to export'));
+    return l;
+  }
+  function dwSkipTxt() { const n = dwDoc().sheets.filter(function (s) { return s.noExp; }).length; return n ? L(' · bỏ qua ' + n + ' Sheet tắt máy ảnh', ' · ' + n + ' sheet(s) with the camera off skipped') : ''; }
   function dwRenameDoc(name) { const d = dwDoc(); name = (name || '').trim(); d.name = name && name !== dwDocName() ? name : d.name; d.modified = Date.now(); dwRefresh(true); }
   async function dwExport(id, fmt) {
     if (id && id !== dwDoc().active) dwOpenSheet(id);
@@ -171,7 +186,7 @@
     const d = dwDoc(); dwCapture();
     const f = function (k) { return dwUidOf(k); };
     return { v: DW_VER, id: d.id, name: d.name, created: d.created, modified: d.modified, active: d.active, fresh: d.fresh || undefined, fx: d.fx || undefined, sn: d.sn || undefined,
-      sheets: d.sheets.map(function (s) { return { id: s.id, name: s.name, snt: s.snt || undefined, work: v6MapIds(s.work, f), fxOwn: s.fxOwn || undefined }; }) };
+      sheets: d.sheets.map(function (s) { return { id: s.id, name: s.name, snt: s.snt || undefined, noExp: s.noExp || undefined, work: v6MapIds(s.work, f), fxOwn: s.fxOwn || undefined }; }) };
   }
   // d = meta.drawDoc of a session, or null: a new document whose Sheet 1 is the drawing now on the engine (sessions
   // saved before the workspace existed). Older documents: version 1 referred to bodies by their order; versions 2-3 had
@@ -191,6 +206,7 @@
           const o = { id: s.id || dwUid('s'), name: s.name || 'Sheet', work: w };
           if (s.fxOwn) o.fxOwn = true;
           if (s.snt) o.snt = s.snt;
+          if (s.noExp) o.noExp = true;
           return o;
         }) };
       if (!dwSheet(DW.doc.active)) DW.doc.active = DW.doc.sheets[0].id;
@@ -282,6 +298,9 @@
   };
   function dwIco(k, n) { n = n || 16; return '<svg viewBox="0 0 24 24" width="' + n + '" height="' + n + '" fill="none" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">' + (DW_IC[k] || '') + '</svg>'; }
   // the eye of a body in the sheet tree: open = shown in this sheet, crossed out = hidden (drawn in the text colour)
+  function dwCam(on) {
+    return '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8h4l1.6-2.6h5.8L16.5 8h4v11h-17z"/><circle cx="12" cy="13.2" r="3.5"/>' + (on ? '' : '<path d="M3.5 3.5l17 17.5"/>') + '</svg>';
+  }
   function dwEye(on) {
     return '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' +
       '<path d="M2.5 12s3.5-6.2 9.5-6.2S21.5 12 21.5 12 18 18.2 12 18.2 2.5 12 2.5 12z"/>' +
@@ -318,10 +337,10 @@
     return dwGrp('Xuất', 'Export', sec('Sheet này', 'This Sheet', dwBB('data-act="png"', 'png', 'PNG', 'PNG', 'Xuất Sheet này thành ảnh PNG', 'Export this sheet as PNG') +
         dwBB('data-act="jpg"', 'jpg', 'JPG', 'JPG', 'Xuất Sheet này thành ảnh JPG', 'Export this sheet as JPG') +
         dwBB('data-act="pdf"', 'pdf', 'PDF', 'PDF', 'Xuất Sheet này thành PDF (nét vector)', 'Export this sheet as PDF (vector lines)')) +
-      sec('Từng Sheet', 'Per Sheet', dwBB('data-act="eachPng"', 'png', 'PNG', 'PNG', 'Mỗi Sheet một file PNG riêng, tên file = tên Sheet', 'One PNG file per sheet, named after the sheet') +
-        dwBB('data-act="eachJpg"', 'jpg', 'JPG', 'JPG', 'Mỗi Sheet một file JPG riêng, tên file = tên Sheet', 'One JPG file per sheet, named after the sheet') +
-        dwBB('data-act="eachPdf"', 'pdf', 'PDF', 'PDF', 'Mỗi Sheet một file PDF riêng, tên file = tên Sheet', 'One PDF file per sheet, named after the sheet')) +
-      sec('Tất cả Sheet', 'All Sheets', dwBB('data-act="pdfAll"', 'pdf', 'PDF gộp', 'All in 1 PDF', 'Xuất mọi Sheet vào một file PDF theo thứ tự Drawing Tree', 'All sheets into one PDF, in Drawing Tree order')) +
+      sec('Từng Sheet', 'Per Sheet', dwBB('data-act="eachPng"', 'png', 'PNG', 'PNG', 'Mỗi Sheet một file PNG riêng, tên file = tên Sheet; bỏ qua Sheet tắt máy ảnh', 'One PNG file per sheet, named after the sheet; sheets with the camera off are skipped') +
+        dwBB('data-act="eachJpg"', 'jpg', 'JPG', 'JPG', 'Mỗi Sheet một file JPG riêng, tên file = tên Sheet; bỏ qua Sheet tắt máy ảnh', 'One JPG file per sheet, named after the sheet; sheets with the camera off are skipped') +
+        dwBB('data-act="eachPdf"', 'pdf', 'PDF', 'PDF', 'Mỗi Sheet một file PDF riêng, tên file = tên Sheet; bỏ qua Sheet tắt máy ảnh', 'One PDF file per sheet, named after the sheet; sheets with the camera off are skipped')) +
+      sec('Tất cả Sheet', 'All Sheets', dwBB('data-act="pdfAll"', 'pdf', 'PDF gộp', 'All in 1 PDF', 'Xuất mọi Sheet vào một file PDF theo thứ tự Drawing Tree; bỏ qua Sheet tắt máy ảnh', 'All sheets into one PDF, in Drawing Tree order; sheets with the camera off are skipped')) +
       sec('Clipboard', 'Clipboard', dwBB('data-click="#v6Copy"', 'copy', 'Chép ảnh', 'Copy', 'Chép ảnh Sheet vào clipboard (cỡ vừa để gửi mail, không theo thiết lập xuất)', 'Copy the sheet picture to the clipboard (e-mail size, not the export settings)'))).replace('class="rgrp"', 'class="rgrp keep dwsX"');
   }
   // Effects tab, in the style of ZBrush sub-palettes: each effect is a small palette with a title bar and an on / off
@@ -478,7 +497,7 @@
   const DW_ACT = {
     newSheet: function () { dwNewSheet(); },
     pdf: function () { const s = dwCur(); dwExportPdf([s.id], s.name).catch(showError); },
-    pdfAll: function () { dwExportPdf(dwDoc().sheets.map(function (s) { return s.id; }), dwDocName()).catch(showError); },
+    pdfAll: function () { const l = dwExpSheets(); if (l.length) return dwExportPdf(l.map(function (s) { return s.id; }), dwDocName(), dwSkipTxt()).catch(showError); },
     dim: function () { v6SecTool(false); v6DimTool(!V6S.dt); },
     sec: function () { v6XTool(null); v6SecTool(!V6S.sct); },
     pic: function () { v6PicInsert(); },
@@ -720,7 +739,7 @@
     const d = dwDoc(), cur = dwCur();
     const views = dwViewsOf(cur), hide = dwHideOf(cur), lost = (V6S.prev && V6S.prev.lostDims) || [];
     const sig = [lang, dwDocName(), d.active, JSON.stringify(DW.fold), V6S.vsel, views.join(','), hide.join(','), lost.join(','), S.bodies.map(function (b) { return b.uid + b.name + (b.solid ? 1 : 0); }).join(',')]
-      .concat(d.sheets.map(function (x) { return x.id + '|' + x.name; })).join('\n');
+      .concat(d.sheets.map(function (x) { return x.id + '|' + x.name + (x.noExp ? '|x' : ''); })).join('\n');
     if (!force && sig === DW.sig) { dwSyncRibbon(); return; }
     if (DW.ren || (DW.drag && !force)) return;   // renaming / dragging: redraw after
     DW.sig = sig;
@@ -735,10 +754,12 @@
     const bar = $('dwsTabsS'); bar.innerHTML = '';
     d.sheets.forEach(function (x) {
       const open = x.id === d.active && !DW.fold[x.id];
-      const n = node('sheet' + (x.id === d.active ? ' on' : ''), '<span class="tw" title="' + dwEsc(open ? L('Thu gọn', 'Collapse') : L('Mở rộng', 'Expand')) + '">' + (open ? '▾' : '▸') + '</span>' + dwIco('sheet', 15) + '<span class="nm"></span>', { id: x.id });
+      const n = node('sheet' + (x.id === d.active ? ' on' : ''), '<span class="tw" title="' + dwEsc(open ? L('Thu gọn', 'Collapse') : L('Mở rộng', 'Expand')) + '">' + (open ? '▾' : '▸') + '</span>' + dwIco('sheet', 15) + '<span class="nm"></span>' +
+        '<button class="eye cam' + (x.noExp ? ' off' : '') + '" type="button" aria-pressed="' + !x.noExp + '" title="' + dwEsc(x.noExp ? L('Đang bỏ qua khi xuất Từng Sheet / PDF gộp. Bấm để xuất lại Sheet này', 'Skipped by Per Sheet / All in 1 PDF exports. Click to export this sheet again')
+          : L('Có xuất trong Từng Sheet / PDF gộp. Bấm để bỏ qua Sheet này', 'Exported by Per Sheet / All in 1 PDF. Click to skip this sheet')) + '">' + dwCam(!x.noExp) + '</button>', { id: x.id });
       n.draggable = true; n.querySelector('.nm').textContent = x.name;
-      const t = document.createElement('div'); t.className = 'dwsTab' + (x.id === d.active ? ' on' : ''); t.dataset.id = x.id; t.draggable = true;
-      t.innerHTML = '<span class="nm"></span>'; t.querySelector('.nm').textContent = x.name; bar.appendChild(t);
+      const t = document.createElement('div'); t.className = 'dwsTab' + (x.id === d.active ? ' on' : '') + (x.noExp ? ' noexp' : ''); t.dataset.id = x.id; t.draggable = true;
+      t.innerHTML = '<span class="nm"></span>' + (x.noExp ? dwCam(false) : ''); if (x.noExp) t.title = L('Bỏ qua khi xuất Từng Sheet / PDF gộp', 'Skipped by Per Sheet / All in 1 PDF exports'); t.querySelector('.nm').textContent = x.name; bar.appendChild(t);
       if (!open) return;
       // the open sheet: its views and the bodies of the model (eye = hide / show in this sheet)
       node('grp', '<span class="nm">' + dwEsc(L('Views', 'Views')) + ' (' + views.length + ')</span>');
@@ -782,6 +803,7 @@
     c.addEventListener('click', function (e) {
       const n = dwNodeOf(e); if (!n || DW.ren) return;
       if (n.dataset.uid && e.target.closest('.eye')) { dwSrcHide(n.dataset.uid, dwHideOf(dwCur()).indexOf(n.dataset.uid) < 0); return; }
+      if (n.dataset.id && e.target.closest('.cam')) { dwCamSet(n.dataset.id, !!dwSheet(n.dataset.id).noExp); return; }
       if (n.dataset.id && e.target.closest('.tw')) {
         if (n.dataset.id !== dwDoc().active) { DW.fold[n.dataset.id] = false; dwOpenSheet(n.dataset.id); } else DW.fold[n.dataset.id] = !DW.fold[n.dataset.id];
         dwRefresh(true); return;
@@ -790,7 +812,7 @@
       else if (n.dataset.view) { V6S.vsel = n.dataset.view === 'Exploded view' ? null : n.dataset.view; v6Paint(); dwRefresh(true); }
       else if (n.dataset.uid) dwBodyPick(DW.bsel === n.dataset.uid ? null : n.dataset.uid);
     });
-    c.addEventListener('dblclick', function (e) { const n = dwNodeOf(e); if (!n || n.dataset.add || !(n.dataset.id || n.dataset.root)) return; dwStartRename(n, n.dataset.id || null); });
+    c.addEventListener('dblclick', function (e) { const n = dwNodeOf(e); if (!n || e.target.closest('.cam') || n.dataset.add || !(n.dataset.id || n.dataset.root)) return; dwStartRename(n, n.dataset.id || null); });
     c.addEventListener('contextmenu', function (e) {
       e.preventDefault(); const n = dwNodeOf(e); if (!n || n.dataset.add) return;
       if (n.dataset.root) {
@@ -814,6 +836,7 @@
       const id = n.dataset.id;
       showMenu([[L('Mở', 'Open'), function () { dwOpenSheet(id); }, 'show'], [L('Đổi tên', 'Rename'), function () { dwStartRename(n, id); }, 'ren'],
         [L('Nhân bản', 'Duplicate'), function () { dwDupSheet(id); }, 'dup'], [L('Xoá', 'Delete'), function () { dwDelSheet(id); }, 'del'], null,
+        [dwSheet(id).noExp ? L('Xuất lại Sheet này (bật máy ảnh)', 'Export this sheet again (camera on)') : L('Bỏ qua khi xuất (tắt máy ảnh)', 'Skip when exporting (camera off)'), function () { dwCamSet(id, !!dwSheet(id).noExp); }, dwSheet(id).noExp ? 'show' : 'hide'],
         [L('Xuất PNG', 'Export as PNG'), function () { dwExport(id, 'png').catch(showError); }, 'stl'], [L('Xuất JPG', 'Export as JPG'), function () { dwExport(id, 'jpg').catch(showError); }, 'stl'],
         [L('Xuất PDF', 'Export as PDF'), function () { const sh = dwSheet(id); dwExportPdf([id], sh.name).catch(showError); }, 'stl']], e.clientX, e.clientY);
     });

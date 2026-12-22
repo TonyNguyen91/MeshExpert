@@ -126,7 +126,8 @@
   // every sheet into its own file (PNG / JPG / PDF), file name = sheet name; with the folder picker (when the browser has
   // it) all files go into one chosen folder, otherwise they are downloaded one after the other
   async function dwExportEach(fmt) {
-    const d = dwDoc(); dwCapture();
+    const d = dwDoc(), list = dwExpSheets(); if (!list.length) return [];
+    dwCapture();
     let dir = null;
     if (window.showDirectoryPicker) {
       try { dir = await window.showDirectoryPicker({ mode: 'readwrite' }); }
@@ -136,9 +137,9 @@
     setBusy(true, L('Đang xuất từng Sheet…', 'Exporting each sheet…'));
     await new Promise(function (r) { setTimeout(r, 30); });
     try {
-      for (let si = 0; si < d.sheets.length; si++) {
-        const s = d.sheets[si];
-        if (d.sheets.length > 1) { $('busyText').textContent = L('Đang xuất từng Sheet… ', 'Exporting each sheet… ') + (si + 1) + ' / ' + d.sheets.length; setProgress(si / d.sheets.length); }
+      for (let si = 0; si < list.length; si++) {
+        const s = list[si];
+        if (list.length > 1) { $('busyText').textContent = L('Đang xuất từng Sheet… ', 'Exporting each sheet… ') + (si + 1) + ' / ' + list.length; setProgress(si / list.length); }
         await new Promise(function (r) { setTimeout(r, 30); });
         if (d.active !== s.id) { d.active = s.id; v6Put(s.work); }
         let blob;
@@ -158,15 +159,15 @@
     }
     if (dir) {
       for (const f of out) { const fh = await dir.getFileHandle(f[0], { create: true }), w = await fh.createWritable(); await w.write(f[1]); await w.close(); }
-      flash(L('Đã lưu ', 'Saved ') + out.length + L(' file vào thư mục ', ' file(s) into the folder ') + dir.name);
+      flash(L('Đã lưu ', 'Saved ') + out.length + L(' file vào thư mục ', ' file(s) into the folder ') + dir.name + dwSkipTxt());
     } else {
       for (const f of out) { download([f[1]], f[0]); await new Promise(function (r) { setTimeout(r, 350); }); }
-      flash(L('Đã xuất ', 'Exported ') + out.length + ' file ' + fmt.toUpperCase());
+      flash(L('Đã xuất ', 'Exported ') + out.length + ' file ' + fmt.toUpperCase() + dwSkipTxt());
     }
     return out.map(function (f) { return f[0]; });
   }
   // PDF of some sheets (ids, Drawing Tree order), the open sheet comes back afterwards
-  async function dwExportPdf(ids, fname) {
+  async function dwExportPdf(ids, fname, note) {
     const d = dwDoc(); dwCapture();
     const keep = d.active, pages = [], list = ids.filter(function (id) { return dwSheet(id); });
     setBusy(true, L('Đang dựng PDF…', 'Building the PDF…'));
@@ -186,6 +187,6 @@
     }
     const blob = await dwPdfBuild(pages);
     download([blob], fname.replace(/[\\/:*?"<>|]+/g, '_') + '.pdf');
-    flash(L('Đã xuất PDF ', 'Exported PDF ') + pages.length + L(' trang, ', ' page(s), ') + v6Size(blob.size));
+    flash(L('Đã xuất PDF ', 'Exported PDF ') + pages.length + L(' trang, ', ' page(s), ') + v6Size(blob.size) + (note || ''));
     return blob;
   }

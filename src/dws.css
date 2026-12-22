@@ -59,6 +59,7 @@
   .dwsNode .eye { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 20px; padding: 0; margin: -2px 0 -2px auto; line-height: 0; background: transparent; border: 1px solid transparent; border-radius: 4px; color: #8fb4dc; }
   .dwsNode .eye:hover:not(:disabled) { border-color: var(--line); background: var(--surface-btn); color: var(--text); }
   .dwsNode .eye.off { color: #6b7a8c; }
+  .dwsNode.sheet .cam.off { color: #e0776a; } .dwsTab.noexp > svg { flex: none; width: 13px; height: 13px; color: #e0776a; }
   .dwsNode.body > svg { flex: none; }
   .dwsNode .st.upd, .dwsTab .st.upd { color: var(--accent); } .dwsNode .st.miss, .dwsNode .st.fail, .dwsTab .st.miss, .dwsTab .st.fail { color: #e57373; }
   #dwsState b.upd { color: var(--accent); } #dwsState b.miss, #dwsState b.fail { color: #e57373; }
