@@ -1,4 +1,4 @@
-# Browser test (v1.18.1): Mesh Tools tab beside Home.
+# Browser test (v1.18.2): Mesh Tools tab beside Home.
 # - Decimate, Dynamesh, Segment tool and Mesh -> STEP are hidden on Home and shown on the Mesh Tools tab
 # - v1.18.1: each ribbon button opens its tool as a floating dialog (drag by the title, place remembered)
 # - the tab is remembered after a reload; its name follows the language
@@ -15,7 +15,7 @@ with sync_playwright() as p:
     b=p.chromium.launch(); ctx=b.new_context(viewport={'width':1920,'height':1000},offline=True); pg=ctx.new_page()
     errs=[]; pg.on('pageerror',lambda e: errs.append(str(e)))
     pg.goto('file://'+os.path.abspath(PAGE))
-    ok('Version 1.18.1',pg.evaluate("document.getElementById('appVer').textContent")=='v1.18.1')
+    ok('Version 1.18.2',pg.evaluate("document.getElementById('appVer').textContent")=='v1.18.2')
     tabs=pg.evaluate("[...document.querySelectorAll('#rtabs .rtab')].map(b=>b.dataset.tab)")
     ok('Mesh tab right after Home',tabs[:2]==['home','mesh'],tabs)
     ok('Tools are not in the left panel',pg.evaluate("['decSec','dynSec','segSec','m2sSec'].every(k=>!document.getElementById('leftScroll').contains(document.getElementById(k)))"))

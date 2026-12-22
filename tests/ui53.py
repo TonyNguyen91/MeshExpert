@@ -12,7 +12,7 @@ def ok(n,c,x=''):
     global fails
     print(('ok   ' if c else 'FAIL ')+n+('  '+str(x) if x!='' else ''));  fails+= (not c); sys.stdout.flush()
 RAW='https://raw.githubusercontent.com/TonyNguyen91/MeshExpert/main/'
-srv={'ver':'1.18.1','up':True,'hits':[]}
+srv={'ver':'1.18.2','up':True,'hits':[]}
 NEW='<!DOCTYPE html>\n<html><head><meta charset="utf-8">\n<meta name="mx-version" content="9.1.0">\n</head><body>new</body></html>\n'
 def handler(route):
     u=route.request.url; srv['hits'].append(u)
@@ -39,8 +39,8 @@ with sync_playwright() as p:
     J=lambda e: pg.evaluate(e)
     msg=lambda: J("document.getElementById('updMsg').textContent")
     vis=lambda i: J("getComputedStyle(document.getElementById('%s')).display!=='none'"%i)
-    ok('Version 1.18.1',J("document.getElementById('appVer').textContent")=='v1.18.1')
-    ok('Version in the page head',J("document.querySelector('meta[name=mx-version]').content")=='1.18.1')
+    ok('Version 1.18.2',J("document.getElementById('appVer').textContent")=='v1.18.2')
+    ok('Version in the page head',J("document.querySelector('meta[name=mx-version]').content")=='1.18.2')
     ok('No network request when the app opens',not srv['hits'],srv['hits'])
     pg.click('#bSet'); pg.wait_for_timeout(200)
     ok('Button in Settings',vis('updCheck') and not vis('updNow'))
