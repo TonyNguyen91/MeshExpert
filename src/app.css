@@ -187,6 +187,18 @@
   #odlg .ft, #setdlg .ft { display: flex; align-items: center; gap: 5px; margin-bottom: 6px; }
   #odlg .ft b, #setdlg .ft b { color: var(--accent); font-size: 14px; }
   #odlg .grow, #setdlg .grow { flex: 1; }
+  #setTabs button { white-space: nowrap; }
+  #licdlg { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(0, 0, 0, .5); z-index: 1000; }
+  .licBox { display: flex; flex-direction: column; width: min(920px, 94vw); height: min(640px, 90vh); background: var(--popover); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+  .licHd { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; } .licHd b { color: var(--accent); font-size: 14px; } .licHd .grow { flex: 1; }
+  .licHd input[type=range] { width: 120px; margin: 0; } .licHd .unit { width: 34px; }
+  .licBd { flex: 1; min-height: 0; display: flex; gap: 10px; }
+  .licL { width: 270px; flex: none; display: flex; flex-direction: column; min-height: 0; } #licFind { width: 100%; margin: 0 0 6px; }
+  #licList { flex: 1; overflow-y: auto; } .licG { color: var(--muted); font-size: 11.5px; padding: 8px 4px 3px; }
+  .licIt { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 4px 6px; } .licIt span { display: block; } .licIt small { color: var(--muted); }
+  .licIt.on, .licIt.on:hover { color: inherit; } .licIt.on span { color: var(--accent); }
+  .licIt.on { background: var(--surface-btn); box-shadow: 2px 0 0 var(--accent) inset; }
+  #licTxt { flex: 1; min-width: 0; margin: 0; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; background: var(--surface-input); border: 1px solid var(--line); border-radius: 4px; padding: 10px 12px; }
   .selbox { border: 1px solid var(--line); border-radius: 4px; padding: 4px 6px; margin: 5px 0; background: var(--surface-input); cursor: pointer; }
   .selbox.on { border-color: #4f9bff; box-shadow: 0 0 0 1px #4f9bff inset; }
   .selbox .sbt { color: var(--muted); font-size: 11.5px; } .selbox .cnt { color: var(--accent); }

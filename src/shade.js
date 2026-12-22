@@ -388,8 +388,8 @@
     const p = $('zsPanel');
     if (!p || p.dataset.built) return;
     p.dataset.built = '1';
-    let h = '<div class="row"><label title="Bóng kiểu MatCap + cavity + AO + bóng đổ (như ZBrush). Tắt = hiển thị phẳng như cũ" data-en-title="MatCap + cavity + AO + cast shadow shading (sculpting style). Off = the old flat shading">' +
-      '<input type="checkbox" id="zsOn"> <span data-en="Sculpt-style 3D shading">Hiển thị 3D kiểu ZBrush</span></label></div>';
+    let h = '<div class="row"><label title="Bóng kiểu MatCap + cavity + AO + bóng đổ. Tắt = hiển thị phẳng như cũ" data-en-title="MatCap + cavity + AO + cast shadow shading (sculpting style). Off = the old flat shading">' +
+      '<input type="checkbox" id="zsOn"> <span data-en="Sculpt-style 3D shading">Hiển thị 3D kiểu điêu khắc</span></label></div>';
     h += '<div class="row zsr" title="Ảnh MatCap: kiểu ánh sáng chiếu lên vật" data-en-title="MatCap: how the light falls on the model"><span class="lbl" data-en="Material">Vật liệu</span><select id="zsMat" style="width:150px">';
     for (const k in ZS_MATS) h += '<option value="' + k + '" data-en="' + ZS_MATS[k].en + '">' + ZS_MATS[k].vi + '</option>';
     h += '</select></div>';

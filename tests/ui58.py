@@ -1,4 +1,4 @@
-# Browser test (v1.21.1): Drawing — camera button of a sheet in the Drawing Tree: off = the sheet is left out of the
+# Browser test (v1.22.0): Drawing — camera button of a sheet in the Drawing Tree: off = the sheet is left out of the
 # exports that take every sheet (Per Sheet PNG / JPG / PDF, All in 1 PDF); This Sheet still exports the open sheet.
 # Run: python3 ui58.py <fixtures folder> [path to index.html]
 import sys,os,re,time
@@ -14,7 +14,7 @@ with sync_playwright() as p:
     got=[]; pg.on('download',lambda d: got.append(d))
     J=lambda e: pg.evaluate(e)
     pg.goto('file://'+os.path.abspath(PAGE)); J("delete window.showDirectoryPicker")
-    ok('Version 1.21.1',J("document.getElementById('appVer').textContent")=='v1.21.1')
+    ok('Version 1.22.0',J("document.getElementById('appVer').textContent")=='v1.22.0')
     pg.set_input_files('#file',[S+'/steps.stl',S+'/boss.stl']); pg.wait_for_function("__mrt.S.bodies.length==2"); pg.wait_for_timeout(300)
     pg.click('#b_dws'); pg.wait_for_function("(__mrt.v6().nprev||0)>=1",timeout=60000); pg.wait_for_timeout(500)
     J("__mrt.dwAct('newSheet')"); pg.wait_for_timeout(1000)

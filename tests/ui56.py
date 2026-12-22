@@ -1,4 +1,4 @@
-# Browser test (v1.21.1): Settings > General slider for the rest time before the drawing is drawn sharp again.
+# Browser test (v1.22.0): Settings > General slider for the rest time before the drawing is drawn sharp again.
 # - default 1.5 s, 0.2 - 5 s, kept after a reload, double-click = default; the drawing really waits that long
 # Run: python3 ui56.py <fixtures folder> [path to index.html]
 import sys,os
@@ -24,7 +24,7 @@ with sync_playwright() as p:
         pg.click('#b_dws'); pg.wait_for_function("(__mrt.v6().nprev||0)>=1",timeout=60000); pg.wait_for_timeout(1500)
         return pg.evaluate(REST)
     start(); sett()
-    ok('Version 1.21.1',pg.inner_text('#appVer')=='v1.21.1')
+    ok('Version 1.22.0',pg.inner_text('#appVer')=='v1.22.0')
     ok('Slider in Settings > General, default 1.5 s',pg.is_visible('#dwRest') and val()==('1.5','1.5 s'),val())
     ok('Row fits the dialog',pg.evaluate("setdlg.scrollWidth<=setdlg.clientWidth+1"))
     put('0.5'); start(); sett(); ok('Kept after a reload',val()==('0.5','0.5 s'),val())

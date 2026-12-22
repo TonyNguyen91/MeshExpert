@@ -428,7 +428,7 @@
       const cv = document.createElement('input'); cv.type = 'checkbox'; cv.checked = g.vis !== false;
       cv.addEventListener('click', function (e) { e.stopPropagation(); });
       cv.addEventListener('change', function () { pushUndo(); g.vis = cv.checked; dirty = true; });
-      const nm = document.createElement('span'); nm.className = 'nm'; nm.innerHTML = '<b style="color:' + GEO_COL[g.type] + '">' + { point: '•', line: '／', axis: '┆', plane: '▱' }[g.type] + '</b> ' + g.name;
+      const nm = document.createElement('span'); nm.className = 'nm'; nm.innerHTML = '<b style="color:' + GEO_COL[g.type] + '">' + { point: '•', line: '／', axis: '┆', plane: '▱' }[g.type] + '</b> ' + esc(g.name);
       const info = document.createElement('span'); info.className = 'num'; info.textContent = { point: L('điểm', 'point'), line: L('đường', 'line'), axis: L('trục', 'axis'), plane: L('mặt phẳng', 'plane') }[g.type];
       row.appendChild(cv); row.appendChild(nm); row.appendChild(info);
       row.addEventListener('click', function (ev) {

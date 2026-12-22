@@ -5,6 +5,7 @@
   let lang = 'vi';
   try { if (localStorage.getItem('mrtLang') === 'en') lang = 'en'; } catch (e) { /* storage not available */ }
   const L = function (vi, en) { return lang === 'en' ? en : vi; };
+  const esc = function (t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };   // names from files: text, never markup
   const fmtN = function (n) { return Math.round(n).toLocaleString(lang === 'en' ? 'en-US' : 'vi-VN'); };
   const f2 = function (v, d) { return (+v).toFixed(d === undefined ? 2 : d); };
 
@@ -1439,7 +1440,7 @@
   // body list columns: drag the edge of a header cell to widen / narrow it (double-click: default width)
   // version of the app: shown next to the name, in the Drawing Workspace header and the window title; raised with every
   // published fix (patch number) or feature set (minor number)
-  const APP_VER = '1.21.1';
+  const APP_VER = '1.22.0';
   (function () { const v = 'v' + APP_VER; $('appVer').textContent = v; document.title = 'MeshExpert ' + v; })();
   const BL_DEF = { cn: 200, ct: 58, cm: 58 };
   let blCols = Object.assign({}, BL_DEF);
@@ -2565,7 +2566,7 @@
     for (const b of list) removeBody(b);
     const nb = addBody(first.name + '_merged', makeGeo(m.positions, m.indices), { color: first.color, opacity: first.opacity, material: first.material, density: first.density, index: Math.min(at, S.bodies.length) });
     S.sel.clear(); S.sel.add(nb);
-    $('splitRes').innerHTML = L('Đã gộp ', 'Merged ') + list.length + ' body → <b>' + nb.name + '</b>';
+    $('splitRes').innerHTML = L('Đã gộp ', 'Merged ') + list.length + ' body → <b>' + esc(nb.name) + '</b>';
     geomChanged();
   }
   $('bJoin').addEventListener('click', joinSelected);
@@ -2601,7 +2602,7 @@
         (tot[3] > 0 ? '<span class="bad">Undercut: ' + pc(3) + '</span>' : '<b>' + L('Không có undercut', 'No undercut') + '</b>');
       if (list.length > 1 && withUc.length) {
         withUc.sort(function (a, b) { return b[1] - a[1]; });
-        html += '<br>' + L('Body có undercut: ', 'Bodies with undercut: ') + withUc.slice(0, 8).map(function (x) { return x[0] + ' (' + f2(x[1] / 100) + ' cm²)'; }).join(', ') + (withUc.length > 8 ? ', ...' : '');
+        html += '<br>' + L('Body có undercut: ', 'Bodies with undercut: ') + withUc.slice(0, 8).map(function (x) { return esc(x[0]) + ' (' + f2(x[1] / 100) + ' cm²)'; }).join(', ') + (withUc.length > 8 ? ', ...' : '');
       }
       $('ucRes').innerHTML = html;
     } catch (e) { showError(e); }
@@ -2697,13 +2698,13 @@
     $('bCmpAlign').disabled = !(c && c.split && n >= 3);
     $('bCmpIcp').disabled = $('bCmpDev').disabled = $('bCmpEnd').disabled = $('bCmpView').disabled = !c;
     if (!c) { resetBox('cmpRes'); return; }
-    let html = L('Tham chiếu: ', 'Reference: ') + c.a.name + '<br>' + L('Cần căn: ', 'To align: ') + c.b.name + '<br>';
+    let html = L('Tham chiếu: ', 'Reference: ') + esc(c.a.name) + '<br>' + L('Cần căn: ', 'To align: ') + esc(c.b.name) + '<br>';
     if (c.split) html += L('Điểm đã bấm: ', 'Points clicked: ') + c.pa.length + ' / ' + c.pb.length + (n < 3 ? L(' (cần ít nhất 3 cặp)', ' (at least 3 pairs needed)') : '');
     if (c.fit !== undefined) html += L('Sai số tại các điểm bấm (căn thô): ', 'Residual at the picked points (rough fit): ') + f2(c.fit, 3) + ' mm<br>';
     if (c.icpRms !== undefined) html += L('Đã căn chỉnh tự động, sai số khớp: ', 'Auto aligned, fit residual: ') + f2(c.icpRms, 3) + ' mm<br>';
     if (c.dev) {
       const d = c.dev, r = c.range;
-      html += '<b>' + L('Sai lệch của ', 'Deviation of ') + c.b.name + L(' so với ', ' from ') + c.a.name + '</b><br>' +
+      html += '<b>' + L('Sai lệch của ', 'Deviation of ') + esc(c.b.name) + L(' so với ', ' from ') + esc(c.a.name) + '</b><br>' +
         L('Lớn nhất phía ngoài: ', 'Max outside: ') + '+' + f2(Math.max(0, d.max), 3) + ' mm<br>' + L('Lớn nhất phía trong: ', 'Max inside: ') + f2(Math.min(0, d.min), 3) + ' mm<br>' +
         L('Trung bình tuyệt đối: ', 'Mean absolute: ') + f2(d.meanAbs, 3) + ' mm<br>RMS: ' + f2(d.rms, 3) + ' mm' +
         '<div class="grad"></div><div class="gradl"><span>−' + f2(r) + '</span><span>0</span><span>+' + f2(r) + ' mm</span></div>';

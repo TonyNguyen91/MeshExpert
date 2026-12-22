@@ -169,8 +169,8 @@
       setGhosts([], fd.edit ? [fd.edit] : []);
     }
     const op = document.querySelector('#fOp .on').dataset.op, n = selBodies().filter(function (b) { return b !== fd.edit; }).length;
-    $('fNote').innerHTML = fd.err ? '<span style="color:var(--bad)">' + fd.err + '</span>' :
-      (op === 'new' ? (fd.edit ? L('Sửa khối "', 'Editing "') + fd.edit.name + '"' : L('Tạo một khối solid mới.', 'Makes a new solid.')) :
+    $('fNote').innerHTML = fd.err ? '<span style="color:var(--bad)">' + esc(fd.err) + '</span>' :
+      (op === 'new' ? (fd.edit ? L('Sửa khối "', 'Editing "') + esc(fd.edit.name) + '"' : L('Tạo một khối solid mới.', 'Makes a new solid.')) :
       n ? L('Áp dụng lên ', 'Applies to the ') + n + L(' body đang tick; kết quả là mesh.', ' ticked bodies; the result is a mesh.') : '<span style="color:var(--bad)">' + L('Hãy tick body cần Add / Remove / Intersect.', 'Tick the bodies to Add to / Remove from / Intersect with.') + '</span>') +
       '<br>' + L('Bấm vào một biên dạng trên màn hình để bỏ / lấy lại nó.', 'Click a profile in the view to leave it out / take it back.');
     updateSketchList(); dirty = true;
@@ -667,7 +667,7 @@
         const g = r.map(function (x) { return { geo: makeGeo(x.mesh.positions, x.mesh.indices), matrix: x.matrix, color: GHOST.result, alpha: 0.75 }; });
         setGhosts(g, r.map(function (x) { return x.hide; }).flat());
         dlgNote();
-      } catch (e) { if (seq === prevSeq && S.od === od) { setGhosts([], []); dlgNote('<span style="color:var(--bad)">' + String(e.message || e) + '</span>'); } }
+      } catch (e) { if (seq === prevSeq && S.od === od) { setGhosts([], []); dlgNote('<span style="color:var(--bad)">' + esc(e.message || e) + '</span>'); } }
     }, 220);
   }
   // compute the outcome: [{mesh, matrix, hide: [bodies], body}]

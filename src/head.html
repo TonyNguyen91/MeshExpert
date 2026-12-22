@@ -193,15 +193,26 @@
     <div class="ft"><b id="odTitle">Boolean</b><span class="grow"></span><button id="odOk" class="primary">✓</button><button id="odNo">✕</button></div>
     <div id="odBody"></div>
   </div>
+  <div id="licdlg" role="dialog" aria-modal="true">
+    <div class="licBox">
+      <div class="licHd"><b data-en="Licences">Giấy phép</b><span class="grow"></span><span data-en="Text size">Cỡ chữ</span><input type="range" id="licFs" min="9" max="20" step="1" value="12"><span class="unit" id="licFsV"></span><button id="licSave" data-en="Save .txt">Lưu .txt</button><button id="licClose">✕</button></div>
+      <div class="licBd"><div class="licL"><input type="search" id="licFind" aria-label="Search"><div id="licList"></div></div><pre id="licTxt" tabindex="0"></pre></div>
+    </div>
+  </div>
   <div id="setdlg">
     <div class="ft"><b data-en="Settings">Cài đặt</b><span class="grow"></span><button id="setClose">✕</button></div>
-    <div id="setTabs"><button data-k="gen" data-en="General">Chung</button><button data-k="view" data-en="3D view">Hiển thị 3D</button><button data-k="keys" data-en="Shortcuts">Phím tắt</button></div>
+    <div id="setTabs"><button data-k="gen" data-en="General">Chung</button><button data-k="view" data-en="3D view">Hiển thị 3D</button><button data-k="keys" data-en="Shortcuts">Phím tắt</button><button data-k="about" data-en="About">Giới thiệu</button></div>
     <div class="setPg" data-k="gen">
     <div class="row"><span class="lbl" data-en="Appearance">Giao diện</span><span class="seg" id="themeSeg"><button data-t="dark" data-en="Dark">Tối</button><button data-t="light" data-en="Light">Sáng</button></span></div>
     <div class="row"><label title="Lăn chuột lên để thu nhỏ, lăn xuống để phóng to" data-en-title="Wheel up zooms out, wheel down zooms in"><input type="checkbox" id="cZoomInv"> <span data-en="Invert zoom">Đảo chiều zoom</span></label></div>
     <div class="row" title="Drawing: ngừng zoom / kéo tờ giấy bao lâu thì bản vẽ tự vẽ nét lại. Bấm đúp thanh kéo để về 1,5 giây" data-en-title="Drawing: how long after zooming / panning the sheet is drawn sharp again. Double-click the slider for 1.5 s"><span class="lbl" data-en="Drawing redraw">Vẽ nét lại bản vẽ</span><input type="range" id="dwRest" min="0.2" max="5" step="0.1" value="1.5"><span class="unit" id="dwRestV">1.5 s</span></div>
     <div class="row updRow"><span class="lbl" data-en="Update">Cập nhật</span><button id="updCheck" data-en="Check for updates">Kiểm tra cập nhật</button><button id="updNow" class="primary" style="display:none" data-en="Update now">Cập nhật ngay</button><button id="updReload" class="primary" style="display:none" data-en="Reload">Tải lại</button></div>
     <div id="updMsg" class="updMsg"></div>
+    </div>
+    <div class="setPg" data-k="about">
+    <div class="row"><b>MeshExpert</b><span id="abVer"></span></div>
+    <div class="row">© 2026 MrT</div>
+    <div class="btns"><button id="licOpen" data-en="Licences">Giấy phép</button></div>
     </div>
     <div class="setPg" data-k="view" id="zsPanel"></div>
     <div class="setPg" data-k="keys">

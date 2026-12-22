@@ -4,7 +4,7 @@
 embedded in `index.html` (`src/brep_embed.js`). It takes JSON commands (box, extrude, revolve, fillet, chamfer,
 shell, boolean, transform, draft, offsetFaces, deleteFaces, reconstruct (Mesh -> STEP, `src/recon.rs`), mesh ("display": SolidCraft's display tolerance), step, stepImport, stepBegin / stepStep / stepFinish) and keeps bodies in a table by id.
 
-Licences: solidcore is Apache-2.0, the SolidCraft kernel crates are MIT OR Apache-2.0. See `src/LICENSES-BREP.txt`.
+Licences: solidcore is Apache-2.0, the SolidCraft kernel crates are MIT OR Apache-2.0. See `THIRD-PARTY-LICENSES.txt`; after a rebuild refresh it with `src/mk_licenses.py`.
 No SolidCraft brand or interface material is used.
 
 ## Rebuild

@@ -9,12 +9,26 @@ def ok(n,c,x=''):
     print(('ok   ' if c else 'FAIL ')+n+('  '+str(x) if x!='' else '')); fails+=(not c)
 V="JSON.stringify(['supAng','supD','supBD','supBO','supMinA','supLowI','supLowR','supTip','supPen','supHead','supHeadW','supBotPen','supBotTip','supRot','supBodyT','supBodyB','supDW','supDA','supDE','supRatio','supFootH','supShort'].map(i=>+document.getElementById(i).value).concat([supShape.value,supLen.value,supFootOn.checked,supPerf.checked,supReinf.checked,supShortOn.checked,supOnPart.checked,supBraceOn.checked]))"
 VD=[35,2.8,1.5,0.125,1,2,1.5,0.25,0.1,2,1,0.1,0.25,15,1,1.3,6,45,1,5,2,1,'q','2',True,True,True,True,True,True]
+# a small settings file of our own in the .vdssf layout (Qt QDataStream of a QMap<QString, QVariant>), same values as VD
+def vdfile():
+    import struct,tempfile
+    C='structure.connect.'; T='structure.structure.'
+    m={'area.criticalAngle':35.,'anchorDis':2.8,'anchorDisBorder':1.5,'borderOffset':.125,'area.minArea':1.,'lowestPtsInterval':2.,'lowestPointinfluenceRadius':1.5,
+       C+'topConnect.topWidth':.25,C+'topConnect.distanceInPart':.1,C+'topConnect.tipLength':2.,C+'topConnect.bottomWidth':1.,C+'botConnect.distanceInPart':.1,C+'botConnect.topWidth':.25,
+       T+'cluster.topWidth':1.,T+'cluster.bottomWidth':1.3,T+'rotateAngle':15.,T+'diamond.diamondWidth':6.,T+'diamond.diamondAngle':45.,T+'diamond.edgeWidth':1.,T+'h2wRatio':5.,
+       C+'platConnect.height':2.,'structure.filter.shortSupLength':1.,C+'platConnect.hasPlatConnect':True,C+'platConnect.enablePerforation':True,'bReinforceLowestPts':True,
+       'structure.filter.filterShort':True,T+'locateOnNeightbor':True,'structure.contourType':0,T+'cluster.clusterLengthLevel':2}
+    b=struct.pack('>I',len(m))
+    for k,v in m.items():
+        q=k.encode('utf-16-be'); b+=struct.pack('>I',len(q))+q
+        b+=struct.pack('>IBB',1,0,v) if v is True else struct.pack('>IBi',2,0,v) if isinstance(v,int) else struct.pack('>IBd',6,0,v)
+    f=os.path.join(tempfile.mkdtemp(),'sla_default.vdssf'); open(f,'wb').write(b); return f
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
     ctx=b.new_context(viewport={'width':1600,'height':900},offline=True); pg=ctx.new_page()
     errs=[]; pg.on('pageerror',lambda e: errs.append(str(e)))
     pg.goto('file://'+os.path.abspath(PAGE))
-    ok('Version 1.21.1',pg.evaluate("document.getElementById('appVer').textContent")=='v1.21.1')
+    ok('Version 1.22.0',pg.evaluate("document.getElementById('appVer').textContent")=='v1.22.0')
     import json
     ok('Defaults are Smart Support for SLA - Default',json.loads(pg.evaluate(V))==VD,pg.evaluate(V))
     ok('Drawing hidden while the panel is closed',pg.evaluate("getComputedStyle(supFig).display")=='none')
@@ -49,7 +63,7 @@ with sync_playwright() as p:
     ok('Settings remembered',pg.evaluate("supD.value")=='4' and pg.evaluate("supShape.value")=='x' and pg.evaluate("supHead.value")=='6')
     # load the Voxeldance file
     pg.click('.popb[data-pop=sla]'); pg.wait_for_timeout(200); pg.click('.slaTabs [data-t=sup]'); 
-    pg.set_input_files('#supVdFile',S+'/sla_default.vdssf'); pg.wait_for_timeout(500)
+    pg.set_input_files('#supVdFile',vdfile()); pg.wait_for_timeout(500)
     ok('Voxeldance .vdssf loaded: every setting back to the file',json.loads(pg.evaluate(V))==VD,pg.evaluate(V))
     ok('Result line names the file',pg.evaluate("slaRes.textContent").startswith('Đã nạp') and 'sla_default.vdssf' in pg.evaluate("slaRes.textContent"),pg.evaluate("slaRes.textContent"))
     # a tilted bowl (like the Voxeldance pictures): lattice columns with branches, also standing inside the bowl

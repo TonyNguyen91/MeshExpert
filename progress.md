@@ -1,13 +1,13 @@
 # MeshExpert — bàn giao tiến độ
 
-Cập nhật: 22/12/2026 · Phiên bản hiện tại: **v1.21.1** (v1.21.1: thông báo lỗi ra khung nổi có nút ✕; v1.21.0: STP → STL trong tab Xử lý Mesh; v1.19.2: cập nhật không tự tải lại khi còn tab phiên chưa lưu; v1.19.1: cập nhật tự ghi đè file đang mở + tự tải lại; nhiều tab phiên trong 3D; v1.17.3: Mesh → STEP: mesh thành solid mặt giải tích, sửa tay theo vùng Segment, so sánh mesh | solid; v1.16.0: nút kiểm tra / cập nhật app) ( nhánh `main`, repo `TonyNguyen91/MeshExpert`)
+Cập nhật: 22/12/2026 · Phiên bản hiện tại: **v1.22.0** (v1.22.0: Cài đặt ▸ Giới thiệu ▸ Giấy phép; v1.21.1: thông báo lỗi ra khung nổi có nút ✕; v1.21.0: STP → STL trong tab Xử lý Mesh; v1.19.2: cập nhật không tự tải lại khi còn tab phiên chưa lưu; v1.19.1: cập nhật tự ghi đè file đang mở + tự tải lại; nhiều tab phiên trong 3D; v1.17.3: Mesh → STEP: mesh thành solid mặt giải tích, sửa tay theo vùng Segment, so sánh mesh | solid; v1.16.0: nút kiểm tra / cập nhật app) ( nhánh `main`, repo `TonyNguyen91/MeshExpert`)
 
 ## Quy ước dự án (bắt buộc)
 - App là **một file `index.html` chạy offline** (máy công ty không có mạng): không tải gì từ internet hay mạng nội bộ. Ngoại lệ duy nhất (v1.16.0): nút Kiểm tra cập nhật gọi `raw.githubusercontent.com` (CSP connect-src chỉ mở địa chỉ này), chỉ khi người dùng bấm.
 - Sửa code trong `src/`, rồi build bằng `python3 src/build.py`. Lệnh này sinh lại `index.html` (và `src/core.js`, file không commit).
 - **Mỗi bản vá tăng số phiên bản:** `APP_VER` trong `src/app2.js`, kèm số phiên bản trong các test và dòng mới trong *Nhật ký thay đổi* của `README.md`.
   - Bản vá tăng số cuối (1.8.2 → 1.8.3). Đợt tính năng mới tăng số giữa (1.7.x → 1.8.0).
-- **Làm xong là commit và push luôn**, không cần chờ nhắc. Commit dưới tên `TonyNguyen91 <khanhtung91.nguyen@gmail.com>`. Dòng mô tả bắt đầu bằng số phiên bản, ví dụ `v1.8.3 ...`.
+- **Làm xong là commit và push luôn**, không cần chờ nhắc. Commit dưới tên `TonyNguyen91` (email lấy từ `git log`). Dòng mô tả bắt đầu bằng số phiên bản, ví dụ `v1.8.3 ...`.
 - **Không để lại dấu vết Claude trong app hay file dự án:** không ghi tên Claude, không thêm dòng Co-Authored-By.
 - Giao diện: mọi thông số số đều có **thanh kéo trái phải** kèm ô nhập số. Không có chữ hướng dẫn trên giao diện. Có hai ngôn ngữ: chữ tiếng Việt và thuộc tính `data-en`.
 - Trả lời người dùng bằng tiếng Việt.
@@ -47,7 +47,7 @@ Mục tiêu của người dùng: tạo support giống Voxeldance (phần mềm
 
 ### Cấu hình Voxeldance (.vdssf)
 - File là QDataStream `QMap<QString,QVariant>`, big-endian. Các kiểu: 1 bool, 2 int, 38/6 double, 10 chuỗi. Hàm đọc: `vdssfRead`.
-- Bảng ánh xạ sang ô nhập: `SUP_NUM`, `SUP_BOOL`, `SUP_SEL`. File mẫu: `tests/fixtures/sla_default.vdssf` (Smart Support for SLA - Default).
+- Bảng ánh xạ sang ô nhập: `SUP_NUM`, `SUP_BOOL`, `SUP_SEL`. Test `ui41` tự tạo file .vdssf mẫu (không để file gốc của Voxeldance trong repo).
 - Nghĩa đã xác nhận qua ảnh bảng cài đặt Voxeldance:
   - `lowestPtsInterval` = **Reinforce height** 2 mm.
   - `lowestPointinfluenceRadius` = **Lowest anchor distance** 1.5 mm.
@@ -77,7 +77,7 @@ Mục tiêu của người dùng: tạo support giống Voxeldance (phần mềm
 
 ### Xuất SLC (`slcPart`, `slcSupport`, `slcMerge`, `slcWrite`, `slcExport`)
 - Mỗi part ra `tên.slc` (TYPE PART) và `tên_s.slc` (TYPE SUPPORT). Có từ hai file trở lên thì gói thành zip.
-- **Định dạng** (đọc từ file mẫu `A052-Pie 2_shell_0.slc` / `_s.slc` của Voxeldance 4.1.6.18):
+- **Định dạng** (đọc từ file mẫu `tên_shell_0.slc` / `_s.slc` của Voxeldance 4.1.6.18):
   - Tiêu đề `-SLCVER 2.0 -UNIT MM -TYPE … -PACKAGE … -EXTENTS x0,x1 y0,y1 z0,z1`, mỗi số 12 chữ số thập phân, kết thúc bằng `0D 0A 1A`.
   - 256 byte dự trữ: byte đầu 0x20, còn lại 0.
   - Bảng lấy mẫu 1 dòng: z thấp nhất, bề dày lớp, bù tia, 0.
@@ -122,7 +122,6 @@ Yêu cầu: công cụ giống Auto Segment / Region của Geomagic Design X, đ
 
 ## File thử
 - `tests/fixtures/sla_bowl.stl`: bát nghiêng 35°, giống chi tiết Pie.
-- `tests/fixtures/sla_default.vdssf`: cấu hình Voxeldance mặc định.
 
 ## Hiệu ứng chung / riêng Sheet (v1.10.0) — `src/dws.js`
 - `DW.doc.fx` = giá trị hiệu ứng chung (13 ô `DW_FX`); Sheet có `fxOwn` giữ giá trị riêng. `dwCapture` gọi `dwFxSync`: hiệu ứng của Sheet đang mở chép sang kiểu bản vẽ còn lại của nó, và nếu Sheet dùng chung thì sang mọi Sheet dùng chung. Sheet mới lấy `DW.doc.fx`.
@@ -155,3 +154,9 @@ Yêu cầu: công cụ giống Auto Segment / Region của Geomagic Design X, đ
 - Thời gian còn lại: `s2guess` (số `ADVANCED_FACE` + dung lượng × hệ số máy `s2k`, lưu localStorage `mx.s2m.k`) trộn với tốc độ thật theo số khối xong (`s2left`). Lõi chỉ báo tiến độ theo khối: file một khối thì chỉ dựa vào ước tính. `S2_TAIL`, `S2_FIN` = phần lõi kiểm tra và ghép sau khối cuối (đo trên cụm 205 khối, 15 MB: 1 phút 50 s).
 - Kết quả giữ ở `S2.out.bodies`; `s2parts()` gộp theo file hoặc từng khối; body mở ra là mesh thường (không có `geo.brep`). Header STL là "MeshExpert" (tên bắt đầu bằng "solid" làm phần mềm khác tưởng STL dạng chữ).
 - Test `tests/ui59.py` (`stp_part.step`, `stp_asm.step` tạo bằng CadQuery, thể tích đúng 24226,5 và 14545 mm³).
+
+## Giấy phép (v1.22.0) — `src/lic.js`, `src/licenses.json`, `THIRD-PARTY-LICENSES.txt`
+- Cài đặt ▸ Giới thiệu ▸ **Giấy phép** (`#licdlg`): 66 thành phần của bên thứ ba kèm nguyên văn giấy phép, ô tìm, thanh kéo cỡ chữ (`mx.licFs`), Lưu .txt. `build.py` nhúng `licenses.json` vào app và sinh `THIRD-PARTY-LICENSES.txt`.
+- **Build lại lõi B-rep hoặc đổi thư viện thì phải chạy lại `src/mk_licenses.py`** (danh sách crate lấy bằng `cargo tree`, cách làm ở đầu file; dừng nếu gặp GPL / SSPL / BUSL). Danh sách cũ thiếu 20 crate vì không chạy lại sau v1.17.0.
+- Tên lấy từ file (body, geometry, phiên) đưa vào `innerHTML` phải qua `esc()` (app2.js): file .mrtl / STEP lạ có thể chứa mã.
+- Không đưa file mẫu của hãng khác (Voxeldance…) hay tên chi tiết của công ty vào repo: repo công khai. Test `tests/ui61.py`.
