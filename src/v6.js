@@ -19,8 +19,16 @@
   // placements (st: model turn, view / iso / part / totals positions); both are saved with the session (.mrtl)
   const V6S = { mode: '6v', R: [[1, 0, 0], [0, 1, 0], [0, 0, 1]], pos: null, iso: null, off: {}, prot: {}, psels: [], box: null, tot: null, notes: { '6v': [], exp: [] }, nsel: null, nsels: [], clip: null, odo: {}, ods: {}, psel: null, rects: { '6v': [], exp: [] }, rsel: null, rt: null, hl: null,
     prev: null, vc: new Map(), vg: new Map(), gen: 0, fine: new Map(), seq: 1, cfg: null, st: { '6v': {}, exp: {} }, def: null, grp: {}, comb: null, dims: { '6v': [], exp: [] }, secs: { '6v': [], exp: [] }, sct: null, xvs: { '6v': [], exp: [] }, pics: { '6v': [], exp: [] }, xt: null, isel: null, loff: {}, src: null, hide: [], dt: null, dsel: null, vsel: null, vz: 1, vp: [0, 0], lay: null, est: 0 };
-  const V6_PREVPX = 12e6;
-  const V6_REST = 1500;     // ms of rest after zoom / pan before the sheet is drawn sharp again   // the preview never renders the sheet above this many pixels (zooming further only scales)
+  // ms of rest after zoom / pan before the sheet is drawn sharp again (Settings > General, kept between sessions)
+  const V6_REST_DEF = 1500;
+  let v6Rest = V6_REST_DEF;
+  try { const v = +localStorage.getItem('mx.dwRest'); if (v >= 200 && v <= 5000) v6Rest = v; } catch (e) { }
+  function v6RestUI() { $('dwRest').value = v6Rest / 1000; $('dwRestV').textContent = (v6Rest / 1000).toFixed(1) + ' s'; }
+  function v6RestSet(ms) { v6Rest = Math.round(ms); v6RestUI(); try { localStorage.setItem('mx.dwRest', String(v6Rest)); } catch (e) { } }
+  $('dwRest').addEventListener('input', function () { v6RestSet(+this.value * 1000); });
+  $('dwRest').addEventListener('dblclick', function () { v6RestSet(V6_REST_DEF); });
+  v6RestUI();
+  const V6_PREVPX = 12e6;   // the preview never renders the sheet above this many pixels (zooming further only scales)
   let v6Act = false;   // the Drawing Workspace is open and shows the sheet
   const V6_PAIRS = [['v6SnSR', 'v6SnS'], ['v6PtR', 'v6Pt'], ['v6PiR', 'v6Pi'], ['v6PlR', 'v6Pl'], ['v6FxOwR', 'v6FxOw'], ['v6DpiR', 'v6Dpi'], ['v6WR', 'v6W'], ['v6HR', 'v6H'], ['v6LwR', 'v6Lw'], ['v6AngR', 'v6Ang'], ['v6QR', 'v6Q'], ['v6AzR', 'v6Az'], ['v6ElR', 'v6El'], ['v6ExR', 'v6Ex'],
     ['v6ZmR', 'v6Zm'], ['v6FsR', 'v6Fs'], ['v6NsR', 'v6Ns'], ['v6IsoKR', 'v6IsoK'], ['v6RsR', 'v6Rs'], ['v6RwR', 'v6Rw'],
@@ -1536,7 +1544,7 @@
       const cv = v6CacheGet(q, 7 * dpr / s);
       c2.imageSmoothingEnabled = true; c2.imageSmoothingQuality = s > 1.5 ? 'low' : 'medium';
       c2.drawImage(cv, 0, 0, o.W * q.k, o.H * q.k);
-      clearTimeout(v6CrispT); v6CrispT = setTimeout(function () { if (!V6S.pan && !V6S.drag) v6Paint(V6S.hov); }, V6_REST);
+      clearTimeout(v6CrispT); v6CrispT = setTimeout(function () { if (!V6S.pan && !V6S.drag) v6Paint(V6S.hov); }, v6Rest);
     } else {
       V6S.hs = 7 * dpr / s;
       q.hits = v6Compose(c2, o, q, q.k);
@@ -1673,7 +1681,7 @@
       const want = v6WantK(q.o, v6Layout(q.o));
       if (want > q.k * 1.2) { V6S.kx = 1.8; v6PreviewNow(); }
       else if (want < q.k * 0.3) { V6S.kx = 1; v6PreviewNow(); }
-    }, V6_REST);
+    }, v6Rest);
   }
   function v6Fit() { V6S.vz = 1; V6S.vp = [0, 0]; v6ZoomUI(); v6PaintFast(); v6ZoomCheck(); }
   // ---------- combine parts of the same mass into one picture (exploded view)
