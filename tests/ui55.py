@@ -1,4 +1,4 @@
-# Browser test (v1.22.0): Mesh Tools tab beside Home.
+# Browser test (v1.23.0): Mesh Tools tab beside Home.
 # - Decimate, Dynamesh, Segment tool and Mesh -> STEP are hidden on Home and shown on the Mesh Tools tab
 # - v1.18.1: each ribbon button opens its tool as a floating dialog (drag by the title, place remembered)
 # - the tab is remembered after a reload; its name follows the language
@@ -9,20 +9,20 @@ PAGE=sys.argv[1] if len(sys.argv)>1 and sys.argv[1] else os.path.join(os.path.di
 def ok(n,c,x=''):
     global fails
     print(('ok   ' if c else 'FAIL ')+n+('  '+str(x) if x!='' else ''));  fails+= (not c); sys.stdout.flush()
-SECS=['decSec','dynSec','segSec','m2sSec']
+SECS=['decSec','dynSec','smoSec','segSec','m2sSec']
 VIS="(k=>!!document.getElementById(k).offsetParent)"
 with sync_playwright() as p:
     b=p.chromium.launch(); ctx=b.new_context(viewport={'width':1920,'height':1000},offline=True); pg=ctx.new_page()
     errs=[]; pg.on('pageerror',lambda e: errs.append(str(e)))
     pg.goto('file://'+os.path.abspath(PAGE))
-    ok('Version 1.22.0',pg.evaluate("document.getElementById('appVer').textContent")=='v1.22.0')
+    ok('Version 1.23.0',pg.evaluate("document.getElementById('appVer').textContent")=='v1.23.0')
     tabs=pg.evaluate("[...document.querySelectorAll('#rtabs .rtab')].map(b=>b.dataset.tab)")
     ok('Mesh tab right after Home',tabs[:2]==['home','mesh'],tabs)
     ok('Tools are not in the left panel',pg.evaluate("['decSec','dynSec','segSec','m2sSec'].every(k=>!document.getElementById('leftScroll').contains(document.getElementById(k)))"))
     ok('Home: no mesh dialog shown',all(not pg.evaluate(VIS,k) for k in SECS))
     pg.click('#rtabs [data-tab=mesh]'); pg.wait_for_timeout(200)
     ok('Mesh tab on',pg.evaluate("document.querySelector('#rtabs [data-tab=mesh]').classList.contains('on')&&document.querySelector('#ribbon .rpage[data-page=mesh]').classList.contains('on')"))
-    ok('Five ribbon buttons',pg.evaluate("[...document.querySelectorAll('#ribbon .rpage[data-page=mesh] .mtb')].map(b=>b.dataset.pop).join()")=='dec,dyn,seg,m2s,s2m')
+    ok('Six ribbon buttons',pg.evaluate("[...document.querySelectorAll('#ribbon .rpage[data-page=mesh] .mtb')].map(b=>b.dataset.pop).join()")=='dec,dyn,smo,seg,m2s,s2m')
     ok('Dialogs closed until a button is pressed',all(not pg.evaluate(VIS,k) for k in SECS))
     pg.click('#ribbon .mtb[data-pop=m2s]'); pg.wait_for_timeout(200)
     ok('Button opens its dialog over the 3D view',pg.evaluate(VIS,'m2sSec') and pg.evaluate("document.getElementById('pop_m2s').parentNode.id=='main'"))

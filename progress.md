@@ -1,6 +1,6 @@
 # MeshExpert — bàn giao tiến độ
 
-Cập nhật: 22/12/2026 · Phiên bản hiện tại: **v1.22.0** (v1.22.0: Cài đặt ▸ Giới thiệu ▸ Giấy phép; v1.21.1: thông báo lỗi ra khung nổi có nút ✕; v1.21.0: STP → STL trong tab Xử lý Mesh; v1.19.2: cập nhật không tự tải lại khi còn tab phiên chưa lưu; v1.19.1: cập nhật tự ghi đè file đang mở + tự tải lại; nhiều tab phiên trong 3D; v1.17.3: Mesh → STEP: mesh thành solid mặt giải tích, sửa tay theo vùng Segment, so sánh mesh | solid; v1.16.0: nút kiểm tra / cập nhật app) ( nhánh `main`, repo `TonyNguyen91/MeshExpert`)
+Cập nhật: 22/12/2026 · Phiên bản hiện tại: **v1.23.0** (v1.23.0: Smooth / Polish cả body và cọ bôi trong tab Xử lý Mesh; v1.22.0: Cài đặt ▸ Giới thiệu ▸ Giấy phép; v1.21.1: thông báo lỗi ra khung nổi có nút ✕; v1.21.0: STP → STL trong tab Xử lý Mesh; v1.19.2: cập nhật không tự tải lại khi còn tab phiên chưa lưu; v1.19.1: cập nhật tự ghi đè file đang mở + tự tải lại; nhiều tab phiên trong 3D; v1.17.3: Mesh → STEP: mesh thành solid mặt giải tích, sửa tay theo vùng Segment, so sánh mesh | solid; v1.16.0: nút kiểm tra / cập nhật app) ( nhánh `main`, repo `TonyNguyen91/MeshExpert`)
 
 ## Quy ước dự án (bắt buộc)
 - App là **một file `index.html` chạy offline** (máy công ty không có mạng): không tải gì từ internet hay mạng nội bộ. Ngoại lệ duy nhất (v1.16.0): nút Kiểm tra cập nhật gọi `raw.githubusercontent.com` (CSP connect-src chỉ mở địa chỉ này), chỉ khi người dùng bấm.
@@ -13,6 +13,7 @@ Cập nhật: 22/12/2026 · Phiên bản hiện tại: **v1.22.0** (v1.22.0: Cà
 - Trả lời người dùng bằng tiếng Việt.
 
 ## Chạy test
+- v1.23.0: `tests/ui62.py [index] [thư mục ảnh]` (tự tạo quả cầu nhám, không cần fixtures) và `node src/test_smooth.js`. Lõi ở `src/core_smooth.js`: `smooth` (cả body, chạy trong worker; Smooth = Laplace + bước lùi Taubin, dải giữ 0.02; Polish = lọc pháp tuyến bilateral rồi kéo đỉnh theo), `smPrep` / `smDab` (cọ, sửa thẳng mảng vị trí), `refitBVH`. Giao diện ở `src/smooth.js`: một nét cọ dùng geo mới nhưng lấy lại buffer GPU của geo cũ (`smStart` / `smEnd`), `smGpu` chỉ gửi các đỉnh đã đổi, kể cả bản tô bóng `g.zs` (đổi cách tính pháp tuyến ở `zsBuild` thì phải đổi cả ở đây).
 - v1.21.1: `tests/ui60.py tests/fixtures` kiểm tra khung báo lỗi `#errBox` (chữ ở `#msg`, tắt bằng `#errX`). Mọi lỗi đi qua `showError`; `showError(null)` ẩn khung.
 - v1.20.0: `tests/ui58.py tests/fixtures` kiểm tra nút máy ảnh của Sheet. Cờ `sheet.noExp` (chỉ có khi tắt) trong `src/dws.js`: `dwCamSet`, `dwExpSheets` (danh sách Sheet được xuất, dùng cho Từng Sheet và PDF gộp), lưu / đọc ở `dwDump` / `dwLoad`.
 - v1.19.0: `tests/ui57.py tests/fixtures` kiểm tra tab phiên. Mã ở `src/stabs.js`: phiên đang mở vẫn nằm trong `S` / `hist` / `mainCam` / `DW`; phiên khác cất nguyên tham chiếu ở `tab.st` (`tbStash` / `tbRestore`, không chép mesh). **Thêm trạng thái mới theo phiên vào `S` thì phải thêm tên vào `TB_KEYS` và đặt lại trong `tbBlank`.** `S.clip` dùng chung mọi tab. Card đồ hoạ giữ tối đa `TB_GPU` tam giác của các tab không mở. Đổi tab bị chặn khi app đang bận hoặc đang So sánh mesh.
