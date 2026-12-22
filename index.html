@@ -2,7 +2,7 @@
 <html lang="vi" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="mx-version" content="1.21.0">
+<meta name="mx-version" content="1.21.1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https://raw.githubusercontent.com; media-src 'none'; object-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MeshExpert</title>
@@ -286,7 +286,11 @@ button.primary:hover:not(:disabled), button.on:hover:not(:disabled) {
   #busy .bx { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 16px 20px; width: 300px; }
   #bar { height: 6px; background: var(--surface-input); border-radius: 3px; overflow: hidden; margin-top: 10px; }
   #bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .15s; }
-  #msg { color: var(--bad); }
+  /* error message: floats over the view, clear of the ribbon, until closed or cleared by a command */
+  #errBox { position: fixed; left: 50%; transform: translateX(-50%); bottom: 84px; z-index: 18; display: none; align-items: flex-start; gap: 10px; width: max-content; max-width: min(640px, calc(100vw - 32px)); padding: 8px 8px 8px 12px; background: var(--popover); border: 1px solid var(--bad); border-radius: 6px; box-shadow: 0 6px 20px rgba(0,0,0,.45); }
+  #errBox.on { display: flex; }
+  #msg { color: var(--bad); overflow-wrap: anywhere; max-height: 30vh; overflow-y: auto; user-select: text; }
+  #errX { flex: none; }
   #ctx { position: fixed; display: none; z-index: 20; min-width: 190px; background: #1f262e; border: 1px solid var(--line); border-radius: 6px; padding: 4px; box-shadow: 0 8px 24px rgba(0,0,0,.5); }
   #ctx div { padding: 4px 10px 4px 7px; border-radius: 4px; cursor: pointer; white-space: nowrap; display: flex; align-items: center; gap: 8px; }
   #ctx .ci { display: inline-flex; width: 18px; height: 18px; align-items: center; justify-content: center; flex: none; background: #151a20; border-radius: 4px; }
@@ -762,6 +766,7 @@ html.light #info td:first-child { color: rgba(0,0,0,0.72); }
 html.light #info .row .lbl { color: rgba(0,0,0,0.72); }
 html.light #info select, html.light #info input { background: rgba(255,255,255,0.45); color: #000000; border-color: rgba(0,0,0,0.25); }
 html.light #busy { background: rgba(239,242,245,0.55); }
+html.light #errBox { box-shadow: 0 6px 20px rgba(0,0,0,0.158); }
 html.light #ctx { background: #d1d8e0; box-shadow: 0 8px 24px rgba(0,0,0,0.175); }
 html.light #ctx .ci { background: #dfe4ea; }
 html.light .grad { background: linear-gradient(to right, #2850ff, #28d2ff, #3cdc6e, #ffe628, #ff3232); }
@@ -927,7 +932,6 @@ html.light .dwsNode .eye { color: #3f74ad; } html.light .dwsNode .eye.off { colo
   <span class="sep"></span>
   <button id="bHome" class="tbi" data-en-title="Put the ticked bodies back where they were when imported" title="Đưa các body đang tick về vị trí lúc import"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7" stroke="#9cc4ee"/><path d="M6 10v10h12V10" stroke="#9cc4ee"/><path d="M10 20v-5h4v5" stroke="#f0a030"/></svg><span data-en="Import position">Vị trí lúc import</span></button>
   <span class="sep"></span>
-  <span id="msg"></span>
   <button id="bVi" class="on">Việt</button><button id="bEn">EN</button>
   <button id="bSet" data-en-title="Settings: 3D view, keyboard shortcuts" title="Cài đặt: hiển thị 3D, phím tắt">⚙</button>
  </div>
@@ -1442,6 +1446,7 @@ html.light .dwsNode .eye { color: #3f74ad; } html.light .dwsNode .eye.off { colo
 
 
 </div>
+<div id="errBox" role="alert"><span id="msg"></span><button id="errX" class="popx" title="Tắt thông báo" data-en-title="Dismiss">✕</button></div>
 <div id="ctx"></div>
 
 <script>
@@ -7302,7 +7307,12 @@ var wasm_bindgen = (function(exports) {
     el.textContent = text; el.style.display = 'block';
     if (!sticky) statusTimer = setTimeout(function () { el.style.display = 'none'; }, 2800);
   }
-  function showError(e) { $('msg').textContent = e ? L('Lỗi: ', 'Error: ') + (e.message || e) : ''; if (e) console.error(e); }
+  function showError(e) {
+    $('msg').textContent = e ? L('Lỗi: ', 'Error: ') + (e.message || e) : '';
+    $('errBox').classList.toggle('on', !!e);
+    if (e) console.error(e);
+  }
+  $('errX').addEventListener('click', function () { showError(null); });
   function setBusy(on, text) {
     busy = on;
     $('busy').style.display = on ? 'flex' : 'none';
@@ -7375,7 +7385,7 @@ var wasm_bindgen = (function(exports) {
   // body list columns: drag the edge of a header cell to widen / narrow it (double-click: default width)
   // version of the app: shown next to the name, in the Drawing Workspace header and the window title; raised with every
   // published fix (patch number) or feature set (minor number)
-  const APP_VER = '1.21.0';
+  const APP_VER = '1.21.1';
   (function () { const v = 'v' + APP_VER; $('appVer').textContent = v; document.title = 'MeshExpert ' + v; })();
   const BL_DEF = { cn: 200, ct: 58, cm: 58 };
   let blCols = Object.assign({}, BL_DEF);

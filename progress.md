@@ -1,6 +1,6 @@
 # MeshExpert — bàn giao tiến độ
 
-Cập nhật: 22/12/2026 · Phiên bản hiện tại: **v1.21.0** (v1.21.0: STP → STL trong tab Xử lý Mesh; v1.19.2: cập nhật không tự tải lại khi còn tab phiên chưa lưu; v1.19.1: cập nhật tự ghi đè file đang mở + tự tải lại; nhiều tab phiên trong 3D; v1.17.3: Mesh → STEP: mesh thành solid mặt giải tích, sửa tay theo vùng Segment, so sánh mesh | solid; v1.16.0: nút kiểm tra / cập nhật app) ( nhánh `main`, repo `TonyNguyen91/MeshExpert`)
+Cập nhật: 22/12/2026 · Phiên bản hiện tại: **v1.21.1** (v1.21.1: thông báo lỗi ra khung nổi có nút ✕; v1.21.0: STP → STL trong tab Xử lý Mesh; v1.19.2: cập nhật không tự tải lại khi còn tab phiên chưa lưu; v1.19.1: cập nhật tự ghi đè file đang mở + tự tải lại; nhiều tab phiên trong 3D; v1.17.3: Mesh → STEP: mesh thành solid mặt giải tích, sửa tay theo vùng Segment, so sánh mesh | solid; v1.16.0: nút kiểm tra / cập nhật app) ( nhánh `main`, repo `TonyNguyen91/MeshExpert`)
 
 ## Quy ước dự án (bắt buộc)
 - App là **một file `index.html` chạy offline** (máy công ty không có mạng): không tải gì từ internet hay mạng nội bộ. Ngoại lệ duy nhất (v1.16.0): nút Kiểm tra cập nhật gọi `raw.githubusercontent.com` (CSP connect-src chỉ mở địa chỉ này), chỉ khi người dùng bấm.
@@ -13,6 +13,7 @@ Cập nhật: 22/12/2026 · Phiên bản hiện tại: **v1.21.0** (v1.21.0: STP
 - Trả lời người dùng bằng tiếng Việt.
 
 ## Chạy test
+- v1.21.1: `tests/ui60.py tests/fixtures` kiểm tra khung báo lỗi `#errBox` (chữ ở `#msg`, tắt bằng `#errX`). Mọi lỗi đi qua `showError`; `showError(null)` ẩn khung.
 - v1.20.0: `tests/ui58.py tests/fixtures` kiểm tra nút máy ảnh của Sheet. Cờ `sheet.noExp` (chỉ có khi tắt) trong `src/dws.js`: `dwCamSet`, `dwExpSheets` (danh sách Sheet được xuất, dùng cho Từng Sheet và PDF gộp), lưu / đọc ở `dwDump` / `dwLoad`.
 - v1.19.0: `tests/ui57.py tests/fixtures` kiểm tra tab phiên. Mã ở `src/stabs.js`: phiên đang mở vẫn nằm trong `S` / `hist` / `mainCam` / `DW`; phiên khác cất nguyên tham chiếu ở `tab.st` (`tbStash` / `tbRestore`, không chép mesh). **Thêm trạng thái mới theo phiên vào `S` thì phải thêm tên vào `TB_KEYS` và đặt lại trong `tbBlank`.** `S.clip` dùng chung mọi tab. Card đồ hoạ giữ tối đa `TB_GPU` tam giác của các tab không mở. Đổi tab bị chặn khi app đang bận hoặc đang So sánh mesh.
 - v1.16.0: `tests/ui53.py` (không cần fixtures) giả máy chủ GitHub bằng page.route: không gọi mạng lúc mở app, offline báo nhẹ, cùng bản / bản mới, ghi đè qua File System Access (handle lưu IndexedDB `mx-update`), tải về khi không có FSA. Từ v1.19.1: thấy bản mới là gọi updNow luôn; showOpenFilePicker + kiểm tra tên trùng file đang chạy (location.pathname) và có `<title>MeshExpert`; ghi xong location.reload() sau 0,9 s. Từ v1.19.2: updReload() kiểm TB.list.filter(tbModified) (src/stabs.js), còn phiên chưa lưu thì hiện #updReload, bấm thì confirm. Mã ở `src/upd.js` (cuối chuỗi MODEL trong build.py); `build.py` thay `<!--VER-->` trong head.html bằng APP_VER và sinh `version.txt`.
