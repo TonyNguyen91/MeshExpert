@@ -314,6 +314,9 @@
   .m2sleg { flex-wrap: wrap; gap: 4px 10px; font-size: 11px; }
   .m2sleg:empty { display: none; }
   .m2sleg i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+  .s2line { display: flex; justify-content: space-between; gap: 8px; } .s2line span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; } .s2line > :last-child { flex: none; }
+  .s2bar { height: 6px; background: var(--surface-btn); border-radius: 3px; overflow: hidden; margin: 5px 0; } .s2bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .2s linear; }
+  #s2Name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; font-size: 12px; }
   #busyStop { margin-top: 10px; width: 100%; }
   .segrow { display: grid; grid-template-columns: 12px 1fr auto; align-items: center; gap: 6px; padding: 2px 6px; border-bottom: 1px solid #1d242c; cursor: pointer; font-size: 12px; }
   .segrow .sw { width: 12px; height: 12px; border-radius: 2px; }

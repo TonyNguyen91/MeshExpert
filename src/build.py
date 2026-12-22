@@ -23,7 +23,7 @@ styles = ('<style>\n@layer pico {\n' + r('vendor/pico.min.css') + '\n}\n</style>
 import re
 VER = re.search(r"const APP_VER = '([\d.]+)'", r('app2.js')).group(1)
 out = (r('head.html').replace('<!--VER-->', VER).replace('<!--STYLES-->', styles) + '\n<script>\n/*CORE_BEGIN*/' + core + '/*CORE_END*/\n</script>\n\n'
-       '<script>\n' + r('manifold_embed.js') + '</script>\n\n<script>\n' + r('brep_embed.js') + '</script>\n\n<script>\n' + r('app2.js').replace('/*MODEL*/', r('model.js') + r('feat.js') + r('brep.js') + r('geo.js') + r('sla.js') + r('rd.js') + r('seg.js') + r('m2s.js') + r('dyna.js') + r('pat.js') + r('v6.js') + r('v6x.js') + r('fx.js') + r('shade.js') + r('dws.js') + r('dwupd.js') + r('dwsel.js') + r('dwexp.js') + r('stabs.js') + r('upd.js')) + '</script>\n</body>\n</html>\n')
+       '<script>\n' + r('manifold_embed.js') + '</script>\n\n<script>\n' + r('brep_embed.js') + '</script>\n\n<script>\n' + r('app2.js').replace('/*MODEL*/', r('model.js') + r('feat.js') + r('brep.js') + r('geo.js') + r('sla.js') + r('rd.js') + r('seg.js') + r('m2s.js') + r('s2m.js') + r('dyna.js') + r('pat.js') + r('v6.js') + r('v6x.js') + r('fx.js') + r('shade.js') + r('dws.js') + r('dwupd.js') + r('dwsel.js') + r('dwexp.js') + r('stabs.js') + r('upd.js')) + '</script>\n</body>\n</html>\n')
 with open(OUT, 'w', encoding='utf8') as f:
     f.write(out)
 print(len(out), 'bytes ->', os.path.normpath(OUT))

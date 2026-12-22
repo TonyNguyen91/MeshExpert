@@ -1,4 +1,4 @@
-# Browser test (v1.20.0): check for updates / update from inside the app.
+# Browser test (v1.21.0): check for updates / update from inside the app.
 # - no network request until the button is pressed; offline -> gentle message
 # - same version -> "latest"; newer version -> "the update writes the downloaded index.html over the picked file
 #   (File System Access handle, kept in IndexedDB so the second update does not ask again), then the page reloads by itself
@@ -12,7 +12,7 @@ def ok(n,c,x=''):
     global fails
     print(('ok   ' if c else 'FAIL ')+n+('  '+str(x) if x!='' else ''));  fails+= (not c); sys.stdout.flush()
 RAW='https://raw.githubusercontent.com/TonyNguyen91/MeshExpert/main/'
-srv={'ver':'1.20.0','up':True,'hits':[]}
+srv={'ver':'1.21.0','up':True,'hits':[]}
 NEW='<!DOCTYPE html>\n<html><head><meta charset="utf-8">\n<meta name="mx-version" content="9.1.0">\n</head><body>new</body></html>\n'
 def handler(route):
     u=route.request.url; srv['hits'].append(u)
@@ -41,8 +41,8 @@ with sync_playwright() as p:
     J=lambda e: pg.evaluate(e)
     msg=lambda: J("document.getElementById('updMsg').textContent")
     vis=lambda i: J("getComputedStyle(document.getElementById('%s')).display!=='none'"%i)
-    ok('Version 1.20.0',J("document.getElementById('appVer').textContent")=='v1.20.0')
-    ok('Version in the page head',J("document.querySelector('meta[name=mx-version]').content")=='1.20.0')
+    ok('Version 1.21.0',J("document.getElementById('appVer').textContent")=='v1.21.0')
+    ok('Version in the page head',J("document.querySelector('meta[name=mx-version]').content")=='1.21.0')
     ok('No network request when the app opens',not srv['hits'],srv['hits'])
     pg.click('#bSet'); pg.wait_for_timeout(200)
     ok('Button in Settings',vis('updCheck') and not vis('updNow'))
@@ -84,7 +84,7 @@ with sync_playwright() as p:
     ok('Reload confirmed: page reloaded',J("__mrt.S.bodies.length")==0)
     pg.click('#bSet'); pg.wait_for_timeout(200)
     # English
-    srv['ver']='1.20.0'; pg.click('#bEn'); pg.click('#updCheck'); pg.wait_for_timeout(800)
+    srv['ver']='1.21.0'; pg.click('#bEn'); pg.click('#updCheck'); pg.wait_for_timeout(800)
     ok('English message','latest version' in msg(),msg())
     pg.click('#bVi')
     # click the version label also checks

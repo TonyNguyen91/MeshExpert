@@ -258,6 +258,7 @@
           return;
         }
         const t0 = performance.now();
+        postMessage({ kind: 'stage', name: 'read' });
         const total = call({ op: 'stepBegin', text: dec.decode(q.buf) }).total;
         postMessage({ kind: 'progress', done: 0, total: total });
         let more = true, last = performance.now();
@@ -267,12 +268,13 @@
           const now = performance.now();
           if (now - last > 150 || !more) { last = now; postMessage({ kind: 'progress', done: r.done, total: r.total }); }
         }
+        postMessage({ kind: 'stage', name: 'finish' });
         const f = call({ op: 'stepFinish' }), t1 = performance.now();
         postMessage({ kind: 'head', count: f.bodies.length, warnings: f.warnings, readMs: t1 - t0 });
         for (let i = 0; i < f.bodies.length; i++) {
           const rb = f.bodies[i];
           let mesh = null, err = '';
-          try { mesh = weld(call({ op: 'mesh', id: rb.id, display: true })); } catch (x) { err = String(x && x.message || x); }
+          try { mesh = weld(call(q.chord ? { op: 'mesh', id: rb.id, chord: q.chord } : { op: 'mesh', id: rb.id, display: true })); } catch (x) { err = String(x && x.message || x); }
           try { call({ op: 'free', id: rb.id }); } catch (x) { /* ignore */ }
           postMessage({ kind: 'body', i: i, name: rb.name, color: rb.color, hidden: rb.hidden, closed: rb.closed, refused: rb.refused, mesh: mesh, err: err },
             mesh ? [mesh.positions.buffer, mesh.indices.buffer, mesh.edges.buffer] : []);
@@ -295,12 +297,19 @@
     brWorkerUrl = URL.createObjectURL(new Blob([src], { type: 'text/javascript' }));
     return brWorkerUrl;
   }
-  // read a STEP file in a worker; onMsg gets 'progress', 'head' and 'body' messages
-  async function stepRead(buffer, onMsg) {
+  // read a STEP file in a worker; onMsg gets 'stage', 'progress', 'head' and 'body' messages
+  // opt: chord (mesh tolerance in mm; without it the display tolerance), ctl (gets .stop(), which ends the worker)
+  async function stepRead(buffer, onMsg, opt) {
+    opt = opt || {};
+    let stopped = false;
+    if (opt.ctl) opt.ctl.stop = function () { stopped = true; };
     if (typeof BREP_GZ === 'undefined' || typeof wasm_bindgen === 'undefined') throw new Error(L('file không có lõi B-rep', 'this file has no B-rep engine'));
     if (typeof DecompressionStream === 'undefined' || typeof Worker === 'undefined') throw new Error(L('trình duyệt quá cũ (cần Chrome / Edge 80 trở lên)', 'the browser is too old (Chrome / Edge 80 or newer needed)'));
-    const mod = await brepModule(), wk = new Worker(brepWorkerUrl());
+    const mod = await brepModule();
+    if (stopped) throw new Error(L('Đã dừng', 'Stopped'));
+    const wk = new Worker(brepWorkerUrl());
     return new Promise(function (res, rej) {
+      if (opt.ctl) opt.ctl.stop = function () { wk.terminate(); rej(new Error(L('Đã dừng', 'Stopped'))); };
       wk.onmessage = function (e) {
         const m = e.data;
         if (m.kind === 'done') { wk.terminate(); res(m); }
@@ -308,7 +317,7 @@
         else { try { onMsg(m); } catch (x) { console.warn(x); } }
       };
       wk.onerror = function (e) { wk.terminate(); rej(new Error(L('lõi B-rep dừng: ', 'the B-rep engine stopped: ') + (e.message || ''))); };
-      wk.postMessage({ module: mod, buf: buffer }, [buffer]);
+      wk.postMessage({ module: mod, buf: buffer, chord: opt.chord || 0 }, [buffer]);
     });
   }
   // Mesh -> STEP in a worker: {pos, tri, tol, groups?} -> {recon, mesh, step, ms}; the worker is returned at once

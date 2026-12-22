@@ -1,6 +1,6 @@
 # MeshExpert — bàn giao tiến độ
 
-Cập nhật: 22/12/2026 · Phiên bản hiện tại: **v1.20.0** (v1.19.2: cập nhật không tự tải lại khi còn tab phiên chưa lưu; v1.19.1: cập nhật tự ghi đè file đang mở + tự tải lại; nhiều tab phiên trong 3D; v1.17.3: Mesh → STEP: mesh thành solid mặt giải tích, sửa tay theo vùng Segment, so sánh mesh | solid; v1.16.0: nút kiểm tra / cập nhật app) ( nhánh `main`, repo `TonyNguyen91/MeshExpert`)
+Cập nhật: 22/12/2026 · Phiên bản hiện tại: **v1.21.0** (v1.21.0: STP → STL trong tab Xử lý Mesh; v1.19.2: cập nhật không tự tải lại khi còn tab phiên chưa lưu; v1.19.1: cập nhật tự ghi đè file đang mở + tự tải lại; nhiều tab phiên trong 3D; v1.17.3: Mesh → STEP: mesh thành solid mặt giải tích, sửa tay theo vùng Segment, so sánh mesh | solid; v1.16.0: nút kiểm tra / cập nhật app) ( nhánh `main`, repo `TonyNguyen91/MeshExpert`)
 
 ## Quy ước dự án (bắt buộc)
 - App là **một file `index.html` chạy offline** (máy công ty không có mạng): không tải gì từ internet hay mạng nội bộ. Ngoại lệ duy nhất (v1.16.0): nút Kiểm tra cập nhật gọi `raw.githubusercontent.com` (CSP connect-src chỉ mở địa chỉ này), chỉ khi người dùng bấm.
@@ -148,3 +148,9 @@ Yêu cầu: công cụ giống Auto Segment / Region của Geomagic Design X, đ
 - 4 công cụ là hộp thoại nổi `#pop_dec`, `#pop_dyn`, `#pop_seg`, `#pop_m2s` (con của `#main`), nội dung nằm trong `#decSec`, `#dynSec`, `#segSec`, `#m2sSec` (giữ id cũ). Nút ribbon `.mtb.popb[data-pop]` mở/đóng qua `openPop`.
 - Kéo theo tiêu đề, bấm đúp về chỗ mặc định, vị trí lưu localStorage `mx.mpop.<id>`; hộp được bấm sau lên trên (z-index). CSS ẩn `.mpop` khi body không có class `tabMesh`. Tab nhớ trong `mrt_tab` (home | mesh).
 - Test ui55; ui2, ui3, ui46, ui48, ui54 bấm tab Mesh rồi nút mở hộp trước khi dùng.
+
+## STP → STL (v1.21.0) — `src/s2m.js`, hộp thoại `#pop_s2m`
+- Dùng lại `stepRead(buffer, onMsg, {chord, ctl})` (brep.js): `chord` = dung sai mm (không có thì dung sai hiển thị như khi mở STEP), `ctl.stop()` kết thúc worker. Worker báo thêm `{kind:'stage', name:'read'|'finish'}`. Không build lại wasm. Không dùng `setBusy`: màn hình 3D vẫn dùng được.
+- Thời gian còn lại: `s2guess` (số `ADVANCED_FACE` + dung lượng × hệ số máy `s2k`, lưu localStorage `mx.s2m.k`) trộn với tốc độ thật theo số khối xong (`s2left`). Lõi chỉ báo tiến độ theo khối: file một khối thì chỉ dựa vào ước tính. `S2_TAIL`, `S2_FIN` = phần lõi kiểm tra và ghép sau khối cuối (đo trên cụm 205 khối, 15 MB: 1 phút 50 s).
+- Kết quả giữ ở `S2.out.bodies`; `s2parts()` gộp theo file hoặc từng khối; body mở ra là mesh thường (không có `geo.brep`). Header STL là "MeshExpert" (tên bắt đầu bằng "solid" làm phần mềm khác tưởng STL dạng chữ).
+- Test `tests/ui59.py` (`stp_part.step`, `stp_asm.step` tạo bằng CadQuery, thể tích đúng 24226,5 và 14545 mm³).

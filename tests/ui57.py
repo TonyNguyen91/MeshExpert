@@ -1,4 +1,4 @@
-# Browser test (v1.20.0): session tabs under the 3D view (src/stabs.js).
+# Browser test (v1.21.0): session tabs under the 3D view (src/stabs.js).
 # - each tab keeps its bodies, Undo / Redo, camera, section, measurements, sketches, Segment regions, SLA environment, drawing
 # - new / open / same file twice / duplicate / rename / close (asks only when unsaved) / reorder / copy between tabs / width slider
 # Run: python3 ui57.py <fixtures folder> [path to index.html] [folder for a screenshot]
@@ -31,7 +31,7 @@ with sync_playwright() as p:
     bod=lambda: J("__mrt.S.bodies.map(b=>b.name)")
     def tab(i): pg.click('#sesTabs .dwsTab:not(.add) >> nth=%d'%i,position={'x':14,'y':12}); pg.wait_for_timeout(120)
     pg.goto('file://'+os.path.abspath(PAGE)); pg.wait_for_timeout(300)
-    ok('Version 1.20.0',pg.inner_text('#appVer')=='v1.20.0')
+    ok('Version 1.21.0',pg.inner_text('#appVer')=='v1.21.0')
     q=J("(()=>{const a=sesBar.getBoundingClientRect(),m=main.getBoundingClientRect();return [a.top>=m.bottom-1,Math.round(innerHeight-a.bottom),a.width]})()")
     ok('Bar at the bottom, full width, one tab',q==[True,0,1600] and len(names())==1,(q,names()))
     # ---- tab 1: two bodies, a move (undo step), a section, a turned camera
