@@ -32,7 +32,7 @@
   button.hb.off .sl { display: inline; }
   button.hb.off { opacity: .75; }
   label.hc { display: flex; align-items: center; gap: 2px; font-size: 12px; color: var(--text); cursor: pointer; padding: 0 2px; }
-  #main { flex: 1; position: relative; min-width: 0; }
+  #main { flex: 1; position: relative; min-width: 0; overflow: hidden; }
   #gl, #ov { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   #ov { pointer-events: none; }
   details, .sec { border: 1px solid var(--line); border-radius: 6px; margin: 0 0 8px; background: var(--panel2); }

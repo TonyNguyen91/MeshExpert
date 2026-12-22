@@ -192,3 +192,15 @@
   #dwsRibbon .rcol.sl { grid-auto-rows: 21px; }
   #dwsRibbon .rpage.dwp input[type=number], #dwsRibbon .rpage.dwp .dwsTxt { height: 19px; min-height: 0; padding: 0 3px; margin: 0; font-size: 11.5px; line-height: 17px; }
   #dwsRibbon .rpage.dwp select { height: 19px; min-height: 0; padding-top: 0; padding-bottom: 0; margin: 0; font-size: 11.5px; line-height: 17px; }
+  /* session tabs under the 3D view: same look as the sheet bar */
+  #sesBar { display: flex; align-items: stretch; gap: 6px; padding: 0 6px; height: 32px; flex: none; border-top: 1px solid var(--line); background: var(--surface-deep); }
+  #sesTabs { display: flex; align-items: stretch; gap: 2px; overflow-x: auto; overflow-y: hidden; flex: 1; min-width: 0; scrollbar-width: none; }
+  #sesTabs .dwsTab { flex: none; width: var(--sesW, 150px); max-width: none; padding: 0 4px 0 10px; }
+  #sesTabs .dwsTab.add { width: auto; padding: 0 8px; }
+  #sesTabs .dwsTab .nm { flex: 1; min-width: 0; }
+  #sesTabs .dwsTab .tx { flex: none; width: 18px; height: 18px; line-height: 18px; text-align: center; border-radius: 4px; font-size: 10px; color: #9fb0c3; }
+  #sesTabs .dwsTab .tx:hover { background: var(--surface-btn); color: var(--text); }
+  #sesTabs .dwsTab.dragover { box-shadow: -2px 0 0 var(--accent); }
+  #sesBar .dwsBtns { display: flex; align-items: center; gap: 8px; flex: none; }
+  #sesBar .dwsBtns input { width: 90px; flex: none; }
+  #sesBar .dwsBtns button { display: flex; align-items: center; gap: 5px; padding: 2px 10px; }

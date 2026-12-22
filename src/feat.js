@@ -780,7 +780,8 @@
   const CMDS = [['move', 'Di chuyển / Xoay', 'Move / Rotate', 'M'], ['scale', 'Tỉ lệ', 'Scale', 'S'], ['sketch', 'Sketch', 'Sketch', 'Shift+S'],
     ['extrude', 'Extrude', 'Extrude', 'E'], ['revolve', 'Revolve', 'Revolve', 'Shift+R'], ['boolean', 'Boolean', 'Boolean', 'B'], ['fillet', 'Fillet', 'Fillet', 'Shift+F'],
     ['chamfer', 'Chamfer', 'Chamfer', 'Shift+C'], ['moveface', 'Move face', 'Move face', 'Shift+M'], ['replace', 'Replace face', 'Replace face', ''], ['shell', 'Shell', 'Shell', 'Shift+L'],
-    ['draft', 'Draft', 'Draft', 'Shift+D'], ['normal', 'Normal view (nhìn thẳng hướng gần nhất)', 'Normal view (nearest straight view)', 'N'], ['hide', 'Ẩn / hiện body, sketch đang chọn', 'Hide / show the selected bodies, sketch', 'Y']];
+    ['draft', 'Draft', 'Draft', 'Shift+D'], ['normal', 'Normal view (nhìn thẳng hướng gần nhất)', 'Normal view (nearest straight view)', 'N'], ['hide', 'Ẩn / hiện body, sketch đang chọn', 'Hide / show the selected bodies, sketch', 'Y'],
+    ['tabprev', 'Tab phiên trước', 'Previous session tab', 'Alt+PageUp'], ['tabnext', 'Tab phiên kế tiếp', 'Next session tab', 'Alt+PageDown']];
   let keymap = {};
   function loadKeys() {
     keymap = {}; for (const c of CMDS) keymap[c[0]] = c[3];
@@ -798,6 +799,7 @@
     else if (c === 'extrude' || c === 'revolve') openFeature(c);
     else if (c === 'hide') toggleHide();
     else if (c === 'normal') normalView();
+    else if (c === 'tabprev' || c === 'tabnext') tbStep(c === 'tabnext' ? 1 : -1);
     else openDlg(c);
   }
   function toggleHide() {
@@ -935,9 +937,11 @@
     let zTop = 9;
     document.querySelectorAll('.mpop').forEach(function (p, n) {
       const hd = p.querySelector('.pophd'), key = 'mx.mpop.' + p.id;
-      const home = function () { p.style.left = (10 + n * 28) + 'px'; p.style.top = (44 + n * 28) + 'px'; };
+      const home = function () { p.style.left = (10 + n * 28) + 'px'; p.style.top = (44 + n * 28) + 'px'; fit(); };
+      // never taller than the room left under its top edge (the session tabs stay free): the rest scrolls
+      const fit = function () { p.style.maxHeight = 'max(30px, calc(100% - ' + (parseFloat(p.style.top) || 0) + 'px - 6px))'; };
       home();
-      try { const s = JSON.parse(localStorage.getItem(key) || 'null'); if (s) { p.style.left = s.l; p.style.top = s.t; } } catch (e) { }
+      try { const s = JSON.parse(localStorage.getItem(key) || 'null'); if (s) { p.style.left = s.l; p.style.top = s.t; fit(); } } catch (e) { }
       const front = function () { p.style.zIndex = ++zTop; };
       p.addEventListener('mousedown', front);
       new MutationObserver(function () { if (p.classList.contains('on')) front(); }).observe(p, { attributes: true, attributeFilter: ['class'] });
@@ -950,7 +954,7 @@
         if (!dr) return;
         const par = p.offsetParent, W = par ? par.clientWidth : innerWidth, H = par ? par.clientHeight : innerHeight;
         p.style.left = Math.max(0, Math.min(W - dr.w - 2, dr.l + e.clientX - dr.x)) + 'px';
-        p.style.top = Math.max(0, Math.min(H - 30, dr.t + e.clientY - dr.y)) + 'px';
+        p.style.top = Math.max(0, Math.min(H - 30, dr.t + e.clientY - dr.y)) + 'px'; fit();
       });
       window.addEventListener('mouseup', function () { if (dr) { dr = null; try { localStorage.setItem(key, JSON.stringify({ l: p.style.left, t: p.style.top })); } catch (e) { } } });
       hd.addEventListener('dblclick', function (e) { if (e.target.closest('button')) return; home(); try { localStorage.removeItem(key); } catch (er) { } });

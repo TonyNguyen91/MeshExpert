@@ -1,6 +1,6 @@
 # MeshExpert — bàn giao tiến độ
 
-Cập nhật: 18/12/2026 · Phiên bản hiện tại: **v1.17.3** (Mesh → STEP: mesh thành solid mặt giải tích, sửa tay theo vùng Segment, so sánh mesh | solid; v1.16.0: nút kiểm tra / cập nhật app) ( nhánh `main`, repo `TonyNguyen91/MeshExpert`)
+Cập nhật: 22/12/2026 · Phiên bản hiện tại: **v1.19.0** (nhiều tab phiên trong 3D; v1.17.3: Mesh → STEP: mesh thành solid mặt giải tích, sửa tay theo vùng Segment, so sánh mesh | solid; v1.16.0: nút kiểm tra / cập nhật app) ( nhánh `main`, repo `TonyNguyen91/MeshExpert`)
 
 ## Quy ước dự án (bắt buộc)
 - App là **một file `index.html` chạy offline** (máy công ty không có mạng): không tải gì từ internet hay mạng nội bộ. Ngoại lệ duy nhất (v1.16.0): nút Kiểm tra cập nhật gọi `raw.githubusercontent.com` (CSP connect-src chỉ mở địa chỉ này), chỉ khi người dùng bấm.
@@ -13,6 +13,7 @@ Cập nhật: 18/12/2026 · Phiên bản hiện tại: **v1.17.3** (Mesh → STE
 - Trả lời người dùng bằng tiếng Việt.
 
 ## Chạy test
+- v1.19.0: `tests/ui57.py tests/fixtures` kiểm tra tab phiên. Mã ở `src/stabs.js`: phiên đang mở vẫn nằm trong `S` / `hist` / `mainCam` / `DW`; phiên khác cất nguyên tham chiếu ở `tab.st` (`tbStash` / `tbRestore`, không chép mesh). **Thêm trạng thái mới theo phiên vào `S` thì phải thêm tên vào `TB_KEYS` và đặt lại trong `tbBlank`.** `S.clip` dùng chung mọi tab. Card đồ hoạ giữ tối đa `TB_GPU` tam giác của các tab không mở. Đổi tab bị chặn khi app đang bận hoặc đang So sánh mesh.
 - v1.16.0: `tests/ui53.py` (không cần fixtures) giả máy chủ GitHub bằng page.route: không gọi mạng lúc mở app, offline báo nhẹ, cùng bản / bản mới, ghi đè qua File System Access (handle lưu IndexedDB `mx-update`), tải về khi không có FSA. Mã ở `src/upd.js` (cuối chuỗi MODEL trong build.py); `build.py` thay `<!--VER-->` trong head.html bằng APP_VER và sinh `version.txt`.
 - v1.12.0: `tests/ui49.py <thư mục tạm>` tự tạo quả cầu 160k tam giác, kiểm tra Edges mờ khi xa / rõ khi gần, thanh kéo Làm mờ cạnh dày (`wFade`) và Độ đậm (`wDark`), lưu ở `localStorage['mx.wire']`. Shader: chế độ uMode 1 dùng `uWire` (ngưỡng px, độ đậm, px/đơn vị) và thuộc tính `aLen` (độ dài cạnh TB tại đỉnh, buffer `lenB` trong `ensureLines`).
 - v1.15.0: `tests/ui52.py tests/fixtures`. Mã mới ở `src/v6x.js` (thêm vào build.py sau v6.js): ảnh `V6S.pics[mode]`, leader `note.ld`, view thêm / detail `V6S.xvs['6v']` (tên 'x:<id>', render bằng `o.win` = cửa sổ mm trong view, `o.wcirc` cho detail), nhãn part `V6S.loff` (trong st, map id body), tên trên bản vẽ `sheet.snt`. Công cụ chung `V6S.xt`, kéo `V6S.drag.x2`.

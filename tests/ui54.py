@@ -1,4 +1,4 @@
-# Browser test (v1.18.3): Mesh -> STEP. A turned part exported from CAD becomes a solid on 6 exact faces (2 planes ends,
+# Browser test (v1.19.0): Mesh -> STEP. A turned part exported from CAD becomes a solid on 6 exact faces (2 planes ends,
 # shoulder plane, 2 cylinders, chamfer cone), the face groups come back as Segment regions coloured by type, the
 # mesh | solid view has a divider (slider + handle), a region set to Freeform by hand is built as facets, Save STEP
 # and the ribbon STEP button write the solid.
@@ -14,9 +14,9 @@ with sync_playwright() as p:
     ctx=b.new_context(viewport={'width':1600,'height':900},offline=True,accept_downloads=True); pg=ctx.new_page()
     errs=[]; pg.on('pageerror',lambda e: errs.append(str(e)))
     pg.goto('file://'+os.path.abspath(PAGE))
-    ok('Version 1.18.3',pg.evaluate("document.getElementById('appVer').textContent")=='v1.18.3')
+    ok('Version 1.19.0',pg.evaluate("document.getElementById('appVer').textContent")=='v1.19.0')
     ok('Mesh -> STEP right after Segment tool on the Mesh tab',pg.evaluate("[...document.querySelectorAll('#ribbon .mtb')].map(b=>b.dataset.pop).slice(2).join()")=='seg,m2s')
-    pg.click('#rtabs [data-tab=mesh]')   # Mesh tab tools open as dialogs (v1.18.3)
+    pg.click('#rtabs [data-tab=mesh]')   # Mesh tab tools open as dialogs (v1.19.0)
     pg.click('#ribbon .mtb[data-pop=seg]')
     pg.click('#ribbon .mtb[data-pop=m2s]')
     pg.evaluate("pop_seg.style.left='10px';pop_m2s.style.left=(pop_m2s.offsetParent.clientWidth-374)+'px'")   # keep the split divider and the region list uncovered

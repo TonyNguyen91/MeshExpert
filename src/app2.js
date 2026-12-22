@@ -1422,7 +1422,7 @@
     $('col').closest('label').classList.toggle('off', !S.sel.size);
     const live = S.spl && S.spl.items.every(function (it) { return it.out.length && it.out.every(function (b) { return S.bodies.indexOf(b) >= 0; }); });
     if (!S.sel.size && !live && splitLevel !== 1) { S.spl = null; splitLevel = 1; }
-    updateSplitUI();
+    updateSplitUI(); tbRender();
     dirty = true;
   }
   const massTxt = function (g) { return g >= 1000 ? f2(g / 1000, 3) + ' kg' : f2(g) + ' g'; };
@@ -1434,7 +1434,7 @@
   // body list columns: drag the edge of a header cell to widen / narrow it (double-click: default width)
   // version of the app: shown next to the name, in the Drawing Workspace header and the window title; raised with every
   // published fix (patch number) or feature set (minor number)
-  const APP_VER = '1.18.3';
+  const APP_VER = '1.19.0';
   (function () { const v = 'v' + APP_VER; $('appVer').textContent = v; document.title = 'MeshExpert ' + v; })();
   const BL_DEF = { cn: 200, ct: 58, cm: 58 };
   let blCols = Object.assign({}, BL_DEF);
@@ -2931,6 +2931,7 @@
     const n = S.sesName || L('(phiên mới)', '(new session)');
     $('sesName').textContent = n; $('sesName').title = n;
     document.title = (S.sesName ? S.sesName + ' · ' : '') + 'MeshExpert v' + APP_VER;
+    tbRender();
   }
   const MRTL_TYPES = [{ description: 'MeshExpert session', accept: { 'application/octet-stream': ['.mrtl'] } }];
   async function sesWrite(handle) {
@@ -2939,32 +2940,26 @@
   }
   async function saveSessionAs() {
     if (blocked()) return;
-    const name = S.sesName || 'session.mrtl';
+    const name = (TB.cur.label ? TB.cur.label.replace(/[\\/:*?"<>|]+/g, '_') + '.mrtl' : S.sesName) || 'session.mrtl';
     if (window.showSaveFilePicker) {
       let h;
       try { h = await window.showSaveFilePicker({ suggestedName: name, types: MRTL_TYPES }); } catch (e) { if (e && e.name === 'AbortError') return; throw e; }
-      await sesWrite(h); S.sesHandle = h; S.sesName = h.name || name; sesShow();
+      await sesWrite(h); S.sesHandle = h; S.sesName = h.name || name; sesShow(); tbSaved();
       flash(L('Đã lưu phiên vào ', 'Session saved to ') + S.sesName);
     } else {
       const n = prompt(L('Tên file phiên:', 'Session file name:'), name); if (!n) return;
-      S.sesName = /\.mrtl$/i.test(n) ? n : n + '.mrtl'; download(sessionParts(), S.sesName); sesShow();
+      S.sesName = /\.mrtl$/i.test(n) ? n : n + '.mrtl'; download(sessionParts(), S.sesName); sesShow(); tbSaved();
     }
   }
   async function saveSession() {
     if (blocked()) return;
     if (!S.sesHandle) return saveSessionAs();
-    try { await sesWrite(S.sesHandle); flash(L('Đã lưu đè ', 'Saved over ') + S.sesName); }
+    try { await sesWrite(S.sesHandle); tbSaved(); flash(L('Đã lưu đè ', 'Saved over ') + S.sesName); }
     catch (e) { if (e && e.name === 'NotAllowedError') return saveSessionAs(); throw e; }
-  }
-  function newSession() {
-    if (blocked()) return;
-    if (S.bodies.length && !confirm(L('Bắt đầu phiên mới? Phiên hiện tại chưa lưu sẽ mất.', 'Start a new session? Unsaved work in the current one is lost.'))) return;
-    clearAll(); hist.undo.length = 0; hist.redo.length = 0; updateHistBtns();
-    S.sesHandle = null; S.sesName = ''; sesShow(); sceneChanged(true); refresh(); v6Load(null); dwLoad(null);
   }
   $('bSaveSes').addEventListener('click', function () { saveSession().catch(showError); });
   $('bSaveAs').addEventListener('click', function () { saveSessionAs().catch(showError); });
-  $('bNew').addEventListener('click', newSession);
+  $('bNew').addEventListener('click', function () { tbNew(); });      // a new tab (stabs.js)
   window.addEventListener('keydown', function (e) {
     if (!(e.ctrlKey || e.metaKey) || e.altKey || (e.key || '').toLowerCase() !== 's') return;
     e.preventDefault(); (e.shiftKey ? saveSessionAs() : saveSession()).catch(showError);
@@ -2996,9 +2991,10 @@
       try {
         const buffer = await file.arrayBuffer();
         if (ext === 'mrtl') {
-          if (S.bodies.length && !confirm(L('Mở phiên "' + file.name + '" sẽ thay thế phiên hiện tại. Tiếp tục?', 'Opening session "' + file.name + '" replaces the current one. Continue?'))) continue;
-          loadSession(buffer); added = 0; pushed = true;
-          S.sesHandle = handles && handles[i] && handles[i].createWritable ? handles[i] : null; S.sesName = file.name; sesShow();
+          // each session file has its own tab; one that is already open is only brought to the front
+          const h = handles && handles[i], was = await tbFind(h);
+          if (was) { tbGo(was, true); flash(L('Phiên này đang mở sẵn', 'This session is already open')); } else tbOpenFile(buffer, file.name, h);
+          added = 0; pushed = true;
         } else if (ext === 'stl' || ext === 'obj') {
           const m = await run('parse', { name: file.name, buffer: buffer });
           if (!pushed) { pushUndo(); pushed = true; }
@@ -3032,7 +3028,7 @@
   });
 
 /*MODEL*/
-  applyLang(); updateHistBtns(); sceneChanged(true); sesShow();
+  applyLang(); updateHistBtns(); sceneChanged(true); tbInit(); sesShow();
   requestAnimationFrame(frame);
-  window.__mrt = { run: run, pool: function () { return { size: POOL_N, live: pool.length, ok: poolOK }; }, S: S, core: core, geoAt: function (x, y) { return geoAt(x, y); }, skPlaneEnt: function (x, y) { return skPlaneEnt(x, y); }, originGeos: function () { return originGeos(); }, originLn: function () { return originLn(); }, ray: function (x, y) { return screenRay(x, y); }, boolEngine: function () { return mfLib || mfUsedW ? 'manifold' : mfTried ? 'built-in' : 'not started'; }, boolRun: boolRun, project: project, arc: { r: GIZ_XR.r, a0: GIZ_XR.a0, a1: GIZ_XR.a1, n: GIZ_ARC.n }, rdSetBody: rdSetBody, rdChanged: rdChanged, brepSolid: brepSolid, brCall: brCall, v6: function () { return V6S; }, v6Dump: function () { return v6Dump(); }, v6Load: function (d) { v6Load(d); }, v6Mode: function (m) { v6SetMode(m); }, v6Totals: function () { return v6Totals(v6Bodies()); }, v6Scr: function (r) { return v6Scr(r); }, v6Comb: function (id) { v6CombStart(id); }, dw: function () { return DW; }, dwu: function () { return DWU; }, dwPdf: function (ids) { return dwExportPdf(ids || [DW.doc.active], 'test').then(function (b) { return b.arrayBuffer(); }).then(function (a) { return Array.from(new Uint8Array(a)); }); }, dwOpen: function () { dwOpen(); }, setGeo: function (b, P, I) { setGeo(b, makeGeo(P, I)); refresh(); sceneChanged(false); }, delBodies: function (list) { select(list, false); deleteSelected(); }, openMenu: function (x, y, b) { openMenu(x, y, b); }, v6DimVal: function (id) { return v6DimVal(id); }, dwClose: function () { dwClose(); }, dwAct: function (k) { DW_ACT[k](); }, dwType: function (m) { dwTabSet(m); }, dwLoad: function (d) { dwLoad(d); }, v6Paint: function () { v6Paint(); }, v6Png: function () { return v6Full('png').then(function (r) { return new Promise(function (ok) { const fr = new FileReader(); fr.onload = function () { ok(fr.result); }; fr.readAsDataURL(r.blob); }); }); }, holesOf: holesOf, dlgRole: dlgRole, zs: function () { return ZS; }, zsSet: function (k, v) { zsSet(k, v); }, zsTab: function (k) { zsTab(k); }, cam: function () { return mainCam; }, sesRoundTrip: function () { return new Blob(sessionParts()).arrayBuffer().then(function (b) { loadSession(b); return b.byteLength; }); }, segCut: function (a, b) { segCutApply(a, b); }, projectWith: function (c, p) { const s0 = cam; cam = c; const q = project(p); cam = s0; return q; } }; // for debugging from the console
+  window.__mrt = { run: run, tabs: function () { return TB; }, pool: function () { return { size: POOL_N, live: pool.length, ok: poolOK }; }, S: S, core: core, geoAt: function (x, y) { return geoAt(x, y); }, skPlaneEnt: function (x, y) { return skPlaneEnt(x, y); }, originGeos: function () { return originGeos(); }, originLn: function () { return originLn(); }, ray: function (x, y) { return screenRay(x, y); }, boolEngine: function () { return mfLib || mfUsedW ? 'manifold' : mfTried ? 'built-in' : 'not started'; }, boolRun: boolRun, project: project, arc: { r: GIZ_XR.r, a0: GIZ_XR.a0, a1: GIZ_XR.a1, n: GIZ_ARC.n }, rdSetBody: rdSetBody, rdChanged: rdChanged, brepSolid: brepSolid, brCall: brCall, v6: function () { return V6S; }, v6Dump: function () { return v6Dump(); }, v6Load: function (d) { v6Load(d); }, v6Mode: function (m) { v6SetMode(m); }, v6Totals: function () { return v6Totals(v6Bodies()); }, v6Scr: function (r) { return v6Scr(r); }, v6Comb: function (id) { v6CombStart(id); }, dw: function () { return DW; }, dwu: function () { return DWU; }, dwPdf: function (ids) { return dwExportPdf(ids || [DW.doc.active], 'test').then(function (b) { return b.arrayBuffer(); }).then(function (a) { return Array.from(new Uint8Array(a)); }); }, dwOpen: function () { dwOpen(); }, setGeo: function (b, P, I) { setGeo(b, makeGeo(P, I)); refresh(); sceneChanged(false); }, delBodies: function (list) { select(list, false); deleteSelected(); }, openMenu: function (x, y, b) { openMenu(x, y, b); }, v6DimVal: function (id) { return v6DimVal(id); }, dwClose: function () { dwClose(); }, dwAct: function (k) { DW_ACT[k](); }, dwType: function (m) { dwTabSet(m); }, dwLoad: function (d) { dwLoad(d); }, v6Paint: function () { v6Paint(); }, v6Png: function () { return v6Full('png').then(function (r) { return new Promise(function (ok) { const fr = new FileReader(); fr.onload = function () { ok(fr.result); }; fr.readAsDataURL(r.blob); }); }); }, holesOf: holesOf, dlgRole: dlgRole, zs: function () { return ZS; }, zsSet: function (k, v) { zsSet(k, v); }, zsTab: function (k) { zsTab(k); }, cam: function () { return mainCam; }, sesRoundTrip: function () { return new Blob(sessionParts()).arrayBuffer().then(function (b) { loadSession(b); return b.byteLength; }); }, segCut: function (a, b) { segCutApply(a, b); }, projectWith: function (c, p) { const s0 = cam; cam = c; const q = project(p); cam = s0; return q; } }; // for debugging from the console
 })();
