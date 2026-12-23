@@ -2,7 +2,7 @@
 <html lang="vi" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="mx-version" content="1.23.0">
+<meta name="mx-version" content="1.24.0">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https://raw.githubusercontent.com; media-src 'none'; object-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MeshExpert</title>
@@ -956,7 +956,7 @@ html.light .dwsNode .eye { color: #3f74ad; } html.light .dwsNode .eye.off { colo
    <div class="rgrp"><div class="rbody"><div class="rcol"><button id="b_moveface" class="sb" title="Move face: dời mặt phẳng / mặt trụ" data-en-title="Move face: move flat / cylindrical faces"><svg viewBox="0 0 24 24" width="18" height="18" stroke-width="1.4" stroke-linejoin="round"><path d="M4 20V11h12v9z" fill="#3d6fa8" stroke="#9cc4ee"/><path d="M4 11h12" stroke="#f0a030" stroke-width="2.2"/><path d="M10 9V3m-2 2l2-2 2 2" stroke="#f0a030" fill="none"/><path d="M4 7h12" stroke="#f0a030" stroke-dasharray="2 2"/></svg><span>Move face</span></button><button id="b_replace" class="sb" title="Replace face: đưa mặt về mặt phẳng của mặt khác" data-en-title="Replace face: put faces onto another face"><svg viewBox="0 0 24 24" width="18" height="18" stroke-width="1.4" stroke-linejoin="round"><path d="M3 20V13h10v7z" fill="#3d6fa8" stroke="#9cc4ee"/><path d="M3 13h10" stroke="#f0a030" stroke-width="2.2"/><path d="M14 6h7v14h-7z" fill="#5a6676" stroke="#b8c4d2"/><path d="M8 11V6h4m-2-2l2 2-2 2" stroke="#f0a030" fill="none"/></svg><span>Replace face</span></button><div class="rcol"><button class="sb popb" data-pop="rf" title="Remove face: xoá mặt (lỗ, boss, fillet, chamfer...) rồi vá kín" data-en-title="Remove face: delete faces (holes, bosses, fillets, chamfers...) and close the gap"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path d="M3 17l7 4 11-6-7-4z" fill="#3d6fa8" stroke="#9cc4ee"/><path d="M3 17V9l7 4v8M10 13l11-6v8" fill="rgba(61,111,168,.5)" stroke="#9cc4ee"/><ellipse cx="15" cy="10" rx="2.3" ry="1.2" fill="#ee2a1f" stroke="#ff8a7a"/><path d="M16 2l5 5M21 2l-5 5" stroke="#ff6b5e" stroke-width="1.8"/></svg><span data-en="Remove face">Remove face</span></button></div></div></div><div class="rtitle" data-en="Synchronous Modeling">Synchronous Modeling</div></div>
    <div class="rgrp"><div class="rbody"><div class="rcol"><label class="mini" data-en-title="Colour and opacity of the ticked bodies" title="Màu và độ đục của các body đang tick"><input type="color" id="col" value="#92aac8"><input type="range" id="opa" min="5" max="100" value="100"><span class="unit" id="opaV">100%</span></label><button class="sb popb" data-pop="explode" title="Tách xa các body để nhìn" data-en-title="Spread the bodies apart"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="6" height="6" fill="#3d6fa8" stroke="#9cc4ee"/><path d="M3 3l4 4M21 3l-4 4M3 21l4-4M21 21l-4-4" stroke="#f0a030"/></svg><span data-en="Explode">Explode</span></button><button class="sb popb" data-pop="section" title="Mặt cắt (section)" data-en-title="Section view"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8l8-4 8 4v8l-8 4-8-4z" fill="#3d6fa8" stroke="#9cc4ee"/><path d="M2 12h20" stroke="#ff6b5e" stroke-width="2"/></svg><span data-en="Section">Mặt cắt</span></button></div><div class="tgrid"><label class="tg" title="Cạnh lưới" data-en-title="Edges"><input type="checkbox" id="cWire"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20L12 4l9 16zM7.5 12h9M12 4v16" stroke="#9cc4ee"/></svg></label><label class="tg" title="Viền hở (đỏ)" data-en-title="Open borders (red)"><input type="checkbox" id="cHoles" checked><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" fill="#3d6fa8" stroke="#9cc4ee"/><circle cx="12" cy="12" r="5" fill="#14181d" stroke="#ff3b30" stroke-width="2"/></svg></label><label class="tg" title="Hệ trục XYZ" data-en-title="XYZ axes"><input type="checkbox" id="cAxes" checked><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19V5M5 19h14M5 19l9-6" stroke-width="2"/><path d="M5 19V5" stroke="#4f9bff" stroke-width="2"/><path d="M5 19h14" stroke="#ff5a52" stroke-width="2"/><path d="M5 19l9-6" stroke="#52d06a" stroke-width="2"/></svg></label><label class="tg" title="Bảng thông tin" data-en-title="Info panel"><input type="checkbox" id="cInfo" checked><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" stroke="#9cc4ee"/><path d="M12 11v6" stroke="#f0a030" stroke-width="2"/><circle cx="12" cy="7.5" r="1.2" fill="#f0a030"/></svg></label></div></div><div class="rtitle" data-en="Display">Hiển thị</div></div>
    <div class="rgrp"><div class="rbody"><button id="bNormal" class="bb hl" title="Nhìn thẳng theo hướng chuẩn gần nhất (X / Y / Z)" data-en-title="Look straight along the nearest standard direction (X / Y / Z)"><svg viewBox="0 0 24 24" width="32" height="32" stroke-width="1.5"><rect x="4" y="6" width="16" height="13" fill="#3d6fa8" stroke="#9cc4ee"/><path d="M12 1v9m-3-3l3 3 3-3" stroke="#f0a030" fill="none" stroke-width="2"/><circle cx="12" cy="12.5" r="1.6" fill="#f0a030"/></svg><span>Normal</span></button><div class="rcol"><button id="bFit" class="sb" title="Thu vừa màn hình" data-en-title="Fit the view"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke-width="1.6"><path d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5" stroke="#9cc4ee"/><rect x="8" y="8" width="8" height="8" fill="#3d6fa8" stroke="#dfe6ee"/></svg><span>Fit</span></button><button id="bIso" class="sb" title="Hướng nhìn Iso" data-en-title="Isometric view"><svg viewBox="0 0 24 24" width="18" height="18" stroke-width="1.3" stroke-linejoin="round"><path d="M12 3l8 4.5-8 4.5-8-4.5z" fill="#5d8fc8" stroke="#dfe6ee"/><path d="M4 7.5V16l8 4.5V12z" fill="#3d6fa8" stroke="#dfe6ee"/><path d="M20 7.5V16l-8 4.5V12z" fill="#2c5486" stroke="#dfe6ee"/></svg><span>Iso</span></button></div></div><div class="rtitle" data-en="Orient">Hướng nhìn</div></div>
-   <div class="rgrp"><div class="rbody"><div class="rcol"><button class="sb" data-tool="dist" title="Đo khoảng cách" data-en-title="Distance"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18M6 9l-3 3 3 3M18 9l3 3-3 3" stroke="#f0a030" stroke-width="1.8"/><path d="M3 6v12M21 6v12" stroke="#9cc4ee"/></svg><span data-en="Distance">Khoảng cách</span></button><button class="sb" data-tool="angle" title="Đo góc" data-en-title="Angle"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M4 20L16 6" stroke="#9cc4ee" stroke-width="1.8"/><path d="M11 20a7 7 0 0 0-2.3-5.2" stroke="#f0a030" stroke-width="1.8"/></svg><span data-en="Angle">Góc</span></button><button class="sb" data-tool="radius" title="Đo bán kính" data-en-title="Radius"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5" stroke="#9cc4ee"/><path d="M12 12l6-6" stroke="#f0a030" stroke-width="1.8"/><circle cx="12" cy="12" r="1.3" fill="#f0a030"/></svg><span data-en="Radius">Bán kính</span></button></div><div class="rcol"><button class="sb" data-tool="thick" title="Đo bề dày" data-en-title="Wall thickness"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16M10 4v16" stroke="#9cc4ee" stroke-width="2"/><path d="M14 12h7M14 12l2.5-2.5M14 12l2.5 2.5M4 12h6" stroke="#f0a030"/></svg><span data-en="Wall thickness">Bề dày</span></button><button class="sb popb" data-pop="undercut" title="Tooling analysis (undercut)" data-en-title="Tooling analysis (undercut)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M6 20V9h12v11" stroke="#9cc4ee"/><path d="M6 9l6-5 6 5" fill="#3d6fa8" stroke="#9cc4ee"/><path d="M9 14h3v6" stroke="#ff6b5e" stroke-width="2"/><path d="M12 2v3" stroke="#f0a030"/></svg><span data-en="Undercut">Undercut</span></button><button class="sb popb" data-pop="collide" title="Kiểm tra va chạm" data-en-title="Collision check"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="10" height="10" fill="#3d6fa8" stroke="#9cc4ee"/><rect x="11" y="4" width="10" height="10" fill="rgba(240,160,48,.5)" stroke="#ffd28a"/><path d="M11 7h2v7h-2z" fill="#ff3b30"/></svg><span data-en="Collision">Va chạm</span></button></div><div class="rcol"><button class="sb popb" data-pop="compare" title="So sánh mesh" data-en-title="Compare meshes"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17c3-8 6-8 9-4s6 4 9-4" stroke="#9cc4ee" stroke-width="1.8"/><path d="M3 19c3-8 6-8 9-4s6 4 9-4" stroke="#f0a030" stroke-width="1.8" stroke-dasharray="2 2"/></svg><span data-en="Compare">So sánh mesh</span></button></div></div><div class="rtitle" data-en="Analysis">Analysis</div></div>
+   <div class="rgrp"><div class="rbody"><div class="rcol"><button class="sb" data-tool="dist" title="Đo khoảng cách" data-en-title="Distance"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18M6 9l-3 3 3 3M18 9l3 3-3 3" stroke="#f0a030" stroke-width="1.8"/><path d="M3 6v12M21 6v12" stroke="#9cc4ee"/></svg><span data-en="Distance">Khoảng cách</span></button><button class="sb" data-tool="angle" title="Đo góc" data-en-title="Angle"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M4 20L16 6" stroke="#9cc4ee" stroke-width="1.8"/><path d="M11 20a7 7 0 0 0-2.3-5.2" stroke="#f0a030" stroke-width="1.8"/></svg><span data-en="Angle">Góc</span></button><button class="sb" data-tool="radius" title="Đo bán kính: rê chuột để đọc R min / R max" data-en-title="Radius: move the mouse to read R min / R max"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5" stroke="#9cc4ee"/><path d="M12 12l6-6" stroke="#f0a030" stroke-width="1.8"/><circle cx="12" cy="12" r="1.3" fill="#f0a030"/></svg><span data-en="Radius">Bán kính</span></button></div><div class="rcol"><button class="sb" data-tool="thick" title="Đo bề dày" data-en-title="Wall thickness"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16M10 4v16" stroke="#9cc4ee" stroke-width="2"/><path d="M14 12h7M14 12l2.5-2.5M14 12l2.5 2.5M4 12h6" stroke="#f0a030"/></svg><span data-en="Wall thickness">Bề dày</span></button><button class="sb popb" data-pop="undercut" title="Tooling analysis (undercut)" data-en-title="Tooling analysis (undercut)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M6 20V9h12v11" stroke="#9cc4ee"/><path d="M6 9l6-5 6 5" fill="#3d6fa8" stroke="#9cc4ee"/><path d="M9 14h3v6" stroke="#ff6b5e" stroke-width="2"/><path d="M12 2v3" stroke="#f0a030"/></svg><span data-en="Undercut">Undercut</span></button><button class="sb popb" data-pop="collide" title="Kiểm tra va chạm" data-en-title="Collision check"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="10" height="10" fill="#3d6fa8" stroke="#9cc4ee"/><rect x="11" y="4" width="10" height="10" fill="rgba(240,160,48,.5)" stroke="#ffd28a"/><path d="M11 7h2v7h-2z" fill="#ff3b30"/></svg><span data-en="Collision">Va chạm</span></button></div><div class="rcol"><button class="sb popb" data-pop="compare" title="So sánh mesh" data-en-title="Compare meshes"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17c3-8 6-8 9-4s6 4 9-4" stroke="#9cc4ee" stroke-width="1.8"/><path d="M3 19c3-8 6-8 9-4s6 4 9-4" stroke="#f0a030" stroke-width="1.8" stroke-dasharray="2 2"/></svg><span data-en="Compare">So sánh mesh</span></button></div></div><div class="rtitle" data-en="Analysis">Analysis</div></div>
    <div class="rgrp"><div class="rbody"><button class="bb popb" data-pop="rd" title="Basic Surface Recognition: nhận diện Plane / Sphere / Cylinder / Cone từ mesh" data-en-title="Basic Surface Recognition: recognise a plane / sphere / cylinder / cone on a mesh"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l4-9 5 3 4-6 5 7-3 6-6 2z" fill="rgba(156,196,238,.15)" stroke="#9cc4ee" stroke-width="1"/><path d="M7 8l5 3M12 11l4-6M12 11l-2 8M12 11l6 3" stroke="#9cc4ee" stroke-width=".8"/><path d="M10 19l2-8 6 3-3 6z" fill="#ee2a1f" stroke="#ff8a7a" stroke-width=".8"/><ellipse cx="17" cy="8" rx="4" ry="1.6" stroke="#3ce0ff"/><path d="M13 8v6M21 8v6" stroke="#3ce0ff"/><path d="M13 14a4 1.6 0 0 0 8 0" stroke="#3ce0ff"/></svg><span data-en="Surface Recognition">Surface Recognition</span></button></div><div class="rtitle" data-en="Reverse Design">Reverse Design</div></div>
    <div class="rgrp"><div class="rbody"><button class="bb popb" data-pop="sla" title="SLA control panel: xoay tối ưu, dàn đều, nâng, khối chắn" data-en-title="SLA control panel: orient, lay out, lift, guard blocks"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 15l10 5 10-5-10-5z" fill="#3d6fa8" stroke="#9cc4ee"/><path d="M8 13.5V6.5l2 1v7M13 15V4l2.2 1v11" fill="#f0a030" stroke="#ffd28a"/><path d="M4.5 13.6l2.2-1.1" stroke="#eb783c" stroke-width="2.2"/><path d="M17.3 17.4l2.2-1.1" stroke="#eb783c" stroke-width="2.2"/><path d="M2 21.5h20" stroke="#52d06a" stroke-width="1.8"/></svg><span data-en="SLA control panel">SLA control panel</span></button><div class="rcol"><button id="bSlaTable" class="sb" title="Hiện / ẩn bàn in trong 3D" data-en-title="Show / hide the print table in 3D"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12l10 5 10-5-10-5z" fill="#9ea8b5" stroke="#dfe6ee"/><path d="M2 12v3l10 5 10-5v-3" fill="#5a6676" stroke="#b8c4d2"/><path d="M7 11.5l10-5M9.5 13l10-5" stroke="#3d6fa8" stroke-width="1"/></svg><span>SLA table</span></button></div></div><div class="rtitle" data-en="Print plate">Bàn in</div></div>
    <div class="rgrp rcap"><div class="rbody"><button id="bShot" class="bb" title="Chép ảnh màn hình 3D vào clipboard" data-en-title="Copy a picture of the 3D view to the clipboard"><svg viewBox="0 0 24 24" width="32" height="32" stroke-width="1.5"><rect x="3" y="7" width="18" height="13" rx="2" fill="#3d6fa8" stroke="#9cc4ee"/><path d="M8 7l1.5-3h5L16 7" fill="#3d6fa8" stroke="#9cc4ee"/><circle cx="12" cy="13.5" r="4" fill="#14181d" stroke="#f0a030" stroke-width="1.8"/></svg><span data-en="Copy image">Chép ảnh</span></button><button class="bb" id="b_dws" title="Drawing Workspace: bản vẽ 2D nhiều Sheet (6 view, Exploded view), lưu cùng phiên" data-en-title="Drawing Workspace: multi-sheet 2D drawings (6 views, exploded view), saved with the session"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke-width="1.3" stroke-linejoin="round"><path d="M3 2h13l5 5v15H3z" fill="#e8eef5" stroke="#9cc4ee"/><path d="M16 2v5h5" stroke="#9cc4ee"/><rect x="5.5" y="5" width="4.5" height="3.5" fill="#3d6fa8" stroke="#2b557f" stroke-width=".8"/><rect x="5.5" y="10" width="4.5" height="4.5" fill="#4f86c4" stroke="#2b557f" stroke-width=".8"/><rect x="11.5" y="10" width="3.5" height="4.5" fill="#3d6fa8" stroke="#2b557f" stroke-width=".8"/><path d="M12 18.5l2.5-1.3 2.5 1.3-2.5 1.3zM16 15l2-1 2 1-2 1z" fill="#f0a030" stroke="#b06a10" stroke-width=".6"/><path d="M5 19.5h5" stroke="#f0a030"/></svg><span>Drawing</span></button></div><div class="rtitle" data-en="Capture">Chụp</div></div>
@@ -1238,7 +1238,7 @@ html.light .dwsNode .eye { color: #3f74ad; } html.light .dwsNode .eye.off { colo
     <div class="btns"><button id="s2Save" title="Lưu STL vào ổ đĩa (nhiều file: chọn thư mục)" data-en-title="Save the STL to disk (several files: choose a folder)" data-en="Save to disk">Lưu vào ổ</button><button id="s2Open" title="Đưa mesh vào phiên đang mở" data-en-title="Add the mesh to the open session" data-en="Open in the app">Mở trên app</button></div>
   </div></div>
   <div id="dock">
-   <div class="pop" id="pop_measure"><div class="pophd"><b data-en="Measure">Đo đạc</b><span class="grow"></span><button class="popx" data-pop="measure">✕</button></div><div class="c" id="measPanel"></div></div>
+   <div class="pop" id="pop_measure"><div class="pophd"><b data-en="Measure">Đo đạc</b><span class="grow"></span><button class="popx" data-pop="measure">✕</button></div><div class="c" id="radOpt" style="display:none"><div class="row" title="Số vòng tam giác quanh điểm dùng để tính R: nhỏ = đúng tại chỗ, lớn = ổn định trên mesh scan nhiễu" data-en-title="Rings of triangles around the point used for R: few = right at the spot, many = steady on a noisy scan"><span class="lbl" data-en="Area used">Vùng đo</span><input type="range" id="rdRingR" min="1" max="15" step="1" style="flex:1;min-width:60px"><input type="number" id="rdRing" class="s" min="1" max="15" step="1"><span class="unit" data-en="rings">vòng</span></div><div class="row" title="R lớn hơn mức này coi là thẳng (∞)" data-en-title="A radius above this counts as straight (∞)"><span class="lbl" data-en="Flat from R ≥">Phẳng khi R ≥</span><input type="range" id="rdFlatR" min="1" max="5" step="0.05" style="flex:1;min-width:60px"><input type="number" id="rdFlat" class="s" style="width:84px" min="10" max="100000" step="any"><span class="unit">mm</span></div><div class="row" title="Chiều dài mũi tên trên màn hình" data-en-title="Length of the arrows on the screen"><span class="lbl" data-en="Vector size">Cỡ vector</span><input type="range" id="rdVecR" min="20" max="250" step="5" style="flex:1;min-width:60px"><input type="number" id="rdVec" class="s" min="20" max="250" step="any"><span class="unit">px</span></div></div><div class="c" id="measPanel"></div></div>
    <div class="pop" id="pop_split"><div class="pophd"><b data-en="Split / merge bodies">Tách / gộp body</b><span class="grow"></span><button class="popx" data-pop="split">✕</button></div><div class="c">
     <div class="row"><span class="lbl" data-en="Ignore pieces smaller than">Bỏ qua mảnh nhỏ hơn</span><input type="number" id="vMin" class="s" value="1" min="1" step="1"><span class="unit" data-en="tris">tam giác</span></div>
     <div class="row"><label><input type="checkbox" id="cKeep" checked> <span data-en="Group small pieces into one body">Gom các mảnh nhỏ thành 1 body riêng</span></label></div>
@@ -3610,6 +3610,157 @@ function MeshCore() {
       for (let j = -l - 1, e = j + nl[2 * i + 1]; j < e; j++) for (let q = 3 * order[j], z = q + 3; q < z; q++) for (let k = 0; k < 3; k++) { const x = P[3 * I[q] + k]; if (x < nb[o + k]) nb[o + k] = x; if (x > nb[o + 3 + k]) nb[o + 3 + k] = x; }
     }
     return { nb: nb, nl: nl, order: order, P: P, I: I };
+  }
+  // ---------- principal curvatures of a mesh at one point ----------
+  // curvAt(S, P, m, tri, pt, n, opt) -> { p, n, k1, k2, d1, d2, rms, rad, cnt } or null when the mesh is too coarse there
+  // S: smPrep(P, I); m: 4x4 matrix (column-major) to the space of pt and n (null: none); n: unit normal on the side looked at.
+  // opt: rings (triangles around the point, 1..), ang (deg: an edge bent more than this ends the surface),
+  //      reg (region of every triangle: stay in the one of tri)
+  // k1 has the larger size; k > 0: hollow (the centre p + n / k is on the side of n), k < 0: bulging. d1, d2: unit directions.
+  // The vertices around the point lie on the true surface (the inside of a triangle does not), so a surface is fitted to
+  // them: a general surface of revolution with a round profile, which is exact for planes, cylinders, cones, spheres and
+  // tori, coarse or fine, and touches any other surface to second order at the point.
+  function curvAt(S, P, m, tri, pt, n, opt) {
+    const J = S.J, vs = S.vs, vt = S.vt, rings = Math.max(1, opt.rings || 4), reg = opt.reg || null, MAXV = 700;
+    const cosE = Math.cos((opt.ang || 35) * Math.PI / 180), cosN = Math.cos(55 * Math.PI / 180), W = new Map(), NT = new Map();
+    const wp = function (v) {
+      let q = W.get(v);
+      if (!q) { const x = P[3 * v], y = P[3 * v + 1], z = P[3 * v + 2]; q = m ? [m[0] * x + m[4] * y + m[8] * z + m[12], m[1] * x + m[5] * y + m[9] * z + m[13], m[2] * x + m[6] * y + m[10] * z + m[14]] : [x, y, z]; W.set(v, q); }
+      return q;
+    };
+    const flip = (function () { const q = nrm0(tri); return q && q[0] * n[0] + q[1] * n[1] + q[2] * n[2] < 0 ? -1 : 1; })();
+    function nrm0(t) {
+      const a = wp(J[3 * t]), b = wp(J[3 * t + 1]), c = wp(J[3 * t + 2]), ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
+      const x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx, l = Math.sqrt(x * x + y * y + z * z);
+      return l > 0 ? [x / l, y / l, z / l, l / 2] : null;
+    }
+    const nrm = function (t) { let q = NT.get(t); if (q === undefined) { q = nrm0(t); if (q) { q[0] *= flip; q[1] *= flip; q[2] *= flip; } NT.set(t, q); } return q; };
+    // triangles ring by ring across gentle edges; vR = ring in which a vertex came in
+    const seen = new Set([tri]), vR = new Map(), nt0 = nrm(tri) || n;
+    // Long thin triangles (a cylinder or a cone from CAD): their vertices alone also fit a sphere through the two end
+    // circles. The middles of the long sides, with a very small weight, say that the surface is straight that way.
+    // (the diagonal between two triangles of one flat facet runs below the surface: not used)
+    const mid = [], len = function (a, b) { return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); };
+    const long = function (t, u, v, r) {
+      const a = wp(u), b = wp(v), w = wp(J[3 * t] + J[3 * t + 1] + J[3 * t + 2] - u - v), l = len(a, b);
+      if (l > 3 * Math.min(len(a, w), len(b, w))) mid.push([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2, r]);
+    };
+    let front = [tri], top = 0;
+    for (let k = 0; k < 3; k++) vR.set(J[3 * tri + k], 0);
+    for (let r = 1; r <= rings && front.length && vR.size < MAXV; r++) {
+      const next = [];
+      // one ring = everything reached over the vertices of the front, but only from triangle to triangle across an edge
+      const touch = new Set(); for (const t of front) for (let k = 0; k < 3; k++) touch.add(J[3 * t + k]);
+      const st = front.slice();
+      while (st.length) {
+        const t = st.pop(), a = nrm(t);
+        for (let k = 0; k < 3; k++) {
+          const u = J[3 * t + k], v = J[3 * t + (k + 1) % 3];
+          for (let j = vs[u]; j < vs[u + 1]; j++) {
+            const o = vt[j]; if (seen.has(o)) continue;
+            const x = J[3 * o], y = J[3 * o + 1], z = J[3 * o + 2];
+            if (x !== v && y !== v && z !== v) continue;
+            if (!touch.has(x) && !touch.has(y) && !touch.has(z)) continue;
+            if (reg && reg[o] !== reg[tri]) continue;
+            const b = nrm(o);
+            if (b && ((a && a[0] * b[0] + a[1] * b[1] + a[2] * b[2] < cosE) || b[0] * nt0[0] + b[1] * nt0[1] + b[2] * nt0[2] < cosN)) continue;
+            seen.add(o); next.push(o); st.push(o);
+            if (a && b && a[0] * b[0] + a[1] * b[1] + a[2] * b[2] < 0.99999) long(t, u, v, r);
+            if (!vR.has(x)) vR.set(x, r); if (!vR.has(y)) vR.set(y, r); if (!vR.has(z)) vR.set(z, r);
+          }
+        }
+      }
+      front = next; if (next.length) top = r;
+    }
+    // a clean (CAD) mesh: the largest patch that is one such surface; a scan never fits exactly: all the rings
+    let best = null;
+    for (let r = top; r >= 1; r--) {
+      const f = curvFit(vR, mid, r, wp, pt, n);
+      if (!f) break;
+      if (!best) best = f;
+      if (f.rms <= 2e-4 * f.rad && (f.cnt >= 10 || r === top)) { best = f; break; }
+    }
+    return best;
+  }
+  function curvFit(vR, mid, ring, wp, pt, n) {
+    const e1 = Math.abs(n[0]) < 0.8 ? [0, n[2], -n[1]] : [-n[2], 0, n[0]], l1 = Math.hypot(e1[0], e1[1], e1[2]); for (let k = 0; k < 3; k++) e1[k] /= l1;
+    const e2 = [n[1] * e1[2] - n[2] * e1[1], n[2] * e1[0] - n[0] * e1[2], n[0] * e1[1] - n[1] * e1[0]];
+    const Q = []; let s = 0;
+    const put = function (q, r) {
+      if (r > ring) return;
+      const x = q[0] - pt[0], y = q[1] - pt[1], z = q[2] - pt[2];
+      const o = [x * e1[0] + y * e1[1] + z * e1[2], x * e2[0] + y * e2[1] + z * e2[2], x * n[0] + y * n[1] + z * n[2], 1];
+      s = Math.max(s, Math.hypot(o[0], o[1])); Q.push(o);
+    };
+    vR.forEach(function (r, v) { put(wp(v), r); });
+    const N = Q.length;
+    for (const q of mid) put(q, q[3]);
+    if (N < 6 || !(s > 0)) return null;
+    Q.forEach(function (q, i) { q[0] /= s; q[1] /= s; q[2] /= s; q[3] = Math.exp(-1.5 * (q[0] * q[0] + q[1] * q[1])) * (i < N ? 1 : 1e-3); });
+    // start: z = c + d x + e y + (a x² + 2 b x y + c y²) / 2
+    const A = [], B = [0, 0, 0, 0, 0, 0]; for (let i = 0; i < 6; i++) { A.push([0, 0, 0, 0, 0, 0]); A[i][i] = i > 2 ? 1e-8 * N : 1e-10 * N; }
+    for (const q of Q) { const f = [1, q[0], q[1], q[0] * q[0] / 2, q[0] * q[1], q[1] * q[1] / 2]; for (let i = 0; i < 6; i++) { B[i] += q[3] * f[i] * q[2]; for (let j = 0; j < 6; j++) A[i][j] += q[3] * f[i] * f[j]; } }
+    const g = solveLin(A, B);
+    if (!g) return null;
+    const ph = 0.5 * Math.atan2(2 * g[4], g[3] - g[5]), co = Math.cos(ph), si = Math.sin(ph), ka = g[3] * co * co + 2 * g[4] * co * si + g[5] * si * si, kb = g[3] * si * si - 2 * g[4] * co * si + g[5] * co * co;
+    let best = null;
+    // either principal direction can be the one that turns about the axis
+    for (const p0 of [[g[0], g[1], g[2], ph, ka, kb, 0], [g[0], g[1], g[2], ph + Math.PI / 2, kb, ka, 0]]) {
+      const f = curvLM(Q, p0);
+      if (f && (!best || f.e < best.e * 0.999)) best = f;
+    }
+    if (!best) return null;
+    const p = best.p, F = curvFrame(p);
+    const wd = function (a) { return [0, 1, 2].map(function (k) { return a[0] * e1[k] + a[1] * e2[k] + a[2] * n[k]; }); };
+    let k1 = p[4] / s, k2 = p[5] / s, d1 = wd(F.x), d2 = wd(F.y); const nn = wd(F.z), z = p[0] * s;
+    if (Math.abs(k2) > Math.abs(k1)) { let t = k1; k1 = k2; k2 = t; t = d1; d1 = d2; d2 = t; }
+    let e = 0; for (let i = 0; i < N; i++) { const d = curvDist(p, F, Q[i]); e += d * d; }
+    return { p: [pt[0] + n[0] * z, pt[1] + n[1] * z, pt[2] + n[2] * z], n: nn, k1: k1, k2: k2, d1: d1, d2: d2, rms: Math.sqrt(e / N) * s, rad: s, cnt: N };
+  }
+  // axes of the fitted surface at the point: x turns about the axis, y runs along the profile, z is the normal
+  function curvFrame(p) {
+    let x = -p[1], y = -p[2], z = 1; const l = Math.hypot(x, y, 1); x /= l; y /= l; z /= l;
+    const c = Math.cos(p[3]), s = Math.sin(p[3]), d = c * x + s * y;
+    let a = [c - d * x, s - d * y, -d * z]; const la = Math.hypot(a[0], a[1], a[2]); a = [a[0] / la, a[1] / la, a[2] / la];
+    return { x: a, y: [y * a[2] - z * a[1], z * a[0] - x * a[2], x * a[1] - y * a[0]], z: [x, y, z] };
+  }
+  // distance of (a, b) to the circle of curvature k that touches the a axis at 0 (k = 0: the axis itself)
+  function curvSag(a, b, k) { const r = a * a + b * b, q = 1 - 2 * k * b + k * k * r; return (k * r - 2 * b) / (Math.sqrt(q > 0 ? q : 0) + 1); }
+  // p: height, two slopes, turn, curvature about the axis, curvature of the profile, tilt of the axis
+  function curvDist(p, F, q) {
+    const u = q[0], v = q[1], w = q[2] - p[0], X = F.x, Y = F.y, Z = F.z;
+    const x = u * X[0] + v * X[1] + w * X[2], y = u * Y[0] + v * Y[1] + w * Y[2], z = u * Z[0] + v * Z[1] + w * Z[2];
+    const c = Math.cos(p[6]), s = Math.sin(p[6]), g = y * c + z * s, h = curvSag(x, z * c - y * s, p[4] / c);
+    return curvSag(g * c + s * h, g * s - c * h, p[5]);
+  }
+  function curvLM(Q, p0) {
+    const N = Q.length, n = 7, RIDGE = [0, 0, 0, 0, 1e-13, 1e-13, 1e-9];
+    const cost = function (p, r) {
+      const F = curvFrame(p); let e = 0;
+      for (let i = 0; i < N; i++) { const d = curvDist(p, F, Q[i]) * Math.sqrt(Q[i][3]); if (r) r[i] = d; e += d * d; }
+      for (let j = 4; j < n; j++) e += RIDGE[j] * N * p[j] * p[j];
+      return e;
+    };
+    let p = p0.slice(), r = new Float64Array(N), e = cost(p, r), lam = 1e-3;
+    const D = []; for (let j = 0; j < n; j++) D.push(new Float64Array(N));
+    if (!isFinite(e)) return null;
+    for (let it = 0; it < 40; it++) {
+      for (let j = 0; j < n; j++) { const q = p.slice(), h = 1e-5; q[j] += h; cost(q, D[j]); q[j] -= 2 * h; const t = new Float64Array(N); cost(q, t); for (let i = 0; i < N; i++) D[j][i] = (D[j][i] - t[i]) / (2 * h); }
+      const A = [], B = [];
+      for (let a = 0; a < n; a++) { A.push(new Array(n)); let b = -RIDGE[a] * N * p[a]; for (let i = 0; i < N; i++) b -= D[a][i] * r[i]; B.push(b); for (let c = 0; c < n; c++) { let v = a === c ? RIDGE[a] * N : 0; for (let i = 0; i < N; i++) v += D[a][i] * D[c][i]; A[a][c] = v; } }
+      let ok = false, done = false;
+      for (let tr = 0; tr < 8 && !ok; tr++) {
+        const st = solveLin(A.map(function (row, i) { const o = row.slice(); o[i] += lam * (o[i] + 1e-9 * N); return o; }), B.slice());
+        if (st) {
+          const q = p.map(function (v, j) { return v + st[j]; }); q[6] = Math.max(-1.4, Math.min(1.4, q[6]));
+          const e2 = cost(q, null);
+          if (e2 < e) { done = e - e2 < 1e-9 * e; p = q; e = cost(p, r); lam = Math.max(1e-10, lam / 8); ok = true; }
+        }
+        if (!ok) lam = Math.max(lam, 1e-9) * 6;
+      }
+      if (!ok || done || e < 1e-22 * N) break;
+    }
+    return { p: p, e: e };
   }
 
   // ---------- BVH + ray casting ----------
@@ -6024,7 +6175,7 @@ function MeshCore() {
   return { replaceFaceVerts: replaceFaceVerts, replaceCurvedVerts: replaceCurvedVerts, edgeTool: edgeTool, facePrism: facePrism, shellMesh: shellMesh, moveCylFace: moveCylFace, skModel: skModel, skSolve: skSolve, skAnalyse: skAnalyse, skCurValue: skCurValue, skCompact: skCompact, skDeleteEnts: skDeleteEnts, skMerge: skMerge, skFlat: skFlat, skFromFlat: skFromFlat, skRes: skRes, skVarMap: skVarMap, skGetX: skGetX, skScale: skScale, SK_DIMS: SK_DIMS,
     parse: parse, weld: weld, decimate: decimate, split: split, triangulate: triangulate, offsetLoop: offsetLoop, extrudeSolid: extrudeSolid, revolveSolid: revolveSolid, boolean: boolean, borderEdges: borderEdges, borderLoops: borderLoops, stitch: stitch, fillHoles: fillHoles, features: features, boundary: boundary, fillHoles: fillHoles, featEdges: featEdges, fitFace: fitFace, splitAdv: splitAdv, edgeAdjacency: edgeAdjacency, writeSTL: writeSTL, writeOBJ: writeOBJ, zipStore: zipStore,
     buildBVH: buildBVH, raycast: raycast, undercut: undercut, collide: collide, stats: stats, topology: topology, deviation: deviation, rigidFit: rigidFit, icp: icp,
-    undercutMerge: undercutMerge, collideMerge: collideMerge, collideContain: collideContain, deviationMerge: deviationMerge, featuresPut: featuresPut, featuresFresh: featuresNow, meshKey: meshKey, drawPrep: drawPrep, segment: segment, segFit: segFit, segNeighbours: segNeighbours, dynamesh: dynamesh, smooth: smooth, smPrep: smPrep, smDab: smDab, refitBVH: refitBVH };
+    undercutMerge: undercutMerge, collideMerge: collideMerge, collideContain: collideContain, deviationMerge: deviationMerge, featuresPut: featuresPut, featuresFresh: featuresNow, meshKey: meshKey, drawPrep: drawPrep, segment: segment, segFit: segFit, segNeighbours: segNeighbours, dynamesh: dynamesh, smooth: smooth, smPrep: smPrep, smDab: smDab, curvAt: curvAt, refitBVH: refitBVH };
 }
 /*CORE_END*/
 </script>
@@ -6414,7 +6565,7 @@ var wasm_bindgen = (function(exports) {
     bodies: [], sel: new Set(), tool: 'select', explode: 0,
     sec: { on: false, flip: false, axis: 'z', n: [0, 0, 1], s: 0.5, d: 0, min: -1, max: 1, nView: [0, 0, 1], nPick: [0, 0, 1] },
     measures: [], tmp: [], clip: [], giz: null, colorSeq: 0, idSeq: 1, cmp: null, col: null, spl: null,
-    show: { box: false, com: false }, hov: null, hovCom: null, hovEnt: null, viewPivot: null
+    show: { box: false, com: false }, hov: null, hovCom: null, hovEnt: null, radHov: null, viewPivot: null
   };
   let dirty = true, busy = false, W = 1, H = 1;
   const WIRE_DEF = { fade: 40, dark: 85 }, WIRE = Object.assign({}, WIRE_DEF);
@@ -6925,7 +7076,7 @@ var wasm_bindgen = (function(exports) {
     if (m.type === 'dist' || m.type === 'thick') return V.mul(V.add(m.pts[0], m.pts[1]), 0.5);
     if (m.type === 'len') return m.pts[m.pts.length >> 1];
     if (m.type === 'angle') { const A = angArc(m); return A.at(A.th / 2); }
-    return m.c;
+    return m.cv ? m.cv.p : m.c;
   }
   // the rows of a callout: text, colour and (if any) the 3D segment it stands for
   function measCallRows(m) {
@@ -6938,6 +7089,7 @@ var wasm_bindgen = (function(exports) {
     } else if (m.type === 'thick') R.push({ k: 'thick', t: 't = ' + f2(m.v) + ' mm', seg: m.pts });
     else if (m.type === 'len') { R.push({ k: 'len', t: 'L  ' + f2(m.v) + ' mm', poly: m.pts }); if (m.sub === 'arc' && m.r) R.push({ k: 'r', t: 'R  ' + f2(m.r) + ' mm', poly: m.pts }); }
     else if (m.type === 'angle') { R.push({ k: 'ang', t: f2(m.v, 2) + '°', arc: true }); R.push({ k: 'sup', t: L('bù ', 'supp ') + f2(180 - m.v, 2) + '°', arc: 'sup' }); }
+    else if (m.type === 'radius' && m.cv) R.push.apply(R, radCall(m.cv));
     else if (m.type === 'radius') { R.push({ k: 'r', t: 'R  ' + f2(m.r) + ' mm', seg: [m.c, m.pts[0]] }); R.push({ k: 'd', t: 'Ø  ' + f2(2 * m.r) + ' mm', seg: [V.sub(m.c, V.sub(m.pts[0], m.c)), m.pts[0]] }); }
     return R;
   }
@@ -6962,7 +7114,8 @@ var wasm_bindgen = (function(exports) {
         poly2(q, MC, sel || hl === 0 ? 3 : 2);
         for (const e of [q[0], q[q.length - 1]]) dot2(e, MC, 2.5);
         dot2(c0, '#ffffff', 3);
-      } else if (m.type === 'radius') {
+      } else if (m.type === 'radius' && m.cv) radDraw(m.cv, sel);
+      else if (m.type === 'radius') {
         const u = V.norm(V.sub(m.pts[0], m.c)), v = V.cross(m.n, u), q = [];
         for (let k = 0; k <= 64; k++) { const a = k / 64 * 6.2832; q.push(project(V.add(m.c, V.add(V.mul(u, Math.cos(a) * m.r), V.mul(v, Math.sin(a) * m.r))))); }
         poly2(q, MC, sel ? 2.2 : 1.5); const c = project(m.c); line2(c, project(m.pts[0]), MC, 1.5); dot2(c, MC, 3);
@@ -7175,6 +7328,7 @@ var wasm_bindgen = (function(exports) {
       if (e.kind === 'point') { const q = project(e.p); dot2(q, '#14181d', 8); dot2(q, HC, 6); }
       if (e.text) { const q = project(e.at); tag(q[0], q[1] - 20, e.text, '#ffffff', HC); }
     }
+    drawRadHov();
     for (const m of comMarkers()) {
       const q = project(m.p);
       drawCom(q, m.all ? 10 : 7.5, S.hovCom === m.p || (S.hovCom && V.len(V.sub(S.hovCom, m.p)) < 1e-9));
@@ -7512,7 +7666,8 @@ var wasm_bindgen = (function(exports) {
       rows.push([L('Chiều dài', 'Length'), m.v, 'mm', null]);
       if (m.sub === 'arc') { rows.push([L('Bán kính', 'Radius'), m.r, 'mm', null], [L('Đường kính', 'Diameter'), 2 * m.r, 'mm', null]); if (m.c) rows.push([L('Tâm', 'Centre'), null, '', m.c]); }
       const a = m.pts[0], b = m.pts[m.pts.length - 1]; rows.push([L('Hai đầu mút', 'End to end'), V.len(dl(a, b)), 'mm', dl(a, b)]);
-    } else if (m.type === 'radius') {
+    } else if (m.type === 'radius' && m.cv) return radRows(m.cv);
+    else if (m.type === 'radius') {
       rows.push([L('Bán kính', 'Radius'), m.r, 'mm', null], [L('Đường kính', 'Diameter'), 2 * m.r, 'mm', null], [L('Tâm', 'Centre'), null, '', m.c]);
     } else if (m.type === 'angle') rows.push([L('Góc', 'Angle'), m.v, '°', null], [L('Góc bù', 'Supplement'), 180 - m.v, '°', null]);
     else rows.push([L('Bề dày', 'Thickness'), m.v, 'mm', dl(m.pts[0], m.pts[1])]);
@@ -7521,15 +7676,16 @@ var wasm_bindgen = (function(exports) {
   function updateMeasPanel() {
     const el = $('measPanel');
     if (!el) return;
-    const m = S.measures[S.measSel], AX = [['X', '#ff5a52'], ['Y', '#52d06a'], ['Z', '#4f9bff']];
+    $('radOpt').style.display = S.tool === 'radius' ? 'block' : 'none';
+    const hv = S.tool === 'radius' && S.radHov, m = hv ? { solo: true } : S.measures[S.measSel], AX = [['X', '#ff5a52'], ['Y', '#52d06a'], ['Z', '#4f9bff']];
     let h = '<div class="selbox on"><div class="sbt">' + L('Đối tượng được đo', 'Measured entities') + '</div>';
     const ents = S.tmp.length && S.tmp[0].e && !(m && m.solo && S.tmp.length === 1) ? S.tmp.map(function (p) { return entLabel(p.e); }) : m && m.ents ? m.ents : [];
     h += ents.length ? ents.map(function (t) { return '<div class="sbi">' + t.replace(/</g, '&lt;') + '</div>'; }).join('') : '<div class="sbe">' + L('bấm vào mesh để chọn', 'click on the mesh to pick') + '</div>';
-    h += '</div>';
-    if (m && (!S.tmp.length || (m.solo && S.tmp.length === 1))) {
+    h += '</div>'; if (S.tool === 'radius' && !ents.length) h = '';      // the Radius tool needs no picking
+    if (m && (hv || !S.tmp.length || (m.solo && S.tmp.length === 1))) {
       h += '<table class="mtab">';
-      for (const r of measRows(m)) {
-        h += '<tr class="mh"><td>' + r[0] + ':</td><td>' + (r[1] === null ? '' : '<b>' + f2(r[1], 3) + '</b> ' + r[2]) + '</td></tr>';
+      for (const r of hv ? radRows(hv.cv, hv.edge) : measRows(m)) {
+        h += '<tr class="mh"><td>' + r[0] + ':</td><td>' + (r[1] === null ? '' : '<b>' + (typeof r[1] === 'string' ? r[1] : f2(r[1], 3)) + '</b> ' + r[2]) + '</td></tr>';
         if (r[3]) AX.forEach(function (a, k) { h += '<tr><td class="ax"><span style="color:' + a[1] + '">' + a[0] + '</span></td><td>' + f2(r[3][k], 3) + ' mm</td></tr>'; });
       }
       h += '</table>';
@@ -7540,9 +7696,6 @@ var wasm_bindgen = (function(exports) {
   function measurePick(t, e) {
     const g = entGeo(e), n = S.tmp.length, mark = function () { const p = (e.kind === 'edge' || e.kind === 'plane' || e.kind === 'cyl' || e.kind === 'sphere' ? e.at : e.p).slice(); p.g = g; p.e = e; S.tmp.push(p); dirty = true; updateMeasPanel(); };
     if (t === 'radius') {
-      if (!n && e.kind === 'edge' && e.sub === 'arc') return pushMeasure({ type: 'radius', pts: [e.pts[0]], c: e.c, n: e.n, r: e.r });
-      if (!n && e.kind === 'cyl') { const c = footLine(e.at, { p: e.c, d: e.dir }); return pushMeasure({ type: 'radius', pts: [V.add(c, V.mul(V.norm(V.sub(e.at, c)), e.r))], c: c, n: e.dir, r: e.r }); }
-      if (!n && e.kind === 'sphere') { const rd = V.norm(V.sub(e.at, e.c)), nn = V.norm(V.cross(rd, Math.abs(rd[2]) < 0.9 ? [0, 0, 1] : [1, 0, 0])); return pushMeasure({ type: 'radius', pts: [V.add(e.c, V.mul(rd, e.r))], c: e.c, n: nn, r: e.r }); }
       S.tmp.push((e.kind === 'point' ? e.p : e.at).slice()); dirty = true;
       if (S.tmp.length === 3) { addMeasure('radius', S.tmp); S.tmp = []; }
       return;
@@ -7609,7 +7762,7 @@ var wasm_bindgen = (function(exports) {
       scale: L('Kéo tay nắm X / Y / Z để đổi tỉ lệ theo trục, chấm giữa để đổi đồng đều (giữ Shift: tỉ lệ nguyên), hoặc nhập số ở bảng nhỏ', 'Drag an X / Y / Z handle to scale along that axis, the centre dot to scale uniformly (hold Shift: whole factors), or type values in the small panel'),
       dist: L('Bấm 1 cạnh để lấy chiều dài, hoặc bấm 2 đối tượng (đỉnh, mặt phẳng, mặt trụ = trục, điểm) để đo khoảng cách. Giữ Alt để lấy điểm tự do', 'Click one edge for its length, or two things (corner, plane, cylinder = its axis, point) for the distance. Hold Alt for a free point'),
       angle: L('Bấm 2 mặt phẳng / cạnh thẳng, hoặc 3 điểm (điểm thứ hai là đỉnh góc)', 'Click 2 planes / straight edges, or 3 points (the second is the vertex)'),
-      radius: L('Bấm 1 cung tròn, mặt trụ hoặc mặt cầu; hoặc 3 điểm trên cùng một cung', 'Click one arc, cylinder or sphere; or 3 points on the same arc'),
+      radius: L('Rê chuột để đọc R, bấm để ghim. Mặt phẳng / Alt: bấm 3 điểm trên cung', 'Move to read R, click to keep it. Flat / Alt: click 3 points on an arc'),
       thick: L('Bấm vào một điểm trên mesh để đo bề dày tại đó', 'Click a point on the mesh to measure the wall thickness there'),
       secpick: L('Snap mặt cắt: bấm một mặt trên mesh, một Plane của Geometry hoặc mặt gốc XY / XZ / YZ', 'Section snap: click a face on a mesh, a Geometry plane or a base plane XY / XZ / YZ'),
       mate: L('Bấm mặt phẳng / mặt trụ / cạnh / điểm trên body cần dời, rồi bấm đích trên body khác hoặc geometry: mặt áp mặt, trục trùng trục, điểm vào điểm / mặt / trục', 'Click a face / cylinder / edge / point on the body to move, then the target on another body or a geometry: face to face, axis on axis, point onto point / face / axis'),
@@ -7632,7 +7785,7 @@ var wasm_bindgen = (function(exports) {
     if (t === 'dist' || t === 'angle' || t === 'radius' || t === 'thick') { openPop('measure', true); updateMeasPanel(); }
     $('tpMove').style.display = t === 'move' ? 'flex' : 'none'; $('tpRot').style.display = t === 'move' ? 'flex' : 'none';
     $('tpScale').style.display = t === 'scale' ? 'flex' : 'none'; $('tpPivot').style.display = xf ? 'flex' : 'none';
-    ucPickStop(); canvas.style.cursor = toolCursor(); S.hov = null; S.hovCom = null; S.hovEnt = null; S.skHov = null;
+    ucPickStop(); canvas.style.cursor = toolCursor(); S.hov = null; S.hovCom = null; S.hovEnt = null; S.radHov = null; S.skHov = null;
     if ((t === 'move' || t === 'rotate' || t === 'scale') && !S.sel.size) flash(L('Hãy tick chọn body trước', 'Tick a body first'));
     else flash(toolHint(t), !!toolHint(t));
     dirty = true;
@@ -7666,7 +7819,7 @@ var wasm_bindgen = (function(exports) {
   // body list columns: drag the edge of a header cell to widen / narrow it (double-click: default width)
   // version of the app: shown next to the name, in the Drawing Workspace header and the window title; raised with every
   // published fix (patch number) or feature set (minor number)
-  const APP_VER = '1.23.0';
+  const APP_VER = '1.24.0';
   (function () { const v = 'v' + APP_VER; $('appVer').textContent = v; document.title = 'MeshExpert ' + v; })();
   const BL_DEF = { cn: 200, ct: 58, cm: 58 };
   let blCols = Object.assign({}, BL_DEF);
@@ -8099,7 +8252,7 @@ var wasm_bindgen = (function(exports) {
     const lh = labAt(px, py);
     if (lh || S.hovLab) {
       if (!lh || !S.hovLab || lh.i !== S.hovLab.i || lh.row !== S.hovLab.row) { S.hovLab = lh; dirty = true; }
-      if (lh) { if (S.hovEnt) { S.hovEnt = null; } canvas.style.cursor = 'move'; cam = mainCam; return; }
+      if (lh) { if (S.hovEnt || S.radHov) { S.hovEnt = null; S.radHov = null; updateMeasPanel(); } canvas.style.cursor = 'move'; cam = mainCam; return; }
     }
     if (S.od && modelHover(px, py)) { cam = mainCam; canvas.style.cursor = 'crosshair'; return; }
     const h = gizmoActive() && S.giz ? hitGizmo(px, py) : null;
@@ -8110,12 +8263,13 @@ var wasm_bindgen = (function(exports) {
     else if (t === 'gpoint' || t === 'gline' || t === 'gplane' || t === 'gaxis') ent = geoToolEnt(t, px, py);
     else if (S.pivPick) ent = pivotSnap(px, py);
     else if (t === 'mate') { const g = S.mate && S.mate.a ? geoAt(px, py) : null, hit = g ? { body: null, geoEnt: g } : pickNear(px, py); if (hit) { ent = mateEnt(hit, px, py); } }
+    else if (t === 'radius') { if (!c) ent = radHover(px, py); else if (S.radHov) { S.radHov = null; updateMeasPanel(); } }
     else if (meas && !c) { const g = geoAt(px, py, { thru: false }); if (g) ent = g; else { const hit = pickNear(px, py); if (hit) { ent = entityAt(hit, px, py, false); if (ent.free) ent = null; } } }
     cam = mainCam;
     if (h !== S.hov || c !== S.hovCom || ent || S.hovEnt) { S.hov = h; S.hovCom = c; S.hovEnt = ent; dirty = true; }
     canvas.style.cursor = h !== null ? 'grab' : toolCursor();
   }
-  canvas.addEventListener('pointerleave', function () { if (!drag && (S.hov !== null || S.hovCom || S.hovEnt || S.hovLab)) { S.hov = null; S.hovCom = null; S.hovEnt = null; S.hovLab = null; S.skHov = null; dirty = true; } });
+  canvas.addEventListener('pointerleave', function () { if (!drag && (S.hov !== null || S.hovCom || S.hovEnt || S.radHov || S.hovLab)) { S.hov = null; S.hovCom = null; S.hovEnt = null; S.hovLab = null; S.skHov = null; if (S.radHov) { S.radHov = null; updateMeasPanel(); } dirty = true; } });
   canvas.addEventListener('pointermove', function (e) {
     const p = evPos(e);
     if (!drag) { hover(p[0], p[1]); ucHover(p[0], p[1]); return; }
@@ -8262,6 +8416,7 @@ var wasm_bindgen = (function(exports) {
     if (t === 'dist' || t === 'angle' || t === 'radius' || t === 'thick' || t === 'secpick') {
       const cm = t === 'dist' || t === 'angle' || t === 'radius' ? comAt(px, py) : null;
       if (cm) { measurePick(t, { kind: 'point', p: cm, at: cm, text: L('Trọng tâm', 'Centre of mass') }); return; }   // a centre-of-mass mark is a point like any other
+      if (t === 'radius' && radClick(px, py, e.altKey)) return;
       const gh = t === 'dist' || t === 'angle' ? geoAt(px, py, { thru: false }) : null;
       if (gh) { gh.bname = ''; measurePick(t, gh); return; }
       const h = pickNear(px, py);
@@ -8497,13 +8652,14 @@ var wasm_bindgen = (function(exports) {
   function measLabel(m) {
     if (m.type === 'dist' || m.type === 'len') return f2(m.v) + ' mm';
     if (m.type === 'angle') return f2(m.v, 1) + '°';
-    if (m.type === 'radius') return 'R ' + f2(m.r);
+    if (m.type === 'radius') return m.cv && !radSame(m.cv) && m.cv.src !== 'cyl' ? 'R ' + f2(m.r) + ' / ' + (m.cv.r2 ? f2(m.cv.r2) : '∞') : 'R ' + f2(m.r);
     return 't = ' + f2(m.v) + ' mm';
   }
   function measText(m) {
     if (m.type === 'dist') return L('Khoảng cách: ', 'Distance: ') + f2(m.v) + ' mm (ΔX ' + f2(m.d[0]) + ', ΔY ' + f2(m.d[1]) + ', ΔZ ' + f2(m.d[2]) + ')';
     if (m.type === 'len') return L('Chiều dài cạnh: ', 'Edge length: ') + f2(m.v) + ' mm' + (m.sub === 'arc' ? ' (R ' + f2(m.r) + ')' : '');
     if (m.type === 'angle') return L('Góc: ', 'Angle: ') + f2(m.v) + '°';
+    if (m.type === 'radius' && m.cv && !radSame(m.cv) && m.cv.src !== 'cyl') return 'R min ' + f2(m.cv.r1) + ' · R max ' + (m.cv.r2 ? f2(m.cv.r2) + ' mm' : '∞');
     if (m.type === 'radius') return L('Bán kính: ', 'Radius: ') + f2(m.r) + ' mm (Ø ' + f2(2 * m.r) + ')';
     return L('Bề dày: ', 'Wall thickness: ') + f2(m.v) + ' mm';
   }
@@ -14800,6 +14956,184 @@ var wasm_bindgen = (function(exports) {
     setBusy(false); updateExplode(); sceneChanged(false); refresh();
   }
   $('dynRun').addEventListener('click', function () { dynRun().catch(showError); });
+  // ================= Radius under the mouse =================
+  // With the Radius tool on, the point under the cursor shows its radii at once: R min and R max (the two principal
+  // curvatures), each with its direction, hollow or bulging, and the normal. A recognised cylinder / sphere gives its exact
+  // radius, anything else is fitted around the point (core.curvAt). A click keeps the reading as a measurement (type
+  // 'radius', m.cv = the full reading); on a flat place (or with Alt) clicks take 3 points of an arc.
+  // cv: { src: 'cyl' | 'sphere' | 'plane' | 'fit', p, n, r1, r2, d1, d2, s1, s2, rms, rad, cnt }
+  //     r1 = R min, r2 = R max, 0 = straight that way; s = 1 hollow, -1 bulging, 0 straight
+  const RD_COL = { a: '#5fe0ff', b: '#ff9f43', n: '#9ee37d' }, RD_SET = [['rdRing', 4, 1, 15], ['rdFlat', 5000, 10, 100000], ['rdVec', 70, 20, 250]];
+  RD_SET.forEach(function (q) {
+    const id = q[0], n = $(id), r = $(id + 'R');
+    let v = q[1]; try { const t = parseFloat(localStorage.getItem('mx.' + id)); if (t >= q[2] && t <= q[3]) v = t; } catch (e) { /* no storage */ }
+    // Flat from: the slider runs in powers of ten, so 10 mm and 100 m are both easy to reach
+    const toR = function (x) { return id === 'rdFlat' ? Math.log10(x) : x; }, fromR = function (x) { return id === 'rdFlat' ? +Math.pow(10, x).toPrecision(2) : x; };
+    n.value = v; r.value = toR(v);
+    const put = function (x, from) { x = Math.max(q[2], Math.min(q[3], isFinite(x) ? x : q[1])); if (from !== n) n.value = x; if (from !== r) r.value = toR(x); try { localStorage.setItem('mx.' + id, x); } catch (e) { /* no storage */ } S.radHov = null; dirty = true; };
+    r.addEventListener('input', function () { put(fromR(+r.value), r); });
+    n.addEventListener('input', function () { put(parseFloat(n.value), n); });
+    n.addEventListener('change', function () { put(parseFloat(n.value)); });
+    r.addEventListener('dblclick', function () { put(q[1]); });
+  });
+  const radSet = function (i) { const q = RD_SET[i], v = parseFloat($(q[0]).value); return isFinite(v) ? Math.max(q[2], Math.min(q[3], v)) : q[1]; };
+  const radPerp = function (n) { return V.norm(V.cross(n, Math.abs(n[2]) < 0.9 ? [0, 0, 1] : [1, 0, 0])); };
+  // the recognised faces of a body, unless it is a big mesh that is still being looked at in the background
+  function radFeat(b) {
+    const ready = b.feat && b.feat.geo === b.geo && b.feat.key === b.matrix.join();
+    return ready || b.geo.indices.length < 150000 ? featOf(b) : null;
+  }
+  // A gently curved panel also passes for a sphere or a cylinder when faces are recognised (within 1% of R): here the vertices
+  // must really lie on it, within a thousandth of how far the face bends, or the radius is fitted at the spot instead.
+  const radTrue = new WeakMap();
+  function radExact(b, f, id) {
+    const R = f.regions[id];
+    if (radTrue.has(R)) return radTrue.get(R);
+    const P = b.geo.positions, I = b.geo.indices, reg = f.reg, m = b.matrix, mn = [Infinity, Infinity, Infinity], mx = [-Infinity, -Infinity, -Infinity];
+    let e = 0, n = 0, big = 0;
+    for (let i = 0; i < I.length; i++) {
+      if (reg[(i / 3) | 0] !== id) continue;
+      const v = 3 * I[i], q = M.point(m, [P[v], P[v + 1], P[v + 2]]), u = V.sub(q, R.c), a = R.type === 'cyl' ? V.sub(u, V.mul(R.axis, V.dot(u, R.axis))) : u, d = V.len(a) - R.r;
+      e += d * d; n++;
+      for (let k = 0; k < 3; k++) { if (a[k] < mn[k]) mn[k] = a[k]; if (a[k] > mx[k]) mx[k] = a[k]; big = Math.max(big, Math.abs(q[k])); }
+    }
+    const w = V.len(V.sub(mx, mn)), ok = Math.sqrt(e / n) <= 1e-3 * Math.min(R.r, w * w / (8 * R.r)) + 5e-7 * big;
+    radTrue.set(R, ok); return ok;
+  }
+  function radCurv(h) {
+    const b = h.body, off = S.cmp ? [0, 0, 0] : b.off, f = radFeat(b), R = f ? f.regions[f.reg[h.tri]] : null, n = h.normal, big = radSet(1);
+    const out = { src: 'fit', p: h.point.slice(), n: n.slice(), r1: 0, r2: 0, d1: null, d2: null, s1: 0, s2: 0 };
+    if (R && R.type === 'plane') { out.src = 'plane'; return out; }
+    if (R && (R.type === 'cyl' || R.type === 'sphere') && R.r < big && radExact(b, f, f.reg[h.tri])) {
+      const c = V.add(R.c, off), at = R.type === 'cyl' ? footLine(h.point, { p: c, d: R.axis }) : c, u = V.norm(V.sub(h.point, at)), s = V.dot(u, n) > 0 ? -1 : 1;
+      out.src = R.type; out.p = V.add(at, V.mul(u, R.r)); out.n = V.mul(u, -s); out.r1 = R.r; out.s1 = s;
+      if (R.type === 'cyl') { out.d2 = V.norm(R.axis); out.d1 = V.cross(out.d2, out.n); }
+      else { out.r2 = R.r; out.s2 = s; out.d1 = radPerp(out.n); out.d2 = V.cross(out.n, out.d1); }
+      return out;
+    }
+    let pr = SM.prep.get(b.geo.indices);
+    if (!pr) SM.prep.set(b.geo.indices, pr = core.smPrep(b.geo.positions, b.geo.indices));
+    const c = core.curvAt(pr, b.geo.positions, h.dm, h.tri, h.point, n, { rings: Math.round(radSet(0)), reg: R ? f.reg : null });
+    if (!c || !isFinite(c.k1) || !isFinite(c.k2)) return null;
+    const flat = function (k) { return Math.abs(k) * big <= 1; };
+    out.p = c.p; out.n = c.n; out.d1 = c.d1; out.d2 = c.d2; out.rms = c.rms; out.rad = c.rad; out.cnt = c.cnt;
+    if (!flat(c.k1)) { out.r1 = 1 / Math.abs(c.k1); out.s1 = c.k1 > 0 ? 1 : -1; }
+    if (!flat(c.k2)) { out.r2 = 1 / Math.abs(c.k2); out.s2 = c.k2 > 0 ? 1 : -1; }
+    return out;
+  }
+  // what is under the cursor: { cv, edge (a round edge, or null), h }
+  function radAt(px, py) {
+    const h = pickNear(px, py);
+    if (!h) return null;
+    let edge = null;
+    if (S.flt.circle && radFeat(h.body)) { const e = entityAt(h, px, py, false); if (e.kind === 'edge' && e.sub === 'arc' && e.c) edge = e; }
+    return { h: h, edge: edge, cv: radCurv(h) };
+  }
+  function radHover(px, py) {
+    const q = S.radHov = radAt(px, py);
+    if (q) q.at = [px, py];
+    let ent = null;
+    if (q && q.edge) { ent = Object.assign({}, q.edge); delete ent.text; }
+    else if (q && q.cv) {
+      ent = { kind: q.cv.src === 'fit' ? 'curv' : q.cv.src, p: q.cv.p, at: q.cv.p };
+      if (q.cv.src === 'cyl' || q.cv.src === 'sphere') { const f = radFeat(q.h.body), off = S.cmp ? [0, 0, 0] : q.h.body.off; ent.lines = f.regions[f.reg[q.h.tri]].chains.map(function (i) { return f.chains[i].pts.map(function (p) { return V.add(p, off); }); }); }
+    }
+    updateMeasPanel();
+    return ent;
+  }
+  // centre of the circle of curvature k (1: R min, 2: R max), or null when straight
+  const radCen = function (cv, k) { const r = cv['r' + k]; return r ? V.add(cv.p, V.mul(cv.n, cv['s' + k] * r)) : null; };
+  const radSame = function (cv) { return cv.r1 > 0 && cv.s1 === cv.s2 && cv.r2 - cv.r1 < 0.002 * cv.r1; };      // the same in every direction
+  const radSide = function (s) { return s > 0 ? L('lõm', 'concave') : s < 0 ? L('lồi', 'convex') : L('thẳng', 'straight'); };
+  const radXYZ = function (d, k) { return '(' + d.map(function (v) { const t = v.toFixed(k); return +t === 0 ? (0).toFixed(k) : t; }).join(', ') + ')'; };
+  const radR = function (r) { return r ? f2(r) + ' mm' : '∞'; };
+  function radKind(cv) {
+    return cv.src === 'plane' || !cv.r1 ? L('Mặt phẳng', 'Flat') : cv.src === 'cyl' ? L('Mặt trụ', 'Cylinder') : cv.src === 'sphere' || radSame(cv) ? L('Mặt cầu', 'Sphere') : !cv.r2 ? L('Cong 1 chiều', 'Curved one way') :
+      cv.s1 === cv.s2 ? L('Cong 2 chiều', 'Curved both ways') : L('Cong 2 chiều, yên ngựa', 'Curved both ways, saddle');
+  }
+  // the measurement a click makes: the circle of R min, with the full reading in cv
+  function radMeas(cv) { const c = radCen(cv, 1); return { type: 'radius', pts: [cv.p], c: c, n: V.norm(V.cross(cv.n, cv.d1)), r: cv.r1, cv: cv }; }
+  const radEdgeMeas = function (e) { return { type: 'radius', pts: [e.pts[0]], c: e.c, n: e.n, r: e.r }; };
+  function radClick(px, py, free) {
+    const q = radAt(px, py);
+    if (!q) return false;
+    if (!free && q.edge) { S.tmp = []; pushMeasure(radEdgeMeas(q.edge)); return true; }
+    if (!free && q.cv && q.cv.r1) { S.tmp = []; pushMeasure(radMeas(q.cv)); return true; }
+    S.tmp.push(snapPoint(q.h, px, py).slice()); dirty = true;                        // flat (or Alt): 3 points of an arc
+    if (S.tmp.length === 3) { const t = S.tmp; S.tmp = []; addMeasure('radius', t); }
+    else flash(L('3 điểm trên một cung: đã lấy ', '3 points on an arc: ') + S.tmp.length + '/3');
+    return true;
+  }
+  // rows of the Measure panel: [label, value, unit, null]; points and vectors on one line
+  function radRows(cv, e) { return radRowsX(cv, e).map(function (r) { return r[3] ? [r[0], radXYZ(r[3], 3), '', null] : r; }); }
+  function radRowsX(cv, e) {
+    const o = [];
+    if (e) o.push([e.closed ? L('Đường tròn R', 'Circle R') : L('Cạnh tròn R', 'Round edge R'), e.r, 'mm', null], [L('Tâm cạnh tròn', 'Edge centre'), null, '', e.c]);
+    if (!cv) { o.push([L('Lưới quá thưa ở đây', 'Mesh too coarse here'), null, '', null]); return o; }
+    o.push([L('Bề mặt', 'Surface'), radKind(cv), '', null]);
+    if (cv.r1) {
+      const same = radSame(cv), one = same || cv.src === 'cyl';
+      if (same) o.push(['R (' + radSide(cv.s1) + ')', cv.r1, 'mm', null]);
+      else for (const k of [1, 2]) o.push([(k === 1 ? 'R min' : 'R max') + ' (' + radSide(cv['s' + k]) + ')', cv['r' + k] || '∞', cv['r' + k] ? 'mm' : '', null], [L('Vector ', 'Vector ') + (k === 1 ? 'R min' : 'R max'), null, '', cv['d' + k]]);
+      if (one) o.push([L('Đường kính', 'Diameter'), 2 * cv.r1, 'mm', null]);
+      o.push([same ? L('Tâm', 'Centre') : L('Tâm R min', 'Centre of R min'), null, '', radCen(cv, 1)]);
+      if (cv.r2 && !same) o.push([L('Tâm R max', 'Centre of R max'), null, '', radCen(cv, 2)]);
+    }
+    o.push([L('Pháp tuyến', 'Normal'), null, '', cv.n], [L('Điểm đo', 'Point'), null, '', cv.p]);
+    if (cv.src === 'fit' && cv.cnt) o.push([L('Vùng đo', 'Area used'), cv.rad, 'mm', null], [L('Sai lệch so với lưới', 'Fit error'), cv.rms, 'mm', null]);
+    return o;
+  }
+  // short rows for the label in the view
+  function radCall(cv, e) {
+    const o = [];
+    if (e) o.push({ k: 'r', t: 'R ' + f2(e.r) + ' mm  ' + L('cạnh tròn', 'round edge') });
+    if (!cv) { if (!e) o.push({ k: 'sup', t: L('Lưới quá thưa ở đây', 'Mesh too coarse here') }); return o; }
+    if (!cv.r1) { o.push({ k: 'sup', t: radKind(cv) + '  R ∞' }); return o; }
+    if (radSame(cv)) o.push({ k: 'min', t: 'R  ' + radR(cv.r1) + '  ' + radSide(cv.s1) + L(', mọi hướng', ', every direction'), seg: [radCen(cv, 1), cv.p] });
+    else for (const k of [1, 2]) { const c = radCen(cv, k); o.push({ k: k === 1 ? 'min' : 'max', t: (k === 1 ? 'R min  ' : 'R max  ') + radR(cv['r' + k]) + '  ' + radSide(cv['s' + k]) + '  ' + radXYZ(cv['d' + k], 2), seg: c ? [c, cv.p] : null }); }
+    if (cv.src === 'cyl' || radSame(cv)) o.push({ k: 'd', t: 'Ø  ' + f2(2 * cv.r1) + ' mm' });
+    o.push({ k: 'len', t: L('Pháp tuyến  ', 'Normal  ') + radXYZ(cv.n, 2) });
+    return o;
+  }
+  // the two directions as arrows, the bend of the surface along each, the normal, and the line to the centre of R min
+  function radDraw(cv, strong) {
+    const px = 2 * cam.zoom / H, len = radSet(2) * px, w = strong ? 2.6 : 1.8, p = project(cv.p), dark = 'rgba(8,10,14,0.8)';
+    const at = function (k, a) {                              // the point an arc length a along direction k, on its circle
+      const r = cv['r' + k], d = cv['d' + k], s = cv['s' + k];
+      return r ? V.add(cv.p, V.add(V.mul(d, r * Math.sin(a / r)), V.mul(cv.n, s * r * (1 - Math.cos(a / r))))) : V.add(cv.p, V.mul(d, a));
+    };
+    const arrow = function (d, col, both) {
+      for (const s of both ? [1, -1] : [1]) { const q = project(V.add(cv.p, V.mul(d, s * len))); if (Math.hypot(q[0] - p[0], q[1] - p[1]) < 4) continue; line2(p, q, dark, w + 2.5); line2(p, q, col, w); arrow2(p, q, col, 11, 4.5, dark); }
+    };
+    if (cv.r1) {
+      for (const k of [2, 1]) {
+        const r = cv['r' + k], col = k === 1 ? RD_COL.a : RD_COL.b;
+        if (!r || (k === 2 && radSame(cv))) continue;
+        const whole = r < 6 * len, a = whole ? Math.PI * r : 1.6 * len, q = [];
+        for (let i = -48; i <= 48; i++) q.push(project(at(k, a * i / 48)));
+        ctx.setLineDash([5, 4]); poly2(q, col, 1.4); ctx.setLineDash([]);
+        if (whole) { const c = project(radCen(cv, k)); ctx.setLineDash([2, 3]); line2(p, c, col, 1.4); ctx.setLineDash([]); dot2(c, dark, 4.5); dot2(c, col, 3); }
+      }
+      arrow(cv.d2, radSame(cv) ? RD_COL.a : RD_COL.b, true); arrow(cv.d1, RD_COL.a, true);
+    }
+    arrow(cv.n, RD_COL.n, false);
+    dot2(p, '#14181d', 5); dot2(p, '#ffffff', 3.2);
+  }
+  // hovering: arrows at the point, label beside the cursor
+  function drawRadHov() {
+    const q = S.radHov;
+    if (!q || S.tool !== 'radius' || !q.at) return;
+    if (q.cv) radDraw(q.cv, true);
+    const rows = radCall(q.cv, q.edge), rh = 18;
+    ctx.font = '13px "Segoe UI", Arial, sans-serif';
+    let w = 0; for (const r of rows) w = Math.max(w, ctx.measureText(r.t).width);
+    w += 22; const h = rows.length * rh + 6;
+    let x = q.at[0] + 22, y = q.at[1] + 22;
+    const dk = $('pop_measure').getBoundingClientRect(), cr = canvas.getBoundingClientRect(), right = dk.width ? Math.min(W, dk.left - cr.left) : W;      // not under the Measure panel
+    if (x + w > right - 6) x = q.at[0] - 22 - w; if (y + h > H - 6) y = q.at[1] - 22 - h;
+    ctx.fillStyle = 'rgba(14,18,22,0.93)'; ctx.fillRect(x, y, w, h); ctx.strokeStyle = 'rgba(255,225,74,0.8)'; ctx.lineWidth = 1; ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
+    rows.forEach(function (r, k) { const ry = y + 3 + k * rh; ctx.fillStyle = ROWC[r.k] || '#e8f6ff'; ctx.fillRect(x + 5, ry + 4, 4, rh - 8); ctx.fillStyle = '#ffffff'; ctx.fillText(r.t, x + 14, ry + 13.5); });
+  }
   // ================= Smooth / Polish: smooth the ticked bodies at once, or by hand with a brush =================
   // The whole body: core.smooth in a worker, one Undo step for all ticked bodies. The brush: core.smDab moves the vertices
   // under it right here while the button is down (the picture is updated in place: only the changed vertices go to the

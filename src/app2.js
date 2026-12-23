@@ -189,7 +189,7 @@
     bodies: [], sel: new Set(), tool: 'select', explode: 0,
     sec: { on: false, flip: false, axis: 'z', n: [0, 0, 1], s: 0.5, d: 0, min: -1, max: 1, nView: [0, 0, 1], nPick: [0, 0, 1] },
     measures: [], tmp: [], clip: [], giz: null, colorSeq: 0, idSeq: 1, cmp: null, col: null, spl: null,
-    show: { box: false, com: false }, hov: null, hovCom: null, hovEnt: null, viewPivot: null
+    show: { box: false, com: false }, hov: null, hovCom: null, hovEnt: null, radHov: null, viewPivot: null
   };
   let dirty = true, busy = false, W = 1, H = 1;
   const WIRE_DEF = { fade: 40, dark: 85 }, WIRE = Object.assign({}, WIRE_DEF);
@@ -700,7 +700,7 @@
     if (m.type === 'dist' || m.type === 'thick') return V.mul(V.add(m.pts[0], m.pts[1]), 0.5);
     if (m.type === 'len') return m.pts[m.pts.length >> 1];
     if (m.type === 'angle') { const A = angArc(m); return A.at(A.th / 2); }
-    return m.c;
+    return m.cv ? m.cv.p : m.c;
   }
   // the rows of a callout: text, colour and (if any) the 3D segment it stands for
   function measCallRows(m) {
@@ -713,6 +713,7 @@
     } else if (m.type === 'thick') R.push({ k: 'thick', t: 't = ' + f2(m.v) + ' mm', seg: m.pts });
     else if (m.type === 'len') { R.push({ k: 'len', t: 'L  ' + f2(m.v) + ' mm', poly: m.pts }); if (m.sub === 'arc' && m.r) R.push({ k: 'r', t: 'R  ' + f2(m.r) + ' mm', poly: m.pts }); }
     else if (m.type === 'angle') { R.push({ k: 'ang', t: f2(m.v, 2) + '°', arc: true }); R.push({ k: 'sup', t: L('bù ', 'supp ') + f2(180 - m.v, 2) + '°', arc: 'sup' }); }
+    else if (m.type === 'radius' && m.cv) R.push.apply(R, radCall(m.cv));
     else if (m.type === 'radius') { R.push({ k: 'r', t: 'R  ' + f2(m.r) + ' mm', seg: [m.c, m.pts[0]] }); R.push({ k: 'd', t: 'Ø  ' + f2(2 * m.r) + ' mm', seg: [V.sub(m.c, V.sub(m.pts[0], m.c)), m.pts[0]] }); }
     return R;
   }
@@ -737,7 +738,8 @@
         poly2(q, MC, sel || hl === 0 ? 3 : 2);
         for (const e of [q[0], q[q.length - 1]]) dot2(e, MC, 2.5);
         dot2(c0, '#ffffff', 3);
-      } else if (m.type === 'radius') {
+      } else if (m.type === 'radius' && m.cv) radDraw(m.cv, sel);
+      else if (m.type === 'radius') {
         const u = V.norm(V.sub(m.pts[0], m.c)), v = V.cross(m.n, u), q = [];
         for (let k = 0; k <= 64; k++) { const a = k / 64 * 6.2832; q.push(project(V.add(m.c, V.add(V.mul(u, Math.cos(a) * m.r), V.mul(v, Math.sin(a) * m.r))))); }
         poly2(q, MC, sel ? 2.2 : 1.5); const c = project(m.c); line2(c, project(m.pts[0]), MC, 1.5); dot2(c, MC, 3);
@@ -950,6 +952,7 @@
       if (e.kind === 'point') { const q = project(e.p); dot2(q, '#14181d', 8); dot2(q, HC, 6); }
       if (e.text) { const q = project(e.at); tag(q[0], q[1] - 20, e.text, '#ffffff', HC); }
     }
+    drawRadHov();
     for (const m of comMarkers()) {
       const q = project(m.p);
       drawCom(q, m.all ? 10 : 7.5, S.hovCom === m.p || (S.hovCom && V.len(V.sub(S.hovCom, m.p)) < 1e-9));
@@ -1287,7 +1290,8 @@
       rows.push([L('Chiều dài', 'Length'), m.v, 'mm', null]);
       if (m.sub === 'arc') { rows.push([L('Bán kính', 'Radius'), m.r, 'mm', null], [L('Đường kính', 'Diameter'), 2 * m.r, 'mm', null]); if (m.c) rows.push([L('Tâm', 'Centre'), null, '', m.c]); }
       const a = m.pts[0], b = m.pts[m.pts.length - 1]; rows.push([L('Hai đầu mút', 'End to end'), V.len(dl(a, b)), 'mm', dl(a, b)]);
-    } else if (m.type === 'radius') {
+    } else if (m.type === 'radius' && m.cv) return radRows(m.cv);
+    else if (m.type === 'radius') {
       rows.push([L('Bán kính', 'Radius'), m.r, 'mm', null], [L('Đường kính', 'Diameter'), 2 * m.r, 'mm', null], [L('Tâm', 'Centre'), null, '', m.c]);
     } else if (m.type === 'angle') rows.push([L('Góc', 'Angle'), m.v, '°', null], [L('Góc bù', 'Supplement'), 180 - m.v, '°', null]);
     else rows.push([L('Bề dày', 'Thickness'), m.v, 'mm', dl(m.pts[0], m.pts[1])]);
@@ -1296,15 +1300,16 @@
   function updateMeasPanel() {
     const el = $('measPanel');
     if (!el) return;
-    const m = S.measures[S.measSel], AX = [['X', '#ff5a52'], ['Y', '#52d06a'], ['Z', '#4f9bff']];
+    $('radOpt').style.display = S.tool === 'radius' ? 'block' : 'none';
+    const hv = S.tool === 'radius' && S.radHov, m = hv ? { solo: true } : S.measures[S.measSel], AX = [['X', '#ff5a52'], ['Y', '#52d06a'], ['Z', '#4f9bff']];
     let h = '<div class="selbox on"><div class="sbt">' + L('Đối tượng được đo', 'Measured entities') + '</div>';
     const ents = S.tmp.length && S.tmp[0].e && !(m && m.solo && S.tmp.length === 1) ? S.tmp.map(function (p) { return entLabel(p.e); }) : m && m.ents ? m.ents : [];
     h += ents.length ? ents.map(function (t) { return '<div class="sbi">' + t.replace(/</g, '&lt;') + '</div>'; }).join('') : '<div class="sbe">' + L('bấm vào mesh để chọn', 'click on the mesh to pick') + '</div>';
-    h += '</div>';
-    if (m && (!S.tmp.length || (m.solo && S.tmp.length === 1))) {
+    h += '</div>'; if (S.tool === 'radius' && !ents.length) h = '';      // the Radius tool needs no picking
+    if (m && (hv || !S.tmp.length || (m.solo && S.tmp.length === 1))) {
       h += '<table class="mtab">';
-      for (const r of measRows(m)) {
-        h += '<tr class="mh"><td>' + r[0] + ':</td><td>' + (r[1] === null ? '' : '<b>' + f2(r[1], 3) + '</b> ' + r[2]) + '</td></tr>';
+      for (const r of hv ? radRows(hv.cv, hv.edge) : measRows(m)) {
+        h += '<tr class="mh"><td>' + r[0] + ':</td><td>' + (r[1] === null ? '' : '<b>' + (typeof r[1] === 'string' ? r[1] : f2(r[1], 3)) + '</b> ' + r[2]) + '</td></tr>';
         if (r[3]) AX.forEach(function (a, k) { h += '<tr><td class="ax"><span style="color:' + a[1] + '">' + a[0] + '</span></td><td>' + f2(r[3][k], 3) + ' mm</td></tr>'; });
       }
       h += '</table>';
@@ -1315,9 +1320,6 @@
   function measurePick(t, e) {
     const g = entGeo(e), n = S.tmp.length, mark = function () { const p = (e.kind === 'edge' || e.kind === 'plane' || e.kind === 'cyl' || e.kind === 'sphere' ? e.at : e.p).slice(); p.g = g; p.e = e; S.tmp.push(p); dirty = true; updateMeasPanel(); };
     if (t === 'radius') {
-      if (!n && e.kind === 'edge' && e.sub === 'arc') return pushMeasure({ type: 'radius', pts: [e.pts[0]], c: e.c, n: e.n, r: e.r });
-      if (!n && e.kind === 'cyl') { const c = footLine(e.at, { p: e.c, d: e.dir }); return pushMeasure({ type: 'radius', pts: [V.add(c, V.mul(V.norm(V.sub(e.at, c)), e.r))], c: c, n: e.dir, r: e.r }); }
-      if (!n && e.kind === 'sphere') { const rd = V.norm(V.sub(e.at, e.c)), nn = V.norm(V.cross(rd, Math.abs(rd[2]) < 0.9 ? [0, 0, 1] : [1, 0, 0])); return pushMeasure({ type: 'radius', pts: [V.add(e.c, V.mul(rd, e.r))], c: e.c, n: nn, r: e.r }); }
       S.tmp.push((e.kind === 'point' ? e.p : e.at).slice()); dirty = true;
       if (S.tmp.length === 3) { addMeasure('radius', S.tmp); S.tmp = []; }
       return;
@@ -1384,7 +1386,7 @@
       scale: L('Kéo tay nắm X / Y / Z để đổi tỉ lệ theo trục, chấm giữa để đổi đồng đều (giữ Shift: tỉ lệ nguyên), hoặc nhập số ở bảng nhỏ', 'Drag an X / Y / Z handle to scale along that axis, the centre dot to scale uniformly (hold Shift: whole factors), or type values in the small panel'),
       dist: L('Bấm 1 cạnh để lấy chiều dài, hoặc bấm 2 đối tượng (đỉnh, mặt phẳng, mặt trụ = trục, điểm) để đo khoảng cách. Giữ Alt để lấy điểm tự do', 'Click one edge for its length, or two things (corner, plane, cylinder = its axis, point) for the distance. Hold Alt for a free point'),
       angle: L('Bấm 2 mặt phẳng / cạnh thẳng, hoặc 3 điểm (điểm thứ hai là đỉnh góc)', 'Click 2 planes / straight edges, or 3 points (the second is the vertex)'),
-      radius: L('Bấm 1 cung tròn, mặt trụ hoặc mặt cầu; hoặc 3 điểm trên cùng một cung', 'Click one arc, cylinder or sphere; or 3 points on the same arc'),
+      radius: L('Rê chuột để đọc R, bấm để ghim. Mặt phẳng / Alt: bấm 3 điểm trên cung', 'Move to read R, click to keep it. Flat / Alt: click 3 points on an arc'),
       thick: L('Bấm vào một điểm trên mesh để đo bề dày tại đó', 'Click a point on the mesh to measure the wall thickness there'),
       secpick: L('Snap mặt cắt: bấm một mặt trên mesh, một Plane của Geometry hoặc mặt gốc XY / XZ / YZ', 'Section snap: click a face on a mesh, a Geometry plane or a base plane XY / XZ / YZ'),
       mate: L('Bấm mặt phẳng / mặt trụ / cạnh / điểm trên body cần dời, rồi bấm đích trên body khác hoặc geometry: mặt áp mặt, trục trùng trục, điểm vào điểm / mặt / trục', 'Click a face / cylinder / edge / point on the body to move, then the target on another body or a geometry: face to face, axis on axis, point onto point / face / axis'),
@@ -1407,7 +1409,7 @@
     if (t === 'dist' || t === 'angle' || t === 'radius' || t === 'thick') { openPop('measure', true); updateMeasPanel(); }
     $('tpMove').style.display = t === 'move' ? 'flex' : 'none'; $('tpRot').style.display = t === 'move' ? 'flex' : 'none';
     $('tpScale').style.display = t === 'scale' ? 'flex' : 'none'; $('tpPivot').style.display = xf ? 'flex' : 'none';
-    ucPickStop(); canvas.style.cursor = toolCursor(); S.hov = null; S.hovCom = null; S.hovEnt = null; S.skHov = null;
+    ucPickStop(); canvas.style.cursor = toolCursor(); S.hov = null; S.hovCom = null; S.hovEnt = null; S.radHov = null; S.skHov = null;
     if ((t === 'move' || t === 'rotate' || t === 'scale') && !S.sel.size) flash(L('Hãy tick chọn body trước', 'Tick a body first'));
     else flash(toolHint(t), !!toolHint(t));
     dirty = true;
@@ -1441,7 +1443,7 @@
   // body list columns: drag the edge of a header cell to widen / narrow it (double-click: default width)
   // version of the app: shown next to the name, in the Drawing Workspace header and the window title; raised with every
   // published fix (patch number) or feature set (minor number)
-  const APP_VER = '1.23.0';
+  const APP_VER = '1.24.0';
   (function () { const v = 'v' + APP_VER; $('appVer').textContent = v; document.title = 'MeshExpert ' + v; })();
   const BL_DEF = { cn: 200, ct: 58, cm: 58 };
   let blCols = Object.assign({}, BL_DEF);
@@ -1874,7 +1876,7 @@
     const lh = labAt(px, py);
     if (lh || S.hovLab) {
       if (!lh || !S.hovLab || lh.i !== S.hovLab.i || lh.row !== S.hovLab.row) { S.hovLab = lh; dirty = true; }
-      if (lh) { if (S.hovEnt) { S.hovEnt = null; } canvas.style.cursor = 'move'; cam = mainCam; return; }
+      if (lh) { if (S.hovEnt || S.radHov) { S.hovEnt = null; S.radHov = null; updateMeasPanel(); } canvas.style.cursor = 'move'; cam = mainCam; return; }
     }
     if (S.od && modelHover(px, py)) { cam = mainCam; canvas.style.cursor = 'crosshair'; return; }
     const h = gizmoActive() && S.giz ? hitGizmo(px, py) : null;
@@ -1885,12 +1887,13 @@
     else if (t === 'gpoint' || t === 'gline' || t === 'gplane' || t === 'gaxis') ent = geoToolEnt(t, px, py);
     else if (S.pivPick) ent = pivotSnap(px, py);
     else if (t === 'mate') { const g = S.mate && S.mate.a ? geoAt(px, py) : null, hit = g ? { body: null, geoEnt: g } : pickNear(px, py); if (hit) { ent = mateEnt(hit, px, py); } }
+    else if (t === 'radius') { if (!c) ent = radHover(px, py); else if (S.radHov) { S.radHov = null; updateMeasPanel(); } }
     else if (meas && !c) { const g = geoAt(px, py, { thru: false }); if (g) ent = g; else { const hit = pickNear(px, py); if (hit) { ent = entityAt(hit, px, py, false); if (ent.free) ent = null; } } }
     cam = mainCam;
     if (h !== S.hov || c !== S.hovCom || ent || S.hovEnt) { S.hov = h; S.hovCom = c; S.hovEnt = ent; dirty = true; }
     canvas.style.cursor = h !== null ? 'grab' : toolCursor();
   }
-  canvas.addEventListener('pointerleave', function () { if (!drag && (S.hov !== null || S.hovCom || S.hovEnt || S.hovLab)) { S.hov = null; S.hovCom = null; S.hovEnt = null; S.hovLab = null; S.skHov = null; dirty = true; } });
+  canvas.addEventListener('pointerleave', function () { if (!drag && (S.hov !== null || S.hovCom || S.hovEnt || S.radHov || S.hovLab)) { S.hov = null; S.hovCom = null; S.hovEnt = null; S.hovLab = null; S.skHov = null; if (S.radHov) { S.radHov = null; updateMeasPanel(); } dirty = true; } });
   canvas.addEventListener('pointermove', function (e) {
     const p = evPos(e);
     if (!drag) { hover(p[0], p[1]); ucHover(p[0], p[1]); return; }
@@ -2037,6 +2040,7 @@
     if (t === 'dist' || t === 'angle' || t === 'radius' || t === 'thick' || t === 'secpick') {
       const cm = t === 'dist' || t === 'angle' || t === 'radius' ? comAt(px, py) : null;
       if (cm) { measurePick(t, { kind: 'point', p: cm, at: cm, text: L('Trọng tâm', 'Centre of mass') }); return; }   // a centre-of-mass mark is a point like any other
+      if (t === 'radius' && radClick(px, py, e.altKey)) return;
       const gh = t === 'dist' || t === 'angle' ? geoAt(px, py, { thru: false }) : null;
       if (gh) { gh.bname = ''; measurePick(t, gh); return; }
       const h = pickNear(px, py);
@@ -2272,13 +2276,14 @@
   function measLabel(m) {
     if (m.type === 'dist' || m.type === 'len') return f2(m.v) + ' mm';
     if (m.type === 'angle') return f2(m.v, 1) + '°';
-    if (m.type === 'radius') return 'R ' + f2(m.r);
+    if (m.type === 'radius') return m.cv && !radSame(m.cv) && m.cv.src !== 'cyl' ? 'R ' + f2(m.r) + ' / ' + (m.cv.r2 ? f2(m.cv.r2) : '∞') : 'R ' + f2(m.r);
     return 't = ' + f2(m.v) + ' mm';
   }
   function measText(m) {
     if (m.type === 'dist') return L('Khoảng cách: ', 'Distance: ') + f2(m.v) + ' mm (ΔX ' + f2(m.d[0]) + ', ΔY ' + f2(m.d[1]) + ', ΔZ ' + f2(m.d[2]) + ')';
     if (m.type === 'len') return L('Chiều dài cạnh: ', 'Edge length: ') + f2(m.v) + ' mm' + (m.sub === 'arc' ? ' (R ' + f2(m.r) + ')' : '');
     if (m.type === 'angle') return L('Góc: ', 'Angle: ') + f2(m.v) + '°';
+    if (m.type === 'radius' && m.cv && !radSame(m.cv) && m.cv.src !== 'cyl') return 'R min ' + f2(m.cv.r1) + ' · R max ' + (m.cv.r2 ? f2(m.cv.r2) + ' mm' : '∞');
     if (m.type === 'radius') return L('Bán kính: ', 'Radius: ') + f2(m.r) + ' mm (Ø ' + f2(2 * m.r) + ')';
     return L('Bề dày: ', 'Wall thickness: ') + f2(m.v) + ' mm';
   }
