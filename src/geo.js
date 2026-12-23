@@ -530,26 +530,58 @@
       bt = t; best = { geo: g, n: g.n.slice(), o: (g.org || g.p).slice(), u: g.u.slice(), poly: planeCorners(g), text: g.name };
     }
     if (best || !h) return best;
-    const b = h.body, f = featOf(b), ri = f.reg[h.tri], R = f.regions[ri];
-    if (!R || R.type !== 'plane') return { bad: true, at: h.point };
-    const off = S.cmp ? [0, 0, 0] : b.off, wm = worldMesh(b);
-    return { body: b, n: R.n.slice(), o: h.point.slice(), tris: skRegTris(b, f, ri), pos: wm.positions, idx: wm.indices, off: off, text: L('Mặt phẳng', 'Flat face') };
+    const b = h.body, f = featSoon(b);
+    if (!f) return { bad: true, wait: true, at: h.point, hit: h };
+    const ri = f.reg[h.tri], R = f.regions[ri];
+    if (!R || R.type !== 'plane') return { bad: true, at: h.point, hit: h };
+    return { body: b, ri: ri, n: R.n.slice(), o: h.point.slice(), tris: skRegTris(b, f, ri), text: L('Mặt phẳng', 'Flat face') };
+  }
+  // The lit face is drawn by the graphics card: a flat face of a Dynamesh body has hundreds of thousands of triangles, and
+  // filling them as one path on the 2D overlay stopped the page for minutes. only: the body of this half in a split view.
+  function drawSkFace(only) {
+    const e = S.skHov, b = e && e.body;
+    if (!b || !e.tris || !e.tris.length || !b.visible || (only && only !== b) || S.bodies.indexOf(b) < 0) return;
+    const g = ensureGL(b.geo);
+    if (!g.hl) {
+      g.hl = { vao: gl.createVertexArray(), buf: gl.createBuffer(), tris: null };
+      gl.bindVertexArray(g.hl.vao); gl.bindBuffer(gl.ARRAY_BUFFER, g.pos);
+      gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, g.hl.buf);
+    } else gl.bindVertexArray(g.hl.vao);
+    if (g.hl.tris !== e.tris) {
+      const T = e.tris, I = b.geo.indices, X = new Uint32Array(3 * T.length);
+      for (let i = 0; i < T.length; i++) { X[3 * i] = I[3 * T[i]]; X[3 * i + 1] = I[3 * T[i] + 1]; X[3 * i + 2] = I[3 * T[i] + 2]; }
+      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, X, gl.DYNAMIC_DRAW); g.hl.tris = T;
+    }
+    gl.useProgram(prog); setCamUniforms();
+    gl.uniformMatrix4fv(U.uM, false, dispMatrix(b)); gl.uniform1i(U.uMode, 3); gl.uniform4f(U.uColor, 1, 0.88, 0.29, 0.45);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+    gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-1, -2);
+    gl.drawElements(gl.TRIANGLES, 3 * e.tris.length, gl.UNSIGNED_INT, 0);
+    gl.disable(gl.POLYGON_OFFSET_FILL); gl.depthMask(true); gl.disable(gl.BLEND); gl.bindVertexArray(null);
+  }
+  // a big body has just been recognised in the background: look again at what is under the mouse
+  function skHovAgain() {
+    const e = S.skHov;
+    if (!e || !e.m || drag || (S.tool !== 'secpick' && S.tool !== 'skplane')) return;
+    skHovSet(e.m[0], e.m[1]);
+  }
+  function skHovSet(px, py) {
+    const s0 = cam; cam = camAt(px);
+    const e = S.skHov = S.tool === 'secpick' ? secSnapEnt(px, py) : skPlaneEnt(px, py);
+    if (e) e.m = [px, py];
+    cam = s0; dirty = true;
   }
   function drawSkHov() {
     const e = S.skHov;
     if (!e) return;
     const HC = '#ffe14a';
-    if (e.bad) { const q = project(e.at); tag(q[0], q[1] - 20, L('Không phải mặt phẳng', 'Not a flat face'), '#ffffff', '#e05050'); return; }
-    ctx.fillStyle = 'rgba(255,225,74,0.38)';
+    if (e.bad) { const q = project(e.at); tag(q[0], q[1] - 20, e.wait ? L('Đang nhận diện mặt...', 'Recognising faces...') : L('Không phải mặt phẳng', 'Not a flat face'), '#ffffff', e.wait ? '#ffe14a' : '#e05050'); return; }
     if (e.poly) {
+      ctx.fillStyle = 'rgba(255,225,74,0.38)';
       const q = e.poly.map(project);
       ctx.beginPath(); q.forEach(function (p, i) { if (i) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); }); ctx.closePath(); ctx.fill();
       poly2(q.concat([q[0]]), HC, 2.5);
-    } else {
-      const P = e.pos, I = e.idx, o = e.off, pr = function (k) { return project([P[k * 3] + o[0], P[k * 3 + 1] + o[1], P[k * 3 + 2] + o[2]]); };
-      ctx.beginPath();
-      for (const t of e.tris) { const a = pr(I[t * 3]), b = pr(I[t * 3 + 1]), c = pr(I[t * 3 + 2]); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.lineTo(c[0], c[1]); ctx.closePath(); }
-      ctx.fill();
     }
     const c = project(e.o), tip = project(V.add(e.o, V.mul(e.n, sceneSize() * 0.08)));
     line2(c, tip, HC, 2); dot2(c, HC, 4);
@@ -682,8 +714,8 @@
   function secSnapEnt(px, py) {
     const e = skPlaneEnt(px, py);
     if (e && !e.bad) return e;
-    const h = pickNear(px, py);
-    return h ? { n: h.normal.slice(), o: h.point.slice(), tris: [], pos: null, idx: null, off: [0, 0, 0], text: L('Mặt trên mesh', 'Mesh face') } : null;
+    const h = e && e.hit;                                    // a curved face, or a big body still being recognised: the triangle itself
+    return h ? { n: h.normal.slice(), o: h.point.slice(), tris: [], text: L('Mặt trên mesh', 'Mesh face') } : null;
   }
   function secSnapClick(px, py) {
     const e = secSnapEnt(px, py);

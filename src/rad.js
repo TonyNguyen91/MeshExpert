@@ -22,8 +22,7 @@
   const radPerp = function (n) { return V.norm(V.cross(n, Math.abs(n[2]) < 0.9 ? [0, 0, 1] : [1, 0, 0])); };
   // the recognised faces of a body, unless it is a big mesh that is still being looked at in the background
   function radFeat(b) {
-    const ready = b.feat && b.feat.geo === b.geo && b.feat.key === b.matrix.join();
-    return ready || b.geo.indices.length < 150000 ? featOf(b) : null;
+    return featKnown(b) || b.geo.indices.length < FEAT_BIG ? featOf(b) : null;
   }
   // A gently curved panel also passes for a sphere or a cylinder when faces are recognised (within 1% of R): here the vertices
   // must really lie on it, within a thousandth of how far the face bends, or the radius is fitted at the spot instead.

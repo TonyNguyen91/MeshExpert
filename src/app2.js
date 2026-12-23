@@ -233,6 +233,7 @@
     gl.deleteVertexArray(g.gl.vao); gl.deleteVertexArray(g.gl.vaoL);
     gl.deleteBuffer(g.gl.pos); gl.deleteBuffer(g.gl.idx); if (g.gl.line) gl.deleteBuffer(g.gl.line);
     if (g.holes && g.holes.vao) { gl.deleteVertexArray(g.holes.vao); gl.deleteBuffer(g.holes.buf); g.holes.vao = null; g.holes.buf = null; }
+    if (g.gl.hl) { gl.deleteVertexArray(g.gl.hl.vao); gl.deleteBuffer(g.gl.hl.buf); }
     if (g.gl.vaoB) { gl.deleteVertexArray(g.gl.vaoB); gl.deleteBuffer(g.gl.bufB); }
     zsFree(g);
     g.gl = null;
@@ -645,7 +646,7 @@
           const x0 = Math.round(cam.x * dpr), w0 = Math.round(cam.w * dpr);
           gl.viewport(x0, 0, w0, ph); gl.scissor(x0, 0, w0, ph);
           setCamUniforms();
-          drawBody(i ? S.cmp.b : S.cmp.a, edges, !(i && S.cmp.dev));
+          drawBody(i ? S.cmp.b : S.cmp.a, edges, !(i && S.cmp.dev)); drawSkFace(i ? S.cmp.b : S.cmp.a);
         }
         gl.disable(gl.SCISSOR_TEST);
       } else {
@@ -665,6 +666,7 @@
           for (const b of trans) drawBody(b, edges, false);
           gl.depthMask(true); gl.disable(gl.BLEND);
         }
+        if (!m2sSplitOn()) drawSkFace(null);
         drawGhosts();
       }
       gl.bindVertexArray(null);
@@ -1143,23 +1145,33 @@
   }
   // big bodies: their faces and edges are recognised in the background (workers) a moment after they appear or change,
   // so the measuring / feature tools do not stop the page the first time the mouse is over them
+  const FEAT_BIG = 150000;                                   // indices: from here on a body counts as big
+  const featKnown = function (b) { return !!b.feat && b.feat.geo === b.geo && b.feat.key === b.matrix.join(); };
+  // recognise one body in a worker; nothing to do when it is known already or being looked at
+  function featStart(b) {
+    if (!poolOK) return;
+    const key = b.matrix.join();
+    if (featKnown(b) || (b.featJob && b.featJob.key === key && b.featJob.geo === b.geo)) return;
+    const job = b.featJob = { key: key, geo: b.geo }, wm = worldMesh(b);
+    runOne('features', { mesh: wm }, null, true).then(function (f) {
+      if (b.featJob === job) b.featJob = null;
+      if (b.geo !== job.geo || b.matrix.join() !== key) return;
+      if (!featKnown(b)) b.feat = { key: key, geo: job.geo, f: f };
+      core.featuresPut(wm, undefined, b.feat.f);
+      skHovAgain();
+    }, function () { if (b.featJob === job) b.featJob = null; });
+  }
+  // the faces of a body for the tools that light up what is under the mouse: null while a big body is not recognised yet
+  function featSoon(b) {
+    if (featKnown(b) || b.geo.indices.length < FEAT_BIG || (!poolOK && S.tool !== 'secpick')) return featOf(b);   // no workers: a sketch needs the flat face, a section can do without
+    featStart(b); return null;
+  }
   let featT = 0;
   function featPrefetch() {
     clearTimeout(featT);
     featT = setTimeout(function () {
       if (!poolOK || POOL_N < 4) return;                    // no workers, or too few cores to spare one: on demand as before
-      for (const b of S.bodies) {
-        if (!b.visible || !b.geo || b.geo.indices.length < 150000) continue;
-        const key = b.matrix.join();
-        if ((b.feat && b.feat.key === key && b.feat.geo === b.geo) || (b.featJob && b.featJob.key === key && b.featJob.geo === b.geo)) continue;
-        const job = b.featJob = { key: key, geo: b.geo }, wm = worldMesh(b);
-        runOne('features', { mesh: wm }, null, true).then(function (f) {
-          if (b.featJob === job) b.featJob = null;
-          if (b.geo !== job.geo || b.matrix.join() !== key) return;
-          if (!(b.feat && b.feat.key === key && b.feat.geo === job.geo)) b.feat = { key: key, geo: job.geo, f: f };
-          core.featuresPut(wm, undefined, b.feat.f);
-        }, function () { if (b.featJob === job) b.featJob = null; });
-      }
+      for (const b of S.bodies) if (b.visible && b.geo && b.geo.indices.length >= FEAT_BIG) featStart(b);
     }, 1500);
   }
   // The thing under the cursor that a measuring tool would take: a corner, an edge, a recognised face, or a free point.
@@ -1443,7 +1455,7 @@
   // body list columns: drag the edge of a header cell to widen / narrow it (double-click: default width)
   // version of the app: shown next to the name, in the Drawing Workspace header and the window title; raised with every
   // published fix (patch number) or feature set (minor number)
-  const APP_VER = '1.24.0';
+  const APP_VER = '1.24.1';
   (function () { const v = 'v' + APP_VER; $('appVer').textContent = v; document.title = 'MeshExpert ' + v; })();
   const BL_DEF = { cn: 200, ct: 58, cm: 58 };
   let blCols = Object.assign({}, BL_DEF);
@@ -1871,8 +1883,7 @@
   function hover(px, py) {
     cam = camAt(px);
     if (S.sk) { skHover(px, py); cam = mainCam; return; }
-    if (S.tool === 'secpick') { S.skHov = secSnapEnt(px, py); cam = mainCam; canvas.style.cursor = 'crosshair'; dirty = true; return; }
-    if (S.tool === 'skplane') { S.skHov = skPlaneEnt(px, py); cam = mainCam; canvas.style.cursor = 'crosshair'; dirty = true; return; }
+    if (S.tool === 'secpick' || S.tool === 'skplane') { skHovSet(px, py); cam = mainCam; canvas.style.cursor = 'crosshair'; dirty = true; return; }
     const lh = labAt(px, py);
     if (lh || S.hovLab) {
       if (!lh || !S.hovLab || lh.i !== S.hovLab.i || lh.row !== S.hovLab.row) { S.hovLab = lh; dirty = true; }

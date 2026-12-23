@@ -1,4 +1,4 @@
-# Browser test (v1.24.0): Drawing — dimensions dragged both ways, section views.
+# Browser test (v1.24.1): Drawing — dimensions dragged both ways, section views.
 # - a picked dimension: across its line moves the line, along it slides the text (past the arrows the line runs on);
 #   Shift keeps one direction; the overall sizes (Length / Width / Height) the same way; right-click puts the text back
 # - Section View tool: a point on a view, then a click beside it: left / right = vertical cut aligned horizontally,
@@ -17,7 +17,7 @@ with sync_playwright() as p:
     errs=[]; pg.on('pageerror',lambda e: errs.append(str(e))); pg.on('dialog',lambda d: d.accept())
     pg.goto('file://'+os.path.abspath(PAGE))
     J=lambda e: pg.evaluate(e)
-    ok("Version",True) if 0 else ok("Version 1.24.0",J("document.getElementById('appVer').textContent")=='v1.24.0')
+    ok("Version",True) if 0 else ok("Version 1.24.1",J("document.getElementById('appVer').textContent")=='v1.24.1')
     pg.set_input_files('#file',[S+'/hollow.stl']); pg.wait_for_function("__mrt.S.bodies.length==1"); pg.wait_for_timeout(300)
     pg.click('#b_dws'); pg.wait_for_function("(__mrt.v6().nprev||0)>=1",timeout=60000); pg.wait_for_timeout(500)
     def setv(k,v):

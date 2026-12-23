@@ -2,7 +2,7 @@
 <html lang="vi" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="mx-version" content="1.24.0">
+<meta name="mx-version" content="1.24.1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https://raw.githubusercontent.com; media-src 'none'; object-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MeshExpert</title>
@@ -6609,6 +6609,7 @@ var wasm_bindgen = (function(exports) {
     gl.deleteVertexArray(g.gl.vao); gl.deleteVertexArray(g.gl.vaoL);
     gl.deleteBuffer(g.gl.pos); gl.deleteBuffer(g.gl.idx); if (g.gl.line) gl.deleteBuffer(g.gl.line);
     if (g.holes && g.holes.vao) { gl.deleteVertexArray(g.holes.vao); gl.deleteBuffer(g.holes.buf); g.holes.vao = null; g.holes.buf = null; }
+    if (g.gl.hl) { gl.deleteVertexArray(g.gl.hl.vao); gl.deleteBuffer(g.gl.hl.buf); }
     if (g.gl.vaoB) { gl.deleteVertexArray(g.gl.vaoB); gl.deleteBuffer(g.gl.bufB); }
     zsFree(g);
     g.gl = null;
@@ -7021,7 +7022,7 @@ var wasm_bindgen = (function(exports) {
           const x0 = Math.round(cam.x * dpr), w0 = Math.round(cam.w * dpr);
           gl.viewport(x0, 0, w0, ph); gl.scissor(x0, 0, w0, ph);
           setCamUniforms();
-          drawBody(i ? S.cmp.b : S.cmp.a, edges, !(i && S.cmp.dev));
+          drawBody(i ? S.cmp.b : S.cmp.a, edges, !(i && S.cmp.dev)); drawSkFace(i ? S.cmp.b : S.cmp.a);
         }
         gl.disable(gl.SCISSOR_TEST);
       } else {
@@ -7041,6 +7042,7 @@ var wasm_bindgen = (function(exports) {
           for (const b of trans) drawBody(b, edges, false);
           gl.depthMask(true); gl.disable(gl.BLEND);
         }
+        if (!m2sSplitOn()) drawSkFace(null);
         drawGhosts();
       }
       gl.bindVertexArray(null);
@@ -7519,23 +7521,33 @@ var wasm_bindgen = (function(exports) {
   }
   // big bodies: their faces and edges are recognised in the background (workers) a moment after they appear or change,
   // so the measuring / feature tools do not stop the page the first time the mouse is over them
+  const FEAT_BIG = 150000;                                   // indices: from here on a body counts as big
+  const featKnown = function (b) { return !!b.feat && b.feat.geo === b.geo && b.feat.key === b.matrix.join(); };
+  // recognise one body in a worker; nothing to do when it is known already or being looked at
+  function featStart(b) {
+    if (!poolOK) return;
+    const key = b.matrix.join();
+    if (featKnown(b) || (b.featJob && b.featJob.key === key && b.featJob.geo === b.geo)) return;
+    const job = b.featJob = { key: key, geo: b.geo }, wm = worldMesh(b);
+    runOne('features', { mesh: wm }, null, true).then(function (f) {
+      if (b.featJob === job) b.featJob = null;
+      if (b.geo !== job.geo || b.matrix.join() !== key) return;
+      if (!featKnown(b)) b.feat = { key: key, geo: job.geo, f: f };
+      core.featuresPut(wm, undefined, b.feat.f);
+      skHovAgain();
+    }, function () { if (b.featJob === job) b.featJob = null; });
+  }
+  // the faces of a body for the tools that light up what is under the mouse: null while a big body is not recognised yet
+  function featSoon(b) {
+    if (featKnown(b) || b.geo.indices.length < FEAT_BIG || (!poolOK && S.tool !== 'secpick')) return featOf(b);   // no workers: a sketch needs the flat face, a section can do without
+    featStart(b); return null;
+  }
   let featT = 0;
   function featPrefetch() {
     clearTimeout(featT);
     featT = setTimeout(function () {
       if (!poolOK || POOL_N < 4) return;                    // no workers, or too few cores to spare one: on demand as before
-      for (const b of S.bodies) {
-        if (!b.visible || !b.geo || b.geo.indices.length < 150000) continue;
-        const key = b.matrix.join();
-        if ((b.feat && b.feat.key === key && b.feat.geo === b.geo) || (b.featJob && b.featJob.key === key && b.featJob.geo === b.geo)) continue;
-        const job = b.featJob = { key: key, geo: b.geo }, wm = worldMesh(b);
-        runOne('features', { mesh: wm }, null, true).then(function (f) {
-          if (b.featJob === job) b.featJob = null;
-          if (b.geo !== job.geo || b.matrix.join() !== key) return;
-          if (!(b.feat && b.feat.key === key && b.feat.geo === job.geo)) b.feat = { key: key, geo: job.geo, f: f };
-          core.featuresPut(wm, undefined, b.feat.f);
-        }, function () { if (b.featJob === job) b.featJob = null; });
-      }
+      for (const b of S.bodies) if (b.visible && b.geo && b.geo.indices.length >= FEAT_BIG) featStart(b);
     }, 1500);
   }
   // The thing under the cursor that a measuring tool would take: a corner, an edge, a recognised face, or a free point.
@@ -7819,7 +7831,7 @@ var wasm_bindgen = (function(exports) {
   // body list columns: drag the edge of a header cell to widen / narrow it (double-click: default width)
   // version of the app: shown next to the name, in the Drawing Workspace header and the window title; raised with every
   // published fix (patch number) or feature set (minor number)
-  const APP_VER = '1.24.0';
+  const APP_VER = '1.24.1';
   (function () { const v = 'v' + APP_VER; $('appVer').textContent = v; document.title = 'MeshExpert ' + v; })();
   const BL_DEF = { cn: 200, ct: 58, cm: 58 };
   let blCols = Object.assign({}, BL_DEF);
@@ -8247,8 +8259,7 @@ var wasm_bindgen = (function(exports) {
   function hover(px, py) {
     cam = camAt(px);
     if (S.sk) { skHover(px, py); cam = mainCam; return; }
-    if (S.tool === 'secpick') { S.skHov = secSnapEnt(px, py); cam = mainCam; canvas.style.cursor = 'crosshair'; dirty = true; return; }
-    if (S.tool === 'skplane') { S.skHov = skPlaneEnt(px, py); cam = mainCam; canvas.style.cursor = 'crosshair'; dirty = true; return; }
+    if (S.tool === 'secpick' || S.tool === 'skplane') { skHovSet(px, py); cam = mainCam; canvas.style.cursor = 'crosshair'; dirty = true; return; }
     const lh = labAt(px, py);
     if (lh || S.hovLab) {
       if (!lh || !S.hovLab || lh.i !== S.hovLab.i || lh.row !== S.hovLab.row) { S.hovLab = lh; dirty = true; }
@@ -10193,6 +10204,7 @@ var wasm_bindgen = (function(exports) {
   function skPickPlane(px, py) {
     const e = skPlaneEnt(px, py);
     if (!e) { flash(L('Không trúng mặt phẳng nào', 'No flat face under the cursor')); return; }
+    if (e.wait) { flash(L('Mesh lớn, đang nhận diện mặt, chờ một chút', 'Big mesh, its faces are being recognised, one moment')); return; }
     if (e.bad) { flash(L('Hãy bấm một mặt phẳng (hoặc Plane của Geometry)', 'Click a flat face (or a Geometry plane)')); return; }
     let n = V.norm(e.n);
     if (V.dot(n, viewer()) < 0) n = V.mul(n, -1);
@@ -12324,26 +12336,58 @@ var wasm_bindgen = (function(exports) {
       bt = t; best = { geo: g, n: g.n.slice(), o: (g.org || g.p).slice(), u: g.u.slice(), poly: planeCorners(g), text: g.name };
     }
     if (best || !h) return best;
-    const b = h.body, f = featOf(b), ri = f.reg[h.tri], R = f.regions[ri];
-    if (!R || R.type !== 'plane') return { bad: true, at: h.point };
-    const off = S.cmp ? [0, 0, 0] : b.off, wm = worldMesh(b);
-    return { body: b, n: R.n.slice(), o: h.point.slice(), tris: skRegTris(b, f, ri), pos: wm.positions, idx: wm.indices, off: off, text: L('Mặt phẳng', 'Flat face') };
+    const b = h.body, f = featSoon(b);
+    if (!f) return { bad: true, wait: true, at: h.point, hit: h };
+    const ri = f.reg[h.tri], R = f.regions[ri];
+    if (!R || R.type !== 'plane') return { bad: true, at: h.point, hit: h };
+    return { body: b, ri: ri, n: R.n.slice(), o: h.point.slice(), tris: skRegTris(b, f, ri), text: L('Mặt phẳng', 'Flat face') };
+  }
+  // The lit face is drawn by the graphics card: a flat face of a Dynamesh body has hundreds of thousands of triangles, and
+  // filling them as one path on the 2D overlay stopped the page for minutes. only: the body of this half in a split view.
+  function drawSkFace(only) {
+    const e = S.skHov, b = e && e.body;
+    if (!b || !e.tris || !e.tris.length || !b.visible || (only && only !== b) || S.bodies.indexOf(b) < 0) return;
+    const g = ensureGL(b.geo);
+    if (!g.hl) {
+      g.hl = { vao: gl.createVertexArray(), buf: gl.createBuffer(), tris: null };
+      gl.bindVertexArray(g.hl.vao); gl.bindBuffer(gl.ARRAY_BUFFER, g.pos);
+      gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, g.hl.buf);
+    } else gl.bindVertexArray(g.hl.vao);
+    if (g.hl.tris !== e.tris) {
+      const T = e.tris, I = b.geo.indices, X = new Uint32Array(3 * T.length);
+      for (let i = 0; i < T.length; i++) { X[3 * i] = I[3 * T[i]]; X[3 * i + 1] = I[3 * T[i] + 1]; X[3 * i + 2] = I[3 * T[i] + 2]; }
+      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, X, gl.DYNAMIC_DRAW); g.hl.tris = T;
+    }
+    gl.useProgram(prog); setCamUniforms();
+    gl.uniformMatrix4fv(U.uM, false, dispMatrix(b)); gl.uniform1i(U.uMode, 3); gl.uniform4f(U.uColor, 1, 0.88, 0.29, 0.45);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+    gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-1, -2);
+    gl.drawElements(gl.TRIANGLES, 3 * e.tris.length, gl.UNSIGNED_INT, 0);
+    gl.disable(gl.POLYGON_OFFSET_FILL); gl.depthMask(true); gl.disable(gl.BLEND); gl.bindVertexArray(null);
+  }
+  // a big body has just been recognised in the background: look again at what is under the mouse
+  function skHovAgain() {
+    const e = S.skHov;
+    if (!e || !e.m || drag || (S.tool !== 'secpick' && S.tool !== 'skplane')) return;
+    skHovSet(e.m[0], e.m[1]);
+  }
+  function skHovSet(px, py) {
+    const s0 = cam; cam = camAt(px);
+    const e = S.skHov = S.tool === 'secpick' ? secSnapEnt(px, py) : skPlaneEnt(px, py);
+    if (e) e.m = [px, py];
+    cam = s0; dirty = true;
   }
   function drawSkHov() {
     const e = S.skHov;
     if (!e) return;
     const HC = '#ffe14a';
-    if (e.bad) { const q = project(e.at); tag(q[0], q[1] - 20, L('Không phải mặt phẳng', 'Not a flat face'), '#ffffff', '#e05050'); return; }
-    ctx.fillStyle = 'rgba(255,225,74,0.38)';
+    if (e.bad) { const q = project(e.at); tag(q[0], q[1] - 20, e.wait ? L('Đang nhận diện mặt...', 'Recognising faces...') : L('Không phải mặt phẳng', 'Not a flat face'), '#ffffff', e.wait ? '#ffe14a' : '#e05050'); return; }
     if (e.poly) {
+      ctx.fillStyle = 'rgba(255,225,74,0.38)';
       const q = e.poly.map(project);
       ctx.beginPath(); q.forEach(function (p, i) { if (i) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); }); ctx.closePath(); ctx.fill();
       poly2(q.concat([q[0]]), HC, 2.5);
-    } else {
-      const P = e.pos, I = e.idx, o = e.off, pr = function (k) { return project([P[k * 3] + o[0], P[k * 3 + 1] + o[1], P[k * 3 + 2] + o[2]]); };
-      ctx.beginPath();
-      for (const t of e.tris) { const a = pr(I[t * 3]), b = pr(I[t * 3 + 1]), c = pr(I[t * 3 + 2]); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.lineTo(c[0], c[1]); ctx.closePath(); }
-      ctx.fill();
     }
     const c = project(e.o), tip = project(V.add(e.o, V.mul(e.n, sceneSize() * 0.08)));
     line2(c, tip, HC, 2); dot2(c, HC, 4);
@@ -12476,8 +12520,8 @@ var wasm_bindgen = (function(exports) {
   function secSnapEnt(px, py) {
     const e = skPlaneEnt(px, py);
     if (e && !e.bad) return e;
-    const h = pickNear(px, py);
-    return h ? { n: h.normal.slice(), o: h.point.slice(), tris: [], pos: null, idx: null, off: [0, 0, 0], text: L('Mặt trên mesh', 'Mesh face') } : null;
+    const h = e && e.hit;                                    // a curved face, or a big body still being recognised: the triangle itself
+    return h ? { n: h.normal.slice(), o: h.point.slice(), tris: [], text: L('Mặt trên mesh', 'Mesh face') } : null;
   }
   function secSnapClick(px, py) {
     const e = secSnapEnt(px, py);
@@ -14980,8 +15024,7 @@ var wasm_bindgen = (function(exports) {
   const radPerp = function (n) { return V.norm(V.cross(n, Math.abs(n[2]) < 0.9 ? [0, 0, 1] : [1, 0, 0])); };
   // the recognised faces of a body, unless it is a big mesh that is still being looked at in the background
   function radFeat(b) {
-    const ready = b.feat && b.feat.geo === b.geo && b.feat.key === b.matrix.join();
-    return ready || b.geo.indices.length < 150000 ? featOf(b) : null;
+    return featKnown(b) || b.geo.indices.length < FEAT_BIG ? featOf(b) : null;
   }
   // A gently curved panel also passes for a sphere or a cylinder when faces are recognised (within 1% of R): here the vertices
   // must really lie on it, within a thousandth of how far the face bends, or the radius is fitted at the spot instead.

@@ -1,4 +1,4 @@
-# Browser test (v1.24.0): Radius tool under the mouse (src/rad.js, src/core_curv.js).
+# Browser test (v1.24.1): Radius tool under the mouse (src/rad.js, src/core_curv.js).
 # - moving over a cylinder / torus / freeform dome shows R min, R max and their directions at once, no click; the panel has the same
 # - a click keeps the reading, Undo takes it away; a flat place takes 3 points; every number has a slider
 # Run: python3 ui63.py [path to index.html] [folder for screenshots]
@@ -28,7 +28,7 @@ with sync_playwright() as p:
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
     pg=b.new_context(viewport={'width':1600,'height':900},offline=True).new_page(); J=pg.evaluate
     errs=[]; pg.on('pageerror',lambda e: errs.append(str(e)))
-    pg.goto('file://'+os.path.abspath(PAGE)); ok('Version 1.24.0',J("document.getElementById('appVer').textContent")=='v1.24.0')
+    pg.goto('file://'+os.path.abspath(PAGE)); ok('Version 1.24.1',J("document.getElementById('appVer').textContent")=='v1.24.1')
     pg.set_input_files('#file',[TMP+'/torus.stl',TMP+'/dome.stl',TMP+'/pin.stl']); pg.wait_for_function("__mrt.S.bodies.length==3"); pg.wait_for_timeout(500)
     def scr(q): return J("(q)=>{const c=__mrt.cam(),H=document.getElementById('gl').clientHeight,d=[0,1,2].map(k=>q[k]-c.target[k]),R=c.R,x=R[0]*d[0]+R[1]*d[1]+R[2]*d[2],y=R[3]*d[0]+R[4]*d[1]+R[5]*d[2],r=document.getElementById('gl').getBoundingClientRect();return [r.left+c.x+(x/(c.zoom*c.w/H)+1)/2*c.w,r.top+(1-y/c.zoom)/2*H]}",list(q))
     w=J("(()=>{const R=__mrt.cam().R;return [R[6],R[7],R[8]]})()"); az=math.atan2(w[1],w[0])

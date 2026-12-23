@@ -776,6 +776,7 @@
   function skPickPlane(px, py) {
     const e = skPlaneEnt(px, py);
     if (!e) { flash(L('Không trúng mặt phẳng nào', 'No flat face under the cursor')); return; }
+    if (e.wait) { flash(L('Mesh lớn, đang nhận diện mặt, chờ một chút', 'Big mesh, its faces are being recognised, one moment')); return; }
     if (e.bad) { flash(L('Hãy bấm một mặt phẳng (hoặc Plane của Geometry)', 'Click a flat face (or a Geometry plane)')); return; }
     let n = V.norm(e.n);
     if (V.dot(n, viewer()) < 0) n = V.mul(n, -1);
