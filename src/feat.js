@@ -279,7 +279,7 @@
     const list = (one ? [one] : selBodies()).filter(function (b) { return b.solid || (b.geo && b.geo.brep); });
     if (!list.length) { flash(L('Không có khối solid nào đang được tick', 'No solid is ticked')); return; }
     pushUndo();
-    for (const b of list) setGeo(b, makeGeo(b.geo.positions, b.geo.indices));   // a plain mesh: no recipe, no B-rep, triangles shown
+    for (const b of list) { setGeo(b, makeGeo(b.geo.positions, b.geo.indices)); b.orig = b.geo; }   // a plain mesh: no recipe, no B-rep, triangles shown
     geomChanged();
     flash(L('Đã chuyển ', 'Converted ') + list.length + L(' khối solid thành mesh', ' solids to meshes'));
     refresh();

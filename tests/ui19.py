@@ -95,6 +95,8 @@ with sync_playwright() as p:
     r=pg.evaluate("(()=>{const b=__mrt.S.bodies[0];return {solid:!!b.solid,brep:!!(b.geo&&b.geo.brep),feats:b.solid&&b.solid.feats?b.solid.feats.map(f=>f.type):null}})()")
     v2=pg.evaluate("("+VOL+")(__mrt.S.bodies[0])")
     ok('B-rep Remove face: fillet removed by the engine, solid stays B-rep, sharp block volume',r['solid'] and r['brep'] and abs(v2-W*(mx[1]-mn[1])*(mx[2]-mn[2]))<0.5 and v1<v2-1,[r,round(v1,2),round(v2,2),W*(mx[1]-mn[1])*(mx[2]-mn[2])])
+    pg.evaluate("__mrt.S.sel.add(__mrt.S.bodies[0]);document.getElementById('bOrig').click()")   # v1.24.3
+    ok('Back to Original Mesh leaves an edited solid as it is',pg.evaluate("(()=>{const b=__mrt.S.bodies[0];return !!b.solid&&b.geo.brep===true&&b.orig===b.geo})()") and abs(pg.evaluate("("+VOL+")(__mrt.S.bodies[0])")-v2)<1e-6)
     ok('No page errors',not errs,errs[:3])
     b.close()
 print('FAILS',fails); sys.exit(1 if fails else 0)

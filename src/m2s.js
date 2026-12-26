@@ -141,7 +141,7 @@
     const g = makeGeo(res.mesh.positions, res.mesh.indices);
     g.brep = true; g.brepE = res.mesh.edges; g.step = res.step;
     let cad = S.m2s.src === src.uid ? m2sCad() : null;
-    if (cad) { setGeo(cad, g, false); cad.matrix = M.ident(); cad.matrix0 = M.ident(); }
+    if (cad) { setGeo(cad, g, false); cad.orig = g; cad.matrix = M.ident(); cad.matrix0 = M.ident(); }
     else cad = addBody(src.name + '_solid', g, { color: [178, 186, 196] });
     cad.geoBrep = true;
     S.m2s.src = src.uid; S.m2s.cad = cad.uid;

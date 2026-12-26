@@ -242,7 +242,8 @@
     if (b.ana && gl) { gl.deleteVertexArray(b.ana.vao); gl.deleteBuffer(b.ana.pb); gl.deleteBuffer(b.ana.cb); }
     b.ana = null;
   }
-  function setGeo(b, geo, keepSolid) { const old = b.geo; b.geo = geo; b.geoBrep = false; freeAna(b); b.stats = null; if (!keepSolid) b.solid = null; releaseGeo(old); }
+  // b.orig = the mesh "Back to Original Mesh" goes back to; an edited solid's own shape is its original
+  function setGeo(b, geo, keepSolid) { const old = b.geo; b.geo = geo; if (keepSolid && b.solid) b.orig = geo; b.geoBrep = false; freeAna(b); b.stats = null; if (!keepSolid) b.solid = null; releaseGeo(old); }
   function removeBody(b) {
     const i = S.bodies.indexOf(b);
     if (i < 0) return;
@@ -1455,7 +1456,7 @@
   // body list columns: drag the edge of a header cell to widen / narrow it (double-click: default width)
   // version of the app: shown next to the name, in the Drawing Workspace header and the window title; raised with every
   // published fix (patch number) or feature set (minor number)
-  const APP_VER = '1.24.2';
+  const APP_VER = '1.24.3';
   (function () { const v = 'v' + APP_VER; $('appVer').textContent = v; document.title = 'MeshExpert ' + v; })();
   const BL_DEF = { cn: 200, ct: 58, cm: 58 };
   let blCols = Object.assign({}, BL_DEF);
@@ -2385,13 +2386,16 @@
     } catch (e) { showError(e); }
     setBusy(false); geomChanged();
   });
-  $('bReset').addEventListener('click', function () {
+  // the ticked bodies go back to the mesh they came in with (Decimate, Dynamesh, Smooth, Repair... undone at once); they stay where they are
+  function backToOriginal() {
     if (blocked()) return;
-    const list = needSel().filter(function (b) { return b.orig !== b.geo; });
-    if (list.length) { pushUndo(); for (const b of list) setGeo(b, b.orig); }
-    $('result').textContent = list.length ? L('Đã đưa ' + list.length + ' body về mesh gốc.', list.length + ' bodies restored to the original mesh.') : L('Không có body tick nào đã bị giảm lưới.', 'No ticked body has been decimated.');
-    geomChanged();
-  });
+    const sel = needSel(); if (!sel.length) return;
+    const list = sel.filter(function (b) { return b.orig !== b.geo; });
+    if (list.length) { pushUndo(); for (const b of list) setGeo(b, b.orig); geomChanged(); }
+    flash(list.length ? L('Đã đưa ' + list.length + ' body về mesh gốc', list.length + (list.length > 1 ? ' bodies' : ' body') + ' back to the original mesh') : L('Body đang tick đang là mesh gốc', 'The ticked bodies are already the original mesh'));
+  }
+  $('bReset').addEventListener('click', backToOriginal);
+  $('bOrig').addEventListener('click', backToOriginal);
 
   // ================= split =================
   // Options from the gentlest to the most aggressive. "Split" goes straight to the last one that keeps closed meshes

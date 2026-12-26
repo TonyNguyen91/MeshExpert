@@ -36,7 +36,7 @@ with sync_playwright() as p:
     ctx=b.new_context(viewport={'width':1600,'height':900},offline=True); pg=ctx.new_page(); J=pg.evaluate
     errs=[]; pg.on('pageerror',lambda e: errs.append(str(e))); pg.on('console',lambda m: errs.append(m.text) if m.type in('error','warning') and 'GL' in m.text and 'ReadPixels' not in m.text else None)
     pg.goto('file://'+os.path.abspath(PAGE))
-    ok('Version 1.24.2',J("document.getElementById('appVer').textContent")=='v1.24.2')
+    ok('Version 1.24.3',J("document.getElementById('appVer').textContent")=='v1.24.3')
     pg.click('#rtabs [data-tab=mesh]'); pg.click('#ribbon .mtb[data-pop=smo]')
     ok('Dialog opens',pg.is_visible('#smoSec'))
     ok('Every number has a slider',J("[...document.querySelectorAll('#smoSec input[type=number]')].every(n=>document.getElementById(n.id+'R').type=='range')"))
