@@ -264,7 +264,7 @@
     if (!g || !g.n || !b || !rdOpen() || !b.visible || S.sk) return;
     if (g.geo !== b.geo) { rdSetBody(null); return; }
     gl.uniformMatrix4fv(U.uM, false, dispMatrix(b)); gl.frontFace(gl.CCW);
-    gl.uniform4f(U.uColor, 0.93, 0.16, 0.12, 1); gl.uniform1f(U.uSel, 0); gl.uniform1i(U.uMode, 0);
+    secBody(b); gl.uniform4f(U.uColor, 0.93, 0.16, 0.12, 1); gl.uniform1f(U.uSel, 0); gl.uniform1i(U.uMode, 0);
     gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-1, -2);
     gl.bindVertexArray(g.vao); gl.drawElements(gl.TRIANGLES, g.n, gl.UNSIGNED_INT, 0); gl.bindVertexArray(null);
     gl.disable(gl.POLYGON_OFFSET_FILL);

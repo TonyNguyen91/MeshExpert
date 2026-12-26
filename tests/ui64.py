@@ -1,4 +1,4 @@
-# Browser test (v1.25.0): Section "Snap" and the sketch plane picker on a big Dynamesh body.
+# Browser test (v1.26.0): Section "Snap" and the sketch plane picker on a big Dynamesh body.
 # - a flat face of hundreds of thousands of triangles lights up at once (drawn by the graphics card, not as a 2D path)
 # - the faces of a big body are recognised in a worker, never on the page while the mouse moves; a click before that still cuts
 # Run: python3 ui64.py <fixtures folder> [path to index.html] [folder for screenshots]
@@ -12,7 +12,7 @@ with sync_playwright() as p:
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
     pg=b.new_context(viewport={'width':1600,'height':900},offline=True).new_page(); J=pg.evaluate; pg.set_default_timeout(60000)
     errs=[]; pg.on('pageerror',lambda e: errs.append(str(e)))
-    pg.goto('file://'+os.path.abspath(PAGE)); ok('Version 1.25.0',J("document.getElementById('appVer').textContent")=='v1.25.0')
+    pg.goto('file://'+os.path.abspath(PAGE)); ok('Version 1.26.0',J("document.getElementById('appVer').textContent")=='v1.26.0')
     pg.set_input_files('#file',[S+'/m_plate.stl']); pg.wait_for_function("__mrt.S.bodies.length==1")
     J("__mrt.S.sel.add(__mrt.S.bodies[0])")
     pg.click('#rtabs [data-tab=mesh]'); pg.click('#ribbon .mtb[data-pop=dyn]'); pg.fill('#dynRes','500'); pg.dispatch_event('#dynRes','input'); pg.click('#dynRun')

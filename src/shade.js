@@ -54,9 +54,9 @@
 
   const ZS_VS = '#version 300 es\nin vec3 aPos;in vec3 aNor;uniform mat4 uM;uniform mat3 uR;uniform vec3 uT;uniform vec3 uS;uniform mat3 uN;out vec3 vV;out vec3 vW;out vec3 vN;' +
     'void main(){vec3 w=(uM*vec4(aPos,1.0)).xyz;vec3 v=uR*(w-uT);vW=w;vV=v;vN=uR*(uN*aNor);gl_Position=vec4(v.x*uS.x,v.y*uS.y,v.z*uS.z,1.0);}';
-  const ZS_FS = '#version 300 es\nprecision highp float;in vec3 vV;in vec3 vW;in vec3 vN;uniform vec4 uColor;uniform float uSel;uniform vec4 uClip;uniform float uClipOn;' +
+  const ZS_FS = '#version 300 es\nprecision highp float;in vec3 vV;in vec3 vW;in vec3 vN;uniform vec4 uColor;uniform float uSel;uniform float uClipOn;' + SEC_GLSL +
     'uniform sampler2D uMat;uniform mat3 uLR;uniform vec3 uClay;uniform float uTint;uniform vec2 uLev;uniform int uOut;out vec4 o;' +
-    'void main(){if(uClipOn>0.5&&dot(uClip.xyz,vW)>uClip.w)discard;' +
+    'void main(){if(uClipOn>0.5&&secCut(vW))discard;' +
     'vec3 fn=normalize(cross(dFdx(vV),dFdy(vV)));vec3 n=vN;float ln=length(n);n=ln>1e-6?n/ln:fn;' +
     'if(dot(n,fn)<0.0)n=-n;if(n.z<0.03)n=normalize(n+vec3(0.0,0.0,0.03-n.z));' +
     'bool cap=uClipOn>0.5&&!gl_FrontFacing;' +
@@ -123,7 +123,7 @@
     if (ZG) return ZG.bad ? null : ZG;
     ZG = { bad: true };
     if (!gl) return null;
-    const m = zsProgram(ZS_VS, ZS_FS, ['uM', 'uR', 'uT', 'uS', 'uN', 'uColor', 'uSel', 'uClip', 'uClipOn', 'uMat', 'uLR', 'uClay', 'uTint', 'uLev', 'uOut'], ['aPos', 'aNor']);
+    const m = zsProgram(ZS_VS, ZS_FS, ['uM', 'uR', 'uT', 'uS', 'uN', 'uColor', 'uSel', 'uClip', 'uClipN', 'uClipAll', 'uClipOn', 'uMat', 'uLR', 'uClay', 'uTint', 'uLev', 'uOut'], ['aPos', 'aNor']);
     const oc = zsProgram(ZS_QVS, ZS_OFS, ['uDep', 'uNrm', 'uS', 'uFull', 'uR', 'uShL', 'uShSoft', 'uThick', 'uL', 'uAo', 'uSh']);
     const cp = zsProgram(ZS_QVS, ZS_CFS, ['uDep', 'uNrm', 'uOcc', 'uK', 'uCk', 'uGap']);
     if (!m || !oc || !cp) return null;
@@ -269,13 +269,11 @@
     gl.uniform1f(u.uTint, ZS.tint / 100);
     gl.uniform2f(u.uLev, ZS.light / 100, ZS.amb / 100 * 0.35);
     gl.uniform1i(u.uOut, out ? 1 : 0);
-    gl.uniform1f(u.uClipOn, clipOn() ? 1 : 0);
-    const cp = clipPlane();
-    gl.uniform4f(u.uClip, cp[0], cp[1], cp[2], cp[3]);
+    secUniforms(u);
   }
   function zsDraw(b, alpha, sel) {
     const u = ZG.m.u, z = zsGeo(b.geo), m = dispMatrix(b);
-    gl.uniformMatrix4fv(u.uM, false, m);
+    gl.uniformMatrix4fv(u.uM, false, m); gl.uniform1f(u.uClipOn, secFor(b));
     gl.uniformMatrix3fv(u.uN, false, zsNormalMat(m));
     gl.uniform4f(u.uColor, b.color[0] / 255, b.color[1] / 255, b.color[2] / 255, alpha);
     gl.uniform1f(u.uSel, sel);

@@ -554,7 +554,7 @@
       gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, X, gl.DYNAMIC_DRAW); g.hl.tris = T;
     }
     gl.useProgram(prog); setCamUniforms();
-    gl.uniformMatrix4fv(U.uM, false, dispMatrix(b)); gl.uniform1i(U.uMode, 3); gl.uniform4f(U.uColor, 1, 0.88, 0.29, 0.45);
+    gl.uniformMatrix4fv(U.uM, false, dispMatrix(b)); secBody(b); gl.uniform1i(U.uMode, 3); gl.uniform4f(U.uColor, 1, 0.88, 0.29, 0.45);
     gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
     gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-1, -2);
     gl.drawElements(gl.TRIANGLES, 3 * e.tris.length, gl.UNSIGNED_INT, 0);
@@ -710,21 +710,3 @@
     ucIsoApply();
   });
 
-  // ---------- Section "Snap": a flat or curved face of a mesh, a Geometry plane or a base plane ----------
-  function secSnapEnt(px, py) {
-    const e = skPlaneEnt(px, py);
-    if (e && !e.bad) return e;
-    const h = e && e.hit;                                    // a curved face, or a big body still being recognised: the triangle itself
-    return h ? { n: h.normal.slice(), o: h.point.slice(), tris: [], text: L('Mặt trên mesh', 'Mesh face') } : null;
-  }
-  function secSnapClick(px, py) {
-    const e = secSnapEnt(px, py);
-    if (!e) { flash(L('Ở đây không có mặt mesh hay plane nào', 'No mesh face or plane here')); return; }
-    const sc = S.sec, n = V.norm(e.n);
-    sc.nPick = n; sc.axis = 'pick'; $('secAx').value = 'pick'; sc.on = true; $('secOn').checked = true;
-    updateSection();
-    sc.s = Math.max(0, Math.min(1, (V.dot(n, e.o) - sc.min) / (sc.max - sc.min)));
-    $('secPos').value = Math.round(sc.s * 1000);
-    S.skHov = null; updateSection(); setTool('select');
-    flash(L('Mặt cắt theo: ', 'Section on: ') + e.text, false);
-  }

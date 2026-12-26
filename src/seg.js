@@ -301,7 +301,7 @@
     const g = S.seg.gpu, b = S.seg.body;
     if (!b.visible || S.sk) return;
     gl.uniformMatrix4fv(U.uM, false, dispMatrix(b)); gl.frontFace(M.det3(b.matrix) < 0 ? gl.CW : gl.CCW);
-    gl.uniform4f(U.uColor, 1, 1, 1, 1); gl.uniform1f(U.uSel, 0); gl.uniform1i(U.uMode, 2);
+    secBody(b); gl.uniform4f(U.uColor, 1, 1, 1, 1); gl.uniform1f(U.uSel, 0); gl.uniform1i(U.uMode, 2);
     gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-1, -2);
     gl.bindVertexArray(g.vao); gl.drawArrays(gl.TRIANGLES, 0, g.n);
     gl.disable(gl.POLYGON_OFFSET_FILL);

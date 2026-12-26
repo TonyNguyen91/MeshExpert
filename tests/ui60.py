@@ -1,4 +1,4 @@
-# Browser test (v1.25.0): error message in a floating box that can be closed, not on the ribbon.
+# Browser test (v1.26.0): error message in a floating box that can be closed, not on the ribbon.
 # Run: python3 ui60.py <fixtures folder> [path to index.html]
 import sys,os
 from playwright.sync_api import sync_playwright
@@ -13,7 +13,7 @@ with sync_playwright() as p:
     J=lambda e: pg.evaluate(e)
     bad=lambda: pg.set_input_files('#file',[{'name':'bad.stl','mimeType':'model/stl','buffer':b'not a mesh'}])
     pg.goto('file://'+os.path.abspath(PAGE))
-    ok('Version 1.25.0',pg.inner_text('#appVer')=='v1.25.0')
+    ok('Version 1.26.0',pg.inner_text('#appVer')=='v1.26.0')
     pg.set_input_files('#file',[S+'/block.stl']); pg.wait_for_function("__mrt.S.bodies.length==1")
     top=lambda: J("(()=>{const r=document.getElementById('top').getBoundingClientRect(),q=id=>{const a=document.getElementById(id).getBoundingClientRect();return [a.x,a.y]};return [r.height,q('bVi'),q('bEn'),q('bSet')]})()")
     ok('No box without an error',not pg.is_visible('#errBox'))

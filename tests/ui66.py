@@ -1,4 +1,4 @@
-# Browser test (v1.25.0): Draw (Capture > Draw, src/draw.js), painting on the 3D view.
+# Browser test (v1.26.0): Draw (Capture > Draw, src/draw.js), painting on the 3D view.
 # - button in the Capture group of Home; every tool leaves ink; the marks follow zoom and pan, the view does not turn
 # - Copy Image takes the marks along while Draw is open, not after it is closed
 # - eraser, fill, colour picker, text, select / move / delete, Undo / Redo; the shortcuts of the 3D view rest (Delete keeps the bodies)
@@ -17,7 +17,7 @@ with sync_playwright() as p:
         cx=b.new_context(viewport={'width':1600,'height':900},device_scale_factor=dpr,offline=True); pg=cx.new_page(); J=pg.evaluate; pg.set_default_timeout(30000); print('--- screen scale',dpr)
         pg.add_init_script("window.clip=[];window.ClipboardItem=function(o){this.o=o};Object.defineProperty(navigator,'clipboard',{value:{write:async q=>{const f=new Uint8Array(await q[0].o['image/png'].arrayBuffer());let s='';for(let i=0;i<f.length;i+=8192)s+=String.fromCharCode.apply(null,f.subarray(i,i+8192));clip.push(btoa(s))}}})")
         errs=[]; pg.on('pageerror',lambda e: errs.append(str(e)))
-        pg.goto('file://'+os.path.abspath(PAGE)); ok('Version 1.25.0',J("document.getElementById('appVer').textContent")=='v1.25.0')
+        pg.goto('file://'+os.path.abspath(PAGE)); ok('Version 1.26.0',J("document.getElementById('appVer').textContent")=='v1.26.0')
         pg.set_input_files('#file',[S+'/m_plate.stl',S+'/m_peg.stl']); pg.wait_for_function("__mrt.S.bodies.length==2"); pg.wait_for_timeout(400)
         ok('Button in the Capture group, beside Copy image',J("bDraw.closest('.rgrp')===bShot.closest('.rgrp')&&bShot.nextElementSibling===bDraw&&!!bDraw.offsetParent"))
         def copy(how='#bShot'):

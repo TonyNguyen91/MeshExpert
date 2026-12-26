@@ -187,11 +187,12 @@
   let cam = mainCam;
   const S = {
     bodies: [], sel: new Set(), tool: 'select', explode: 0,
-    sec: { on: false, flip: false, axis: 'z', n: [0, 0, 1], s: 0.5, d: 0, min: -1, max: 1, nView: [0, 0, 1], nPick: [0, 0, 1] },
+    sec: null,                                               // the section view, see sec.js
     measures: [], tmp: [], clip: [], giz: null, colorSeq: 0, idSeq: 1, cmp: null, col: null, spl: null,
     show: { box: false, com: false }, hov: null, hovCom: null, hovEnt: null, radHov: null, viewPivot: null
   };
   let dirty = true, busy = false, W = 1, H = 1;
+  S.sec = secNew();
   const WIRE_DEF = { fade: 40, dark: 85 }, WIRE = Object.assign({}, WIRE_DEF);
   try { const w = JSON.parse(localStorage.getItem('mx.wire') || 'null'); if (w) { if (w.fade >= 0 && w.fade <= 100) WIRE.fade = +w.fade; if (w.dark >= 10 && w.dark <= 100) WIRE.dark = +w.dark; } } catch (e) { }
   const MATS = [['', '(chưa gán)', '(none)', 0], ['ABS', 'ABS', 'ABS', 1.05], ['PP', 'PP', 'PP', 0.905], ['HIPS', 'HIPS', 'HIPS', 1.05], ['PC', 'PC', 'PC', 1.20],
@@ -384,12 +385,14 @@
   const canvas = $('gl'), ov = $('ov'), ctx = ov.getContext('2d');
   const gl = canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance' });   // the strong graphics card on laptops with two
   let prog = null;
+  // section planes in a shader: is this point cut away? (sec.js sets the uniforms)
+  const SEC_GLSL = 'uniform vec4 uClip[6];uniform int uClipN;uniform int uClipAll;bool secCut(vec3 p){if(uClipN==0)return false;for(int i=0;i<uClipN;i++){bool f=dot(uClip[i].xyz,p)>uClip[i].w;if(f!=(uClipAll==1))return f;}return uClipAll==1;}';
   const U = {};
   if (gl) {
     const vs = '#version 300 es\nin vec3 aPos;in vec3 aCol;in float aLen;uniform mat4 uM;uniform mat3 uR;uniform vec3 uT;uniform vec3 uS;out vec3 vV;out vec3 vW;out vec3 vC;out float vL;' +
       'void main(){vec3 w=(uM*vec4(aPos,1.0)).xyz;vec3 v=uR*(w-uT);vW=w;vV=v;vC=aCol;vL=aLen;gl_Position=vec4(v.x*uS.x,v.y*uS.y,v.z*uS.z,1.0);}';
-    const fs = '#version 300 es\nprecision highp float;in vec3 vV;in vec3 vW;in vec3 vC;in float vL;uniform vec4 uColor;uniform vec3 uWire;uniform int uMode;uniform float uSel;uniform float uBright;uniform vec4 uClip;uniform float uClipOn;out vec4 o;' +
-      'void main(){if(uClipOn>0.5&&dot(uClip.xyz,vW)>uClip.w)discard;' +
+    const fs = '#version 300 es\nprecision highp float;in vec3 vV;in vec3 vW;in vec3 vC;in float vL;uniform vec4 uColor;uniform vec3 uWire;uniform int uMode;uniform float uSel;uniform float uBright;uniform float uClipOn;' + SEC_GLSL + 'out vec4 o;' +
+      'void main(){if(uClipOn>0.5&&secCut(vW))discard;' +
       'if(uMode==1){float a=uColor.a;if(uWire.y<0.999)a*=uWire.y;if(uWire.z>0.0){a*=smoothstep(uWire.x*0.3,uWire.x,vL*uWire.z);if(a<0.004)discard;}o=vec4(0.03,0.05,0.08,a);return;}if(uMode==3){o=uColor;return;}' +
       'vec3 base=uMode==2?vC:(uSel>2.5?vec3(0.18,0.78,1.0):uSel>1.5?vec3(1.0,0.3,0.2):uSel>0.5?vec3(1.0,0.55,0.06):uColor.rgb);' +
       'if(uClipOn>0.5&&!gl_FrontFacing){o=vec4(base*0.45+vec3(0.16,0.03,0.03),uColor.a);return;}' +
@@ -401,7 +404,7 @@
     gl.attachShader(prog, mk(gl.VERTEX_SHADER, vs)); gl.attachShader(prog, mk(gl.FRAGMENT_SHADER, fs));
     gl.bindAttribLocation(prog, 0, 'aPos'); gl.bindAttribLocation(prog, 1, 'aCol'); gl.bindAttribLocation(prog, 2, 'aLen');
     gl.linkProgram(prog);
-    ['uM', 'uR', 'uT', 'uS', 'uColor', 'uWire', 'uMode', 'uSel', 'uBright', 'uClip', 'uClipOn'].forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
+    ['uM', 'uR', 'uT', 'uS', 'uColor', 'uWire', 'uMode', 'uSel', 'uBright', 'uClip', 'uClipN', 'uClipAll', 'uClipOn'].forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
     gl.enable(gl.DEPTH_TEST);
   }
   function ensureGL(g) {
@@ -531,7 +534,7 @@
   }
   function setView(name) { cam.R = name === 'iso' ? isoView() : VIEWS[name].slice(); dirty = true; }
   function sceneChanged(fit) {
-    featPrefetch();
+    featPrefetch(); secHat = null;
     const vis = visibleBodies();
     if (vis.length) {
       const bb = unionBox(vis, true);
@@ -553,33 +556,12 @@
     const c = vis.length ? boxCenter(unionBox(vis, false)) : [0, 0, 0];
     for (const b of S.bodies) b.off = S.explode > 0 && b.visible ? V.mul(V.sub(boxCenter(bodyBox(b, false)), c), S.explode) : [0, 0, 0];
   }
-  function clipPlane() {
-    const sc = S.sec;
-    return sc.flip ? [-sc.n[0], -sc.n[1], -sc.n[2], -sc.d] : [sc.n[0], sc.n[1], sc.n[2], sc.d];
-  }
-  const clipOn = function () { return S.sec.on && !(S.cmp && S.cmp.split); };
-  function updateSection() {
-    const sc = S.sec;
-    sc.n = sc.axis === 'x' ? [1, 0, 0] : sc.axis === 'y' ? [0, 1, 0] : sc.axis === 'z' ? [0, 0, 1] : sc.axis === 'view' ? sc.nView : sc.nPick;
-    let mn = Infinity, mx = -Infinity;
-    for (const b of visibleBodies()) {
-      const bb = bodyBox(b, true);
-      for (let c = 0; c < 8; c++) {
-        const v = V.dot(sc.n, [c & 1 ? bb.max[0] : bb.min[0], c & 2 ? bb.max[1] : bb.min[1], c & 4 ? bb.max[2] : bb.min[2]]);
-        if (v < mn) mn = v; if (v > mx) mx = v;
-      }
-    }
-    if (!(mx > mn)) { mn = -1; mx = 1; }
-    sc.min = mn; sc.max = mx; sc.d = mn + sc.s * (mx - mn);
-    $('secV').textContent = sc.on ? f2(sc.d) + ' mm' : '-';
-  }
-
   // ================= drawing =================
   // the reference body is ghosted while a deviation map is shown on the other one
   function alphaOf(b) { return S.cmp && !S.cmp.split && S.cmp.dev && b === S.cmp.a ? Math.min(b.opacity, 0.22) : b.opacity; }
   function drawBody(b, edges, plain) {
     const g = ensureGL(b.geo), alpha = plain ? 1 : alphaOf(b);
-    gl.uniformMatrix4fv(U.uM, false, dispMatrix(b));
+    gl.uniformMatrix4fv(U.uM, false, dispMatrix(b)); secBody(b);
     gl.frontFace(M.det3(b.matrix) < 0 ? gl.CW : gl.CCW);
     gl.uniform4f(U.uColor, b.color[0] / 255, b.color[1] / 255, b.color[2] / 255, alpha);
     const selV = plain ? 0 : (dlgRole(b) || (S.sel.has(b) ? 1 : 0));
@@ -635,9 +617,7 @@
       gl.clearColor(VIEW_BG()[0], VIEW_BG()[1], VIEW_BG()[2], 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.useProgram(prog);
       gl.uniform1f(U.uBright, +$('ucBright').value / 100);
-      gl.uniform1f(U.uClipOn, clipOn() ? 1 : 0);
-      const cp = clipPlane();
-      gl.uniform4f(U.uClip, cp[0], cp[1], cp[2], cp[3]);
+      secUniforms(U); secBody(null);
       const edges = $('cWire').checked;
       gl.disable(gl.BLEND); gl.depthMask(true);
       if (split) {
@@ -660,6 +640,7 @@
         if (m2sSplitOn()) m2sDrawSplit(opaque, edges, pw, ph, dpr); else for (const b of opaque) drawBody(b, edges, false);
         drawRdSel(); if (!m2sSplitOn()) drawSegSel();
         if (post) zsComposite(pw, ph);
+        if (!m2sSplitOn()) secCaps(pw, ph);
         if (trans.length) {
           const w = viewer();
           trans.sort(function (a, b) { return V.dot(boxCenter(bodyBox(a, true)), w) - V.dot(boxCenter(bodyBox(b, true)), w); });
@@ -971,6 +952,7 @@
       ctx.fillRect(bx.x0, bx.y0, bx.x1 - bx.x0, bx.y1 - bx.y0); ctx.strokeRect(bx.x0, bx.y0, bx.x1 - bx.x0, bx.y1 - bx.y0);
       ctx.setLineDash([]);
     }
+    secDraw();
     // transform gizmo
     if (gizmoActive() && S.tool === 'move') drawXform();
     else if (gizmoActive()) {
@@ -1108,7 +1090,7 @@
   // ================= picking =================
   function ensureBVH(g) { return g.bvh || (g.bvh = core.buildBVH(g.positions, g.indices)); }
   function pick(px, py, only) {
-    const ray = screenRay(px, py), cp = clipPlane(), clip = clipOn();
+    const ray = screenRay(px, py), cl = secClips(), clip = clipOn();
     let best = null;
     for (const b of only || S.bodies) {
       if (!b.visible) continue;
@@ -1118,7 +1100,7 @@
         const h = core.raycast(bvh, ol, dl, t0, best ? best.t : Infinity);
         if (!h) break;
         const p = V.add(ray.o, V.mul(ray.d, h.t));
-        if (clip && V.dot(cp, p) > cp[3]) { t0 = h.t + ray.big * 1e-7; continue; }
+        if (clip && secHits(b) && secCutAt(cl, p)) { t0 = h.t + ray.big * 1e-7; continue; }
         best = { t: h.t, tri: h.tri, body: b, point: p, dm: dm };
         break;
       }
@@ -1457,7 +1439,7 @@
   // body list columns: drag the edge of a header cell to widen / narrow it (double-click: default width)
   // version of the app: shown next to the name, in the Drawing Workspace header and the window title; raised with every
   // published fix (patch number) or feature set (minor number)
-  const APP_VER = '1.25.0';
+  const APP_VER = '1.26.0';
   (function () { const v = 'v' + APP_VER; $('appVer').textContent = v; document.title = 'MeshExpert ' + v; })();
   const BL_DEF = { cn: 200, ct: 58, cm: 58 };
   let blCols = Object.assign({}, BL_DEF);
@@ -1602,7 +1584,7 @@
     $('bVi').classList.toggle('on', lang === 'vi'); $('bEn').classList.toggle('on', lang === 'en');
     $('lMax').textContent = modeValue() === 'edge' ? L('Edge Length (tối thiểu)', 'Edge Length (minimum)') : 'Maximum';
     $('ucRes').innerHTML = ucLegend();
-    fillMats(); updateMeasList(); refresh(); updateCmpUI(); updateSplitUI(); updateHoleUI(); updateSketchList(); tipKeys();
+    fillMats(); updateMeasList(); refresh(); updateCmpUI(); updateSplitUI(); updateHoleUI(); updateSketchList(); secUI(); tipKeys();
     if (S.col) renderCollisions();
     flash('');
   }
@@ -1863,6 +1845,7 @@
       drag = { type: 'lab', i: lh.i, x0: p[0], y0: p[1], lo0: (m.lo || [26, -34]).slice(), cam: cam, moved: false };
       canvas.style.cursor = 'grabbing'; dirty = true;
     }
+    else if (e.button === 0 && !S.sk && secManHit(p[0], p[1])) { drag = secDown(p[0], p[1]); canvas.style.cursor = 'grabbing'; }   // the arrow of a section plane
     else if (e.button === 0) {
       const h = gizmoActive() ? hitGizmo(p[0], p[1]) : null;
       if (h !== null) {
@@ -1891,6 +1874,7 @@
       if (!lh || !S.hovLab || lh.i !== S.hovLab.i || lh.row !== S.hovLab.row) { S.hovLab = lh; dirty = true; }
       if (lh) { if (S.hovEnt || S.radHov) { S.hovEnt = null; S.radHov = null; updateMeasPanel(); } canvas.style.cursor = 'move'; cam = mainCam; return; }
     }
+    if (secHover(px, py)) { cam = mainCam; canvas.style.cursor = 'grab'; return; }
     if (S.od && modelHover(px, py)) { cam = mainCam; canvas.style.cursor = 'crosshair'; return; }
     const h = gizmoActive() && S.giz ? hitGizmo(px, py) : null;
     const t = S.tool, meas = t === 'dist' || t === 'angle' || t === 'radius', c = meas ? comAt(px, py) : null;
@@ -1904,9 +1888,9 @@
     else if (meas && !c) { const g = geoAt(px, py, { thru: false }); if (g) ent = g; else { const hit = pickNear(px, py); if (hit) { ent = entityAt(hit, px, py, false); if (ent.free) ent = null; } } }
     cam = mainCam;
     if (h !== S.hov || c !== S.hovCom || ent || S.hovEnt) { S.hov = h; S.hovCom = c; S.hovEnt = ent; dirty = true; }
-    canvas.style.cursor = h !== null ? 'grab' : toolCursor();
+    canvas.style.cursor = h !== null ? 'grab' : S.secItem ? 'crosshair' : toolCursor();
   }
-  canvas.addEventListener('pointerleave', function () { if (!drag && (S.hov !== null || S.hovCom || S.hovEnt || S.radHov || S.hovLab)) { S.hov = null; S.hovCom = null; S.hovEnt = null; S.hovLab = null; S.skHov = null; if (S.radHov) { S.radHov = null; updateMeasPanel(); } dirty = true; } });
+  canvas.addEventListener('pointerleave', function () { if (!drag && (S.hov !== null || S.hovCom || S.hovEnt || S.radHov || S.hovLab || S.secHov)) { S.hov = null; S.secHov = null; S.hovCom = null; S.hovEnt = null; S.hovLab = null; S.skHov = null; if (S.radHov) { S.radHov = null; updateMeasPanel(); } dirty = true; } });
   canvas.addEventListener('pointermove', function (e) {
     const p = evPos(e);
     if (!drag) { hover(p[0], p[1]); ucHover(p[0], p[1]); return; }
@@ -1921,6 +1905,7 @@
       cam.target = V.add(cam.target, V.add(V.mul(right(), -(p[0] - drag.x) * k), V.mul(up(), (p[1] - drag.y) * k)));
       drag.x = p[0]; drag.y = p[1]; dirty = true;
     } else if (drag.type === 'giz') gizmoDrag(drag, p[0], p[1], e.shiftKey);
+    else if (drag.type === 'sec') secDrag(drag, p[0], p[1], e.shiftKey);
     else if (drag.type === 'sk') skDragMove(drag, p[0], p[1]);
     else if (drag.type === 'lab') { const m = S.measures[drag.i]; if (m) { if (!drag.moved && Math.hypot(p[0] - drag.x0, p[1] - drag.y0) >= 3) { drag.moved = true; if (!S.cmp) pushUndo(); } if (drag.moved) { m.lo = [drag.lo0[0] + p[0] - drag.x0, drag.lo0[1] + p[1] - drag.y0]; dirty = true; } } }
     else if (drag.type === 'click' && !S.sk && S.tool !== 'skplane' && boxAllowed() && Math.hypot(p[0] - drag.x0, p[1] - drag.y0) >= 4) drag.type = 'box';
@@ -1934,6 +1919,7 @@
     const p = evPos(e), still = Math.hypot(p[0] - d.x0, p[1] - d.y0) < 4;
     cam = d.cam;
     if (S.viewPivot) { S.viewPivot = null; dirty = true; }
+    if (d.type === 'sec') { secUp(d); cam = mainCam; hover(p[0], p[1]); return; }
     if (d.type === 'sk') { skDragEnd(d); cam = mainCam; hover(p[0], p[1]); return; }
     if (d.type === 'lab') { cam = mainCam; updateMeasPanel(); hover(p[0], p[1]); return; }
     if (d.type === 'giz') { if (d.moved) { commitTransform(d.list); flash(toolHint(S.tool), true); } dirty = true; }
@@ -2032,6 +2018,7 @@
     if (S.tool === 'skplane') { skPickPlane(px, py); return; }
     if (S.ucPick) { ucPickClick(px, py); return; }
     if (S.tool === 'secpick') { secSnapClick(px, py); return; }
+    if (S.secItem) { secItemClick(px, py); return; }
     if (modelClick(px, py, e)) return;
     if (S.cmp && S.cmp.split) {
       const i = px < W / 2 ? 0 : 1, h = pickNear(px, py, [i ? S.cmp.b : S.cmp.a]);
@@ -2063,14 +2050,6 @@
         return;
       }
       if (t === 'thick') { measureThickness(h); return; }
-      if (t === 'secpick') {
-        const sc = S.sec;
-        sc.nPick = h.normal; sc.axis = 'pick'; $('secAx').value = 'pick'; sc.on = true; $('secOn').checked = true;
-        updateSection();
-        sc.s = Math.max(0, Math.min(1, (V.dot(h.normal, h.point) - sc.min) / (sc.max - sc.min)));
-        $('secPos').value = Math.round(sc.s * 1000);
-        updateSection(); setTool('select'); return;
-      }
       const en = entityAt(h, px, py, e.altKey);
       if (en.blocked && !e.altKey) { flash(L('Không có gì hợp bộ lọc ở chỗ này (xem thanh Lọc)', 'Nothing here matches the filter (see the Filter bar)')); return; }
       en.bname = h.body.name; measurePick(t, en);
@@ -2078,7 +2057,8 @@
     }
     if (S.cmp) return;
     // every click adds a body to the ticked set (or takes it out again); a click on empty space clears the set
-    const h = pick(px, py);
+    if (!e.shiftKey && secClick(px, py)) return;             // a cut face: its arrow (with Shift: the body)
+    const h = (e.shiftKey && secCapAt(px, py)) || pick(px, py);
     if (h && S.flt.body) { select([h.body], true); return; }
     const gg = geoAt(px, py);                                // geometry comes last: only where no body is taken
     if (gg && gg.geo && !gg.geo.origin) {
@@ -2105,7 +2085,7 @@
     }
     if (tag === 'input' || tag === 'select' || tag === 'textarea') return;
     const ctrl = e.ctrlKey || e.metaKey;
-    if (e.key === 'Escape') { setTool('select'); flash(''); }
+    if (e.key === 'Escape') { if (S.secItem) secItemMode(false); S.secMan = false; setTool('select'); flash(''); }
     else if (e.key === 'Delete') { if (S.measFocus && S.measures[S.measSel]) deleteMeasure(S.measSel); else if (!S.sel.size && geoSelList().length) deleteGeos(geoSelList().map(function (g) { return g.id; })); else deleteSelected(); }
     else if (ctrl && e.code === 'KeyZ') { e.preventDefault(); if (e.shiftKey) redo(); else undo(); }
     else if (ctrl && e.code === 'KeyY') { e.preventDefault(); redo(); }
@@ -2273,18 +2253,6 @@
     S.explode = +this.value / 100; $('explV').textContent = this.value + '%';
     updateExplode(); sceneChanged(false);
   });
-  // section
-  $('secOn').addEventListener('change', function () { S.sec.on = this.checked; updateSection(); dirty = true; });
-  $('secFlip').addEventListener('change', function () { S.sec.flip = this.checked; dirty = true; });
-  $('secAx').addEventListener('change', function () {
-    S.sec.axis = this.value;
-    if (this.value === 'view') S.sec.nView = viewer();
-    if (this.value === 'pick') { setTool('secpick'); return; }
-    updateSection(); dirty = true;
-  });
-  $('secPos').addEventListener('input', function () { S.sec.s = +this.value / 1000; if (!S.sec.on) { S.sec.on = true; $('secOn').checked = true; } updateSection(); dirty = true; });
-  $('bSecPick').addEventListener('click', function () { setTool('secpick'); });
-
   // ================= measuring =================
   function measLabel(m) {
     if (m.type === 'dist' || m.type === 'len') return f2(m.v) + ' mm';
@@ -2815,8 +2783,8 @@
   });
   // picture of the 3D view (both windows when side by side), with the marks of Draw while it is open
   function viewPic() {
-    S.clean = !!(S.cmp && S.cmp.split);
-    dirty = false; render(); S.clean = false;
+    S.clean = !!(S.cmp && S.cmp.split); S.secHide = true;    // no section arrows in the picture
+    dirty = false; render(); S.clean = false; S.secHide = false;
     const dpr = window.devicePixelRatio || 1, c = document.createElement('canvas');
     c.width = canvas.width; c.height = canvas.height;
     const g = c.getContext('2d');
@@ -2895,7 +2863,7 @@
   function sessionParts() {
     const vis = S.cmp ? new Map(S.cmp.vis) : null;
     const meta = { app: 'MeshExpert', format: 2, view: { R: mainCam.R, target: mainCam.target, zoom: mainCam.zoom }, explode: S.explode, sketches: S.sketches, skSeq: S.skSeq, geos: S.geos, geoSeq: S.geoSeq,
-      section: { on: S.sec.on, flip: S.sec.flip, axis: S.sec.axis, s: S.sec.s, nView: S.sec.nView, nPick: S.sec.nPick }, measures: S.measures, bodies: [] };
+      section: Object.assign({ flip: S.sec.flip, axis: S.sec.axis, s: S.sec.s, nView: S.sec.nView, nPick: S.sec.nPick }, S.sec), measures: S.measures, bodies: [] };
     meta.drawing = v6Dump(); meta.drawDoc = dwDump();
     const blobs = [], geos = new Map(), SL = slaSession();     // the SLA environment: its helper bodies and positions
     if (SL) { meta.sla = SL.meta; if (SL.meta.open) meta.view = { R: S.sla.env.cam.R, target: S.sla.env.cam.t, zoom: S.sla.env.cam.z }; }
@@ -2943,7 +2911,7 @@
     }
     slaSessionLoad(meta.sla || null, slaAux);
     S.explode = meta.explode || 0; $('expl').value = Math.round(S.explode * 100); $('explV').textContent = $('expl').value + '%';
-    if (meta.section) { Object.assign(S.sec, meta.section); $('secOn').checked = S.sec.on; $('secFlip').checked = S.sec.flip; $('secAx').value = S.sec.axis; $('secPos').value = Math.round(S.sec.s * 1000); }
+    S.sec = secNew(meta.section || {});
     S.measures = (meta.measures || []).filter(function (m) { return m.v !== undefined || m.r !== undefined; });
     S.sketches = meta.sketches || []; S.skSeq = meta.skSeq || S.sketches.length + 1;
     S.geos = meta.geos || []; S.geoSeq = meta.geoSeq || S.geos.length + 1; S.geoSel = null;
@@ -3064,5 +3032,5 @@
 /*MODEL*/
   applyLang(); updateHistBtns(); sceneChanged(true); tbInit(); sesShow();
   requestAnimationFrame(frame);
-  window.__mrt = { run: run, tabs: function () { return TB; }, tabGo: function (i) { return tbGo(TB.list[i]); }, draw: function () { return MK; }, pool: function () { return { size: POOL_N, live: pool.length, ok: poolOK }; }, S: S, core: core, geoAt: function (x, y) { return geoAt(x, y); }, skPlaneEnt: function (x, y) { return skPlaneEnt(x, y); }, originGeos: function () { return originGeos(); }, originLn: function () { return originLn(); }, ray: function (x, y) { return screenRay(x, y); }, boolEngine: function () { return mfLib || mfUsedW ? 'manifold' : mfTried ? 'built-in' : 'not started'; }, boolRun: boolRun, project: project, arc: { r: GIZ_XR.r, a0: GIZ_XR.a0, a1: GIZ_XR.a1, n: GIZ_ARC.n }, rdSetBody: rdSetBody, rdChanged: rdChanged, brepSolid: brepSolid, brCall: brCall, v6: function () { return V6S; }, v6Dump: function () { return v6Dump(); }, v6Load: function (d) { v6Load(d); }, v6Mode: function (m) { v6SetMode(m); }, v6Totals: function () { return v6Totals(v6Bodies()); }, v6Scr: function (r) { return v6Scr(r); }, v6Comb: function (id) { v6CombStart(id); }, dw: function () { return DW; }, dwu: function () { return DWU; }, dwPdf: function (ids) { return dwExportPdf(ids || [DW.doc.active], 'test').then(function (b) { return b.arrayBuffer(); }).then(function (a) { return Array.from(new Uint8Array(a)); }); }, dwOpen: function () { dwOpen(); }, setGeo: function (b, P, I) { setGeo(b, makeGeo(P, I)); refresh(); sceneChanged(false); }, delBodies: function (list) { select(list, false); deleteSelected(); }, openMenu: function (x, y, b) { openMenu(x, y, b); }, v6DimVal: function (id) { return v6DimVal(id); }, dwClose: function () { dwClose(); }, dwAct: function (k) { DW_ACT[k](); }, dwType: function (m) { dwTabSet(m); }, dwLoad: function (d) { dwLoad(d); }, v6Paint: function () { v6Paint(); }, v6Png: function () { return v6Full('png').then(function (r) { return new Promise(function (ok) { const fr = new FileReader(); fr.onload = function () { ok(fr.result); }; fr.readAsDataURL(r.blob); }); }); }, holesOf: holesOf, dlgRole: dlgRole, zs: function () { return ZS; }, zsSet: function (k, v) { zsSet(k, v); }, zsTab: function (k) { zsTab(k); }, cam: function () { return mainCam; }, sesRoundTrip: function () { return new Blob(sessionParts()).arrayBuffer().then(function (b) { loadSession(b); return b.byteLength; }); }, segCut: function (a, b) { segCutApply(a, b); }, projectWith: function (c, p) { const s0 = cam; cam = c; const q = project(p); cam = s0; return q; } }; // for debugging from the console
+  window.__mrt = { run: run, sec: { capAt: function (x, y) { const h = secCapAt(x, y); return h && { i: h.i, uid: h.body.uid, p: h.p }; }, giz: function () { return S.secGiz; }, hatch: function (b) { return secHatch(b); } }, tabs: function () { return TB; }, tabGo: function (i) { return tbGo(TB.list[i]); }, draw: function () { return MK; }, pool: function () { return { size: POOL_N, live: pool.length, ok: poolOK }; }, S: S, core: core, geoAt: function (x, y) { return geoAt(x, y); }, skPlaneEnt: function (x, y) { return skPlaneEnt(x, y); }, originGeos: function () { return originGeos(); }, originLn: function () { return originLn(); }, ray: function (x, y) { return screenRay(x, y); }, boolEngine: function () { return mfLib || mfUsedW ? 'manifold' : mfTried ? 'built-in' : 'not started'; }, boolRun: boolRun, project: project, arc: { r: GIZ_XR.r, a0: GIZ_XR.a0, a1: GIZ_XR.a1, n: GIZ_ARC.n }, rdSetBody: rdSetBody, rdChanged: rdChanged, brepSolid: brepSolid, brCall: brCall, v6: function () { return V6S; }, v6Dump: function () { return v6Dump(); }, v6Load: function (d) { v6Load(d); }, v6Mode: function (m) { v6SetMode(m); }, v6Totals: function () { return v6Totals(v6Bodies()); }, v6Scr: function (r) { return v6Scr(r); }, v6Comb: function (id) { v6CombStart(id); }, dw: function () { return DW; }, dwu: function () { return DWU; }, dwPdf: function (ids) { return dwExportPdf(ids || [DW.doc.active], 'test').then(function (b) { return b.arrayBuffer(); }).then(function (a) { return Array.from(new Uint8Array(a)); }); }, dwOpen: function () { dwOpen(); }, setGeo: function (b, P, I) { setGeo(b, makeGeo(P, I)); refresh(); sceneChanged(false); }, delBodies: function (list) { select(list, false); deleteSelected(); }, openMenu: function (x, y, b) { openMenu(x, y, b); }, v6DimVal: function (id) { return v6DimVal(id); }, dwClose: function () { dwClose(); }, dwAct: function (k) { DW_ACT[k](); }, dwType: function (m) { dwTabSet(m); }, dwLoad: function (d) { dwLoad(d); }, v6Paint: function () { v6Paint(); }, v6Png: function () { return v6Full('png').then(function (r) { return new Promise(function (ok) { const fr = new FileReader(); fr.onload = function () { ok(fr.result); }; fr.readAsDataURL(r.blob); }); }); }, holesOf: holesOf, dlgRole: dlgRole, zs: function () { return ZS; }, zsSet: function (k, v) { zsSet(k, v); }, zsTab: function (k) { zsTab(k); }, cam: function () { return mainCam; }, sesRoundTrip: function () { return new Blob(sessionParts()).arrayBuffer().then(function (b) { loadSession(b); return b.byteLength; }); }, segCut: function (a, b) { segCutApply(a, b); }, projectWith: function (c, p) { const s0 = cam; cam = c; const q = project(p); cam = s0; return q; } }; // for debugging from the console
 })();

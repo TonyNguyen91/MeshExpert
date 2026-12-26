@@ -1,4 +1,4 @@
-# Browser test (v1.25.0): STP -> STL on the Mesh Tools tab (src/s2m.js).
+# Browser test (v1.26.0): STP -> STL on the Mesh Tools tab (src/s2m.js).
 # - one part and an assembly: right volume, closed meshes, finer tolerance = more triangles
 # - progress only goes up, time run and time left are shown, the app stays usable, Stop works
 # - save one STL, one STL per solid into a folder (never over a file there), without the file pickers: download / zip
@@ -28,7 +28,7 @@ with sync_playwright() as p:
     ctx=b.new_context(viewport={'width':1600,'height':900},offline=True,accept_downloads=True); ctx.add_init_script(FAKE); pg=ctx.new_page()
     errs=[]; pg.on('pageerror',lambda e: errs.append(str(e))); J=pg.evaluate
     pg.goto('file://'+os.path.abspath(PAGE)); pg.wait_for_timeout(300)
-    ok('Version 1.25.0',pg.inner_text('#appVer')=='v1.25.0')
+    ok('Version 1.26.0',pg.inner_text('#appVer')=='v1.26.0')
     pg.click('#rtabs [data-tab=mesh]'); pg.click('#ribbon .mtb[data-pop=s2m]')
     ok('Dialog open; nothing to run, save or open yet',pg.is_visible('#s2mSec') and all(pg.is_disabled('#'+k) for k in ('s2Run','s2Save','s2Open')))
     ok('Tolerance slider with a number box',J("s2TolR.type=='range'&&s2Tol.type=='number'"))

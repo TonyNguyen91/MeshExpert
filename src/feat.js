@@ -34,6 +34,7 @@
   function drawGhosts() {
     if (!S.ghosts.length || !gl) return;
     gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+    secBody(null);
     for (const g of S.ghosts) {
       const o = ensureGL(g.geo);
       gl.uniformMatrix4fv(U.uM, false, g.matrix || M.ident()); gl.frontFace(g.matrix && M.det3(g.matrix) < 0 ? gl.CW : gl.CCW);
@@ -967,6 +968,7 @@
     const show = on === undefined ? !el.classList.contains('on') : on;
     el.classList.toggle('on', show);
     if (k === 'undercut' && !show) ucPickStop();
+    if (k === 'section') secPop(show);
     document.querySelectorAll('.popb[data-pop="' + k + '"]').forEach(function (b) { b.classList.toggle('on', show); });
     if (show && el.parentNode && el.parentNode.id === 'dock') el.scrollIntoView({ block: 'nearest' });
   }

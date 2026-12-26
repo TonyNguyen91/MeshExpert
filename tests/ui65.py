@@ -1,4 +1,4 @@
-# Browser test (v1.25.0): "Back to Original Mesh" at the right end of the Mesh Tools tab.
+# Browser test (v1.26.0): "Back to Original Mesh" at the right end of the Mesh Tools tab.
 # - last button of the tab, against the right edge of the ribbon, at every width and in both languages
 # - after Decimate / Dynamesh / Smooth the ticked bodies get their first mesh back, where they stand now; the others are left alone
 # - one Undo step; nothing changed or nothing ticked: no Undo step
@@ -13,7 +13,7 @@ with sync_playwright() as p:
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
     pg=b.new_context(viewport={'width':1920,'height':1000},offline=True).new_page(); J=pg.evaluate; pg.set_default_timeout(60000)
     errs=[]; pg.on('pageerror',lambda e: errs.append(str(e)))
-    pg.goto('file://'+os.path.abspath(PAGE)); ok('Version 1.25.0',J("document.getElementById('appVer').textContent")=='v1.25.0')
+    pg.goto('file://'+os.path.abspath(PAGE)); ok('Version 1.26.0',J("document.getElementById('appVer').textContent")=='v1.26.0')
     ok('Hidden on Home',not J("!!bOrig.offsetParent"))
     pg.click('#rtabs [data-tab=mesh]')
     EDGE="(()=>{const P=document.querySelector('#ribbon .rpage.on'),B=[...P.querySelectorAll('button')],r=bOrig.getBoundingClientRect(),q=ribbon.getBoundingClientRect();return {last:B[B.length-1]===bOrig&&B.every(x=>x===bOrig||x.getBoundingClientRect().right<=r.left),gap:q.right-r.right,fit:P.scrollWidth<=P.clientWidth+1}})()"

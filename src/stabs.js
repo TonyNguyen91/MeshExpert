@@ -35,6 +35,7 @@
     ['pat', 'mir', 'rd', 'rf'].forEach(function (k) { openPop(k, false); });
     S.pat.pickD = S.pat.pickA = null; patPreview(); mirPreview();
     rdSetBody(null); rdGpu();
+    if (S.secItem) secItemMode(false); S.secMan = false;
     setTool('select'); flash(''); showError(null); closeMenu();
     S.col = null; S.mateLast = null; S.lenFirst = undefined; S.hovLab = null; S.measFocus = false; S.viewPivot = null; S.box = null;
   }
@@ -44,16 +45,15 @@
     tbSettle();
     const mod = tbModified(t), sla = !!S.sla.env;
     if (sla) { slaLeave(); openPop('sla', false); }
-    const st = { mod: mod, slaOpen: sla, sla: { ws: S.sla.ws, last: S.sla.last, gap: S.sla.gap }, sec: Object.assign({}, S.sec), split: splitLevel, cam: camGet(),
+    const st = { mod: mod, slaOpen: sla, sla: { ws: S.sla.ws, last: S.sla.last, gap: S.sla.gap }, sec: S.sec, split: splitLevel, cam: camGet(),
       undo: hist.undo.slice(), redo: hist.redo.slice(), doc: dwDoc(), dhist: new Map(DWU.hist), fold: DW.fold };
     for (const k of TB_KEYS) st[k] = S[k];
     t.st = st; t.used = TB.use++;
   }
-  function tbSecUI() { $('secOn').checked = S.sec.on; $('secFlip').checked = S.sec.flip; $('secAx').value = S.sec.axis; $('secPos').value = Math.round(S.sec.s * 1000); }
   function tbPanels() {
     ['colRes', 'splitRes', 'holeRes'].forEach(resetBox);
     $('expl').value = Math.round(S.explode * 100); $('explV').textContent = $('expl').value + '%';
-    tbSecUI(); ucDirText(); $('ucIso').checked = !!S.ucHid;
+    secUI(); ucDirText(); $('ucIso').checked = !!S.ucHid;
     segSetMode(S.seg.mode); segShow(); $('m2sView').value = S.m2s.view; m2sShow();
   }
   // an empty session in place of the one just put aside
@@ -62,7 +62,7 @@
     S.pivot3 = null; S.ucDir = null; S.ucList = null; S.ucHid = null; splitLevel = 1;
     S.seg = { body: null, geo: null, labels: null, regs: [], sel: new Set(), adj: null, tol: S.seg.tol, nTol: S.seg.nTol, mode: null, hist: [], gpu: null, paint: null, cut: null, brushPx: null };
     S.m2s = { src: null, cad: null, view: 'map', frac: S.m2s.frac, job: null, info: null };
-    S.sec = { on: false, flip: false, axis: 'z', n: [0, 0, 1], s: 0.5, d: 0, min: -1, max: 1, nView: [0, 0, 1], nPick: [0, 0, 1] };
+    S.sec = secNew();
     const clip = S.clip; clearAll(); S.clip = clip;
     hist.undo.length = 0; hist.redo.length = 0; updateHistBtns();
     S.sesHandle = null; S.sesName = ''; mainCam.R = isoView(); DW.fold = {};
@@ -134,7 +134,7 @@
     const buf = await new Blob(sessionParts()).arrayBuffer();
     if (blocked()) return;
     const n = tbNew(); if (!n) return;
-    try { loadSession(buf); tbSecUI(); n.label = name + ' (' + i + ')'; n.base = ''; } catch (e) { tbClose(n, true); throw e; }
+    try { loadSession(buf); secUI(); n.label = name + ' (' + i + ')'; n.base = ''; } catch (e) { tbClose(n, true); throw e; }
     tbRender();
   }
   // a session file being opened: the tab that already holds this file, or null
