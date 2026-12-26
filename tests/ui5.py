@@ -32,8 +32,11 @@ with sync_playwright() as p:
     # ---- boxes that touch: every Next separates more ----
     pg.set_input_files('#file',[S+'/stack.stl']); pg.wait_for_function("__mrt.S.bodies.length==1"); idle()
     pg.click(row(1)); pg.click('#bSplit'); idle()
-    ok('split: option 1 gives 2 bodies',nb()==2 and lv()=='1/10',names()); print('     ',res())
+    ok('split: one press gives all 4 closed boxes (option 3)',nb()==4 and lv()=='3/10' and all(n.endswith(':12') for n in names()),names()); print('     ',res())
     ok('pieces are not ticked (own colours)',pg.evaluate("__mrt.S.sel.size")==0)
+    pg.click('#bSelAll'); pg.click('#bSplit'); idle(); ok('splitting the pieces again gives nothing more',nb()==4,names())
+    pg.click('#bClear'); pg.set_input_files('#file',[S+'/stack.stl']); pg.wait_for_function("__mrt.S.bodies.length==1"); idle()
+    pg.click(row(1)); slider(1); ok('slider to 1 first: 2 bodies',nb()==2 and lv()=='1/10',names())
     pg.click('#bSplitNext'); idle(); ok('next: option 2 gives 3',nb()==3 and lv()=='2/10',names())
     pg.click('#bSplitNext'); idle(); ok('next: option 3 gives 4 closed boxes',nb()==4 and lv()=='3/10' and all(n.endswith(':12') for n in names()),names())
     pg.screenshot(path=S+'/s1.png')
@@ -50,7 +53,7 @@ with sync_playwright() as p:
     # ---- fused part: auto stops at 3 and says so, Next cuts at the concave seam ----
     pg.click('#bClear'); pg.set_input_files('#file',[S+'/boss.stl',S+'/one.stl']); pg.wait_for_function("__mrt.S.bodies.length==2"); idle()
     pg.click(row(1)); pg.click('#bSplit'); idle()
-    ok('fused: auto tries 1-3, nothing splits, body kept and still ticked',nb()==2 and lv()=='3/10' and names()[0].endswith('*'),names()); print('     ',res())
+    ok('fused: nothing splits, body kept and still ticked',nb()==2 and lv()=='3/10' and names()[0].endswith('*'),names()); print('     ',res())
     pg.click('#bSplitNext'); idle(); ok('fused: next -> concave cut gives base + 2 bosses',nb()==4 and lv()=='4/10',names()); print('     ',res())
     pg.screenshot(path=S+'/s2.png')
     pg.click('#bSplitPrev'); idle(); ok('fused: previous restores the whole body, ticked',nb()==2 and names()[0]=='boss:'+str(pg.evaluate("__mrt.S.bodies[0].geo.indices.length/3"))+'*',names())
@@ -60,17 +63,17 @@ with sync_playwright() as p:
     ok('ticked piece + next: only that piece changes',nb()>4 and names()[-1].startswith('one:12'),str(nb())+' '+lv())
     # two bodies ticked at once
     pg.click('#bClear'); pg.set_input_files('#file',[S+'/stack.stl',S+'/boss.stl']); pg.wait_for_function("__mrt.S.bodies.length==2"); idle()
-    pg.click('#bSelAll'); pg.click('#bSplit'); idle(); ok('two bodies: option 1 -> 2 + 1',nb()==3,names())
+    pg.click('#bSelAll'); pg.click('#bSplit'); idle(); ok('two bodies: 4 + 1',nb()==5,names())
     slider(4); ok('two bodies: slider 4 -> 4 + 3',nb()==7,names())
     # parts that only touch: plain Split goes on by itself to the first option that separates them
     pg.click('#bClear'); pg.set_input_files('#file',[S+'/pair.stl']); pg.wait_for_function("__mrt.S.bodies.length==1"); idle()
-    pg.click(row(1)); pg.click('#bSplit'); idle(); ok('touching pair: split alone reaches option 3 -> 2 closed boxes',nb()==2 and lv()=='3/10' and all(n.endswith(':12') for n in names()),lv()+' '+str(names()))
+    pg.click(row(1)); pg.click('#bSplit'); idle(); ok('touching pair: split gives 2 closed boxes',nb()==2 and lv()=='3/10' and all(n.endswith(':12') for n in names()),lv()+' '+str(names()))
     # context menu entry
     pg.click('#bClear'); pg.set_input_files('#file',[S+'/stack.stl']); pg.wait_for_function("__mrt.S.bodies.length==1"); idle()
-    pg.click(row(1),button='right'); pg.click("#ctx div:has-text('Tách body')"); idle(); ok('context menu split',nb()==2)
+    pg.click(row(1),button='right'); pg.click("#ctx div:has-text('Tách body')"); idle(); ok('context menu split',nb()==4)
     # English
-    pg.click('#bEn'); pg.wait_for_timeout(150); ok('english labels',pg.inner_text('#bSplitNext')=='Next option ▶' and 'Disconnected' in pg.inner_text('#splitLvName'),pg.inner_text('#splitLvName'))
-    pg.click('#bSplitNext'); idle(); ok('english result text','Option 2/10' in res(),res()); pg.click('#bVi')
+    pg.click('#bEn'); pg.wait_for_timeout(150); ok('english labels',pg.inner_text('#bSplitNext')=='Next option ▶' and 'edge or a face' in pg.inner_text('#splitLvName'),pg.inner_text('#splitLvName'))
+    pg.click('#bSplitNext'); idle(); ok('english result text','Option 8/10' in res(),res()); pg.click('#bVi')
     # merge then split again gives the parts back
     pg.click('#bSelAll'); pg.click('#bJoin'); pg.wait_for_timeout(150); n1=nb(); pg.click('#bSplit'); idle(); ok('merge then split',n1==1 and nb()>=2,names())
     print('console errors:',errs)

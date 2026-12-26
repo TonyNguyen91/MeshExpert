@@ -654,8 +654,10 @@
   // touch each other on that edge and nothing is joined (two bodies pushed into each other, whose faces lie at
   // almost the same angle, stay apart). Otherwise the faces are paired by angle around the edge. Pieces still out of
   // balance afterwards join the largest piece out of balance the other way, smallest first.
+  // A closed piece is never cut open: where two bodies share a single wall (three faces on an edge), taking them
+  // apart would leave a hole in one of them, so they stay together.
   // Returns { label: Int32Array(nt), count, info }.
-  function shellLabels(P, I, nv) {
+  function shellPass(P, I, nv) {
     const nt = I.length / 3, groups = [];
     const info = edgeAdjacency(P, I, nv, null, groups);
     const adj = info.adj, par = new Int32Array(nt), multi = new Uint8Array(3 * nt);
@@ -698,6 +700,8 @@
       for (let k = 0; k < g.length; k++) {
         const h = g[k], o = adj[h];
         if (o > h && find((h / 3) | 0) !== find((o / 3) | 0) && wedge(h, o) < NARROW) return false;
+        // two faces running the same way at the same angle: either could be the partner, the order says nothing
+        for (let q = k + 1; q < g.length; q++) if (dir(g[q]) === dir(h) && find((g[q] / 3) | 0) !== find((h / 3) | 0) && wedge(h, g[q]) < NARROW) return false;
       }
       return true;
     });
@@ -719,6 +723,27 @@
         }
       }
     }
+    // pieces that had no open border of their own but would get one here (an odd number of faces on a shared edge)
+    const openPiece = new Uint8Array(nt);
+    for (let h = 0; h < 3 * nt; h++) if (adj[h] < 0 && !multi[h] && I[h] !== I[h % 3 === 2 ? h - 2 : h + 1]) openPiece[find((h / 3) | 0)] = 1;
+    changed = true; rounds = 0;
+    while (changed && rounds++ < 64) {
+      changed = false;
+      for (const g of groups) {
+        const cnt = new Map();
+        for (let k = 0; k < g.length; k++) { const r = find((g[k] / 3) | 0); cnt.set(r, (cnt.get(r) || 0) + 1); }
+        if (cnt.size < 2) continue;
+        let odd = -1, big = -1, bigOdd = false;
+        cnt.forEach(function (n, r) { if (n % 2 && !openPiece[r] && (odd < 0 || size[r] < size[odd] || (size[r] === size[odd] && r < odd))) odd = r; });
+        if (odd < 0) continue;
+        cnt.forEach(function (n, r) {                      // rather a piece that is odd here too, then the largest
+          if (r === odd) return;
+          const o = n % 2 === 1;
+          if (big < 0 || (o && !bigOdd) || (o === bigOdd && (size[r] > size[big] || (size[r] === size[big] && r < big)))) { big = r; bigOdd = o; }
+        });
+        par[odd] = big; size[big] += size[odd]; changed = true;
+      }
+    }
     return finish();
     function finish() {
       const label = new Int32Array(nt), idOf = new Int32Array(nt).fill(-1);
@@ -726,6 +751,33 @@
       for (let t = 0; t < nt; t++) { const r = find(t); if (idOf[r] < 0) idOf[r] = n++; label[t] = idOf[r]; }
       return { label: label, count: n, info: info };
     }
+  }
+
+  // shellPass until nothing more comes apart: once other shells are out of the way, an edge that looked doubtful can turn
+  // out to be a plain crossing. Each pass gives every shell its own vertices, so shells no longer see each other; the
+  // triangles keep their order. One split therefore gives everything that splitting the pieces again would give.
+  function shellLabels(P, I, nv) {
+    const first = shellPass(P, I, nv);
+    let sh = first;
+    if (first.info.multi) for (let round = 0; round < 16 && sh.count > 1 && sh.info.multi; round++) {
+      const nt = I.length / 3, start = new Int32Array(sh.count + 1), order = new Int32Array(nt);
+      for (let t = 0; t < nt; t++) start[sh.label[t] + 1]++;
+      for (let c = 0; c < sh.count; c++) start[c + 1] += start[c];
+      const cur = start.slice(0, sh.count);
+      for (let t = 0; t < nt; t++) order[cur[sh.label[t]]++] = t;
+      const seen = new Int32Array(nv).fill(-1), id = new Int32Array(nv), I2 = new Uint32Array(3 * nt), from = new Uint32Array(3 * nt);
+      let n = 0;
+      for (let k = 0; k < nt; k++) {
+        const t = order[k], c = sh.label[t];
+        for (let j = 3 * t; j < 3 * t + 3; j++) { const v = I[j]; if (seen[v] !== c) { seen[v] = c; id[v] = n; from[n++] = v; } I2[j] = id[v]; }
+      }
+      const P2 = new P.constructor(3 * n);
+      for (let v = 0; v < n; v++) { const a = 3 * from[v]; P2[3 * v] = P[a]; P2[3 * v + 1] = P[a + 1]; P2[3 * v + 2] = P[a + 2]; }
+      const next = shellPass(P2, I2, n), done = next.count === sh.count;
+      sh = next;
+      if (done) break;
+    }
+    return { label: sh.label, count: sh.count, info: { adj: sh.info.adj, border: first.info.border, multi: first.info.multi } };
   }
 
   function splitAdv(mesh, opt) {

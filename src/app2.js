@@ -1455,7 +1455,7 @@
   // body list columns: drag the edge of a header cell to widen / narrow it (double-click: default width)
   // version of the app: shown next to the name, in the Drawing Workspace header and the window title; raised with every
   // published fix (patch number) or feature set (minor number)
-  const APP_VER = '1.24.1';
+  const APP_VER = '1.24.2';
   (function () { const v = 'v' + APP_VER; $('appVer').textContent = v; document.title = 'MeshExpert ' + v; })();
   const BL_DEF = { cn: 200, ct: 58, cm: 58 };
   let blCols = Object.assign({}, BL_DEF);
@@ -2394,8 +2394,8 @@
   });
 
   // ================= split =================
-  // Options from the gentlest to the most aggressive. "Split" starts at the first one; Next / Previous / the slider
-  // redo the same split with another option until the result is the wanted one.
+  // Options from the gentlest to the most aggressive. "Split" goes straight to the last one that keeps closed meshes
+  // closed (SPLIT_TOPO: every shell on its own); Next / Previous / the slider redo the same split with another option.
   const SPLIT_LEVELS = [
     { mode: 'vertex', vi: 'Các mảnh rời nhau', en: 'Disconnected pieces' },
     { mode: 'edge', vi: 'Tách cả chỗ chỉ chạm nhau tại 1 điểm', en: 'Also where parts only touch at a point' },
@@ -2481,7 +2481,7 @@
     }
     geomChanged();
   }
-  // how: 'auto' = fresh split of the ticked bodies from option 1, 'next' / 'prev' = nearest option that gives another result,
+  // how: 'auto' = fresh split of the ticked bodies into all their shells (option SPLIT_TOPO), 'next' / 'prev' = nearest option that gives another result,
   // a number = exactly that option
   async function splitRun(how) {
     if (blocked()) return;
@@ -2495,7 +2495,7 @@
     if (!items) { updateSplitUI(); return; }
     const now = items.reduce(function (n, it) { return n + it.out.length; }, 0);
     let levels = [];
-    if (how === 'auto') for (let l = 1; l <= SPLIT_TOPO; l++) levels.push(l);
+    if (how === 'auto') levels = [SPLIT_TOPO];
     else if (how === 'next') for (let l = splitLevel + 1; l <= SPLIT_LEVELS.length; l++) levels.push(l);
     else if (how === 'prev') for (let l = splitLevel - 1; l >= 1; l--) levels.push(l);
     else levels = [how];
@@ -2505,8 +2505,8 @@
       let c = null;
       for (let k = 0; k < levels.length; k++) {
         c = await splitCompute(items, levels[k], k, levels.length);
-        if (typeof how === 'number' || c.pieces !== now) break;
-        c = how === 'auto' ? c : null;                      // 'auto' keeps the last try even when nothing came apart
+        if (how === 'auto' || typeof how === 'number' || c.pieces !== now) break;
+        c = null;
       }
       if (c) splitApply(items, c);
       else {

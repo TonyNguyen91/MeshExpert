@@ -122,6 +122,29 @@ ok('mixed: vertex 2 / edge 3 / shell 4', n(m, 'vertex') === 2 && n(m, 'edge') ==
   ok('40 random brick piles done', true);
 })();
 
+// one 'shell' split is final: splitting the pieces again gives nothing more, and no closed piece is cut open
+(function () {
+  let seed = 5; const rnd = function (k) { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return Math.floor(seed / 0x7fffffff * k) % k; };
+  let more = 0, holed = 0, lost = 0;
+  for (let trial = 0; trial < 600; trial++) {
+    const a = [], k = 3 + rnd(8);
+    for (let i = 0; i < k; i++) { const x = rnd(4), y = rnd(4), z = rnd(4); a.push(...box(x, y, z, x + 1 + rnd(2), y + 1 + rnd(2), z + 1 + rnd(2))); }
+    const m = mk(a), r = run(m, 'shell');
+    if (total(r) !== m.indices.length / 3) lost++;
+    for (const b of r.bodies) { more += n(b, 'shell') - 1; if (core.topology(b.indices, b.positions.length / 3).border) holed++; }
+  }
+  ok('600 piles of overlapping boxes: one split is final, all pieces closed, nothing lost', more === 0 && holed === 0 && lost === 0, [more, holed, lost].join('/'));
+  // a small box inside a bigger one, one whole face flush and identical in both
+  const g = mk([...box(0, 0, 0, 1, 3, 2), ...box(0, 0, 0, 1, 3, 1)]), rg = run(g, 'shell');
+  ok('box inside a box with an identical flush face: 2 closed boxes', rg.bodies.length === 2 && rg.bodies.every(closed), tris(rg));
+  // two boxes with one single wall between them (no second copy of it): apart, one of them would have a hole
+  const w = mk([...box(0, 0, 0, 1, 1, 1), ...box(0, 0, 1, 1, 1, 2).slice(18)]), rw = run(w, 'shell');
+  ok('two boxes sharing a single wall stay together, no hole', rw.bodies.length === 1 && core.topology(rw.bodies[0].indices, rw.bodies[0].positions.length / 3).border === 0, tris(rw));
+  // a loose sheet standing on a closed box is open anyway: it comes off and the box stays closed
+  const f = mk([...box(0, 0, 0, 1, 1, 1), 0, 0, 1, 1, 0, 1, 1, 0, 2, 0, 0, 1, 1, 0, 2, 0, 0, 2]), rf = run(f, 'shell');
+  ok('sheet standing on the edge of a box: box closed + sheet', rf.bodies.length === 2 && closed(rf.bodies[0]) && rf.bodies[1].indices.length === 6, tris(rf));
+})();
+
 // ---- 2. fused parts: concave creases ----
 const plate = range3(0, 6, 0, 6, 0, 2);
 m = voxels(plate.concat(range3(2, 4, 2, 4, 2, 4)));          // plate with a boss
