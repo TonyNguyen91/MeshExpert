@@ -937,7 +937,7 @@
     let zTop = 9;
     document.querySelectorAll('.mpop').forEach(function (p, n) {
       const hd = p.querySelector('.pophd'), key = 'mx.mpop.' + p.id;
-      const home = function () { p.style.left = (10 + n * 28) + 'px'; p.style.top = (44 + n * 28) + 'px'; fit(); };
+      const at = p.id === 'pop_draw' ? 0 : n, home = function () { p.style.left = (10 + at * 28) + 'px'; p.style.top = (44 + at * 28) + 'px'; fit(); };
       // never taller than the room left under its top edge (the session tabs stay free): the rest scrolls
       const fit = function () { p.style.maxHeight = 'max(30px, calc(100% - ' + (parseFloat(p.style.top) || 0) + 'px - 6px))'; };
       home();

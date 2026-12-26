@@ -2,7 +2,7 @@
 <html lang="vi" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="mx-version" content="1.24.3">
+<meta name="mx-version" content="1.25.0">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https://raw.githubusercontent.com; media-src 'none'; object-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MeshExpert</title>
@@ -371,6 +371,16 @@ button.primary:hover:not(:disabled), button.on:hover:not(:disabled) {
   .mpop .pophd { cursor: move; user-select: none; position: sticky; top: -7px; background: var(--popover); z-index: 2; }
   .mpop > .c { padding: 0; }
   body:not(.tabMesh) .mpop { display: none; }
+  /* Draw (draw.js): the sheet over the 3D view and its tool box, on whatever ribbon tab */
+  #mk { position: absolute; inset: 0; width: 100%; height: 100%; display: none; z-index: 4; touch-action: none; } .mk-on #mk { display: block; }
+  body #pop_draw.on { display: block; width: 330px; }
+  .mk-on #bNormal, .mk-on #bIso, .mk-on #cubeWrap { opacity: .4; pointer-events: none; }
+  .mkTools { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px; margin-bottom: 7px; }
+  .mkTools button { padding: 4px 0; height: 34px; display: flex; align-items: center; justify-content: center; background: transparent; border-color: transparent; }
+  .mkTools button:hover { background: var(--surface-btn); border-color: var(--line); } .mkTools button.on { background: rgba(240,160,48,.16); border-color: var(--accent); }
+  #mkPal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; flex: 1; } #mkPal button { height: 20px; padding: 0; border: 1px solid #55606d; border-radius: 3px; min-width: 0; }
+  #mkPal button.on { outline: 2px solid var(--accent); outline-offset: 1px; } #mkCol { width: 44px; height: 44px; padding: 2px; }
+  #mkText { position: absolute; z-index: 5; margin: 0; padding: 0; border: none; outline: 1px dashed #2f8cff; outline-offset: 3px; background: transparent; resize: none; overflow: hidden; white-space: pre; min-height: 0; box-shadow: none; border-radius: 0; }
   .rgrp { display: flex; flex-direction: column; border-right: 1px solid var(--line); padding: 3px 6px 0; }
   .rbody { flex: 1; display: flex; align-items: flex-start; gap: 4px; }
   .rtitle { text-align: center; font-size: 10.5px; color: #6f8fb3; padding: 1px 0 2px; white-space: nowrap; }
@@ -792,6 +802,9 @@ html.light .srow.sel { background: #efd9b5; }
 html.light #licdlg { background: rgba(255,255,255,0.5); }
 html.light .selbox.on { border-color: #4f9bff; box-shadow: 0 0 0 1px #4f9bff inset; }
 html.light .selbox .sbe { color: #5d6a79; }
+html.light .mkTools button.on { background: rgba(240,160,48,0.16); }
+html.light #mkPal button { border: 1px solid #929daa; }
+html.light #mkText { outline: 1px dashed #2f8cff; }
 html.light .rtitle { color: #4a698c; }
 html.light button.sb.on, html.light button.bb.on { background: rgba(240,160,48,0.16); }
 html.light button.sb.on:hover, html.light button.bb.on:hover { background: rgba(240,160,48,0.24); }
@@ -959,7 +972,7 @@ html.light .dwsNode .eye { color: #3f74ad; } html.light .dwsNode .eye.off { colo
    <div class="rgrp"><div class="rbody"><div class="rcol"><button class="sb" data-tool="dist" title="Đo khoảng cách" data-en-title="Distance"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18M6 9l-3 3 3 3M18 9l3 3-3 3" stroke="#f0a030" stroke-width="1.8"/><path d="M3 6v12M21 6v12" stroke="#9cc4ee"/></svg><span data-en="Distance">Khoảng cách</span></button><button class="sb" data-tool="angle" title="Đo góc" data-en-title="Angle"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M4 20L16 6" stroke="#9cc4ee" stroke-width="1.8"/><path d="M11 20a7 7 0 0 0-2.3-5.2" stroke="#f0a030" stroke-width="1.8"/></svg><span data-en="Angle">Góc</span></button><button class="sb" data-tool="radius" title="Đo bán kính: rê chuột để đọc R min / R max" data-en-title="Radius: move the mouse to read R min / R max"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5" stroke="#9cc4ee"/><path d="M12 12l6-6" stroke="#f0a030" stroke-width="1.8"/><circle cx="12" cy="12" r="1.3" fill="#f0a030"/></svg><span data-en="Radius">Bán kính</span></button></div><div class="rcol"><button class="sb" data-tool="thick" title="Đo bề dày" data-en-title="Wall thickness"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16M10 4v16" stroke="#9cc4ee" stroke-width="2"/><path d="M14 12h7M14 12l2.5-2.5M14 12l2.5 2.5M4 12h6" stroke="#f0a030"/></svg><span data-en="Wall thickness">Bề dày</span></button><button class="sb popb" data-pop="undercut" title="Tooling analysis (undercut)" data-en-title="Tooling analysis (undercut)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M6 20V9h12v11" stroke="#9cc4ee"/><path d="M6 9l6-5 6 5" fill="#3d6fa8" stroke="#9cc4ee"/><path d="M9 14h3v6" stroke="#ff6b5e" stroke-width="2"/><path d="M12 2v3" stroke="#f0a030"/></svg><span data-en="Undercut">Undercut</span></button><button class="sb popb" data-pop="collide" title="Kiểm tra va chạm" data-en-title="Collision check"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="10" height="10" fill="#3d6fa8" stroke="#9cc4ee"/><rect x="11" y="4" width="10" height="10" fill="rgba(240,160,48,.5)" stroke="#ffd28a"/><path d="M11 7h2v7h-2z" fill="#ff3b30"/></svg><span data-en="Collision">Va chạm</span></button></div><div class="rcol"><button class="sb popb" data-pop="compare" title="So sánh mesh" data-en-title="Compare meshes"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17c3-8 6-8 9-4s6 4 9-4" stroke="#9cc4ee" stroke-width="1.8"/><path d="M3 19c3-8 6-8 9-4s6 4 9-4" stroke="#f0a030" stroke-width="1.8" stroke-dasharray="2 2"/></svg><span data-en="Compare">So sánh mesh</span></button></div></div><div class="rtitle" data-en="Analysis">Analysis</div></div>
    <div class="rgrp"><div class="rbody"><button class="bb popb" data-pop="rd" title="Basic Surface Recognition: nhận diện Plane / Sphere / Cylinder / Cone từ mesh" data-en-title="Basic Surface Recognition: recognise a plane / sphere / cylinder / cone on a mesh"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l4-9 5 3 4-6 5 7-3 6-6 2z" fill="rgba(156,196,238,.15)" stroke="#9cc4ee" stroke-width="1"/><path d="M7 8l5 3M12 11l4-6M12 11l-2 8M12 11l6 3" stroke="#9cc4ee" stroke-width=".8"/><path d="M10 19l2-8 6 3-3 6z" fill="#ee2a1f" stroke="#ff8a7a" stroke-width=".8"/><ellipse cx="17" cy="8" rx="4" ry="1.6" stroke="#3ce0ff"/><path d="M13 8v6M21 8v6" stroke="#3ce0ff"/><path d="M13 14a4 1.6 0 0 0 8 0" stroke="#3ce0ff"/></svg><span data-en="Surface Recognition">Surface Recognition</span></button></div><div class="rtitle" data-en="Reverse Design">Reverse Design</div></div>
    <div class="rgrp"><div class="rbody"><button class="bb popb" data-pop="sla" title="SLA control panel: xoay tối ưu, dàn đều, nâng, khối chắn" data-en-title="SLA control panel: orient, lay out, lift, guard blocks"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 15l10 5 10-5-10-5z" fill="#3d6fa8" stroke="#9cc4ee"/><path d="M8 13.5V6.5l2 1v7M13 15V4l2.2 1v11" fill="#f0a030" stroke="#ffd28a"/><path d="M4.5 13.6l2.2-1.1" stroke="#eb783c" stroke-width="2.2"/><path d="M17.3 17.4l2.2-1.1" stroke="#eb783c" stroke-width="2.2"/><path d="M2 21.5h20" stroke="#52d06a" stroke-width="1.8"/></svg><span data-en="SLA control panel">SLA control panel</span></button><div class="rcol"><button id="bSlaTable" class="sb" title="Hiện / ẩn bàn in trong 3D" data-en-title="Show / hide the print table in 3D"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12l10 5 10-5-10-5z" fill="#9ea8b5" stroke="#dfe6ee"/><path d="M2 12v3l10 5 10-5v-3" fill="#5a6676" stroke="#b8c4d2"/><path d="M7 11.5l10-5M9.5 13l10-5" stroke="#3d6fa8" stroke-width="1"/></svg><span>SLA table</span></button></div></div><div class="rtitle" data-en="Print plate">Bàn in</div></div>
-   <div class="rgrp rcap"><div class="rbody"><button id="bShot" class="bb" title="Chép ảnh màn hình 3D vào clipboard" data-en-title="Copy a picture of the 3D view to the clipboard"><svg viewBox="0 0 24 24" width="32" height="32" stroke-width="1.5"><rect x="3" y="7" width="18" height="13" rx="2" fill="#3d6fa8" stroke="#9cc4ee"/><path d="M8 7l1.5-3h5L16 7" fill="#3d6fa8" stroke="#9cc4ee"/><circle cx="12" cy="13.5" r="4" fill="#14181d" stroke="#f0a030" stroke-width="1.8"/></svg><span data-en="Copy image">Chép ảnh</span></button><button class="bb" id="b_dws" title="Drawing Workspace: bản vẽ 2D nhiều Sheet (6 view, Exploded view), lưu cùng phiên" data-en-title="Drawing Workspace: multi-sheet 2D drawings (6 views, exploded view), saved with the session"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke-width="1.3" stroke-linejoin="round"><path d="M3 2h13l5 5v15H3z" fill="#e8eef5" stroke="#9cc4ee"/><path d="M16 2v5h5" stroke="#9cc4ee"/><rect x="5.5" y="5" width="4.5" height="3.5" fill="#3d6fa8" stroke="#2b557f" stroke-width=".8"/><rect x="5.5" y="10" width="4.5" height="4.5" fill="#4f86c4" stroke="#2b557f" stroke-width=".8"/><rect x="11.5" y="10" width="3.5" height="4.5" fill="#3d6fa8" stroke="#2b557f" stroke-width=".8"/><path d="M12 18.5l2.5-1.3 2.5 1.3-2.5 1.3zM16 15l2-1 2 1-2 1z" fill="#f0a030" stroke="#b06a10" stroke-width=".6"/><path d="M5 19.5h5" stroke="#f0a030"/></svg><span>Drawing</span></button></div><div class="rtitle" data-en="Capture">Chụp</div></div>
+   <div class="rgrp rcap"><div class="rbody"><button id="bShot" class="bb" title="Chép ảnh màn hình 3D vào clipboard" data-en-title="Copy a picture of the 3D view to the clipboard"><svg viewBox="0 0 24 24" width="32" height="32" stroke-width="1.5"><rect x="3" y="7" width="18" height="13" rx="2" fill="#3d6fa8" stroke="#9cc4ee"/><path d="M8 7l1.5-3h5L16 7" fill="#3d6fa8" stroke="#9cc4ee"/><circle cx="12" cy="13.5" r="4" fill="#14181d" stroke="#f0a030" stroke-width="1.8"/></svg><span data-en="Copy image">Chép ảnh</span></button><button id="bDraw" class="bb" title="Draw: vẽ, ghi chữ lên góc nhìn hiện tại; Chép ảnh lấy luôn hình vẽ" data-en-title="Draw: draw and write on the current view; Copy image takes the marks along"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="15" rx="1.5" fill="#3d6fa8" stroke="#9cc4ee"/><path d="M4.5 14c2-5 4-5 5-2s2.500 2.500 4-1" stroke="#ff6b5e" stroke-width="1.800"/><path d="M12.500 17.500l1-3.500 6.500-7 2.500 2.300-6.500 7z" fill="#f0a030" stroke="#ffd28a"/><path d="M12.500 17.500l1-3.500 2.500 2.300z" fill="#e8eef5" stroke="#ffd28a"/></svg><span>Draw</span></button><button class="bb" id="b_dws" title="Drawing Workspace: bản vẽ 2D nhiều Sheet (6 view, Exploded view), lưu cùng phiên" data-en-title="Drawing Workspace: multi-sheet 2D drawings (6 views, exploded view), saved with the session"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke-width="1.3" stroke-linejoin="round"><path d="M3 2h13l5 5v15H3z" fill="#e8eef5" stroke="#9cc4ee"/><path d="M16 2v5h5" stroke="#9cc4ee"/><rect x="5.5" y="5" width="4.5" height="3.5" fill="#3d6fa8" stroke="#2b557f" stroke-width=".8"/><rect x="5.5" y="10" width="4.5" height="4.5" fill="#4f86c4" stroke="#2b557f" stroke-width=".8"/><rect x="11.5" y="10" width="3.5" height="4.5" fill="#3d6fa8" stroke="#2b557f" stroke-width=".8"/><path d="M12 18.5l2.5-1.3 2.5 1.3-2.5 1.3zM16 15l2-1 2 1-2 1z" fill="#f0a030" stroke="#b06a10" stroke-width=".6"/><path d="M5 19.5h5" stroke="#f0a030"/></svg><span>Drawing</span></button></div><div class="rtitle" data-en="Capture">Chụp</div></div>
    <div class="rgrp rlast"><div class="rbody"><button class="bb popb" data-pop="split" title="Tách / gộp body" data-en-title="Split / merge bodies"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="8" height="14" fill="#3d6fa8" stroke="#9cc4ee"/><rect x="13" y="5" width="8" height="14" fill="#5d8fc8" stroke="#9cc4ee"/><path d="M12 2v20" stroke="#f0a030" stroke-dasharray="2 2"/></svg><span data-en="Split / merge">Tách / gộp</span></button><button class="bb popb" data-pop="repair" title="Vá lưới hở" data-en-title="Repair open meshes"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4z" fill="#3d6fa8" stroke="#9cc4ee"/><path d="M9 9h6v6H9z" fill="#14181d" stroke="#ff3b30"/><path d="M8 16l8-8" stroke="#f0a030" stroke-width="2"/></svg><span data-en="Repair">Vá lưới</span></button></div><div class="rtitle" data-en="Mesh">Mesh</div></div>
   </div>
   <div class="rpage" data-page="mesh">
@@ -1023,6 +1036,7 @@ html.light .dwsNode .eye { color: #3f74ad; } html.light .dwsNode .eye.off { colo
 <div id="main">
   <canvas id="gl"></canvas>
   <canvas id="ov"></canvas>
+  <canvas id="mk"></canvas>
   <div id="m2sDivH" title="Kéo để dời vách chia: bên trái mesh, bên phải khối solid" data-en-title="Drag to move the divider: the mesh on the left, the solid on the right"></div>
   <div id="tools">
     <button data-tool="select" class="sb on" title="Chọn (Esc)" data-en-title="Select (Esc)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3l13 8-6 1.5L9 19z" fill="#dfe6ee" stroke="#9cc4ee"/><path d="M12 12.5l4 6" stroke="#9cc4ee" stroke-width="2"/></svg><span data-en="Select">Chọn</span></button>
@@ -1237,6 +1251,18 @@ html.light .dwsNode .eye { color: #3f74ad; } html.light .dwsNode .eye.off { colo
     <div class="box" id="s2Res"></div>
     <div class="row"><span class="lbl" data-en="Result">Kết quả</span><select id="s2Mode" style="flex:1"><option value="one" data-en="One STL per STP file">Mỗi file STP một STL</option><option value="each" data-en="One STL per solid">Mỗi khối một STL</option></select></div>
     <div class="btns"><button id="s2Save" title="Lưu STL vào ổ đĩa (nhiều file: chọn thư mục)" data-en-title="Save the STL to disk (several files: choose a folder)" data-en="Save to disk">Lưu vào ổ</button><button id="s2Open" title="Đưa mesh vào phiên đang mở" data-en-title="Add the mesh to the open session" data-en="Open in the app">Mở trên app</button></div>
+  </div></div>
+   <div class="pop mpop" id="pop_draw"><div class="pophd"><b>Draw</b><span class="grow"></span><button class="popx" id="mkX">✕</button></div><div class="c">
+    <div class="mkTools"><button type="button" data-mk="sel" title="Chọn: kéo để dời, Delete để xoá, bấm đúp để sửa chữ (V)" data-en-title="Select: drag to move, Delete to remove, double-click to edit a text (V)"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#9cc4ee" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l12 9-5.2 1 3 6.2-2.3 1.1-3-6.2L6.500 18z" fill="#3d6fa8"/></svg></button><button type="button" data-mk="pen" title="Bút vẽ tự do (P)" data-en-title="Pen (P)"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#9cc4ee" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1.200-4.500L16.500 4l3.500 3.500L8.500 18.800z" fill="#3d6fa8"/><path d="M14 6.500l3.500 3.500" stroke="#f0a030"/></svg></button><button type="button" data-mk="hl" title="Bút dạ quang (H)" data-en-title="Highlighter (H)"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#9cc4ee" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 13l7-9 4 3-6.500 9.500z" fill="#3d6fa8"/><path d="M9 13l4.500 3.500-2 1.500H7.500z" fill="#ffd800" stroke="#ffd800"/><path d="M3 21h15" stroke="#ffd800" stroke-width="3"/></svg></button><button type="button" data-mk="er" title="Tẩy (E)" data-en-title="Eraser (E)"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#9cc4ee" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19l-5-5L13.500 4.500l6 6L11 19z" fill="#3d6fa8"/><path d="M8.500 9.500l6 6" stroke="#f0a030"/><path d="M9 19h11"/></svg></button><button type="button" data-mk="text" title="Chữ: bấm vào chỗ cần ghi rồi gõ (T)" data-en-title="Text: click the place, then type (T)"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#9cc4ee" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg></button><button type="button" data-mk="pick" title="Lấy màu trên màn hình (I)" data-en-title="Pick a colour from the screen (I)"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#9cc4ee" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4 8-8 3 3-8 8z" fill="#3d6fa8"/><path d="M12 7l5 5M14.500 6.500l2-2a2.100 2.100 0 0 1 3 3l-2 2z" stroke="#f0a030"/></svg></button><button type="button" data-mk="line" title="Đường thẳng (Shift: ngang, dọc, 45°) (L)" data-en-title="Line (Shift: level, upright, 45°) (L)"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#9cc4ee" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20L20 4"/></svg></button><button type="button" data-mk="arrow" title="Mũi tên (Shift: ngang, dọc, 45°) (A)" data-en-title="Arrow (Shift: level, upright, 45°) (A)"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#9cc4ee" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20L17 7"/><path d="M20 4l-2.500 8L12 6.500z" fill="#f0a030" stroke="#f0a030"/></svg></button><button type="button" data-mk="rect" title="Hình chữ nhật (Shift: vuông) (R)" data-en-title="Rectangle (Shift: square) (R)"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#9cc4ee" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.500" y="6" width="17" height="12"/></svg></button><button type="button" data-mk="ell" title="Hình elip (Shift: tròn) (O)" data-en-title="Ellipse (Shift: circle) (O)"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#9cc4ee" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="12" rx="9" ry="6.500"/></svg></button><button type="button" data-mk="fill" title="Đổ màu vào vùng cùng màu (F)" data-en-title="Fill an area of one colour (F)"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#9cc4ee" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4l8.500 8.500-7 7a1.500 1.500 0 0 1-2 0L4 14a1.500 1.500 0 0 1 0-2z" fill="#3d6fa8"/><path d="M4 13h14" stroke="#f0a030"/><path d="M20.500 15.500c1 1.700 1.500 2.500 1.500 3.200a1.500 1.500 0 0 1-3 0c0-.7.500-1.500 1.500-3.200z" fill="#f0a030" stroke="#f0a030"/></svg></button></div>
+    <div class="row"><div id="mkPal"></div><input type="color" id="mkCol" value="#ff2d20" title="Màu khác" data-en-title="Another colour"></div>
+    <div class="row" id="mkWRow" title="Bề dày nét ( [ và ] ); bút dạ quang và tẩy rộng gấp 4" data-en-title="Line width ( [ and ] ); the highlighter and the eraser are 4 times as wide"><span class="lbl" data-en="Width">Nét</span><input type="range" id="mkWR" min="1" max="80" step="1" value="4" style="width:110px"><input type="number" id="mkW" class="s" value="4" min="1" max="80" step="1"><span class="unit">px</span></div>
+    <div class="row" id="mkARow" title="100 = che kín, thấp hơn = nhìn xuyên qua" data-en-title="100 = solid, lower = see-through"><span class="lbl" data-en="Opacity">Độ đậm</span><input type="range" id="mkAR" min="5" max="100" step="1" value="100" style="width:110px"><input type="number" id="mkA" class="s" value="100" min="5" max="100" step="1"><span class="unit">%</span></div>
+    <div class="row" id="mkFsRow" title="Cỡ chữ trên màn hình" data-en-title="Text size on the screen"><span class="lbl" data-en="Text size">Cỡ chữ</span><input type="range" id="mkFsR" min="8" max="160" step="1" value="24" style="width:110px"><input type="number" id="mkFs" class="s" value="24" min="8" max="160" step="1"><span class="unit">px</span></div>
+    <div class="row" id="mkTolRow" title="Đổ màu lan sang các màu khác màu bấm tới mức này" data-en-title="How different a colour may be and still be filled"><span class="lbl" data-en="Tolerance">Độ lan</span><input type="range" id="mkTolR" min="0" max="160" step="1" value="24" style="width:110px"><input type="number" id="mkTol" class="s" value="24" min="0" max="160" step="1"><span class="unit"></span></div>
+    <div class="row" id="mkFillRow"><label><input type="checkbox" id="mkFill"> <span data-en="Filled">Tô kín hình</span></label></div>
+    <div class="row" id="mkPrevRow"><button id="mkPrev" title="Về lại góc nhìn cũ cùng hình đã vẽ trên đó" data-en-title="Go back to the earlier view with the marks drawn on it" data-en="Bring back the last marks">Mở lại hình vẽ trước</button></div>
+    <div class="btns"><button id="mkUndo" title="Ctrl+Z" data-en="Undo">Lùi</button><button id="mkRedo" title="Ctrl+Y" data-en="Redo">Tiến</button><button id="mkClear" data-en="Clear all">Xoá hết</button><button class="primary" id="mkCopy" title="Chép góc nhìn cùng hình vẽ vào clipboard (Ctrl+C)" data-en-title="Copy the view with the marks to the clipboard (Ctrl+C)" data-en="Copy image">Chép ảnh</button></div>
+    <div class="note" data-en="Wheel: zoom · middle or right drag: pan · Esc: close">Lăn chuột: zoom · kéo chuột giữa / phải: dời · Esc: đóng</div>
   </div></div>
   <div id="dock">
    <div class="pop" id="pop_measure"><div class="pophd"><b data-en="Measure">Đo đạc</b><span class="grow"></span><button class="popx" data-pop="measure">✕</button></div><div class="c" id="radOpt" style="display:none"><div class="row" title="Số vòng tam giác quanh điểm dùng để tính R: nhỏ = đúng tại chỗ, lớn = ổn định trên mesh scan nhiễu" data-en-title="Rings of triangles around the point used for R: few = right at the spot, many = steady on a noisy scan"><span class="lbl" data-en="Area used">Vùng đo</span><input type="range" id="rdRingR" min="1" max="15" step="1" style="flex:1;min-width:60px"><input type="number" id="rdRing" class="s" min="1" max="15" step="1"><span class="unit" data-en="rings">vòng</span></div><div class="row" title="R lớn hơn mức này coi là thẳng (∞)" data-en-title="A radius above this counts as straight (∞)"><span class="lbl" data-en="Flat from R ≥">Phẳng khi R ≥</span><input type="range" id="rdFlatR" min="1" max="5" step="0.05" style="flex:1;min-width:60px"><input type="number" id="rdFlat" class="s" style="width:84px" min="10" max="100000" step="any"><span class="unit">mm</span></div><div class="row" title="Chiều dài mũi tên trên màn hình" data-en-title="Length of the arrows on the screen"><span class="lbl" data-en="Vector size">Cỡ vector</span><input type="range" id="rdVecR" min="20" max="250" step="5" style="flex:1;min-width:60px"><input type="number" id="rdVec" class="s" min="20" max="250" step="any"><span class="unit">px</span></div></div><div class="c" id="measPanel"></div></div>
@@ -7108,6 +7134,7 @@ var wasm_bindgen = (function(exports) {
     for (let c = 0; c < 3; c++) { for (let r = 0; r < 3; r++) m.push((f[r] * A[r * 3 + c] * f[c]).toFixed(5)); m.push(0); }
     $('cube').style.transform = 'matrix3d(' + m.join(',') + ',0,0,0,1)';
     $('cubeWrap').style.display = split ? 'none' : 'block';
+    mkSync();
   }
 
   function label(x, y, text, color) {
@@ -7885,7 +7912,7 @@ var wasm_bindgen = (function(exports) {
   // body list columns: drag the edge of a header cell to widen / narrow it (double-click: default width)
   // version of the app: shown next to the name, in the Drawing Workspace header and the window title; raised with every
   // published fix (patch number) or feature set (minor number)
-  const APP_VER = '1.24.3';
+  const APP_VER = '1.25.0';
   (function () { const v = 'v' + APP_VER; $('appVer').textContent = v; document.title = 'MeshExpert ' + v; })();
   const BL_DEF = { cn: 200, ct: 58, cm: 58 };
   let blCols = Object.assign({}, BL_DEF);
@@ -9241,8 +9268,8 @@ var wasm_bindgen = (function(exports) {
     }
     cam = mainCam; setTool('select'); refresh(); updateCmpUI(); flash('');
   });
-  // picture of the 3D view (both windows when side by side) -> clipboard, or a PNG download if the clipboard is refused
-  function shot() {
+  // picture of the 3D view (both windows when side by side), with the marks of Draw while it is open
+  function viewPic() {
     S.clean = !!(S.cmp && S.cmp.split);
     dirty = false; render(); S.clean = false;
     const dpr = window.devicePixelRatio || 1, c = document.createElement('canvas');
@@ -9263,13 +9290,19 @@ var wasm_bindgen = (function(exports) {
       g.fillText('−' + f2(cm.range), x, y + 27); g.textAlign = 'center'; g.fillText('0', x + w / 2, y + 27); g.textAlign = 'right'; g.fillText('+' + f2(cm.range), x + w, y + 27); g.textAlign = 'left';
       g.fillText('max +' + f2(Math.max(0, cm.dev.max), 3) + '   min ' + f2(Math.min(0, cm.dev.min), 3) + '   RMS ' + f2(cm.dev.rms, 3), x, y + 46);
     }
+    if (MK.on) { g.setTransform(1, 0, 0, 1, 0, 0); mkMarks(g, dpr); }
+    dirty = true; return c;
+  }
+  // that picture -> clipboard, or a PNG download if the clipboard is refused
+  function shot() {
+    mkEdEnd();
+    const c = viewPic();
     c.toBlob(function (blob) {
       const fallback = function () { download([blob], 'mrt_view.png'); flash(L('Trình duyệt không cho ghi clipboard: đã tải file mrt_view.png', 'Clipboard not allowed by the browser: mrt_view.png downloaded instead')); };
       try {
         navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]).then(function () { flash(L('Đã chép ảnh vào clipboard, dán bằng Ctrl+V', 'Image copied to the clipboard, paste with Ctrl+V')); }, fallback);
       } catch (e) { fallback(); }
     }, 'image/png');
-    dirty = true;
   }
   $('bCmpShot').addEventListener('click', shot);
   $('bShot').addEventListener('click', shot);
@@ -11430,7 +11463,7 @@ var wasm_bindgen = (function(exports) {
     let zTop = 9;
     document.querySelectorAll('.mpop').forEach(function (p, n) {
       const hd = p.querySelector('.pophd'), key = 'mx.mpop.' + p.id;
-      const home = function () { p.style.left = (10 + n * 28) + 'px'; p.style.top = (44 + n * 28) + 'px'; fit(); };
+      const at = p.id === 'pop_draw' ? 0 : n, home = function () { p.style.left = (10 + at * 28) + 'px'; p.style.top = (44 + at * 28) + 'px'; fit(); };
       // never taller than the room left under its top edge (the session tabs stay free): the rest scrolls
       const fit = function () { p.style.maxHeight = 'max(30px, calc(100% - ' + (parseFloat(p.style.top) || 0) + 'px - 6px))'; };
       home();
@@ -20333,6 +20366,378 @@ var wasm_bindgen = (function(exports) {
   function tbStep(d) { const n = TB.list.length; if (n > 1) tbGo(TB.list[(TB.list.indexOf(TB.cur) + d + n) % n]); }
   // the session the app starts with
   function tbInit() { TB.cur = { id: TB.seq++, n: 1, label: null, st: null, used: 0, base: '' }; TB.list.push(TB.cur); TB.cur.base = tbContent(); tbRender(); }
+  // ================= Draw: paint on the 3D view, as in Paint =================
+  // Capture > Draw puts a see-through sheet (#mk) over the 3D view. Its marks belong to the view they were drawn on: they
+  // follow zoom and pan, and the view does not turn while drawing (a turn from elsewhere closes Draw and keeps the marks).
+  // Copy Image takes the marks along while Draw is open. Every session tab has its own marks; session files do not hold them.
+  // sheet  = { t, z, H, R (view it was started on), items, undo, redo }
+  // item   = { t: 'pen'|'hl'|'line'|'arrow'|'rect'|'ell'|'text'|'fill', x, y (moved by), c, w, a (0..1), fill, pts, u, txt, fs, img, px, er: [{ w, pts }] }
+  //          never changed in place, so an Undo step is just the list of items. Lengths are pixels of the starting view.
+  // er     = eraser strokes over that item, in its own coordinates: the holes move with it
+  var MK = { on: false, tool: 'pen', c: '#ff2d20', sh: null, prev: null, tab: null, tabs: new WeakMap(), sel: null, d: null, at: null, ed: null, ver: 0, key: '', raf: 0, slide: false };
+  const MKC = $('mk'), MKG = MKC.getContext('2d'), mkBack = document.createElement('canvas');
+  const MK_COL = ['#000000', '#7f7f7f', '#ffffff', '#8b1a1a', '#ff2d20', '#ff8c1a', '#ffd800', '#22b14c', '#9be22d', '#00a2e8', '#1c4fd6', '#8e44ad', '#ff7ac6', '#a5673f'];
+  // setting, default, min, max
+  const MK_SET = [['mkW', 4, 1, 80], ['mkA', 100, 5, 100], ['mkFs', 24, 8, 160], ['mkTol', 24, 0, 160]];
+  const mkVal = function (i) { const q = MK_SET[i], v = parseFloat($(q[0]).value); return isFinite(v) ? Math.max(q[2], Math.min(q[3], v)) : q[1]; };
+  const mkNew = function () { return { t: mainCam.target.slice(), z: mainCam.zoom, H: H, R: mainCam.R.slice(), items: [], undo: [], redo: [] }; };
+  const mkSameR = function (s) { return s.R.every(function (v, i) { return Math.abs(v - mainCam.R[i]) < 1e-6; }); };
+  // sheet -> screen: x' = x * k + ox
+  function mkTf(s) {
+    const k = H * s.z / (mainCam.zoom * s.H), d = V.sub(s.t, mainCam.target), R = mainCam.R, q = H / (2 * mainCam.zoom);
+    return { k: k, ox: W / 2 + q * (R[0] * d[0] + R[1] * d[1] + R[2] * d[2]), oy: H / 2 - q * (R[3] * d[0] + R[4] * d[1] + R[5] * d[2]) };
+  }
+  const mkDoc = function (p) { const T = mkTf(MK.sh); return [(p[0] - T.ox) / T.k, (p[1] - T.oy) / T.k]; };
+  // ---------- drawing the items
+  function mkPath(g, P) {                                     // a smooth line through the points
+    g.beginPath(); g.moveTo(P[0][0], P[0][1]);
+    if (P.length < 3) { const q = P[P.length - 1]; g.lineTo(q[0] + (P.length < 2 ? 0.01 : 0), q[1]); return; }
+    for (let i = 1; i < P.length - 1; i++) g.quadraticCurveTo(P[i][0], P[i][1], (P[i][0] + P[i + 1][0]) / 2, (P[i][1] + P[i + 1][1]) / 2);
+    g.lineTo(P[P.length - 1][0], P[P.length - 1][1]);
+  }
+  const mkFont = function (fs) { return '600 ' + fs + 'px "Segoe UI", Arial, sans-serif'; }, MK_LH = 1.25;
+  function mkShape(g, it) {
+    const P = it.pts, a = P && P[0], b = P && P[P.length - 1];
+    g.strokeStyle = g.fillStyle = it.c; g.lineWidth = it.w; g.lineCap = g.lineJoin = 'round';
+    if (it.t === 'pen' || it.t === 'hl') { mkPath(g, P); g.stroke(); }
+    else if (it.t === 'line') { g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); }
+    else if (it.t === 'arrow') {
+      const L0 = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, h = Math.min(L0, mkHead(it)), u = [(b[0] - a[0]) / L0, (b[1] - a[1]) / L0], m = [b[0] - u[0] * h, b[1] - u[1] * h], s = h * 0.42;
+      g.lineCap = 'butt'; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(m[0] + u[0] * h * 0.1, m[1] + u[1] * h * 0.1); g.stroke();
+      g.beginPath(); g.moveTo(b[0], b[1]); g.lineTo(m[0] - u[1] * s, m[1] + u[0] * s); g.lineTo(m[0] + u[1] * s, m[1] - u[0] * s); g.closePath(); g.fill();
+    } else if (it.t === 'rect' || it.t === 'ell') {
+      const x = Math.min(a[0], b[0]), y = Math.min(a[1], b[1]), w = Math.abs(b[0] - a[0]), h = Math.abs(b[1] - a[1]);
+      g.lineJoin = 'miter'; g.beginPath();
+      if (it.t === 'rect') g.rect(x, y, w, h); else g.ellipse(x + w / 2, y + h / 2, w / 2, h / 2, 0, 0, 2 * Math.PI);
+      if (it.fill) g.fill(); g.stroke();
+    } else if (it.t === 'text') {
+      g.font = mkFont(it.fs); g.textBaseline = 'middle'; g.textAlign = 'left';
+      it.txt.split('\n').forEach(function (s, i) { g.fillText(s, a[0], a[1] + (i + 0.5) * MK_LH * it.fs); });
+    } else if (it.t === 'fill') g.drawImage(it.img, a[0], a[1], it.img.width * it.px, it.img.height * it.px);
+  }
+  const mkHead = function (it) { return it.w * 3 + 9 * it.u; };
+  function mkItem(g, it, T, dpr) {
+    const put = function (q) { q.setTransform(dpr * T.k, 0, 0, dpr * T.k, dpr * (T.ox + it.x * T.k), dpr * (T.oy + it.y * T.k)); };
+    // overlapping parts under one opacity, and erased places, need a picture of the item alone
+    if (it.er.length || (it.a < 1 && (it.t === 'arrow' || it.fill))) {
+      const cv = g.canvas, c = cv.mkTmp || (cv.mkTmp = document.createElement('canvas')), q = c.getContext('2d');
+      if (c.width !== cv.width || c.height !== cv.height) { c.width = cv.width; c.height = cv.height; }
+      q.setTransform(1, 0, 0, 1, 0, 0); q.globalCompositeOperation = 'source-over'; q.clearRect(0, 0, c.width, c.height);
+      put(q); mkShape(q, it); q.globalCompositeOperation = 'destination-out'; it.er.forEach(function (e) { mkRub(q, e); });
+      g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = it.a; g.drawImage(c, 0, 0);
+    } else { put(g); g.globalAlpha = it.a; mkShape(g, it); }
+    g.globalAlpha = 1; g.setTransform(1, 0, 0, 1, 0, 0);
+  }
+  function mkRub(g, e) { g.strokeStyle = '#000'; g.lineWidth = e.w; g.lineCap = g.lineJoin = 'round'; mkPath(g, e.pts); g.stroke(); }
+  // box of an item on the sheet, line width included: [x0, y0, x1, y1]
+  function mkBox(it) {
+    let q = it.pts, m = it.w / 2;
+    if (it.t === 'text') { MKG.font = mkFont(it.fs); const L0 = it.txt.split('\n'), a = q[0]; q = [a, [a[0] + Math.max.apply(null, L0.map(function (s) { return MKG.measureText(s).width; })), a[1] + L0.length * MK_LH * it.fs]]; m = 0; }
+    else if (it.t === 'fill') { q = [q[0], [q[0][0] + it.img.width * it.px, q[0][1] + it.img.height * it.px]]; m = 0; }
+    else if (it.t === 'arrow') m = Math.max(m, mkHead(it) * 0.42);
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const p of q) { x0 = Math.min(x0, p[0]); y0 = Math.min(y0, p[1]); x1 = Math.max(x1, p[0]); y1 = Math.max(y1, p[1]); }
+    return [x0 - m + it.x, y0 - m + it.y, x1 + m + it.x, y1 + m + it.y];
+  }
+  // what is under the pointer: the topmost item with ink within 4 px
+  const mkProbe = document.createElement('canvas'); mkProbe.width = mkProbe.height = 9;
+  const mkPG = mkProbe.getContext('2d', { willReadFrequently: true });
+  function mkHit(p) {
+    const T = mkTf(MK.sh), I = MK.sh.items, q = mkDoc(p), t = { k: T.k, ox: T.ox - p[0] + 4.5, oy: T.oy - p[1] + 4.5 };
+    for (let i = I.length - 1; i >= 0; i--) {
+      const b = mkBox(I[i]), s = 5 / T.k;
+      if (q[0] < b[0] - s || q[0] > b[2] + s || q[1] < b[1] - s || q[1] > b[3] + s) continue;
+      if (I[i].t === 'text' && !I[i].er.length) return I[i];
+      mkPG.clearRect(0, 0, 9, 9); mkItem(mkPG, I[i], t, 1);
+      if (mkPG.getImageData(0, 0, 9, 9).data.some(function (v, k) { return k % 4 === 3 && v > 8; })) return I[i];
+    }
+    return null;
+  }
+  // the marks alone, over whatever g already holds (g is as large as the 3D view)
+  function mkMarks(g, dpr) { const T = mkTf(MK.sh); for (const it of MK.sh.items) if (!MK.ed || MK.ed.it !== it) mkItem(g, it, T, dpr); }
+  function mkPaint() {
+    MK.raf = 0; if (!MK.on) return;
+    const dpr = window.devicePixelRatio || 1, T = mkTf(MK.sh), w = Math.round(W * dpr), h = Math.round(H * dpr);
+    if (MKC.width !== w || MKC.height !== h) { MKC.width = w; MKC.height = h; }
+    const key = [MK.ver, w, h, T.k, T.ox, T.oy].join();
+    if (key !== MK.key) {                                     // all finished items in one picture, redrawn only when something changed
+      MK.key = key; mkBack.width = w; mkBack.height = h; mkMarks(mkBack.getContext('2d'), dpr); mkEdPlace();
+    }
+    const g = MKG, d = MK.d; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, h); g.drawImage(mkBack, 0, 0);
+    if (d && d.it) mkItem(g, d.it, T, dpr);
+    if (d && d.rub) { g.setTransform(dpr * T.k, 0, 0, dpr * T.k, dpr * T.ox, dpr * T.oy); g.globalCompositeOperation = 'destination-out'; mkRub(g, d.rub); g.globalCompositeOperation = 'source-over'; }
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (MK.sel) {
+      const b = mkBox(MK.sel); g.strokeStyle = '#2f8cff'; g.lineWidth = 1.2; g.setLineDash([5, 4]);
+      g.strokeRect(T.ox + b[0] * T.k - 4, T.oy + b[1] * T.k - 4, (b[2] - b[0]) * T.k + 8, (b[3] - b[1]) * T.k + 8); g.setLineDash([]);
+    }
+    if (MK.at && ['pen', 'hl', 'er'].indexOf(MK.tool) >= 0 && mkWid() > 6) {   // how wide the brush is
+      g.lineWidth = 1; [['#000', 0.5], ['#fff', -0.5]].forEach(function (q) { g.strokeStyle = q[0]; g.beginPath(); g.arc(MK.at[0], MK.at[1], mkWid() / 2 + q[1], 0, 2 * Math.PI); g.stroke(); });
+    }
+    $('mkUndo').disabled = !MK.sh.undo.length; $('mkRedo').disabled = !MK.sh.redo.length; $('mkClear').disabled = !MK.sh.items.length;
+    $('mkPrevRow').style.display = MK.prev ? '' : 'none';
+  }
+  const mkDraw = function () { if (!MK.raf) MK.raf = requestAnimationFrame(mkPaint); };
+  // called at the end of every render() of the 3D view
+  function mkSync() {
+    if (!MK || !MK.on) return;
+    if (MK.tab !== TB.cur) mkSet(false);
+    else if (!mkSameR(MK.sh)) { const n = MK.sh.items.length; mkSet(false); if (n) flash(L('Góc nhìn đã đổi: hình vẽ được cất, bấm Draw rồi "Mở lại hình vẽ trước"', 'The view has turned: the marks are kept, press Draw then "Bring back the last marks"')); }
+    else if (DW.open) mkSet(false);
+    else mkDraw();
+  }
+  // ---------- changes
+  function mkPut(items) {                                     // a new list of items = one Undo step
+    const s = MK.sh; s.undo.push(s.items); if (s.undo.length > 200) s.undo.shift();
+    s.redo.length = 0; s.items = items; MK.ver++; mkDraw();
+  }
+  function mkSwap(old, it, quiet) {                           // quiet: still the same Undo step
+    const I = MK.sh.items.map(function (x) { return x === old ? it : x; });
+    if (quiet) { MK.sh.items = I; MK.ver++; mkDraw(); } else mkPut(I);
+    if (MK.sel === old) MK.sel = it;
+  }
+  function mkUndo(fwd) {
+    mkEdEnd(); if (MK.d) return;
+    const s = MK.sh, from = fwd ? s.redo : s.undo, to = fwd ? s.undo : s.redo; if (!from.length) return;
+    to.push(s.items); s.items = from.pop(); MK.sel = null; MK.ver++; mkDraw();
+  }
+  function mkDel() { if (!MK.sel) return; const x = MK.sel; MK.sel = null; mkPut(MK.sh.items.filter(function (i) { return i !== x; })); }
+  const mkWid = function () { return mkVal(0) * (MK.tool === 'hl' || MK.tool === 'er' ? 4 : 1); };   // highlighter and eraser are wide by nature
+  function mkMake(t, pts) {
+    const k = mkTf(MK.sh).k, al = mkVal(1) / 100;
+    return { t: t, x: 0, y: 0, c: MK.c, w: mkWid() / k, a: t === 'hl' ? al * 0.4 : al, fill: (t === 'rect' || t === 'ell') && $('mkFill').checked, pts: pts, u: 1 / k, er: [] };
+  }
+  // the eraser takes the ink off the items it went over
+  function mkErase(e) {
+    const m = e.w / 2; let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity, hit = false;
+    for (const p of e.pts) { x0 = Math.min(x0, p[0] - m); y0 = Math.min(y0, p[1] - m); x1 = Math.max(x1, p[0] + m); y1 = Math.max(y1, p[1] + m); }
+    const I = MK.sh.items.map(function (it) {
+      const b = mkBox(it); if (b[0] > x1 || b[2] < x0 || b[1] > y1 || b[3] < y0) return it;
+      hit = true;
+      return Object.assign({}, it, { er: it.er.concat([{ w: e.w, pts: e.pts.map(function (p) { return [p[0] - it.x, p[1] - it.y]; }) }]) });
+    });
+    if (hit) { MK.sel = null; mkPut(I); }
+  }
+  // Fill: floods the picture on the screen (model and marks) from the point, over colours close to the one pressed
+  function mkFlood(p) {
+    const c = viewPic(), w = c.width, h = c.height, dpr = window.devicePixelRatio || 1, D = c.getContext('2d').getImageData(0, 0, w, h).data;
+    const sx = Math.min(w - 1, Math.max(0, Math.floor(p[0] * dpr))), sy = Math.min(h - 1, Math.max(0, Math.floor(p[1] * dpr))), s = 4 * (sy * w + sx), r = D[s], g = D[s + 1], b = D[s + 2], tol = mkVal(3);
+    const near = function (i) { i *= 4; return Math.abs(D[i] - r) <= tol && Math.abs(D[i + 1] - g) <= tol && Math.abs(D[i + 2] - b) <= tol; };
+    const M0 = new Uint8Array(w * h), st = [sy * w + sx]; let x0 = sx, x1 = sx, y0 = sy, y1 = sy;
+    while (st.length) {
+      let i = st.pop(); if (M0[i]) continue;
+      const y = (i / w) | 0, row = y * w; let a = i, e = i;
+      while (a > row && !M0[a - 1] && near(a - 1)) a--;
+      while (e < row + w - 1 && !M0[e + 1] && near(e + 1)) e++;
+      x0 = Math.min(x0, a - row); x1 = Math.max(x1, e - row); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+      for (i = a; i <= e; i++) M0[i] = 1;
+      for (const o of [y > 0 ? -w : 0, y < h - 1 ? w : 0]) if (o) for (i = a; i <= e; i++) if (!M0[i + o] && near(i + o) && (i === a || M0[i + o - 1] || !near(i + o - 1))) st.push(i + o);
+    }
+    // one pixel wider, so that no thin rim is left along soft edges
+    x0 = Math.max(0, x0 - 1); y0 = Math.max(0, y0 - 1); x1 = Math.min(w - 1, x1 + 1); y1 = Math.min(h - 1, y1 + 1);
+    const o = document.createElement('canvas'), nw = o.width = x1 - x0 + 1, nh = o.height = y1 - y0 + 1, q = o.getContext('2d'), im = q.createImageData(nw, nh);
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+      const i = y * w + x;
+      if (M0[i] || (x > 0 && M0[i - 1]) || (x < w - 1 && M0[i + 1]) || (y > 0 && M0[i - w]) || (y < h - 1 && M0[i + w])) im.data[4 * ((y - y0) * nw + x - x0) + 3] = 255;
+    }
+    q.putImageData(im, 0, 0); mkTint(o, MK.c);
+    const it = mkMake('fill', [mkDoc([x0 / dpr, y0 / dpr])]); it.img = o; it.px = it.u / dpr;
+    mkPut(MK.sh.items.concat([it]));
+  }
+  function mkTint(c, col) { const q = c.getContext('2d'); q.globalCompositeOperation = 'source-in'; q.fillStyle = col; q.fillRect(0, 0, c.width, c.height); }
+  function mkPick(p) {
+    const c = viewPic(), dpr = window.devicePixelRatio || 1, D = c.getContext('2d').getImageData(Math.floor(p[0] * dpr), Math.floor(p[1] * dpr), 1, 1).data;
+    mkColor('#' + [D[0], D[1], D[2]].map(function (v) { return ('0' + v.toString(16)).slice(-2); }).join(''));
+    mkTool(MK.last || 'pen');
+  }
+  // ---------- text: typed straight on the picture; a click elsewhere or Ctrl+Enter finishes it
+  function mkEdPlace() {
+    const e = MK.ed; if (!e) return;
+    const T = mkTf(MK.sh), s = e.el.style, x = T.ox + e.at[0] * T.k, y = T.oy + e.at[1] * T.k, fs = e.fs * T.k;
+    e.el.style.width = '10px'; e.el.style.height = '10px';
+    s.left = x + 'px'; s.top = y + 'px'; s.font = mkFont(fs); s.lineHeight = MK_LH * fs + 'px'; s.color = e.c; s.opacity = Math.max(0.3, e.a);
+    s.width = Math.max(e.el.scrollWidth + 6, fs * 2) + 'px'; s.height = Math.max(e.el.scrollHeight, MK_LH * fs) + 'px';
+  }
+  function mkEdStart(at, it) {
+    const k = mkTf(MK.sh).k, el = document.createElement('textarea'); el.id = 'mkText'; el.wrap = 'off'; el.spellcheck = false;
+    if (it) { mkColor(it.c, true); mkPutVal(2, it.fs * k); mkPutVal(1, it.a * 100); }
+    MK.sel = null; MK.ed = { el: el, at: at, it: it || null, fs: it ? it.fs : mkVal(2) / k, c: MK.c, a: mkVal(1) / 100 };
+    el.value = it ? it.txt : ''; $('main').appendChild(el);
+    el.addEventListener('input', mkEdPlace);
+    el.addEventListener('keydown', function (e) { e.stopPropagation(); if (e.key === 'Escape' || (e.key === 'Enter' && (e.ctrlKey || e.metaKey))) { e.preventDefault(); mkEdEnd(); } });
+    mkEdPlace(); el.focus(); MK.ver++; mkDraw();
+  }
+  function mkEdEnd() {
+    const e = MK.ed; if (!e) return; MK.ed = null; MK.ver++;
+    const txt = e.el.value.replace(/\s+$/, ''), old = e.it; e.el.remove(); mkDraw();
+    if (old && txt === old.txt && e.fs === old.fs && e.c === old.c && e.a === old.a) return;
+    const rest = MK.sh.items;
+    if (!txt) { if (old) mkPut(rest.filter(function (i) { return i !== old; })); return; }
+    const it = Object.assign(mkMake('text', [e.at]), { txt: txt, fs: e.fs, c: e.c, a: e.a, er: old ? old.er : [] });
+    if (old) mkSwap(old, it); else mkPut(rest.concat([it]));
+  }
+  // ---------- tools, colours, sliders
+  function mkTool(t) {
+    mkEdEnd(); if (MK.tool !== 'pick') MK.last = MK.tool;
+    MK.tool = t; if (t !== 'sel') MK.sel = null;
+    document.querySelectorAll('#pop_draw [data-mk]').forEach(function (b) { b.classList.toggle('on', b.dataset.mk === t); });
+    mkRows(); mkDraw();
+  }
+  function mkRows() {                                         // only the settings that the tool (or the picked item) uses
+    const t = MK.tool === 'sel' && MK.sel ? MK.sel.t : MK.tool, on = function (id, v) { $(id).style.display = v ? '' : 'none'; };
+    on('mkWRow', ['text', 'fill', 'pick', 'sel'].indexOf(t) < 0); on('mkARow', ['er', 'pick', 'sel'].indexOf(t) < 0);
+    on('mkFsRow', t === 'text'); on('mkTolRow', MK.tool === 'fill'); on('mkFillRow', t === 'rect' || t === 'ell');
+    MKC.style.cursor = MK.tool === 'sel' ? 'default' : MK.tool === 'text' ? 'text' : 'crosshair';
+  }
+  // a setting changed: the text being typed or the picked item follows (one Undo step per drag of a slider)
+  function mkApply(f) {
+    if (MK.ed) { f(MK.ed); mkEdPlace(); $('mkText').focus(); return; }
+    if (MK.tool !== 'sel' || !MK.sel) { mkDraw(); return; }
+    const it = Object.assign({}, MK.sel); f(it); mkSwap(MK.sel, it, MK.slide); MK.slide = true;
+  }
+  function mkColor(c, quiet) {
+    MK.c = c; $('mkCol').value = c;
+    document.querySelectorAll('#mkPal button').forEach(function (b) { b.classList.toggle('on', b.dataset.c === c); });
+    if (!quiet) mkApply(function (o) { o.c = c; if (o.t === 'fill') { const n = document.createElement('canvas'); n.width = o.img.width; n.height = o.img.height; n.getContext('2d').drawImage(o.img, 0, 0); mkTint(n, c); o.img = n; } });
+  }
+  function mkPutVal(i, v) { const q = MK_SET[i]; v = Math.max(q[2], Math.min(q[3], Math.round(v))); $(q[0]).value = v; $(q[0] + 'R').value = v; }
+  MK_COL.forEach(function (c) {
+    const b = document.createElement('button'); b.type = 'button'; b.dataset.c = c; b.style.background = c; b.title = c;
+    b.addEventListener('click', function () { MK.slide = false; mkColor(c); MK.slide = false; }); $('mkPal').appendChild(b);
+  });
+  $('mkCol').addEventListener('input', function () { mkColor(this.value); });
+  $('mkCol').addEventListener('change', function () { MK.slide = false; });
+  MK_SET.forEach(function (q, i) {
+    const n = $(q[0]), r = $(q[0] + 'R');
+    try { const v = parseFloat(localStorage.getItem('mx.' + q[0])); if (v >= q[2] && v <= q[3]) mkPutVal(i, v); } catch (e) { /* no storage */ }
+    const put = function (from) {
+      const v = Math.max(q[2], Math.min(q[3], parseFloat(from.value))); if (!isFinite(v)) return;
+      if (from !== n) n.value = v; r.value = v;
+      try { localStorage.setItem('mx.' + q[0], v); } catch (e) { /* no storage */ }
+      const k = mkTf(MK.sh || mkNew()).k;
+      if (i === 0) mkApply(function (o) { if (o.pts && o.t !== 'text' && o.t !== 'fill') o.w = v * (o.t === 'hl' ? 4 : 1) / k; });
+      if (i === 1) mkApply(function (o) { o.a = v / 100 * (o.t === 'hl' ? 0.4 : 1); });
+      if (i === 2) mkApply(function (o) { if (o.fs) o.fs = v / k; });
+    };
+    r.addEventListener('input', function () { put(r); }); n.addEventListener('input', function () { put(n); });
+    [r, n].forEach(function (x) { x.addEventListener('change', function () { n.value = mkVal(i); r.value = n.value; MK.slide = false; }); });
+    r.addEventListener('dblclick', function () { r.value = q[1]; put(r); MK.slide = false; });
+  });
+  $('mkFill').addEventListener('change', function () { const v = this.checked; MK.slide = false; mkApply(function (o) { if (o.t === 'rect' || o.t === 'ell') o.fill = v; }); MK.slide = false; });
+  document.querySelectorAll('#pop_draw [data-mk]').forEach(function (b) { b.addEventListener('click', function () { mkTool(b.dataset.mk); }); });
+  $('mkUndo').addEventListener('click', function () { mkUndo(false); });
+  $('mkRedo').addEventListener('click', function () { mkUndo(true); });
+  $('mkClear').addEventListener('click', function () { mkEdEnd(); MK.sel = null; if (MK.sh.items.length) mkPut([]); });
+  $('mkCopy').addEventListener('click', function () { shot(); });
+  $('mkPrev').addEventListener('click', function () {         // the marks made on another view, with that view
+    mkEdEnd(); const p = MK.prev; if (!p) return;
+    MK.prev = MK.sh.items.length ? Object.assign(MK.sh, { cam: camGet() }) : null; MK.sh = p; MK.sel = null; MK.ver++;
+    if (p.cam) camSet(p.cam); else { mainCam.R = p.R.slice(); mainCam.target = p.t.slice(); mainCam.zoom = p.z; }
+    MK.tabs.set(MK.tab, { sh: MK.sh, prev: MK.prev }); dirty = true; mkDraw();
+  });
+  // ---------- on / off
+  function mkSet(on) {
+    if (on === MK.on || (on && blocked())) return;
+    if (on) {
+      const k = MK.tabs.get(TB.cur) || {}; MK.tab = TB.cur; MK.sh = k.sh || null; MK.prev = k.prev || null;
+      if (!MK.sh || !mkSameR(MK.sh)) { if (MK.sh && MK.sh.items.length) MK.prev = MK.sh; MK.sh = mkNew(); }
+    } else {
+      mkEdEnd(); if (MK.d) mkCancel();
+      MK.tabs.set(MK.tab, { sh: MK.sh, prev: MK.prev });
+    }
+    MK.on = on; MK.sel = null; MK.at = null; MK.ver++;
+    document.body.classList.toggle('mk-on', on); $('bDraw').classList.toggle('on', on); $('pop_draw').classList.toggle('on', on);
+    if (on) { mkTool(MK.tool); dirty = true; }
+  }
+  $('bDraw').addEventListener('click', function () { mkSet(!MK.on); });
+  $('mkX').addEventListener('click', function () { mkSet(false); });
+  $('b_dws').addEventListener('click', function () { mkSet(false); });
+  // ---------- pointer
+  const mkPos = function (e) { const r = MKC.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  function mkEnd2(a, q, t, shift) {                           // Shift: level / upright / 45 degrees, square, circle
+    if (!shift) return q;
+    let dx = q[0] - a[0], dy = q[1] - a[1];
+    if (t === 'rect' || t === 'ell') { const m = Math.max(Math.abs(dx), Math.abs(dy)); return [a[0] + (dx < 0 ? -m : m), a[1] + (dy < 0 ? -m : m)]; }
+    const s = Math.PI / 4, g = Math.round(Math.atan2(dy, dx) / s) * s, l = dx * Math.cos(g) + dy * Math.sin(g);
+    return [a[0] + l * Math.cos(g), a[1] + l * Math.sin(g)];
+  }
+  function mkCancel() { const d = MK.d; MK.d = null; if (d && d.mv && d.moved) { mkSwap(d.mv, d.from, true); MK.sh.undo.pop(); } mkDraw(); }
+  MKC.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  MKC.addEventListener('mousedown', function (e) { e.preventDefault(); if (document.activeElement && document.activeElement !== document.body && document.activeElement.id !== 'mkText') document.activeElement.blur(); });
+  MKC.addEventListener('pointerdown', function (e) {
+    closeMenu(); if (MK.d) return;
+    const p = mkPos(e), q = mkDoc(p), t = MK.tool;
+    if (e.button === 1 || e.button === 2) { if (!(S.cmp && S.cmp.split)) { MK.d = { pan: p }; MKC.setPointerCapture(e.pointerId); MKC.style.cursor = 'grabbing'; } return; }
+    if (e.button !== 0) return;
+    if (MK.ed) { mkEdEnd(); return; }
+    MK.slide = false;
+    if (t === 'pick') { mkPick(p); return; }
+    if (t === 'fill') { mkFlood(p); return; }
+    if (t === 'text') { mkEdStart([q[0], q[1] - mkVal(2) * MK_LH / 2 / mkTf(MK.sh).k]); return; }
+    MKC.setPointerCapture(e.pointerId);
+    if (t === 'sel') {
+      const it = MK.sel = mkHit(p);
+      if (it) { mkColor(it.c, true); if (it.t !== 'text' && it.t !== 'fill') mkPutVal(0, it.w * mkTf(MK.sh).k / (it.t === 'hl' ? 4 : 1)); mkPutVal(1, it.a * (it.t === 'hl' ? 250 : 100)); if (it.fs) mkPutVal(2, it.fs * mkTf(MK.sh).k); $('mkFill').checked = !!it.fill; MK.d = { mv: it, from: it, p0: p, q0: q, moved: false }; }
+      mkRows(); mkDraw(); return;
+    }
+    MK.d = t === 'er' ? { rub: { w: mkWid() / mkTf(MK.sh).k, pts: [q] } } : { it: mkMake(t, [q]), p0: p, a: q };
+    mkDraw();
+  });
+  MKC.addEventListener('pointermove', function (e) {
+    const p = mkPos(e), d = MK.d; MK.at = p; mkDraw();
+    if (!d) return;
+    if (d.pan) {
+      const k = 2 * mainCam.zoom / H, R = mainCam.R, dx = -(p[0] - d.pan[0]) * k, dy = (p[1] - d.pan[1]) * k;
+      mainCam.target = [0, 1, 2].map(function (i) { return mainCam.target[i] + R[i] * dx + R[3 + i] * dy; }); d.pan = p; dirty = true; return;
+    }
+    const q = mkDoc(p);
+    if (d.mv) {
+      if (!d.moved) { if (Math.hypot(p[0] - d.p0[0], p[1] - d.p0[1]) < 3) return; d.moved = true; MK.sh.undo.push(MK.sh.items); MK.sh.redo.length = 0; }
+      const it = Object.assign({}, d.mv, { x: d.from.x + q[0] - d.q0[0], y: d.from.y + q[1] - d.q0[1] }); mkSwap(d.mv, it, true); d.mv = it; return;
+    }
+    const free = d.rub ? d.rub.pts : d.it.t === 'pen' || d.it.t === 'hl' ? d.it.pts : null;
+    if (free) (e.getCoalescedEvents && e.getCoalescedEvents().length ? e.getCoalescedEvents() : [e]).forEach(function (c) { free.push(mkDoc(mkPos(c))); });
+    else d.it.pts = [d.a, mkEnd2(d.a, q, d.it.t, e.shiftKey)];
+  });
+  MKC.addEventListener('pointerup', function () {
+    const d = MK.d; if (!d) return; MK.d = null; mkDraw();
+    if (d.pan) { mkRows(); return; }
+    if (d.rub) { mkErase(d.rub); return; }
+    if (!d.it) return;
+    const P = d.it.pts, k = mkTf(MK.sh).k;
+    if (d.it.t !== 'pen' && d.it.t !== 'hl' && (P.length < 2 || Math.hypot(P[1][0] - P[0][0], P[1][1] - P[0][1]) * k < 3)) return;   // a click, not a shape
+    mkPut(MK.sh.items.concat([d.it]));
+  });
+  MKC.addEventListener('pointercancel', mkCancel);
+  MKC.addEventListener('pointerleave', function () { MK.at = null; mkDraw(); });
+  MKC.addEventListener('dblclick', function (e) {
+    if (MK.tool !== 'sel') return; const it = mkHit(mkPos(e));
+    if (it && it.t === 'text') { MK.d = null; mkEdStart([it.pts[0][0] + it.x, it.pts[0][1] + it.y], it); mkRows(); }
+  });
+  MKC.addEventListener('wheel', function (e) {                // zoom as in the 3D view, the marks come along
+    e.preventDefault(); if (MK.d || (S.cmp && S.cmp.split)) return;
+    canvas.dispatchEvent(new WheelEvent('wheel', { deltaY: e.deltaY, clientX: e.clientX, clientY: e.clientY, cancelable: true }));
+  }, { passive: false });
+  // ---------- keys: the shortcuts of the 3D view rest while drawing (Delete must not remove a body)
+  const MK_KEY = { v: 'sel', p: 'pen', h: 'hl', e: 'er', l: 'line', a: 'arrow', r: 'rect', o: 'ell', t: 'text', f: 'fill', i: 'pick' };
+  window.addEventListener('keydown', function (e) {
+    if (!MK.on || DW.open || $('licdlg').style.display === 'flex') return;
+    const k = (e.key || '').toLowerCase(), tg = e.target, tag = tg && tg.tagName;
+    if (tag === 'TEXTAREA' || tag === 'SELECT' || (tag === 'INPUT' && ['checkbox', 'radio', 'range', 'color', 'button'].indexOf(tg.type) < 0)) return;
+    if (/^f\d+$/.test(k)) return;
+    if (e.ctrlKey || e.metaKey) {
+      if (k === 's') return;
+      if (k === 'z' || k === 'y') { e.preventDefault(); mkUndo(k === 'y' || e.shiftKey); }
+      else if (k === 'c') { e.preventDefault(); shot(); }
+    } else if (!e.altKey) {
+      if (k === 'escape') { if (MK.d) mkCancel(); else if (MK.sel) { MK.sel = null; mkRows(); mkDraw(); } else mkSet(false); }
+      else if (k === 'delete' || k === 'backspace') mkDel();
+      else if ((k === '[' || k === ']') && MK.tool !== 'sel') { mkPutVal(0, mkVal(0) + (k === ']' ? 1 : -1)); mkDraw(); }
+      else if (MK_KEY[k] && !MK.d) mkTool(MK_KEY[k]);
+    }
+    e.stopPropagation();
+  }, true);
+  mkColor(MK.c, true);
   // ================= Kiểm tra / cập nhật app (chỉ gọi mạng khi người dùng bấm nút) =================
   const UPD_RAW = 'https://raw.githubusercontent.com/TonyNguyen91/MeshExpert/main/';
   const UPD = { ver: '', busy: false, reload: 0, done: '' };
@@ -20534,7 +20939,7 @@ var wasm_bindgen = (function(exports) {
 
   applyLang(); updateHistBtns(); sceneChanged(true); tbInit(); sesShow();
   requestAnimationFrame(frame);
-  window.__mrt = { run: run, tabs: function () { return TB; }, pool: function () { return { size: POOL_N, live: pool.length, ok: poolOK }; }, S: S, core: core, geoAt: function (x, y) { return geoAt(x, y); }, skPlaneEnt: function (x, y) { return skPlaneEnt(x, y); }, originGeos: function () { return originGeos(); }, originLn: function () { return originLn(); }, ray: function (x, y) { return screenRay(x, y); }, boolEngine: function () { return mfLib || mfUsedW ? 'manifold' : mfTried ? 'built-in' : 'not started'; }, boolRun: boolRun, project: project, arc: { r: GIZ_XR.r, a0: GIZ_XR.a0, a1: GIZ_XR.a1, n: GIZ_ARC.n }, rdSetBody: rdSetBody, rdChanged: rdChanged, brepSolid: brepSolid, brCall: brCall, v6: function () { return V6S; }, v6Dump: function () { return v6Dump(); }, v6Load: function (d) { v6Load(d); }, v6Mode: function (m) { v6SetMode(m); }, v6Totals: function () { return v6Totals(v6Bodies()); }, v6Scr: function (r) { return v6Scr(r); }, v6Comb: function (id) { v6CombStart(id); }, dw: function () { return DW; }, dwu: function () { return DWU; }, dwPdf: function (ids) { return dwExportPdf(ids || [DW.doc.active], 'test').then(function (b) { return b.arrayBuffer(); }).then(function (a) { return Array.from(new Uint8Array(a)); }); }, dwOpen: function () { dwOpen(); }, setGeo: function (b, P, I) { setGeo(b, makeGeo(P, I)); refresh(); sceneChanged(false); }, delBodies: function (list) { select(list, false); deleteSelected(); }, openMenu: function (x, y, b) { openMenu(x, y, b); }, v6DimVal: function (id) { return v6DimVal(id); }, dwClose: function () { dwClose(); }, dwAct: function (k) { DW_ACT[k](); }, dwType: function (m) { dwTabSet(m); }, dwLoad: function (d) { dwLoad(d); }, v6Paint: function () { v6Paint(); }, v6Png: function () { return v6Full('png').then(function (r) { return new Promise(function (ok) { const fr = new FileReader(); fr.onload = function () { ok(fr.result); }; fr.readAsDataURL(r.blob); }); }); }, holesOf: holesOf, dlgRole: dlgRole, zs: function () { return ZS; }, zsSet: function (k, v) { zsSet(k, v); }, zsTab: function (k) { zsTab(k); }, cam: function () { return mainCam; }, sesRoundTrip: function () { return new Blob(sessionParts()).arrayBuffer().then(function (b) { loadSession(b); return b.byteLength; }); }, segCut: function (a, b) { segCutApply(a, b); }, projectWith: function (c, p) { const s0 = cam; cam = c; const q = project(p); cam = s0; return q; } }; // for debugging from the console
+  window.__mrt = { run: run, tabs: function () { return TB; }, tabGo: function (i) { return tbGo(TB.list[i]); }, draw: function () { return MK; }, pool: function () { return { size: POOL_N, live: pool.length, ok: poolOK }; }, S: S, core: core, geoAt: function (x, y) { return geoAt(x, y); }, skPlaneEnt: function (x, y) { return skPlaneEnt(x, y); }, originGeos: function () { return originGeos(); }, originLn: function () { return originLn(); }, ray: function (x, y) { return screenRay(x, y); }, boolEngine: function () { return mfLib || mfUsedW ? 'manifold' : mfTried ? 'built-in' : 'not started'; }, boolRun: boolRun, project: project, arc: { r: GIZ_XR.r, a0: GIZ_XR.a0, a1: GIZ_XR.a1, n: GIZ_ARC.n }, rdSetBody: rdSetBody, rdChanged: rdChanged, brepSolid: brepSolid, brCall: brCall, v6: function () { return V6S; }, v6Dump: function () { return v6Dump(); }, v6Load: function (d) { v6Load(d); }, v6Mode: function (m) { v6SetMode(m); }, v6Totals: function () { return v6Totals(v6Bodies()); }, v6Scr: function (r) { return v6Scr(r); }, v6Comb: function (id) { v6CombStart(id); }, dw: function () { return DW; }, dwu: function () { return DWU; }, dwPdf: function (ids) { return dwExportPdf(ids || [DW.doc.active], 'test').then(function (b) { return b.arrayBuffer(); }).then(function (a) { return Array.from(new Uint8Array(a)); }); }, dwOpen: function () { dwOpen(); }, setGeo: function (b, P, I) { setGeo(b, makeGeo(P, I)); refresh(); sceneChanged(false); }, delBodies: function (list) { select(list, false); deleteSelected(); }, openMenu: function (x, y, b) { openMenu(x, y, b); }, v6DimVal: function (id) { return v6DimVal(id); }, dwClose: function () { dwClose(); }, dwAct: function (k) { DW_ACT[k](); }, dwType: function (m) { dwTabSet(m); }, dwLoad: function (d) { dwLoad(d); }, v6Paint: function () { v6Paint(); }, v6Png: function () { return v6Full('png').then(function (r) { return new Promise(function (ok) { const fr = new FileReader(); fr.onload = function () { ok(fr.result); }; fr.readAsDataURL(r.blob); }); }); }, holesOf: holesOf, dlgRole: dlgRole, zs: function () { return ZS; }, zsSet: function (k, v) { zsSet(k, v); }, zsTab: function (k) { zsTab(k); }, cam: function () { return mainCam; }, sesRoundTrip: function () { return new Blob(sessionParts()).arrayBuffer().then(function (b) { loadSession(b); return b.byteLength; }); }, segCut: function (a, b) { segCutApply(a, b); }, projectWith: function (c, p) { const s0 = cam; cam = c; const q = project(p); cam = s0; return q; } }; // for debugging from the console
 })();
 </script>
 </body>

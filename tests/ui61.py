@@ -1,4 +1,4 @@
-# Browser test (v1.24.3): Settings > About > Licences, and names from files shown as text (never run as markup).
+# Browser test (v1.25.0): Settings > About > Licences, and names from files shown as text (never run as markup).
 # Run: python3 ui61.py <fixtures folder> [path to index.html]   (SHOT=<png> saves a picture)
 import sys,os,json
 from playwright.sync_api import sync_playwright
@@ -13,9 +13,9 @@ with sync_playwright() as p:
     pg=b.new_context(viewport={'width':1500,'height':900},offline=True,accept_downloads=True).new_page()
     errs=[]; pg.on('pageerror',lambda e: errs.append(str(e)))
     pg.goto('file://'+os.path.abspath(PAGE)); pg.wait_for_timeout(300)
-    ok('Version 1.24.3',pg.inner_text('#appVer')=='v1.24.3')
+    ok('Version 1.25.0',pg.inner_text('#appVer')=='v1.25.0')
     pg.click('#bSet'); pg.click('#setTabs [data-k=about]')
-    ok('Settings has an About tab, it fits',pg.is_visible('#licOpen') and pg.inner_text('#abVer')=='v1.24.3' and pg.evaluate("setdlg.scrollWidth<=setdlg.clientWidth+1"))
+    ok('Settings has an About tab, it fits',pg.is_visible('#licOpen') and pg.inner_text('#abVer')=='v1.25.0' and pg.evaluate("setdlg.scrollWidth<=setdlg.clientWidth+1"))
     pg.click('#licOpen')
     ok('Every component is listed',pg.locator('.licIt').count()==N+1,pg.locator('.licIt').count())
     miss=[]

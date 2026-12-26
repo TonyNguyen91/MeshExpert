@@ -679,6 +679,7 @@
     for (let c = 0; c < 3; c++) { for (let r = 0; r < 3; r++) m.push((f[r] * A[r * 3 + c] * f[c]).toFixed(5)); m.push(0); }
     $('cube').style.transform = 'matrix3d(' + m.join(',') + ',0,0,0,1)';
     $('cubeWrap').style.display = split ? 'none' : 'block';
+    mkSync();
   }
 
   function label(x, y, text, color) {
@@ -1456,7 +1457,7 @@
   // body list columns: drag the edge of a header cell to widen / narrow it (double-click: default width)
   // version of the app: shown next to the name, in the Drawing Workspace header and the window title; raised with every
   // published fix (patch number) or feature set (minor number)
-  const APP_VER = '1.24.3';
+  const APP_VER = '1.25.0';
   (function () { const v = 'v' + APP_VER; $('appVer').textContent = v; document.title = 'MeshExpert ' + v; })();
   const BL_DEF = { cn: 200, ct: 58, cm: 58 };
   let blCols = Object.assign({}, BL_DEF);
@@ -2812,8 +2813,8 @@
     }
     cam = mainCam; setTool('select'); refresh(); updateCmpUI(); flash('');
   });
-  // picture of the 3D view (both windows when side by side) -> clipboard, or a PNG download if the clipboard is refused
-  function shot() {
+  // picture of the 3D view (both windows when side by side), with the marks of Draw while it is open
+  function viewPic() {
     S.clean = !!(S.cmp && S.cmp.split);
     dirty = false; render(); S.clean = false;
     const dpr = window.devicePixelRatio || 1, c = document.createElement('canvas');
@@ -2834,13 +2835,19 @@
       g.fillText('−' + f2(cm.range), x, y + 27); g.textAlign = 'center'; g.fillText('0', x + w / 2, y + 27); g.textAlign = 'right'; g.fillText('+' + f2(cm.range), x + w, y + 27); g.textAlign = 'left';
       g.fillText('max +' + f2(Math.max(0, cm.dev.max), 3) + '   min ' + f2(Math.min(0, cm.dev.min), 3) + '   RMS ' + f2(cm.dev.rms, 3), x, y + 46);
     }
+    if (MK.on) { g.setTransform(1, 0, 0, 1, 0, 0); mkMarks(g, dpr); }
+    dirty = true; return c;
+  }
+  // that picture -> clipboard, or a PNG download if the clipboard is refused
+  function shot() {
+    mkEdEnd();
+    const c = viewPic();
     c.toBlob(function (blob) {
       const fallback = function () { download([blob], 'mrt_view.png'); flash(L('Trình duyệt không cho ghi clipboard: đã tải file mrt_view.png', 'Clipboard not allowed by the browser: mrt_view.png downloaded instead')); };
       try {
         navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]).then(function () { flash(L('Đã chép ảnh vào clipboard, dán bằng Ctrl+V', 'Image copied to the clipboard, paste with Ctrl+V')); }, fallback);
       } catch (e) { fallback(); }
     }, 'image/png');
-    dirty = true;
   }
   $('bCmpShot').addEventListener('click', shot);
   $('bShot').addEventListener('click', shot);
@@ -3057,5 +3064,5 @@
 /*MODEL*/
   applyLang(); updateHistBtns(); sceneChanged(true); tbInit(); sesShow();
   requestAnimationFrame(frame);
-  window.__mrt = { run: run, tabs: function () { return TB; }, pool: function () { return { size: POOL_N, live: pool.length, ok: poolOK }; }, S: S, core: core, geoAt: function (x, y) { return geoAt(x, y); }, skPlaneEnt: function (x, y) { return skPlaneEnt(x, y); }, originGeos: function () { return originGeos(); }, originLn: function () { return originLn(); }, ray: function (x, y) { return screenRay(x, y); }, boolEngine: function () { return mfLib || mfUsedW ? 'manifold' : mfTried ? 'built-in' : 'not started'; }, boolRun: boolRun, project: project, arc: { r: GIZ_XR.r, a0: GIZ_XR.a0, a1: GIZ_XR.a1, n: GIZ_ARC.n }, rdSetBody: rdSetBody, rdChanged: rdChanged, brepSolid: brepSolid, brCall: brCall, v6: function () { return V6S; }, v6Dump: function () { return v6Dump(); }, v6Load: function (d) { v6Load(d); }, v6Mode: function (m) { v6SetMode(m); }, v6Totals: function () { return v6Totals(v6Bodies()); }, v6Scr: function (r) { return v6Scr(r); }, v6Comb: function (id) { v6CombStart(id); }, dw: function () { return DW; }, dwu: function () { return DWU; }, dwPdf: function (ids) { return dwExportPdf(ids || [DW.doc.active], 'test').then(function (b) { return b.arrayBuffer(); }).then(function (a) { return Array.from(new Uint8Array(a)); }); }, dwOpen: function () { dwOpen(); }, setGeo: function (b, P, I) { setGeo(b, makeGeo(P, I)); refresh(); sceneChanged(false); }, delBodies: function (list) { select(list, false); deleteSelected(); }, openMenu: function (x, y, b) { openMenu(x, y, b); }, v6DimVal: function (id) { return v6DimVal(id); }, dwClose: function () { dwClose(); }, dwAct: function (k) { DW_ACT[k](); }, dwType: function (m) { dwTabSet(m); }, dwLoad: function (d) { dwLoad(d); }, v6Paint: function () { v6Paint(); }, v6Png: function () { return v6Full('png').then(function (r) { return new Promise(function (ok) { const fr = new FileReader(); fr.onload = function () { ok(fr.result); }; fr.readAsDataURL(r.blob); }); }); }, holesOf: holesOf, dlgRole: dlgRole, zs: function () { return ZS; }, zsSet: function (k, v) { zsSet(k, v); }, zsTab: function (k) { zsTab(k); }, cam: function () { return mainCam; }, sesRoundTrip: function () { return new Blob(sessionParts()).arrayBuffer().then(function (b) { loadSession(b); return b.byteLength; }); }, segCut: function (a, b) { segCutApply(a, b); }, projectWith: function (c, p) { const s0 = cam; cam = c; const q = project(p); cam = s0; return q; } }; // for debugging from the console
+  window.__mrt = { run: run, tabs: function () { return TB; }, tabGo: function (i) { return tbGo(TB.list[i]); }, draw: function () { return MK; }, pool: function () { return { size: POOL_N, live: pool.length, ok: poolOK }; }, S: S, core: core, geoAt: function (x, y) { return geoAt(x, y); }, skPlaneEnt: function (x, y) { return skPlaneEnt(x, y); }, originGeos: function () { return originGeos(); }, originLn: function () { return originLn(); }, ray: function (x, y) { return screenRay(x, y); }, boolEngine: function () { return mfLib || mfUsedW ? 'manifold' : mfTried ? 'built-in' : 'not started'; }, boolRun: boolRun, project: project, arc: { r: GIZ_XR.r, a0: GIZ_XR.a0, a1: GIZ_XR.a1, n: GIZ_ARC.n }, rdSetBody: rdSetBody, rdChanged: rdChanged, brepSolid: brepSolid, brCall: brCall, v6: function () { return V6S; }, v6Dump: function () { return v6Dump(); }, v6Load: function (d) { v6Load(d); }, v6Mode: function (m) { v6SetMode(m); }, v6Totals: function () { return v6Totals(v6Bodies()); }, v6Scr: function (r) { return v6Scr(r); }, v6Comb: function (id) { v6CombStart(id); }, dw: function () { return DW; }, dwu: function () { return DWU; }, dwPdf: function (ids) { return dwExportPdf(ids || [DW.doc.active], 'test').then(function (b) { return b.arrayBuffer(); }).then(function (a) { return Array.from(new Uint8Array(a)); }); }, dwOpen: function () { dwOpen(); }, setGeo: function (b, P, I) { setGeo(b, makeGeo(P, I)); refresh(); sceneChanged(false); }, delBodies: function (list) { select(list, false); deleteSelected(); }, openMenu: function (x, y, b) { openMenu(x, y, b); }, v6DimVal: function (id) { return v6DimVal(id); }, dwClose: function () { dwClose(); }, dwAct: function (k) { DW_ACT[k](); }, dwType: function (m) { dwTabSet(m); }, dwLoad: function (d) { dwLoad(d); }, v6Paint: function () { v6Paint(); }, v6Png: function () { return v6Full('png').then(function (r) { return new Promise(function (ok) { const fr = new FileReader(); fr.onload = function () { ok(fr.result); }; fr.readAsDataURL(r.blob); }); }); }, holesOf: holesOf, dlgRole: dlgRole, zs: function () { return ZS; }, zsSet: function (k, v) { zsSet(k, v); }, zsTab: function (k) { zsTab(k); }, cam: function () { return mainCam; }, sesRoundTrip: function () { return new Blob(sessionParts()).arrayBuffer().then(function (b) { loadSession(b); return b.byteLength; }); }, segCut: function (a, b) { segCutApply(a, b); }, projectWith: function (c, p) { const s0 = cam; cam = c; const q = project(p); cam = s0; return q; } }; // for debugging from the console
 })();

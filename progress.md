@@ -1,6 +1,6 @@
 # MeshExpert — bàn giao tiến độ
 
-Cập nhật: 26/12/2026 · Phiên bản hiện tại: **v1.24.3** (v1.24.3: nút Back to Original Mesh ngoài cùng bên phải tab Xử lý Mesh; v1.24.2: Tách body một lần ra hết shell kín; v1.24.1: sửa đơ khi Snap mặt cắt trên mesh Dynamesh; v1.24.0: đo bán kính kiểu rê chuột, R min / R max kèm vector; v1.23.0: Smooth / Polish cả body và cọ bôi trong tab Xử lý Mesh; v1.22.0: Cài đặt ▸ Giới thiệu ▸ Giấy phép; v1.21.1: thông báo lỗi ra khung nổi có nút ✕; v1.21.0: STP → STL trong tab Xử lý Mesh; v1.19.2: cập nhật không tự tải lại khi còn tab phiên chưa lưu; v1.19.1: cập nhật tự ghi đè file đang mở + tự tải lại; nhiều tab phiên trong 3D; v1.17.3: Mesh → STEP: mesh thành solid mặt giải tích, sửa tay theo vùng Segment, so sánh mesh | solid; v1.16.0: nút kiểm tra / cập nhật app) ( nhánh `main`, repo `TonyNguyen91/MeshExpert`)
+Cập nhật: 26/12/2026 · Phiên bản hiện tại: **v1.25.0** (v1.25.0: Draw, vẽ lên màn hình 3D và chép ảnh kèm hình vẽ; v1.24.3: nút Back to Original Mesh ngoài cùng bên phải tab Xử lý Mesh; v1.24.2: Tách body một lần ra hết shell kín; v1.24.1: sửa đơ khi Snap mặt cắt trên mesh Dynamesh; v1.24.0: đo bán kính kiểu rê chuột, R min / R max kèm vector; v1.23.0: Smooth / Polish cả body và cọ bôi trong tab Xử lý Mesh; v1.22.0: Cài đặt ▸ Giới thiệu ▸ Giấy phép; v1.21.1: thông báo lỗi ra khung nổi có nút ✕; v1.21.0: STP → STL trong tab Xử lý Mesh; v1.19.2: cập nhật không tự tải lại khi còn tab phiên chưa lưu; v1.19.1: cập nhật tự ghi đè file đang mở + tự tải lại; nhiều tab phiên trong 3D; v1.17.3: Mesh → STEP: mesh thành solid mặt giải tích, sửa tay theo vùng Segment, so sánh mesh | solid; v1.16.0: nút kiểm tra / cập nhật app) ( nhánh `main`, repo `TonyNguyen91/MeshExpert`)
 
 ## Quy ước dự án (bắt buộc)
 - App là **một file `index.html` chạy offline** (máy công ty không có mạng): không tải gì từ internet hay mạng nội bộ. Ngoại lệ duy nhất (v1.16.0): nút Kiểm tra cập nhật gọi `raw.githubusercontent.com` (CSP connect-src chỉ mở địa chỉ này), chỉ khi người dùng bấm.
@@ -165,3 +165,9 @@ Yêu cầu: công cụ giống Auto Segment / Region của Geomagic Design X, đ
 - **Build lại lõi B-rep hoặc đổi thư viện thì phải chạy lại `src/mk_licenses.py`** (danh sách crate lấy bằng `cargo tree`, cách làm ở đầu file; dừng nếu gặp GPL / SSPL / BUSL). Danh sách cũ thiếu 20 crate vì không chạy lại sau v1.17.0.
 - Tên lấy từ file (body, geometry, phiên) đưa vào `innerHTML` phải qua `esc()` (app2.js): file .mrtl / STEP lạ có thể chứa mã.
 - Không đưa file mẫu của hãng khác (Voxeldance…) hay tên chi tiết của công ty vào repo: repo công khai. Test `tests/ui61.py`.
+
+## Draw (v1.25.0) — `src/draw.js`, canvas `#mk`, hộp `#pop_draw`
+- Hình vẽ là danh sách item (`MK.sh.items`), không phải ảnh điểm; item không sửa tại chỗ nên mỗi bước Lùi chỉ là danh sách cũ. Toạ độ theo pixel của góc nhìn lúc bắt đầu, `mkTf` đổi sang màn hình theo target / zoom hiện tại (camera trực giao). `mkSync()` ở cuối `render()`: góc xoay đổi, đổi tab phiên hoặc mở Drawing thì tự đóng Draw và cất hình.
+- Tẩy = nét `er` gắn vào từng item (đi theo khi dời item). Đổ màu = loang trên ảnh `viewPic()`, lưu thành ảnh mặt nạ.
+- `viewPic()` (`src/app2.js`) = ảnh màn hình 3D + hình vẽ khi Draw mở; `shot()` chép ảnh đó. Phím tắt 3D bị chặn khi Draw mở (Delete không xoá body).
+- `#pop_draw` là `.mpop` nhưng hiện ở mọi tab ribbon. Test `tests/ui66.py tests/fixtures [index] [thư mục ảnh]`.
