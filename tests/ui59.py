@@ -1,7 +1,7 @@
-# Browser test (v1.29.0): STP -> STL on the Mesh Tools tab (src/s2m.js).
+# Browser test (v1.30.0): STP -> STL on the Mesh Tools tab (src/s2m.js).
 # - one part and an assembly: right volume, closed meshes, finer tolerance = more triangles
 # - progress only goes up, time run and time left are shown, the app stays usable, Stop works
-# - save one STL, one STL per solid into a folder (never over a file there), without the file pickers: download / zip
+# - save one STL, one STL per solid into a folder (over a file of the same name), without folder access: download / zip
 # - open in the app as one body or one per solid (colours from the file), Undo; a broken file gives a message
 # Run: python3 ui59.py <fixtures folder> [path to index.html] [folder for a screenshot]
 import sys,os,struct,io,zipfile
@@ -18,17 +18,16 @@ def stl(d):   # volume, triangles, every edge used once each way
         for p,q in ((a,b),(b,c),(c,a)): E[(p,q)]=E.get((p,q),0)+1
     return vol,n,all(k==1 and E.get((q,p))==1 for (p,q),k in E.items())
 FAKE="""
-window.__fs={files:{},dir:{'cube.stl':1},seen:[]};
+window.__fs={dir:{'cube.stl':1},seen:[]};
 const W=(o,n)=>({name:n,createWritable:async()=>{const p=[];return {write:async b=>p.push(b),close:async()=>{o[n]=Array.from(new Uint8Array(await new Blob(p).arrayBuffer()));}}}});
-window.showSaveFilePicker=async o=>{__fs.sug=o.suggestedName;return W(__fs.files,o.suggestedName);};
-window.showDirectoryPicker=async()=>({name:'out',keys:async function*(){yield* Object.keys(__fs.dir);},getFileHandle:async n=>W(__fs.dir,n)});
+window.showDirectoryPicker=async()=>({name:'out',keys:async function*(){yield* Object.keys(__fs.dir);},getFileHandle:async(n,o)=>{if(!(o&&o.create)&&!(n in __fs.dir))throw new DOMException('','NotFoundError');return W(__fs.dir,n)}});
 """
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
     ctx=b.new_context(viewport={'width':1600,'height':900},offline=True,accept_downloads=True); ctx.add_init_script(FAKE); pg=ctx.new_page()
     errs=[]; pg.on('pageerror',lambda e: errs.append(str(e))); J=pg.evaluate
     pg.goto('file://'+os.path.abspath(PAGE)); pg.wait_for_timeout(300)
-    ok('Version 1.29.0',pg.inner_text('#appVer')=='v1.29.0')
+    ok('Version 1.30.0',pg.inner_text('#appVer')=='v1.30.0')
     pg.click('#rtabs [data-tab=mesh]'); pg.click('#ribbon .mtb[data-pop=s2m]')
     ok('Dialog open; nothing to run, save or open yet',pg.is_visible('#s2mSec') and all(pg.is_disabled('#'+k) for k in ('s2Run','s2Save','s2Open')))
     ok('Tolerance slider with a number box',J("s2TolR.type=='range'&&s2Tol.type=='number'"))
@@ -40,16 +39,16 @@ with sync_playwright() as p:
         ok('Progress only goes up, with time left',len(P)>1 and P==sorted(P) and P[-1]<100 and all(q[2].startswith('≈') for q in L),L[len(L)//2])
     save=lambda: (pg.click('#s2Save'),pg.wait_for_timeout(500))
     # ---- one part
-    conv(['stp_part.step'],0.1); n0=J("s2Res.textContent"); save(); v1=stl(J("__fs.files['stp_part.stl']"))
-    conv(['stp_part.step'],0.005); save(); v2=stl(J("__fs.files['stp_part.stl']"))
-    ok('One STL, named after the STP',J("__fs.sug")=='stp_part.stl')
+    conv(['stp_part.step'],0.1); n0=J("s2Res.textContent"); save(); v1=stl(J("__fs.dir['stp_part.stl']"))
+    conv(['stp_part.step'],0.005); save(); v2=stl(J("__fs.dir['stp_part.stl']"))
+    ok('One STL, named after the STP','stp_part.stl' in J('Object.keys(__fs.dir)'))
     ok('Volume of the part (24226.5 mm3)',abs(v2[0]-24226.508)<3 and abs(v1[0]-24226.508)<40,(v1,v2))
     ok('Finer tolerance = more triangles; closed meshes',v2[1]>2*v1[1] and v1[2] and v2[2],(v1[1],v2[1]))
     if SHOT: pg.screenshot(path=SHOT+'/s2m_done.png')
     # ---- an assembly
-    conv(['stp_asm.step'],0.02); save(); v=stl(J("__fs.files['stp_asm.stl']")); ok('Assembly as one STL (14545 mm3)',abs(v[0]-14544.98)<25 and v[2],v)
+    conv(['stp_asm.step'],0.02); save(); v=stl(J("__fs.dir['stp_asm.stl']")); ok('Assembly as one STL (14545 mm3)',abs(v[0]-14544.98)<25 and v[2],v)
     pg.select_option('#s2Mode','each'); save(); d=J("__fs.dir")
-    ok('One STL per solid; the file there is kept',sorted(d)==['ball.stl','cube.stl','cube_2.stl','rod.stl'] and d['cube.stl']==1 and abs(stl(d['cube_2.stl'])[0]-8000)<1e-2,sorted(d))
+    ok('One STL per solid, over the file there',sorted(d)==['ball.stl','cube.stl','rod.stl','stp_asm.stl','stp_part.stl'] and abs(stl(d['cube.stl'])[0]-8000)<1e-2,sorted(d))
     pg.click('#s2Open'); pg.wait_for_timeout(300)
     ok('Opened: one body per solid, plain meshes',J("__mrt.S.bodies.map(b=>b.name).join()")=='cube,ball,rod' and J("__mrt.S.bodies.every(b=>!b.geo.brep)&&__mrt.S.sel.size==3"))
     ok('Colours from the file',J("__mrt.S.bodies.slice(0,2).map(b=>b.color.join()).join(' ')")=='255,0,0 0,0,255')

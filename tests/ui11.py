@@ -11,6 +11,7 @@ def ok(name,cond,extra=''):
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
     ctx=b.new_context(viewport={'width':1680,'height':950},offline=True,accept_downloads=True); pg=ctx.new_page()
+    pg.add_init_script('delete window.showDirectoryPicker')
     errs=[]; net=[]; warns=[]
     pg.on('console',lambda m: (errs.append(m.text) if m.type=='error' else warns.append(m.text) if m.type=='warning' else None))
     pg.on('pageerror',lambda e: errs.append('PAGEERR '+str(e)))

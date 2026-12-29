@@ -45,11 +45,11 @@
       q.onsuccess = function () { ok(q.result); }; q.onerror = function () { no(q.error); };
     });
   }
-  async function updHandle(set) {
+  async function updHandle(set, key) {
     const db = await updDb();
     return new Promise(function (ok, no) {
       const t = db.transaction('h', set ? 'readwrite' : 'readonly'), s = t.objectStore('h');
-      const q = set ? s.put(set, 'index') : s.get('index');
+      const q = set ? s.put(set, key || 'index') : s.get(key || 'index');
       t.oncomplete = function () { db.close(); ok(set || q.result || null); }; t.onerror = function () { db.close(); no(t.error); };
     });
   }

@@ -123,16 +123,12 @@
     add(x + 'trailer\n<< /Size ' + nobj + ' /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF\n');
     return new Blob(parts, { type: 'application/pdf' });
   }
-  // every sheet into its own file (PNG / JPG / PDF), file name = sheet name; with the folder picker (when the browser has
-  // it) all files go into one chosen folder, otherwise they are downloaded one after the other
+  // every sheet into its own file (PNG / JPG / PDF), file name = sheet name, into the export folder
+  // (out.js); without folder access they are downloaded one after the other
   async function dwExportEach(fmt) {
     const d = dwDoc(), list = dwExpSheets(); if (!list.length) return [];
+    const dir = await outDir(); if (dir === false) return;
     dwCapture();
-    let dir = null;
-    if (window.showDirectoryPicker) {
-      try { dir = await window.showDirectoryPicker({ mode: 'readwrite' }); }
-      catch (e) { if (e && e.name === 'AbortError') return; dir = null; }
-    }
     const keep = d.active, out = [], used = {};
     setBusy(true, L('Đang xuất từng Sheet…', 'Exporting each sheet…'));
     await new Promise(function (r) { setTimeout(r, 30); });
@@ -158,18 +154,14 @@
       const k = dwSheet(keep); d.active = keep; v6Put(k.work); dwTabKeep(k.work.mode); dwHistReset(k);
       setBusy(false);
     }
-    if (dir) {
-      for (const f of out) { const fh = await dir.getFileHandle(f[0], { create: true }), w = await fh.createWritable(); await w.write(f[1]); await w.close(); }
-      flash(L('Đã lưu ', 'Saved ') + out.length + L(' file vào thư mục ', ' file(s) into the folder ') + dir.name + dwSkipTxt());
-    } else {
-      for (const f of out) { download([f[1]], f[0]); await new Promise(function (r) { setTimeout(r, 350); }); }
-      flash(L('Đã xuất ', 'Exported ') + out.length + ' file ' + fmt.toUpperCase() + dwSkipTxt());
-    }
+    const where = await outSave(dir, out.map(function (f) { return [f[0], [f[1]]]; }));
+    flash(L('Đã xuất ', 'Exported ') + out.length + ' file ' + fmt.toUpperCase() + where + dwSkipTxt());
     return out.map(function (f) { return f[0]; });
   }
   // PDF of some sheets (ids, Drawing Tree order), the open sheet comes back afterwards
   async function dwExportPdf(ids, fname, note) {
-    const d = dwDoc(); dwCapture();
+    const d = dwDoc(), dir = await outDir(); if (dir === false) return;
+    dwCapture();
     const keep = d.active, pages = [], list = ids.filter(function (id) { return dwSheet(id); });
     setBusy(true, L('Đang dựng PDF…', 'Building the PDF…'));
     await new Promise(function (r) { setTimeout(r, 30); });
@@ -188,7 +180,7 @@
       setBusy(false);
     }
     const blob = await dwPdfBuild(pages);
-    download([blob], fname.replace(/[\\/:*?"<>|]+/g, '_') + '.pdf');
-    flash(L('Đã xuất PDF ', 'Exported PDF ') + pages.length + L(' trang, ', ' page(s), ') + v6Size(blob.size) + (note || ''));
+    const where = await outSave(dir, [[outName(fname) + '.pdf', [blob]]]);
+    flash(L('Đã xuất PDF ', 'Exported PDF ') + pages.length + L(' trang, ', ' page(s), ') + v6Size(blob.size) + where + (note || ''));
     return blob;
   }

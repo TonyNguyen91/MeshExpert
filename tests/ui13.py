@@ -13,6 +13,7 @@ def near(a,b,t=1e-3): return all(abs(x-y)<=t for x,y in zip(a,b))
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
     pg=b.new_context(viewport={'width':1680,'height':950},offline=True,accept_downloads=True).new_page()
+    pg.add_init_script('delete window.showDirectoryPicker')
     errs=[]; pg.on('pageerror',lambda e: errs.append(str(e))); pg.on('console',lambda m: errs.append(m.text) if m.type=='error' else None)
     pg.goto('file://'+os.path.abspath(PAGE))
     def idle(): pg.wait_for_function("document.getElementById('busy').style.display!='flex'"); pg.wait_for_timeout(150)

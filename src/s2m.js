@@ -126,32 +126,18 @@
     return res;
   }
   const s2stl = function (q) { return core.writeSTL(q.mesh, 'MeshExpert'); };
-  async function s2write(h, q) { const w = await h.createWritable(); await w.write(s2stl(q)); await w.close(); }
   async function s2save() {
-    if (!S2.out) return;
-    if (busy) return;
+    if (!S2.out || busy) return;
     const big = trisOf(S2.out.bodies.map(function (b) { return b.mesh; })) >= HEAVY;
-    const start = async function () { if (big) { setBusy(true, stlText()); await busyPaint(); } };
-    const l = s2parts();
     try {
-      if (l.length === 1) {
-        const name = l[0].name + '.stl';
-        if (!window.showSaveFilePicker) { await start(); download([s2stl(l[0])], name); return; }
-        const h = await window.showSaveFilePicker({ suggestedName: name, types: [{ description: 'STL', accept: { 'model/stl': ['.stl'] } }] });
-        await start(); await s2write(h, l[0]); flash(L('Đã lưu ', 'Saved ') + (h.name || name)); return;
-      }
-      if (!window.showDirectoryPicker) { await start(); download(core.zipStore(l.map(function (q) { return { name: q.name + '.stl', data: s2stl(q) }; })), s2base(S2.files[0].name) + '_stl.zip'); return; }
-      const d = await window.showDirectoryPicker({ mode: 'readwrite' }), had = new Set();
-      for await (const k of d.keys()) had.add(k.toLowerCase());
-      let ren = 0, done = 0;
-      await start();
-      for (const q of l) {                                    // a file already in the folder is never written over
-        let n = q.name + '.stl', i = 2; while (had.has(n.toLowerCase())) n = q.name + '_' + i++ + '.stl';
-        if (n !== q.name + '.stl') ren++;
-        had.add(n.toLowerCase()); await busyStep(done++ / l.length, L('Đang xuất STL... ', 'Writing STL... ') + done + ' / ' + l.length); await s2write(await d.getFileHandle(n, { create: true }), q);
-      }
-      flash(L('Đã lưu ', 'Saved ') + l.length + L(' file STL vào ', ' STL files to ') + d.name + (ren ? L(' · ' + ren + ' file trùng tên được thêm số', ' · ' + ren + ' got a number (name in use)') : ''), true);
-    } catch (e) { if (!(e && e.name === 'AbortError')) showError(e); }
+      const dir = await outDir(); if (dir === false) return;
+      const l = s2parts();
+      if (big) { setBusy(true, stlText()); await busyPaint(); }
+      if (!dir && l.length > 1) { download(core.zipStore(l.map(function (q) { return { name: q.name + '.stl', data: s2stl(q) }; })), s2base(S2.files[0].name) + '_stl.zip'); return; }
+      const where = await outSave(dir, l.map(function (q) { return [q.name + '.stl', function () { return [s2stl(q)]; }]; }),
+        big ? function (i) { return busyStep(i / l.length, L('Đang xuất STL... ', 'Writing STL... ') + (i + 1) + ' / ' + l.length); } : null);
+      if (dir) flash(L('Đã lưu ', 'Saved ') + l.length + ' file STL' + where, true);
+    } catch (e) { showError(e); }
     finally { if (big && busy) setBusy(false); }
   }
   function s2open() {

@@ -389,3 +389,7 @@
   #secItems.act { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; } #secItems .hint { color: var(--muted); }
   .secChip { display: inline-flex; align-items: center; gap: 3px; padding: 0 2px 0 7px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-btn); max-width: 100%; }
   .secChip button { border: 0; background: none; padding: 0 5px; } #pop_section .row .lbl { min-width: 84px; } #pop_section input[type=range] { width: 110px; }
+  .outBtn .outNm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #bOut { grid-column: 1 / -1; }
+  button.outBtn:not(.lb) { max-width: 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #dwsRibbon .outBtn .outNm { max-width: 92px; }

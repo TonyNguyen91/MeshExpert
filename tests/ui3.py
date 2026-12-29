@@ -5,6 +5,7 @@ S=sys.argv[1]; PTS=json.load(open(S+'/pts.json'))
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
     pg=b.new_page(viewport={'width':1680,'height':950})
+    pg.add_init_script('delete window.showDirectoryPicker')
     errs=[]
     pg.on('console',lambda m: errs.append(m.type+': '+m.text) if m.type=='error' else None)
     pg.on('pageerror',lambda e: errs.append('PAGEERR '+str(e)))

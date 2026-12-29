@@ -164,7 +164,10 @@
   $('m2sView').addEventListener('change', m2sApplyView);
   $('m2sExp').addEventListener('click', function () {
     const cad = m2sCad(); if (!cad) return;
-    if (M.isIdent(cad.matrix)) { download([cad.geo.step], safe(cad.name) + '.step'); flash(L('Đã lưu STEP', 'STEP saved')); return; }
+    if (M.isIdent(cad.matrix)) {
+      outDir().then(async function (dir) { if (dir !== false) flash(L('Đã lưu STEP', 'STEP saved') + await outSave(dir, [[safe(cad.name) + '.step', [cad.geo.step]]])); }).catch(showError);
+      return;
+    }
     S.sel = new Set([cad]); exportStep();
   });
   $('m2sMaxTR').addEventListener('input', function () { $('m2sMaxT').value = $('m2sMaxTR').value; });

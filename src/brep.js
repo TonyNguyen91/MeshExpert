@@ -188,6 +188,8 @@
     const solids = l.filter(function (b) { return (b.solid && brCan(b.solid)) || b.geo.step; });
     if (!solids.length) { flash(L('STEP (solid) chỉ xuất khối solid dựng từ sketch và đang là B-rep. Sketch / geometry xuất bằng nút STEP ở danh sách Sketches / Geos', 'STEP (solid) is only for B-rep solids built from sketches. Sketches / geometry go out with the STEP button on the Sketches / Geos list'), true); return; }
     if (busy) return;
+    let dir; try { dir = await outDir(); } catch (e) { showError(e); return; }
+    if (dir === false) return;
     showError(null); setBusy(true, L('Đang xuất STEP...', 'Writing STEP...'));
     try {
       await busyPaint();
@@ -206,9 +208,9 @@
       setProgress(0.8); await busyPaint();
       const txt = brCall({ op: 'step', ids: ids }).step;
       for (const id of ids) brCall({ op: 'free', id: id });
-      download([txt], (solids.length === 1 ? safe(solids[0].name) : 'solids') + '.step');
+      const where = await outSave(dir, [[(solids.length === 1 ? safe(solids[0].name) : 'solids') + '.step', [txt]]]);
       const skip = l.length - solids.length;
-      flash(L('Đã xuất STEP: ', 'STEP written: ') + solids.length + L(' khối', ' solids') + (skip ? L(' · bỏ qua ', ' · skipped ') + skip + L(' body không phải B-rep', ' non-B-rep bodies') : ''), true);
+      flash(L('Đã xuất STEP: ', 'STEP written: ') + solids.length + L(' khối', ' solids') + (skip ? L(' · bỏ qua ', ' · skipped ') + skip + L(' body không phải B-rep', ' non-B-rep bodies') : '') + where, true);
     } catch (e) { showError(e); }
     setBusy(false);
   }

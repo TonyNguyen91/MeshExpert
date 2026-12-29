@@ -23,9 +23,10 @@ def area(c): return sum(c[i]*c[i+3]-c[i+2]*c[i+1] for i in range(0,len(c)-2,2))/
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
     ctx=b.new_context(viewport={'width':1600,'height':900},offline=True,accept_downloads=True); pg=ctx.new_page()
+    pg.add_init_script('delete window.showDirectoryPicker')
     errs=[]; pg.on('pageerror',lambda e: errs.append(str(e)))
     pg.goto('file://'+os.path.abspath(PAGE))
-    ok('Version 1.29.0',pg.evaluate("document.getElementById('appVer').textContent")=='v1.29.0')
+    ok('Version 1.30.0',pg.evaluate("document.getElementById('appVer').textContent")=='v1.30.0')
     pg.set_input_files('#file',[S+'/sla_bowl.stl']); pg.wait_for_function("__mrt.S.bodies.length==1"); pg.wait_for_timeout(300)
     pg.click('.popb[data-pop=sla]'); pg.wait_for_timeout(200)
     ok('SLC export section with a layer slider',pg.evaluate("slcTR.type=='range' && slcT.value=='0.1' && slcBeam.value=='0'"))

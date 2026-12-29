@@ -608,12 +608,13 @@
     }
     return out;
   }
-  function exportGeoStep() {
+  async function exportGeoStep() {
     if (blocked()) return;
     const geos = S.geos.filter(function (g) { return g.vis !== false; }), sks = sketchGeos();
     if (!geos.length && !sks.length) { flash(L('Không có sketch / geometry nào đang hiện để xuất', 'No visible sketch / geometry to export')); return; }
-    download([stepGeosOnly(geos.concat(sks))], 'geometry.step');
-    flash(L('Đã xuất STEP: ', 'STEP written: ') + geos.length + ' geometry, ' + S.sketches.filter(function (s) { return s.visible; }).length + ' sketch', true);
+    const dir = await outDir(); if (dir === false) return;
+    const where = await outSave(dir, [['geometry.step', [stepGeosOnly(geos.concat(sks))]]]);
+    flash(L('Đã xuất STEP: ', 'STEP written: ') + geos.length + ' geometry, ' + S.sketches.filter(function (s) { return s.visible; }).length + ' sketch' + where, true);
   }
   function geoAllVisible() { return S.sketches.some(function (s) { return s.visible; }) || S.geos.some(function (g) { return g.vis !== false; }); }
   function toggleGeoVis() {
@@ -625,7 +626,7 @@
     updateSketchList(); dirty = true;
   }
   function updGeoVisBtn() { const b = $('bGeoVis'); if (b) b.classList.toggle('off', !geoAllVisible()); }
-  $('bGeoStep').addEventListener('click', exportGeoStep);
+  $('bGeoStep').addEventListener('click', function () { exportGeoStep().catch(showError); });
   $('bGeoVis').addEventListener('click', toggleGeoVis);
 
   // right-click on a geometry in the 3D view

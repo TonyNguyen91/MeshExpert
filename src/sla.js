@@ -831,7 +831,7 @@
     const base = parts.length ? parts : S.bodies.filter(function (b) { return b.visible && !slaIsAux(b); });
     return base.concat(S.bodies.filter(function (b) { return slaIsAux(b) && b.visible; }));
   }
-  $('supZip').addEventListener('click', function () { if (busy) return; const l = slaPlateBodies(); if (l.length) zipBodies(l, 'sla_plate.zip'); });
+  $('supZip').addEventListener('click', function () { if (busy) return; const l = slaPlateBodies(); if (l.length) zipBodies(l, 'sla_plate.zip').catch(showError); });
   $('supMerge').addEventListener('click', function () { if (busy) return; const l = slaPlateBodies(); if (l.length) mergeStl(l, 'sla_plate'); });
 
   // ---------- the settings: sliders, remembered between sessions, loaded from a Voxeldance .vdssf file ----------
@@ -1129,11 +1129,13 @@
     });
     return out;
   }
-  function slcExport() {
+  async function slcExport() {
+    if (busy) return;
     const parts = slaLast().filter(function (b) { return b.visible && !slaIsAux(b); });
     const list = slaBodies().length ? slaBodies() : (parts.length ? parts : S.bodies.filter(function (b) { return b.visible && !slaIsAux(b); }));
     if (!list.length) { flash(L('Chưa có part nào trên bàn in', 'No part on the plate')); return; }
     const t = Math.max(0.005, slaNum('slcT', 0.1)), beam = slaNum('slcBeam', 0), pkg = ($('slcPkg').value || ('MeshExpert ' + APP_VER)).replace(/\s+-/g, ' ').trim();
+    const dir = await outDir(); if (dir === false) return;
     setBusy(true, L('Đang cắt lớp SLC…', 'Slicing to SLC…'));
     setTimeout(async function () {
       try {
@@ -1146,14 +1148,14 @@
           const sb = S.bodies.find(function (x) { return x.name === 'SLA_sup_' + b.name && x.visible; }), W = sb ? supWalls(sb) : null;
           if (W && W.length) { const q = slcSupport(W, t); files.push({ name: nm + '_s.slc', data: slcWrite('SUPPORT', q.ext, t, beam, q.layers, pkg) }); ns++; }
         }
-        if (files.length === 1) download([files[0].data], files[0].name); else download(core.zipStore(files), list.length === 1 ? safe(list[0].name) + '_slc.zip' : 'sla_plate_slc.zip');
+        const where = await outSave(dir, [files.length === 1 ? [files[0].name, [files[0].data]] : [list.length === 1 ? safe(list[0].name) + '_slc.zip' : 'sla_plate_slc.zip', core.zipStore(files)]]);
         S.sla.lastSlc = files;
-        $('slaRes').textContent = L('Đã xuất SLC: ', 'SLC written: ') + list.length + ' part' + L(', ', ', ') + ns + L(' file support · lớp ', ' support files · layer ') + t + ' mm' + (ns < list.length ? L(' · part chưa có support: chỉ có file part', ' · parts without supports: part file only') : '');
+        $('slaRes').textContent = L('Đã xuất SLC: ', 'SLC written: ') + list.length + ' part' + L(', ', ', ') + ns + L(' file support · lớp ', ' support files · layer ') + t + ' mm' + (ns < list.length ? L(' · part chưa có support: chỉ có file part', ' · parts without supports: part file only') : '') + where;
       } catch (e) { showError(e); }
       setBusy(false);
     }, 60);
   }
-  $('slcGo').addEventListener('click', slcExport);
+  $('slcGo').addEventListener('click', function () { slcExport().catch(showError); });
   [['slcTR', 'slcT']].forEach(function (p) { const r = $(p[0]), nn = $(p[1]); r.addEventListener('input', function () { nn.value = r.value; }); nn.addEventListener('input', function () { r.value = nn.value; }); });
   try { const v = localStorage.getItem('mx.slcPkg'); if (v) $('slcPkg').value = v; } catch (e) { }
   $('slcPkg').addEventListener('change', function () { try { localStorage.setItem('mx.slcPkg', $('slcPkg').value); } catch (e) { } });

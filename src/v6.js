@@ -2308,9 +2308,10 @@
   function v6Dump() { return v6MapIds(v6Grab(), v6IdToIdx()); }
   function v6Load(d) { v6Put(d ? v6MapIds(d, v6IdxToId()) : null); }
   $('v6Save').addEventListener('click', function () {
-    v6Full().then(function (r) {
-      download([r.blob], 'mrt_' + (r.o.exp ? 'exploded' : '6view') + '_' + r.o.dpi + 'dpi.' + r.o.fmt);
-      flash(L('Đã lưu ảnh ', 'Saved the picture ') + r.o.W + ' × ' + r.o.H + ' px, ' + r.o.dpi + ' dpi, ' + v6Size(r.blob.size));
+    outDir().then(async function (dir) {
+      if (dir === false) return;
+      const r = await v6Full(), where = await outSave(dir, [['mrt_' + (r.o.exp ? 'exploded' : '6view') + '_' + r.o.dpi + 'dpi.' + r.o.fmt, [r.blob]]]);
+      flash(L('Đã lưu ảnh ', 'Saved the picture ') + r.o.W + ' × ' + r.o.H + ' px, ' + r.o.dpi + ' dpi, ' + v6Size(r.blob.size) + where);
       const e = $('v6Est'); if (e) e.textContent = v6Size(r.blob.size) + ' (' + r.o.fmt.toUpperCase() + L(', đã lưu)', ', saved)');
     }).catch(showError);
   });

@@ -1478,7 +1478,7 @@
   // body list columns: drag the edge of a header cell to widen / narrow it (double-click: default width)
   // version of the app: shown next to the name, in the Drawing Workspace header and the window title; raised with every
   // published fix (patch number) or feature set (minor number)
-  const APP_VER = '1.29.0';
+  const APP_VER = '1.30.0';
   (function () { const v = 'v' + APP_VER; $('appVer').textContent = v; document.title = 'MeshExpert ' + v; })();
   const BL_DEF = { cn: 200, ct: 58, cm: 58 };
   let blCols = Object.assign({}, BL_DEF);
@@ -1628,7 +1628,7 @@
     $('ucRes').innerHTML = ucLegend();
     matSync(); updateMeasList(); refresh(); updateCmpUI(); updateSplitUI(); updateHoleUI(); updateSketchList(); secUI(); tipKeys();
     if (S.col) renderCollisions();
-    flash('');
+    outShow(); flash('');
   }
   function setLang(l) { lang = l; try { localStorage.setItem('mrtLang', l); } catch (e) { /* ignore */ } applyLang(); ribFit(); }
   $('bVi').addEventListener('click', function () { setLang('vi'); });
@@ -2895,7 +2895,8 @@
   function safe(n) { return n.replace(/[\\/:*?"<>|]/g, '_'); }
   // STL files written on the page: behind the busy box when they are big
   const stlText = function () { return L('Đang xuất STL...', 'Writing STL...'); };
-  function zipBodies(list, name) {
+  async function zipBodies(list, name) {
+    const dir = await outDir(); if (dir === false) return;
     return busyDo(trisOf(list), stlText(), async function () {
       const files = [];
       for (let i = 0; i < list.length; i++) {
@@ -2904,22 +2905,27 @@
         files.push({ name: safe(b.name) + '.stl', data: core.writeSTL(exportMesh(b), b.name) });
       }
       await busyStep(0.9, L('Đang đóng gói ZIP...', 'Packing the ZIP...'));
-      download(core.zipStore(files), name);
+      outSaid(name, await outSave(dir, [[name, core.zipStore(files)]]));
     });
   }
+  function outSaid(name, where) { if (where) flash(L('Đã xuất ', 'Exported ') + name + where); }
+  async function oneStl(list, name, make) {
+    const dir = await outDir(); if (dir === false) return;
+    return busyDo(trisOf(list), stlText(), async function () { outSaid(name, await outSave(dir, [[name, [make()]]])); });
+  }
   function mergeStl(list, title) {
-    return busyDo(trisOf(list), stlText(), function () { download([core.writeSTL(concatMeshes(list), title)], title + '.stl'); });
+    return oneStl(list, title + '.stl', function () { return core.writeSTL(concatMeshes(list), title); }).catch(showError);
   }
   $('bStl').addEventListener('click', function () {
     if (busy) return;
     const l = needSel();
-    if (l.length === 1) busyDo(trisOf(l), stlText(), function () { download([core.writeSTL(exportMesh(l[0]), l[0].name)], safe(l[0].name) + '.stl'); });
-    else if (l.length) zipBodies(l, 'bodies_selected.zip');
+    if (l.length === 1) oneStl(l, safe(l[0].name) + '.stl', function () { return core.writeSTL(exportMesh(l[0]), l[0].name); }).catch(showError);
+    else if (l.length) zipBodies(l, 'bodies_selected.zip').catch(showError);
   });
   $('bZip').addEventListener('click', function () {
     if (busy) return;
     const l = visibleBodies();
-    if (!l.length) flash(L('Chưa có body nào đang hiện', 'No visible body')); else zipBodies(l, 'bodies.zip');
+    if (!l.length) flash(L('Chưa có body nào đang hiện', 'No visible body')); else zipBodies(l, 'bodies.zip').catch(showError);
   });
   $('bMerge').addEventListener('click', function () {
     if (busy) return;

@@ -177,9 +177,9 @@
   function dwRenameDoc(name) { const d = dwDoc(); name = (name || '').trim(); d.name = name && name !== dwDocName() ? name : d.name; d.modified = Date.now(); dwRefresh(true); }
   async function dwExport(id, fmt) {
     if (id && id !== dwDoc().active) dwOpenSheet(id);
-    const s = dwCur(), r = await v6Full(fmt);
-    download([r.blob], s.name.replace(/[\\/:*?"<>|]+/g, '_') + '.' + r.o.fmt);
-    flash(L('Đã xuất ', 'Exported ') + s.name + ' (' + r.o.fmt.toUpperCase() + ', ' + r.o.W + ' × ' + r.o.H + ' px)');
+    const s = dwCur(), dir = await outDir(); if (dir === false) return;
+    const r = await v6Full(fmt), where = await outSave(dir, [[outName(s.name) + '.' + r.o.fmt, [r.blob]]]);
+    flash(L('Đã xuất ', 'Exported ') + s.name + ' (' + r.o.fmt.toUpperCase() + ', ' + r.o.W + ' × ' + r.o.H + ' px)' + where);
   }
   // ---------- session (.mrtl)
   function dwDump() {
@@ -253,6 +253,7 @@
   }
   // ---------- icons
   const DW_IC = {
+    folder: '<path d="M2.5 19.5v-14h6.5l2.5 3h8.5v3" stroke="#f0a030"/><path d="M2.5 19.5L6 11.5h16l-3.5 8z" fill="#3d6fa8" stroke="#9cc4ee"/>',
     sheet: '<path d="M5 3h10l4 4v14H5z" fill="#e8eef5" stroke="#9cc4ee"/><path d="M15 3v4h4" stroke="#9cc4ee"/><path d="M8 17h8M8 14h5" stroke="#4f86c4"/><path d="M17 12v6M14 15h6" stroke="#f0a030" stroke-width="1.8"/>',
     fit: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" stroke="#9cc4ee" stroke-width="1.8"/><rect x="8" y="8" width="8" height="8" fill="#4f86c4" stroke="#2b557f"/>',
     props: '<rect x="4" y="4" width="16" height="16" rx="2" fill="#1f2a36" stroke="#9cc4ee"/><path d="M7 9h6M7 13h10M7 17h8" stroke="#e8eef5"/><circle cx="16" cy="9" r="1.6" fill="#f0a030"/>',
@@ -341,6 +342,7 @@
         dwBB('data-act="eachJpg"', 'jpg', 'JPG', 'JPG', 'Mỗi Sheet một file JPG riêng, tên file = tên Sheet; bỏ qua Sheet tắt máy ảnh', 'One JPG file per sheet, named after the sheet; sheets with the camera off are skipped') +
         dwBB('data-act="eachPdf"', 'pdf', 'PDF', 'PDF', 'Mỗi Sheet một file PDF riêng, tên file = tên Sheet; bỏ qua Sheet tắt máy ảnh', 'One PDF file per sheet, named after the sheet; sheets with the camera off are skipped')) +
       sec('Tất cả Sheet', 'All Sheets', dwBB('data-act="pdfAll"', 'pdf', 'PDF gộp', 'All in 1 PDF', 'Xuất mọi Sheet vào một file PDF theo thứ tự Drawing Tree; bỏ qua Sheet tắt máy ảnh', 'All sheets into one PDF, in Drawing Tree order; sheets with the camera off are skipped')) +
+      '<div class="dwsXs outBtn"><div class="dwsXh">' + dwT('Lưu vào', 'Save to') + '</div><div class="dwsXb"><button class="bb"' + dwTip('Thư mục xuất file, file trùng tên được ghi đè', 'Export folder, files of the same name are replaced') + '>' + dwIco('folder', 30) + '<span class="outNm"></span></button></div></div>' +
       sec('Clipboard', 'Clipboard', dwBB('data-click="#v6Copy"', 'copy', 'Chép ảnh', 'Copy', 'Chép ảnh Sheet vào clipboard (cỡ vừa để gửi mail, không theo thiết lập xuất)', 'Copy the sheet picture to the clipboard (e-mail size, not the export settings)'))).replace('class="rgrp"', 'class="rgrp keep dwsX"');
   }
   // Effects tab, in the style of ZBrush sub-palettes: each effect is a small palette with a title bar and an on / off
