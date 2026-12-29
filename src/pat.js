@@ -50,7 +50,9 @@
     const o = patOpt(), mats = patMats(o);
     setBusy(true, 'Pattern...');
     try {
+      await busyPaint();
       pushUndo();
+      let done = 0; const all = list.length * mats.length;
       const made = [];
       for (const b of list) {
         const group = [b];
@@ -62,7 +64,7 @@
         if (o.merge) {
           if (group.some(function (g) { return !closedBody(g); })) throw new Error(L('Body "', 'Body "') + b.name + L('" còn viền hở: không gộp được', '" has open borders: cannot merge'));
           let cur = worldMesh(group[0]);
-          for (let i = 1; i < group.length; i++) cur = await boolRun(cur, worldMesh(group[i]), 'union');
+          for (let i = 1; i < group.length; i++) { await busyStep(done++ / all, 'Pattern... ' + done + ' / ' + all); cur = await boolRun(cur, worldMesh(group[i]), 'union'); }
           for (const g of group.slice(1)) removeBody(g);
           setGeo(b, makeGeo(cur.positions, cur.indices)); b.matrix = M.ident(); b.matrix0 = M.ident(); b.orig = b.geo;
         }
@@ -195,9 +197,11 @@
     const o = mirOpt(), R = mirMat(o.p, o.n);
     setBusy(true, 'Mirror...');
     try {
+      await busyPaint();
       pushUndo();
-      const made = [], meshOnly = [];
+      const made = [], meshOnly = []; let done = 0;
       for (const b of list) {
+        await busyStep(done++ / list.length, list.length > 1 ? 'Mirror... ' + done + ' / ' + list.length : '');
         const m = mirLocal(b, R);
         if (o.merge) {
           if (b.solid && brCan(b.solid)) {                     // one exact solid: the recipe gets a mirror + union step

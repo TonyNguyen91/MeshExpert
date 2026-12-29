@@ -19,7 +19,8 @@ function MeshCore() {
   }
 
   // Merge vertices with identical coordinates, drop degenerate triangles.
-  function weld(positions, indices) {
+  // prog: told from p0 up to 1
+  function weld(positions, indices, prog, p0) {
     const nIn = positions.length / 3;
     const src = new Float32Array(nIn * 3);
     for (let i = 0; i < src.length; i++) src[i] = positions[i] + 0;
@@ -32,6 +33,7 @@ function MeshCore() {
     const ob = new Uint32Array(out.buffer);
     let nv = 0;
     for (let i = 0; i < nIn; i++) {
+      if (prog && (i & 262143) === 0) prog(p0 + 0.8 * (1 - p0) * i / nIn);
       const a = sb[3 * i], b = sb[3 * i + 1], c = sb[3 * i + 2];
       let h = Math.imul(a, 73856093) ^ Math.imul(b, 19349663) ^ Math.imul(c, 83492791);
       h ^= h >>> 15; h = Math.imul(h, 0x2c1b3c6d); h ^= h >>> 12; h &= mask;
@@ -56,7 +58,7 @@ function MeshCore() {
   }
 
   // ---------- parsers ----------
-  function parseSTL(buf) {
+  function parseSTL(buf, prog) {
     const size = buf.byteLength;
     const dv = new DataView(buf);
     let isBin = false, n = 0;
@@ -66,13 +68,14 @@ function MeshCore() {
       if (/^\s*solid/i.test(head) && /facet|endsolid/i.test(head)) {
         const text = new TextDecoder().decode(buf);
         const re = /vertex\s+(\S+)\s+(\S+)\s+(\S+)/g;
-        let arr = new Float32Array(1 << 16), len = 0, m;
+        let arr = new Float32Array(1 << 16), len = 0, m, tick = 0;
         while ((m = re.exec(text)) !== null) {
           if (len + 3 > arr.length) { const a2 = new Float32Array(arr.length * 2); a2.set(arr); arr = a2; }
           arr[len++] = +m[1]; arr[len++] = +m[2]; arr[len++] = +m[3];
+          if (prog && (++tick & 262143) === 0) prog(0.6 * re.lastIndex / text.length);
         }
         len -= len % 9;
-        return weld(arr.subarray(0, len), null);
+        return weld(arr.subarray(0, len), null, prog, 0.6);
       }
       if (size < 84) throw new Error('File STL khong hop le');
       n = Math.min(n, Math.floor((size - 84) / 50));
@@ -80,18 +83,20 @@ function MeshCore() {
     const pos = new Float32Array(n * 9);
     let o = 84, p = 0;
     for (let t = 0; t < n; t++, o += 50) {
+      if (prog && (t & 262143) === 0) prog(0.25 * t / n);
       for (let j = 0; j < 9; j++) pos[p++] = dv.getFloat32(o + 12 + 4 * j, true);
     }
-    return weld(pos, null);
+    return weld(pos, null, prog, 0.25);
   }
 
-  function parseOBJ(buf) {
+  function parseOBJ(buf, prog) {
     const text = new TextDecoder().decode(buf);
     let pos = new Float32Array(1 << 16), np = 0;
     let idx = new Uint32Array(1 << 16), ni = 0;
-    let start = 0;
+    let start = 0, tick = 0;
     const L = text.length;
     while (start < L) {
+      if (prog && (++tick & 262143) === 0) prog(0.7 * start / L);
       let end = text.indexOf('\n', start);
       if (end < 0) end = L;
       const c0 = text.charCodeAt(start), c1 = text.charCodeAt(start + 1);
@@ -118,12 +123,12 @@ function MeshCore() {
     }
     const nvAll = np / 3;
     for (let i = 0; i < ni; i++) if (idx[i] >= nvAll) throw new Error('File OBJ co chi so dinh khong hop le');
-    return weld(pos.subarray(0, np), idx.subarray(0, ni));
+    return weld(pos.subarray(0, np), idx.subarray(0, ni), prog, 0.7);
   }
 
-  function parse(name, buf) {
+  function parse(name, buf, prog) {
     const ext = (name.split('.').pop() || '').toLowerCase();
-    const mesh = ext === 'obj' ? parseOBJ(buf) : parseSTL(buf);
+    const mesh = ext === 'obj' ? parseOBJ(buf, prog) : parseSTL(buf, prog);
     if (mesh.indices.length === 0) throw new Error('Khong doc duoc tam giac nao trong file');
     return mesh;
   }

@@ -139,7 +139,8 @@
     try {
       for (let si = 0; si < list.length; si++) {
         const s = list[si];
-        if (list.length > 1) { $('busyText').textContent = L('Đang xuất từng Sheet… ', 'Exporting each sheet… ') + (si + 1) + ' / ' + list.length; setProgress(si / list.length); }
+        if (list.length > 1) { $('busyText').textContent = L('Đang xuất từng Sheet… ', 'Exporting each sheet… ') + (si + 1) + ' / ' + list.length; }
+        busyRange(si / list.length, (si + 1) / list.length); setProgress(0);
         await new Promise(function (r) { setTimeout(r, 30); });
         if (d.active !== s.id) { d.active = s.id; v6Put(s.work); }
         let blob;
@@ -176,7 +177,8 @@
       for (let i = 0; i < list.length; i++) {
         const id = list[i], s = dwSheet(id);
         // page count on the busy box, and a moment for the page to show it before the next sheet is drawn
-        if (list.length > 1) { $('busyText').textContent = L('Đang dựng PDF… trang ', 'Building the PDF… page ') + (i + 1) + ' / ' + list.length; setProgress(i / list.length); }
+        if (list.length > 1) { $('busyText').textContent = L('Đang dựng PDF… trang ', 'Building the PDF… page ') + (i + 1) + ' / ' + list.length; }
+        busyRange(0.95 * i / list.length, 0.95 * (i + 1) / list.length); setProgress(0);
         await new Promise(function (r) { setTimeout(r, 30); });
         if (d.active !== id) { d.active = id; v6Put(s.work); }
         pages.push(await dwPdfPage());

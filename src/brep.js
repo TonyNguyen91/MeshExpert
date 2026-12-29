@@ -166,7 +166,9 @@
     return g;
   }
   // mesh of a recipe from the engine, or null (then the caller uses the mesh method)
+  // (it runs on the page: the busy box or the note of the previews is put on the screen first)
   async function brepMeshOf(r) {
+    if (busy || BZ.live.size) await busyPaint();
     try {
       const id = await brepSolid(r);
       if (id === null) { brLast = brCan(r) ? brWhy : L('lệnh này chưa có trong lõi B-rep (Replace face)', 'this command is not in the B-rep engine yet (Replace face)'); return null; }
@@ -185,10 +187,13 @@
     if (!l.length) { needSel(); return; }
     const solids = l.filter(function (b) { return (b.solid && brCan(b.solid)) || b.geo.step; });
     if (!solids.length) { flash(L('STEP (solid) chỉ xuất khối solid dựng từ sketch và đang là B-rep. Sketch / geometry xuất bằng nút STEP ở danh sách Sketches / Geos', 'STEP (solid) is only for B-rep solids built from sketches. Sketches / geometry go out with the STEP button on the Sketches / Geos list'), true); return; }
-    showError(null); setBusy(true, 'STEP...');
+    if (busy) return;
+    showError(null); setBusy(true, L('Đang xuất STEP...', 'Writing STEP...'));
     try {
+      await busyPaint();
       const ids = [];
       for (const b of solids) {
+        await busyStep(0.8 * ids.length / solids.length, L('Đang xuất STEP... ', 'Writing STEP... ') + Math.min(solids.length, ids.length + 1) + ' / ' + solids.length);
         if (b.geo.step && !(b.solid && brCan(b.solid))) {         // a solid from Mesh -> STEP: read its STEP back, placed as the body
           if (!(await brepLib())) throw new Error(L('Không khởi động được lõi B-rep', 'The B-rep engine could not start'));
           for (const rb of brCall({ op: 'stepImport', text: b.geo.step }).bodies) { ids.push(brCall({ op: 'transform', id: rb.id, m: Array.from(b.matrix) }).id); brCall({ op: 'free', id: rb.id }); }
@@ -198,6 +203,7 @@
         if (id === null) throw new Error(L('Không khởi động được lõi B-rep', 'The B-rep engine could not start'));
         ids.push(brCall({ op: 'transform', id: id, m: Array.from(b.matrix) }).id);   // both column-major
       }
+      setProgress(0.8); await busyPaint();
       const txt = brCall({ op: 'step', ids: ids }).step;
       for (const id of ids) brCall({ op: 'free', id: id });
       download([txt], (solids.length === 1 ? safe(solids[0].name) : 'solids') + '.step');

@@ -287,11 +287,12 @@
     if (!list.length) { flash(L('Hãy tick hoặc bấm chọn các body cần xếp lên bàn in', 'Tick or click the bodies to lay out on the plate')); return; }
     const o = slaOpt();
     setBusy(true, L('Đang xếp lên bàn in…', 'Laying out on the plate…'));
-    setTimeout(function () {
+    setTimeout(async function () {
       try {
         if (undo) pushUndo();
         slaClearSup();
-        if (orient) for (const b of list) { const R = slaOrientMatrix(b); if (R) b.matrix = M.mul(R, b.matrix); }
+        let done = 0;
+        if (orient) for (const b of list) { await busyStep(0.9 * done++ / list.length, list.length > 1 ? L('Đang xếp lên bàn in… ', 'Laying out on the plate… ') + done + ' / ' + list.length : ''); const R = slaOrientMatrix(b); if (R) b.matrix = M.mul(R, b.matrix); }
         const items = list.map(function (b) { const t = tightBox(b); return { w: t.max[0] - t.min[0], d: t.max[1] - t.min[1], h: t.max[2] - t.min[2], t: t }; });
         const L1 = slaLayout(items, o);
         list.forEach(function (b, i) { const it = items[i]; b.matrix = M.mul(M.trans([L1.pos[i][0] - it.t.min[0], L1.pos[i][1] - it.t.min[1], o.lift - it.t.min[2]]), b.matrix); b.off = [0, 0, 0]; });
@@ -306,7 +307,7 @@
         dirty = true;
       } catch (e) { showError(e); }
       setBusy(false);
-    }, 20);
+    }, 60);
   }
   // only move the last laid-out set (the spread slider)
   function slaRespread() {
@@ -801,13 +802,15 @@
     if (!list.length) { flash(L('Hãy tick các part trên bàn in cần tạo support', 'Tick the parts on the plate that need supports')); return; }
     const o = supOpt();
     setBusy(true, L('Đang tạo support…', 'Generating supports…'));
-    setTimeout(function () {
+    setTimeout(async function () {
       try {
         pushUndo();
         const names = new Set(list.map(function (b) { return 'SLA_sup_' + b.name; }));
         for (const b of S.bodies.filter(function (b) { return slaIsSup(b) && names.has(b.name); })) removeBody(b);
         let n = 0, dr = 0, sh = 0, np = 0, nc = 0, nl = 0; const made = [];
+        let done = 0;
         for (const b of list) {
+          await busyStep(done++ / list.length, list.length > 1 ? L('Đang tạo support… ', 'Generating supports… ') + done + ' / ' + list.length + ' · ' + b.name : '');
           const r = supBuild(b, o); dr += r.dropped; sh += r.short;
           if (!r.mesh) continue;
           n += r.n; np++; nc += r.cols; nl += r.links || 0;
@@ -818,7 +821,7 @@
         dirty = true;
       } catch (e) { showError(e); }
       setBusy(false);
-    }, 20);
+    }, 60);
   }
   $('supGo').addEventListener('click', supGenerate);
   $('supDel').addEventListener('click', function () { if (blocked()) return; if (!S.bodies.some(slaIsSup)) return; pushUndo(); slaClearSup(); commitTransform([]); $('slaRes').textContent = L('Đã xóa support', 'Supports removed'); dirty = true; });
@@ -828,8 +831,8 @@
     const base = parts.length ? parts : S.bodies.filter(function (b) { return b.visible && !slaIsAux(b); });
     return base.concat(S.bodies.filter(function (b) { return slaIsAux(b) && b.visible; }));
   }
-  $('supZip').addEventListener('click', function () { const l = slaPlateBodies(); if (!l.length) return; try { zipBodies(l, 'sla_plate.zip'); } catch (e) { showError(e); } });
-  $('supMerge').addEventListener('click', function () { const l = slaPlateBodies(); if (!l.length) return; try { download([core.writeSTL(concatMeshes(l), 'sla_plate')], 'sla_plate.stl'); } catch (e) { showError(e); } });
+  $('supZip').addEventListener('click', function () { if (busy) return; const l = slaPlateBodies(); if (l.length) zipBodies(l, 'sla_plate.zip'); });
+  $('supMerge').addEventListener('click', function () { if (busy) return; const l = slaPlateBodies(); if (l.length) mergeStl(l, 'sla_plate'); });
 
   // ---------- the settings: sliders, remembered between sessions, loaded from a Voxeldance .vdssf file ----------
   function supSave() {
@@ -1034,7 +1037,7 @@
   }
   // closed outlines of a (welded, closed) mesh at every layer; the slice is taken at the layer's z, kept just inside
   // the part at the first and last layer and moved off any corner lying exactly on it
-  function slcPart(mesh, t) {
+  async function slcPart(mesh, t, step) {
     const P = mesh.positions, I = mesh.indices, nt = I.length / 3, nv = P.length / 3;
     let z0 = Infinity, z1 = -Infinity, x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
     for (let i = 0; i < P.length; i += 3) { x0 = Math.min(x0, P[i]); x1 = Math.max(x1, P[i]); y0 = Math.min(y0, P[i + 1]); y1 = Math.max(y1, P[i + 1]); z0 = Math.min(z0, P[i + 2]); z1 = Math.max(z1, P[i + 2]); }
@@ -1043,7 +1046,9 @@
     ord.sort(function (a, b) { return tz0[a] - tz0[b]; });
     let next = 0, act = [];
     const layers = [];
-    for (const zl of slcLayers(z0, z1, t)) {
+    const all = slcLayers(z0, z1, t);
+    for (const zl of all) {
+      if (step && (layers.length & 7) === 0) await step(layers.length / all.length);
       let zs = Math.min(Math.max(zl, z0 + 1e-4), z1 - 1e-4);
       while (next < nt && tz0[ord[next]] <= zs + 1e-3) act.push(ord[next++]);
       act = act.filter(function (k) { return Math.max(P[I[k * 3] * 3 + 2], P[I[k * 3 + 1] * 3 + 2], P[I[k * 3 + 2] * 3 + 2]) >= zs - 1e-3; });
@@ -1130,11 +1135,13 @@
     if (!list.length) { flash(L('Chưa có part nào trên bàn in', 'No part on the plate')); return; }
     const t = Math.max(0.005, slaNum('slcT', 0.1)), beam = slaNum('slcBeam', 0), pkg = ($('slcPkg').value || ('MeshExpert ' + APP_VER)).replace(/\s+-/g, ' ').trim();
     setBusy(true, L('Đang cắt lớp SLC…', 'Slicing to SLC…'));
-    setTimeout(function () {
+    setTimeout(async function () {
       try {
-        const files = []; let nl = 0, ns = 0;
+        const files = []; let nl = 0, ns = 0, done = 0;
         for (const b of list) {
-          const nm = safe(b.name), r = slcPart(worldMesh(b), t);
+          const at = done++, head = L('Đang cắt lớp SLC… ', 'Slicing to SLC… ') + (list.length > 1 ? done + ' / ' + list.length + ' · ' : '') + b.name;
+          await busyStep(at / list.length, head);
+          const nm = safe(b.name), r = await slcPart(worldMesh(b), t, function (p) { return busyStep((at + 0.9 * p) / list.length); });
           files.push({ name: nm + '.slc', data: slcWrite('PART', r.ext, t, beam, r.layers, pkg) }); nl += r.layers.length;
           const sb = S.bodies.find(function (x) { return x.name === 'SLA_sup_' + b.name && x.visible; }), W = sb ? supWalls(sb) : null;
           if (W && W.length) { const q = slcSupport(W, t); files.push({ name: nm + '_s.slc', data: slcWrite('SUPPORT', q.ext, t, beam, q.layers, pkg) }); ns++; }
@@ -1144,7 +1151,7 @@
         $('slaRes').textContent = L('Đã xuất SLC: ', 'SLC written: ') + list.length + ' part' + L(', ', ', ') + ns + L(' file support · lớp ', ' support files · layer ') + t + ' mm' + (ns < list.length ? L(' · part chưa có support: chỉ có file part', ' · parts without supports: part file only') : '');
       } catch (e) { showError(e); }
       setBusy(false);
-    }, 20);
+    }, 60);
   }
   $('slcGo').addEventListener('click', slcExport);
   [['slcTR', 'slcT']].forEach(function (p) { const r = $(p[0]), nn = $(p[1]); r.addEventListener('input', function () { nn.value = r.value; }); nn.addEventListener('input', function () { r.value = nn.value; }); });

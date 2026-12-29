@@ -131,11 +131,16 @@
     if (blocked()) return;
     tbGo(t);
     const name = tbName(t), used = new Set(TB.list.map(tbName)); let i = 2; while (used.has(name + ' (' + i + ')')) i++;
-    const buf = await new Blob(sessionParts()).arrayBuffer();
-    if (blocked()) return;
-    const n = tbNew(); if (!n) return;
-    try { loadSession(buf); secUI(); n.label = name + ' (' + i + ')'; n.base = ''; } catch (e) { tbClose(n, true); throw e; }
-    tbRender();
+    const big = trisOf(S.bodies) >= HEAVY;
+    if (big) { setBusy(true, L('Đang nhân bản phiên...', 'Duplicating the session...')); await busyPaint(); }
+    try {
+      const buf = await new Blob(sessionParts()).arrayBuffer();
+      if (!big && blocked()) return;
+      await busyStep(0.5);
+      const n = tbNew(big); if (!n) return;
+      try { loadSession(buf); secUI(); n.label = name + ' (' + i + ')'; n.base = ''; } catch (e) { tbClose(n, true); throw e; }
+      tbRender();
+    } finally { if (big) setBusy(false); }
   }
   // a session file being opened: the tab that already holds this file, or null
   async function tbFind(handle) {

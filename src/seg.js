@@ -227,9 +227,13 @@
   // ---------- surfaces into the body list ----------
   function segMake() {
     if (!segValid() || blocked()) return;
-    const src = S.seg.body, P = src.geo.positions, I = src.geo.indices, L0 = S.seg.labels;
+    const src = S.seg.body;
     const which = $('segOnlySel').checked && S.seg.sel.size ? segSelList() : S.seg.regs.map(function (g, i) { return i; });
     if (!which.length) return;
+    busyDo(trisOf([src]), L('Đang tạo surface...', 'Making the surfaces...'), function () { segMakeNow(src, which); });
+  }
+  function segMakeNow(src, which) {
+    const P = src.geo.positions, I = src.geo.indices, L0 = S.seg.labels;
     pushUndo();
     const idxOf = new Map(); which.forEach(function (r, i) { idxOf.set(r, i); });
     const lists = which.map(function () { return []; });

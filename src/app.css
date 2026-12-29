@@ -146,8 +146,21 @@
   #hud { position: absolute; left: 12px; bottom: 8px; color: var(--muted); font-size: 11.5px; pointer-events: none; max-width: calc(100% - 340px); }
   #status { position: absolute; left: 50%; transform: translateX(-50%); bottom: 50px; background: var(--popover); border: 1px solid var(--line); border-radius: 5px; padding: 4px 10px; display: none; pointer-events: none; white-space: nowrap; }
   #busy { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(10,13,16,.55); z-index: 5; }
-  #busy .bx { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 16px 20px; width: 300px; }
-  #bar { height: 6px; background: var(--surface-input); border-radius: 3px; overflow: hidden; margin-top: 10px; }
+  #busy .bx { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 16px 20px; width: 340px; }
+  #busyText { overflow-wrap: anywhere; }
+  #bar { position: relative; height: 8px; background: var(--surface-input); border-radius: 4px; overflow: hidden; margin-top: 10px; }
+  /* the light that runs along the bar: a transform animation goes on while the page is computing. aria-busy keeps it running
+     with "animation effects" off in Windows (Pico stops every other animation then); its spinner picture is not wanted */
+  #bar b, #live .lbar b { position: absolute; top: 0; bottom: 0; left: 0; width: 35%; will-change: transform; animation: busyRun 1.3s linear infinite; background: linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent); }
+  #bar.ind b, #live .lbar b { background: var(--accent); border-radius: 4px; }
+  #bar b::before, #live .lbar b::before { content: none !important; }
+  @keyframes busyRun { from { transform: translateX(-100%); } to { transform: translateX(290%); } }
+  #busyMeta { display: flex; gap: 12px; margin-top: 8px; min-height: 17px; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+  #busyPct { color: var(--accent); font-weight: 600; }
+  #busyEta { margin-left: auto; }
+  /* background work: a small note that does not block the view */
+  #live { position: fixed; left: 50%; transform: translateX(-50%); bottom: 118px; z-index: 17; display: none; align-items: center; gap: 10px; padding: 5px 12px; background: var(--popover); border: 1px solid var(--line); border-radius: 5px; pointer-events: none; white-space: nowrap; }
+  #live .lbar { position: relative; width: 90px; height: 5px; border-radius: 3px; overflow: hidden; background: var(--surface-input); }
   #bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .15s; }
   /* error message: floats over the view, clear of the ribbon, until closed or cleared by a command */
   #errBox { position: fixed; left: 50%; transform: translateX(-50%); bottom: 84px; z-index: 18; display: none; align-items: flex-start; gap: 10px; width: max-content; max-width: min(640px, calc(100vw - 32px)); padding: 8px 8px 8px 12px; background: var(--popover); border: 1px solid var(--bad); border-radius: 6px; box-shadow: 0 6px 20px rgba(0,0,0,.45); }

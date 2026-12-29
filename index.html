@@ -2,7 +2,7 @@
 <html lang="vi" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="mx-version" content="1.27.0">
+<meta name="mx-version" content="1.28.0">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https://raw.githubusercontent.com; media-src 'none'; object-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MeshExpert</title>
@@ -287,8 +287,21 @@ button.primary:hover:not(:disabled), button.on:hover:not(:disabled) {
   #hud { position: absolute; left: 12px; bottom: 8px; color: var(--muted); font-size: 11.5px; pointer-events: none; max-width: calc(100% - 340px); }
   #status { position: absolute; left: 50%; transform: translateX(-50%); bottom: 50px; background: var(--popover); border: 1px solid var(--line); border-radius: 5px; padding: 4px 10px; display: none; pointer-events: none; white-space: nowrap; }
   #busy { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(10,13,16,.55); z-index: 5; }
-  #busy .bx { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 16px 20px; width: 300px; }
-  #bar { height: 6px; background: var(--surface-input); border-radius: 3px; overflow: hidden; margin-top: 10px; }
+  #busy .bx { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 16px 20px; width: 340px; }
+  #busyText { overflow-wrap: anywhere; }
+  #bar { position: relative; height: 8px; background: var(--surface-input); border-radius: 4px; overflow: hidden; margin-top: 10px; }
+  /* the light that runs along the bar: a transform animation goes on while the page is computing. aria-busy keeps it running
+     with "animation effects" off in Windows (Pico stops every other animation then); its spinner picture is not wanted */
+  #bar b, #live .lbar b { position: absolute; top: 0; bottom: 0; left: 0; width: 35%; will-change: transform; animation: busyRun 1.3s linear infinite; background: linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent); }
+  #bar.ind b, #live .lbar b { background: var(--accent); border-radius: 4px; }
+  #bar b::before, #live .lbar b::before { content: none !important; }
+  @keyframes busyRun { from { transform: translateX(-100%); } to { transform: translateX(290%); } }
+  #busyMeta { display: flex; gap: 12px; margin-top: 8px; min-height: 17px; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+  #busyPct { color: var(--accent); font-weight: 600; }
+  #busyEta { margin-left: auto; }
+  /* background work: a small note that does not block the view */
+  #live { position: fixed; left: 50%; transform: translateX(-50%); bottom: 118px; z-index: 17; display: none; align-items: center; gap: 10px; padding: 5px 12px; background: var(--popover); border: 1px solid var(--line); border-radius: 5px; pointer-events: none; white-space: nowrap; }
+  #live .lbar { position: relative; width: 90px; height: 5px; border-radius: 3px; overflow: hidden; background: var(--surface-input); }
   #bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .15s; }
   /* error message: floats over the view, clear of the ribbon, until closed or cleared by a command */
   #errBox { position: fixed; left: 50%; transform: translateX(-50%); bottom: 84px; z-index: 18; display: none; align-items: flex-start; gap: 10px; width: max-content; max-width: min(640px, calc(100vw - 32px)); padding: 8px 8px 8px 12px; background: var(--popover); border: 1px solid var(--bad); border-radius: 6px; box-shadow: 0 6px 20px rgba(0,0,0,.45); }
@@ -802,6 +815,7 @@ html.light #info td:first-child { color: rgba(0,0,0,0.72); }
 html.light #info .row .lbl { color: rgba(0,0,0,0.72); }
 html.light #info select, html.light #info input { background: rgba(255,255,255,0.45); color: #000000; border-color: rgba(0,0,0,0.25); }
 html.light #busy { background: rgba(239,242,245,0.55); }
+html.light #bar b, html.light #live .lbar b { background: linear-gradient(90deg, transparent, rgba(0,0,0,0.55), transparent); }
 html.light #errBox { box-shadow: 0 6px 20px rgba(0,0,0,0.158); }
 html.light #ctx { background: #d1d8e0; box-shadow: 0 8px 24px rgba(0,0,0,0.175); }
 html.light #ctx .ci { background: #dfe4ea; }
@@ -1528,7 +1542,8 @@ html.light .dwsNode .eye { color: #3f74ad; } html.light .dwsNode .eye.off { colo
     <div class="row"><span class="lbl" data-en="Density">Khối lượng riêng</span><input type="number" id="dens" class="s" step="0.01" min="0" value="0"><span class="unit" style="color:#fff">g/cm³</span></div>
   </div>
   <div id="status"></div>
-  <div id="busy"><div class="bx"><div id="busyText">...</div><div id="bar"><i></i></div><button id="busyStop" style="display:none" data-en="Stop">Dừng</button></div></div>
+  <div id="live"><span id="liveText"></span><div class="lbar"><b aria-busy="true"></b></div></div>
+  <div id="busy"><div class="bx"><div id="busyText">...</div><div id="bar" class="ind"><i></i><b aria-busy="true"></b></div><div id="busyMeta"><span id="busyPct"></span><span id="busyEl"></span><span id="busyEta"></span></div><button id="busyStop" style="display:none" data-en="Stop">Dừng</button></div></div>
 </div>
 
 
@@ -1558,7 +1573,8 @@ function MeshCore() {
   }
 
   // Merge vertices with identical coordinates, drop degenerate triangles.
-  function weld(positions, indices) {
+  // prog: told from p0 up to 1
+  function weld(positions, indices, prog, p0) {
     const nIn = positions.length / 3;
     const src = new Float32Array(nIn * 3);
     for (let i = 0; i < src.length; i++) src[i] = positions[i] + 0;
@@ -1571,6 +1587,7 @@ function MeshCore() {
     const ob = new Uint32Array(out.buffer);
     let nv = 0;
     for (let i = 0; i < nIn; i++) {
+      if (prog && (i & 262143) === 0) prog(p0 + 0.8 * (1 - p0) * i / nIn);
       const a = sb[3 * i], b = sb[3 * i + 1], c = sb[3 * i + 2];
       let h = Math.imul(a, 73856093) ^ Math.imul(b, 19349663) ^ Math.imul(c, 83492791);
       h ^= h >>> 15; h = Math.imul(h, 0x2c1b3c6d); h ^= h >>> 12; h &= mask;
@@ -1595,7 +1612,7 @@ function MeshCore() {
   }
 
   // ---------- parsers ----------
-  function parseSTL(buf) {
+  function parseSTL(buf, prog) {
     const size = buf.byteLength;
     const dv = new DataView(buf);
     let isBin = false, n = 0;
@@ -1605,13 +1622,14 @@ function MeshCore() {
       if (/^\s*solid/i.test(head) && /facet|endsolid/i.test(head)) {
         const text = new TextDecoder().decode(buf);
         const re = /vertex\s+(\S+)\s+(\S+)\s+(\S+)/g;
-        let arr = new Float32Array(1 << 16), len = 0, m;
+        let arr = new Float32Array(1 << 16), len = 0, m, tick = 0;
         while ((m = re.exec(text)) !== null) {
           if (len + 3 > arr.length) { const a2 = new Float32Array(arr.length * 2); a2.set(arr); arr = a2; }
           arr[len++] = +m[1]; arr[len++] = +m[2]; arr[len++] = +m[3];
+          if (prog && (++tick & 262143) === 0) prog(0.6 * re.lastIndex / text.length);
         }
         len -= len % 9;
-        return weld(arr.subarray(0, len), null);
+        return weld(arr.subarray(0, len), null, prog, 0.6);
       }
       if (size < 84) throw new Error('File STL khong hop le');
       n = Math.min(n, Math.floor((size - 84) / 50));
@@ -1619,18 +1637,20 @@ function MeshCore() {
     const pos = new Float32Array(n * 9);
     let o = 84, p = 0;
     for (let t = 0; t < n; t++, o += 50) {
+      if (prog && (t & 262143) === 0) prog(0.25 * t / n);
       for (let j = 0; j < 9; j++) pos[p++] = dv.getFloat32(o + 12 + 4 * j, true);
     }
-    return weld(pos, null);
+    return weld(pos, null, prog, 0.25);
   }
 
-  function parseOBJ(buf) {
+  function parseOBJ(buf, prog) {
     const text = new TextDecoder().decode(buf);
     let pos = new Float32Array(1 << 16), np = 0;
     let idx = new Uint32Array(1 << 16), ni = 0;
-    let start = 0;
+    let start = 0, tick = 0;
     const L = text.length;
     while (start < L) {
+      if (prog && (++tick & 262143) === 0) prog(0.7 * start / L);
       let end = text.indexOf('\n', start);
       if (end < 0) end = L;
       const c0 = text.charCodeAt(start), c1 = text.charCodeAt(start + 1);
@@ -1657,12 +1677,12 @@ function MeshCore() {
     }
     const nvAll = np / 3;
     for (let i = 0; i < ni; i++) if (idx[i] >= nvAll) throw new Error('File OBJ co chi so dinh khong hop le');
-    return weld(pos.subarray(0, np), idx.subarray(0, ni));
+    return weld(pos.subarray(0, np), idx.subarray(0, ni), prog, 0.7);
   }
 
-  function parse(name, buf) {
+  function parse(name, buf, prog) {
     const ext = (name.split('.').pop() || '').toLowerCase();
-    const mesh = ext === 'obj' ? parseOBJ(buf) : parseSTL(buf);
+    const mesh = ext === 'obj' ? parseOBJ(buf, prog) : parseSTL(buf, prog);
     if (mesh.indices.length === 0) throw new Error('Khong doc duoc tam giac nao trong file');
     return mesh;
   }
@@ -4005,7 +4025,7 @@ function MeshCore() {
     return t > E && t < 1 - E;
   }
   // r = [t0, t1): only that range of A's triangles, and no containment test (see collideMerge / collideContain)
-  function collide(A, B, r) {
+  function collide(A, B, r, prog) {
     const PA = A.positions, IA = A.indices, PB = B.positions, IB = B.indices;
     const ntA = IA.length / 3, ntB = IB.length / 3, t0 = r ? r[0] : 0, t1 = r ? r[1] : ntA;
     const bvh = buildBVH(PB, IB);
@@ -4014,6 +4034,7 @@ function MeshCore() {
     let pairs = 0;
     const st = [];
     for (let t = t0; t < t1; t++) {
+      if (prog && (t & 16383) === 0) prog(0.2 + 0.8 * (t - t0) / (t1 - t0));
       const a0 = 3 * IA[3 * t], a1 = 3 * IA[3 * t + 1], a2 = 3 * IA[3 * t + 2];
       const x0 = Math.min(PA[a0], PA[a1], PA[a2]), x1 = Math.max(PA[a0], PA[a1], PA[a2]);
       const y0 = Math.min(PA[a0 + 1], PA[a1 + 1], PA[a2 + 1]), y1 = Math.max(PA[a0 + 1], PA[a1 + 1], PA[a2 + 1]);
@@ -4571,8 +4592,9 @@ function MeshCore() {
   // shellPass until nothing more comes apart: once other shells are out of the way, an edge that looked doubtful can turn
   // out to be a plain crossing. Each pass gives every shell its own vertices, so shells no longer see each other; the
   // triangles keep their order. One split therefore gives everything that splitting the pieces again would give.
-  function shellLabels(P, I, nv) {
+  function shellLabels(P, I, nv, prog) {
     const first = shellPass(P, I, nv);
+    if (prog) prog(0.35);
     let sh = first;
     if (first.info.multi) for (let round = 0; round < 16 && sh.count > 1 && sh.info.multi; round++) {
       const nt = I.length / 3, start = new Int32Array(sh.count + 1), order = new Int32Array(nt);
@@ -4590,12 +4612,13 @@ function MeshCore() {
       for (let v = 0; v < n; v++) { const a = 3 * from[v]; P2[3 * v] = P[a]; P2[3 * v + 1] = P[a + 1]; P2[3 * v + 2] = P[a + 2]; }
       const next = shellPass(P2, I2, n), done = next.count === sh.count;
       sh = next;
+      if (prog) prog(0.35 + 0.35 * (1 - Math.pow(0.6, round + 1)));
       if (done) break;
     }
     return { label: sh.label, count: sh.count, info: { adj: sh.info.adj, border: first.info.border, multi: first.info.multi } };
   }
 
-  function splitAdv(mesh, opt) {
+  function splitAdv(mesh, opt, prog) {
     const P = mesh.positions, I = mesh.indices, nv = P.length / 3, nt = I.length / 3;
     const mode = opt.mode || 'vertex';
     const par = new Int32Array(nt);
@@ -4612,7 +4635,7 @@ function MeshCore() {
       adj = info.adj;
       for (let h = 0; h < 3 * nt; h++) if (adj[h] > h) union((h / 3) | 0, (adj[h] / 3) | 0);
     } else {
-      const sh = shellLabels(P, I, nv), shell = sh.label;
+      const sh = shellLabels(P, I, nv, prog), shell = sh.label;
       info = sh.info;
       adj = info.adj;
       if (mode === 'shell') {
@@ -4663,6 +4686,7 @@ function MeshCore() {
         }
       }
     }
+    if (prog) prog(0.75);
     // region ids
     const label = new Int32Array(nt), idOf = new Int32Array(nt).fill(-1);
     let nc = 0;
@@ -5393,7 +5417,7 @@ function MeshCore() {
   }
   // opt.level: 1 = flat patch, 2 = patch re-meshed to the size of the surrounding triangles, 3 = also bent to continue the
   // surface around the hole. opt.maxPerimeter (0 = every hole), opt.stitch (tolerance, 0 = off), opt.only (loop numbers).
-  function fillHoles(mesh, opt) {
+  function fillHoles(mesh, opt, prog) {
     let P = mesh.positions, I = mesh.indices, stitched = 0;
     if (opt.stitch > 0) { const s = stitch(mesh, opt.stitch); P = s.positions; I = s.indices; stitched = s.merged; }
     const nv0 = P.length / 3, level = opt.level || 1, B = borderLoops(P, I), loops = B.loops;
@@ -5421,6 +5445,7 @@ function MeshCore() {
       let per = 0;
       for (let i = 0; i < n; i++) per += ln(sub(loop[i], loop[(i + 1) % n]));
       const idx = fi++;
+      if (prog) prog(0.1 + 0.8 * idx / loops.length);
       if ((opt.maxPerimeter > 0 && per > opt.maxPerimeter) || (opt.only && opt.only.indexOf(idx) < 0)) { skipped++; continue; }
       // 1) close the loop by clipping, each time, the corner with the smallest opening
       const ring = loop.slice(), nr = ring.map(function (v) { const q = vn.get(v) || [0, 0, 1], l = ln(q) || 1; return [q[0] / l, q[1] / l, q[2] / l]; });
@@ -6493,16 +6518,16 @@ var wasm_bindgen = (function(exports) {
   // per-vertex / per-triangle analyses (deviation, undercut, collision) are cut into parts that run on several
   // workers at once and are put back together in order, so the result is exactly the one a single job gives.
   function runCmd(c, cmd, p, prog) {
-    if (cmd === 'parse') return c.parse(p.name, p.buffer);
+    if (cmd === 'parse') return c.parse(p.name, p.buffer, prog);
     if (cmd === 'decimate') return c.decimate(p.mesh, p.opt, prog);
-    if (cmd === 'split') return c.splitAdv(p.mesh, p.opt);
-    if (cmd === 'fill') return c.fillHoles(p.mesh, p.opt);
+    if (cmd === 'split') return c.splitAdv(p.mesh, p.opt, prog);
+    if (cmd === 'fill') return c.fillHoles(p.mesh, p.opt, prog);
     if (cmd === 'segment') return c.segment(p.mesh, p.opt, prog);
     if (cmd === 'dynamesh') return c.dynamesh(p.meshes, p.opt, prog);
     if (cmd === 'smooth') return c.smooth(p.mesh, p.opt, prog);
     if (cmd === 'bool') return c.boolean(p.a, p.b, p.op, prog);
     if (cmd === 'undercut') return c.undercut(p.mesh, p.dir, p.minDraft, prog, p.r);
-    if (cmd === 'collide') return c.collide(p.a, p.b, p.r);
+    if (cmd === 'collide') return c.collide(p.a, p.b, p.r, prog);
     if (cmd === 'collideContain') return c.collideContain(p.a, p.b);
     if (cmd === 'deviation') return c.deviation(p.b, p.a, prog, p.r);
     if (cmd === 'icp') return c.icp(p.b, p.a, 40, prog);
@@ -6717,7 +6742,7 @@ var wasm_bindgen = (function(exports) {
     if (g.gl.hl) { gl.deleteVertexArray(g.gl.hl.vao); gl.deleteBuffer(g.gl.hl.buf); }
     if (g.gl.vaoB) { gl.deleteVertexArray(g.gl.vaoB); gl.deleteBuffer(g.gl.bufB); }
     zsFree(g);
-    g.gl = null;
+    g.gl = null; g.bz = null;
   }
   function freeAna(b) {
     if (b.ana && gl) { gl.deleteVertexArray(b.ana.vao); gl.deleteBuffer(b.ana.pb); gl.deleteBuffer(b.ana.cb); }
@@ -7082,7 +7107,7 @@ var wasm_bindgen = (function(exports) {
     gl.uniform3f(U.uT, cam.target[0], cam.target[1], cam.target[2]);
     gl.uniform3f(U.uS, 1 / (cam.zoom * cam.w / H), 1 / cam.zoom, -1 / depthRange());
   }
-  function frame() { requestAnimationFrame(frame); if (!dirty) return; dirty = false; render(); }
+  function frame() { requestAnimationFrame(frame); if (!dirty || busyHold()) return; dirty = false; render(); busyDrawn(); }
   function render() {
     const dpr = window.devicePixelRatio || 1;
     W = Math.max(1, canvas.clientWidth); H = Math.max(1, canvas.clientHeight);
@@ -7617,18 +7642,32 @@ var wasm_bindgen = (function(exports) {
     const key = b.matrix.join();
     if (featKnown(b) || (b.featJob && b.featJob.key === key && b.featJob.geo === b.geo)) return;
     const job = b.featJob = { key: key, geo: b.geo }, wm = worldMesh(b);
-    runOne('features', { mesh: wm }, null, true).then(function (f) {
+    job.done = runOne('features', { mesh: wm }, null, true).then(function (f) {
       if (b.featJob === job) b.featJob = null;
+      featNote();
       if (b.geo !== job.geo || b.matrix.join() !== key) return;
       if (!featKnown(b)) b.feat = { key: key, geo: job.geo, f: f };
       core.featuresPut(wm, undefined, b.feat.f);
       skHovAgain();
-    }, function () { if (b.featJob === job) b.featJob = null; });
+    }, function () { if (b.featJob === job) b.featJob = null; featNote(); });
   }
   // the faces of a body for the tools that light up what is under the mouse: null while a big body is not recognised yet
   function featSoon(b) {
     if (featKnown(b) || b.geo.indices.length < FEAT_BIG || (!poolOK && S.tool !== 'secpick')) return featOf(b);   // no workers: a sketch needs the flat face, a section can do without
-    featStart(b); return null;
+    featStart(b); if (b.featJob) { b.featJob.ask = true; featNote(); } return null;
+  }
+  // a tool is waiting for the faces: say so
+  function featNote() {
+    live('feat', S.bodies.some(function (b) { return b.featJob && b.featJob.ask; }) ? L('Đang nhận diện các mặt...', 'Recognising the faces...') : null);
+  }
+  // for a click that cannot do without the faces of a big body: true = being recognised behind the busy box, then() is called after it
+  function featWait(b, then) {
+    if (featKnown(b) || b.geo.indices.length < FEAT_BIG || !poolOK || busy) return false;
+    featStart(b);
+    const job = b.featJob; if (!job) return false;
+    setBusy(true, L('Đang nhận diện các mặt...', 'Recognising the faces...'));
+    job.done.then(function () { setBusy(false); if (S.bodies.indexOf(b) >= 0 && featKnown(b)) then(); });
+    return true;
   }
   let featT = 0;
   function featPrefetch() {
@@ -7847,13 +7886,6 @@ var wasm_bindgen = (function(exports) {
     if (e) console.error(e);
   }
   $('errX').addEventListener('click', function () { showError(null); });
-  function setBusy(on, text) {
-    busy = on;
-    $('busy').style.display = on ? 'flex' : 'none';
-    if (text) $('busyText').textContent = text;
-    $('bar').firstElementChild.style.width = '0%';
-  }
-  function setProgress(p) { $('bar').firstElementChild.style.width = Math.round(p * 100) + '%'; }
   function resetBox(id) { const el = $(id); if (el.dataset.vi !== undefined) el.innerHTML = lang === 'en' ? el.dataset.en : el.dataset.vi; }
   function toolHint(t) {
     return {
@@ -7919,7 +7951,7 @@ var wasm_bindgen = (function(exports) {
   // body list columns: drag the edge of a header cell to widen / narrow it (double-click: default width)
   // version of the app: shown next to the name, in the Drawing Workspace header and the window title; raised with every
   // published fix (patch number) or feature set (minor number)
-  const APP_VER = '1.27.0';
+  const APP_VER = '1.28.0';
   (function () { const v = 'v' + APP_VER; $('appVer').textContent = v; document.title = 'MeshExpert ' + v; })();
   const BL_DEF = { cn: 200, ct: 58, cm: 58 };
   let blCols = Object.assign({}, BL_DEF);
@@ -8907,7 +8939,8 @@ var wasm_bindgen = (function(exports) {
     for (let i = 0; i < items.length; i++) {
       const g = items[i].src.geo;
       const r = await run('split', { mesh: { positions: g.positions, indices: g.indices },
-        opt: { mode: o.mode, angle: o.angle, minTris: +$('vMin').value || 1, keepSmall: $('cKeep').checked, maxParts: SPLIT_MAX_PARTS } });
+        opt: { mode: o.mode, angle: o.angle, minTris: +$('vMin').value || 1, keepSmall: $('cKeep').checked, maxParts: SPLIT_MAX_PARTS } },
+        function (p) { setProgress((k + (i + p) / items.length) / n); });
       r.cut = !(r.bodies.length <= 1 && !r.smallComponents);
       pieces += r.cut ? r.bodies.length : 1;
       res.push(r);
@@ -9016,7 +9049,7 @@ var wasm_bindgen = (function(exports) {
       for (let i = 0; i < list.length; i++) {
         const b = list[i], sc = Math.cbrt(Math.abs(M.det3(b.matrix))) || 1;
         const r = await run('fill', { mesh: { positions: b.geo.positions, indices: b.geo.indices },
-          opt: { level: +$('holeLv').value, maxPerimeter: (+$('holeMax').value || 0) / sc, stitch: (+$('holeStitch').value || 0) / sc } });
+          opt: { level: +$('holeLv').value, maxPerimeter: (+$('holeMax').value || 0) / sc, stitch: (+$('holeStitch').value || 0) / sc } }, function (p) { setProgress((i + p) / list.length); });
         filled += r.filled; skipped += r.skipped; added += r.added; stitched += r.stitched;
         if (r.added || r.stitched) setGeo(b, makeGeo(r.positions, r.indices));
         left += holesOf(b.geo).edges;
@@ -9049,6 +9082,9 @@ var wasm_bindgen = (function(exports) {
     if (blocked()) return;
     const list = needSel();
     if (list.length < 2) { if (list.length) flash(L('Hãy tick ít nhất 2 body để gộp', 'Tick at least 2 bodies to merge')); return; }
+    return busyDo(trisOf(list), L('Đang gộp body...', 'Merging...'), function () { joinNow(list); });
+  }
+  function joinNow(list) {
     pushUndo();
     const m = concatMeshes(list), first = list[0], at = S.bodies.indexOf(first);
     for (const b of list) removeBody(b);
@@ -9157,7 +9193,8 @@ var wasm_bindgen = (function(exports) {
     try {
       for (let k = 0; k < cand.length; k++) {
         const A = list[cand[k][0]], B = list[cand[k][1]];
-        const r = await run('collide', { a: mesh(A), b: mesh(B) });
+        if (cand.length > 1) await busyStep(null, L('Đang kiểm tra va chạm... cặp ', 'Checking collisions... pair ') + (k + 1) + ' / ' + cand.length);
+        const r = await run('collide', { a: mesh(A), b: mesh(B) }, function (p) { setProgress((k + p) / cand.length); });
         setProgress((k + 1) / cand.length);
         if (r.pairs > 0) pairs.push({ a: A, b: B, fa: r.flagsA, fb: r.flagsB, contain: 0 });
         else if (r.contain) {
@@ -9335,26 +9372,39 @@ var wasm_bindgen = (function(exports) {
     setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
   }
   function safe(n) { return n.replace(/[\\/:*?"<>|]/g, '_'); }
+  // STL files written on the page: behind the busy box when they are big
+  const stlText = function () { return L('Đang xuất STL...', 'Writing STL...'); };
   function zipBodies(list, name) {
-    download(core.zipStore(list.map(function (b) { return { name: safe(b.name) + '.stl', data: core.writeSTL(exportMesh(b), b.name) }; })), name);
+    return busyDo(trisOf(list), stlText(), async function () {
+      const files = [];
+      for (let i = 0; i < list.length; i++) {
+        const b = list[i];
+        await busyStep(0.9 * i / list.length, L('Đang xuất STL... ', 'Writing STL... ') + (i + 1) + ' / ' + list.length);
+        files.push({ name: safe(b.name) + '.stl', data: core.writeSTL(exportMesh(b), b.name) });
+      }
+      await busyStep(0.9, L('Đang đóng gói ZIP...', 'Packing the ZIP...'));
+      download(core.zipStore(files), name);
+    });
+  }
+  function mergeStl(list, title) {
+    return busyDo(trisOf(list), stlText(), function () { download([core.writeSTL(concatMeshes(list), title)], title + '.stl'); });
   }
   $('bStl').addEventListener('click', function () {
+    if (busy) return;
     const l = needSel();
-    try {
-      if (l.length === 1) download([core.writeSTL(exportMesh(l[0]), l[0].name)], safe(l[0].name) + '.stl');
-      else if (l.length) zipBodies(l, 'bodies_selected.zip');
-    } catch (e) { showError(e); }
+    if (l.length === 1) busyDo(trisOf(l), stlText(), function () { download([core.writeSTL(exportMesh(l[0]), l[0].name)], safe(l[0].name) + '.stl'); });
+    else if (l.length) zipBodies(l, 'bodies_selected.zip');
   });
   $('bZip').addEventListener('click', function () {
+    if (busy) return;
     const l = visibleBodies();
-    try { if (!l.length) flash(L('Chưa có body nào đang hiện', 'No visible body')); else zipBodies(l, 'bodies.zip'); } catch (e) { showError(e); }
+    if (!l.length) flash(L('Chưa có body nào đang hiện', 'No visible body')); else zipBodies(l, 'bodies.zip');
   });
   $('bMerge').addEventListener('click', function () {
+    if (busy) return;
     const s = selBodies(), l = s.length ? s : visibleBodies();
     if (!l.length) { flash(L('Chưa có body nào', 'No body')); return; }
-    try {
-      download([core.writeSTL(concatMeshes(l), 'merged')], 'merged.stl');
-    } catch (e) { showError(e); }
+    mergeStl(l, 'merged');
   });
 
   // ================= session (.mrtl) =================
@@ -9434,9 +9484,19 @@ var wasm_bindgen = (function(exports) {
     tbRender();
   }
   const MRTL_TYPES = [{ description: 'MeshExpert session', accept: { 'application/octet-stream': ['.mrtl'] } }];
+  // a big session is written piece by piece, with the busy box showing how far it is
   async function sesWrite(handle) {
-    const w = await handle.createWritable();
-    await w.write(new Blob(sessionParts(), { type: 'application/octet-stream' })); await w.close();
+    const big = trisOf(S.bodies) >= HEAVY;
+    if (big) { setBusy(true, L('Đang lưu phiên...', 'Saving the session...')); await busyPaint(); }
+    try {
+      const parts = sessionParts(), w = await handle.createWritable();
+      if (!big) await w.write(new Blob(parts, { type: 'application/octet-stream' }));
+      else {
+        const blob = new Blob(parts, { type: 'application/octet-stream' }), step = 8 << 20;
+        for (let at = 0; at < blob.size; at += step) { await w.write(blob.slice(at, Math.min(blob.size, at + step))); await busyStep(0.95 * Math.min(1, (at + step) / blob.size)); }
+      }
+      await w.close();
+    } finally { if (big) setBusy(false); }
   }
   async function saveSessionAs() {
     if (blocked()) return;
@@ -9448,7 +9508,7 @@ var wasm_bindgen = (function(exports) {
       flash(L('Đã lưu phiên vào ', 'Session saved to ') + S.sesName);
     } else {
       const n = prompt(L('Tên file phiên:', 'Session file name:'), name); if (!n) return;
-      S.sesName = /\.mrtl$/i.test(n) ? n : n + '.mrtl'; download(sessionParts(), S.sesName); sesShow(); tbSaved();
+      await busyDo(trisOf(S.bodies), L('Đang lưu phiên...', 'Saving the session...'), function () { S.sesName = /\.mrtl$/i.test(n) ? n : n + '.mrtl'; download(sessionParts(), S.sesName); sesShow(); tbSaved(); });
     }
   }
   async function saveSession() {
@@ -9480,6 +9540,14 @@ var wasm_bindgen = (function(exports) {
   });
 
   // ================= file loading =================
+  // a file's bytes; big files in pieces so the bar moves while a slow disk or network drive is read
+  async function readFile(file) {
+    const step = 16 << 20;
+    if (file.size <= 2 * step) return file.arrayBuffer();
+    const out = new Uint8Array(file.size);
+    for (let at = 0; at < file.size; at += step) { out.set(new Uint8Array(await file.slice(at, Math.min(file.size, at + step)).arrayBuffer()), at); setProgress(Math.min(1, (at + step) / file.size)); }
+    return out.buffer;
+  }
   async function handleFiles(files, handles) {
     if (!files.length || blocked()) return;
     showError(null);
@@ -9489,14 +9557,17 @@ var wasm_bindgen = (function(exports) {
       const file = files[i], ext = (file.name.split('.').pop() || '').toLowerCase();
       $('busyText').textContent = L('Đang đọc ', 'Reading ') + file.name + ' (' + (i + 1) + '/' + files.length + ')...';
       try {
-        const buffer = await file.arrayBuffer();
+        const at = function (p) { return (i + p) / files.length; };
+        busyRange(at(0), at(0.3));
+        const buffer = await readFile(file);
+        busyRange(at(0.3), at(1));
         if (ext === 'mrtl') {
           // each session file has its own tab; one that is already open is only brought to the front
           const h = handles && handles[i], was = await tbFind(h);
-          if (was) { tbGo(was, true); flash(L('Phiên này đang mở sẵn', 'This session is already open')); } else tbOpenFile(buffer, file.name, h);
+          if (was) { tbGo(was, true); flash(L('Phiên này đang mở sẵn', 'This session is already open')); } else { await busyPaint(); tbOpenFile(buffer, file.name, h); }
           added = 0; pushed = true;
         } else if (ext === 'stl' || ext === 'obj') {
-          const m = await run('parse', { name: file.name, buffer: buffer });
+          const m = await run('parse', { name: file.name, buffer: buffer }, setProgress);
           if (!pushed) { pushUndo(); pushed = true; }
           addBody(safe(file.name.replace(/\.[^.]+$/, '')), makeGeo(m.positions, m.indices));
           added++;
@@ -9506,7 +9577,7 @@ var wasm_bindgen = (function(exports) {
           added += await openStep(file.name, buffer);
         } else showError(L('Bỏ qua "' + file.name + '": chỉ hỗ trợ .stl, .obj, .step, .stp, .mrtl', 'Skipped "' + file.name + '": only .stl, .obj, .step, .stp, .mrtl are supported'));
       } catch (e) { showError(file.name + ': ' + (e.message || e)); }
-      setProgress((i + 1) / files.length);
+      busyRange(0, 1); setProgress((i + 1) / files.length);
     }
     setBusy(false);
     if (added) {
@@ -9527,6 +9598,126 @@ var wasm_bindgen = (function(exports) {
     handleFiles(files, handles.length === files.length ? handles : null);
   });
 
+
+  // ================= progress of long commands =================
+  // Rule: nothing that can take long runs without something moving on the screen.
+  // - setBusy(true, text) ... setBusy(false): the box over the view (blocks input). Its bar always moves: the light on it is a
+  //   transform animation, which the browser keeps running even while the page itself is computing (WebAssembly, big loops).
+  // - setProgress(0..1): percent and time left; without it the box shows the time passed only.
+  // - await busyPaint(): the box is really on the screen after it. Call it between setBusy(true) and work done on the page.
+  // - await busyStep(p, text): progress from a loop on the page; gives the page a moment about ten times a second.
+  // - busyDo(tris, text, fn): fn at once for small meshes, behind the box for big ones.
+  // - live(key, text): the small note at the bottom for background work that does not block (previews, face recognition).
+  // The first drawing of big meshes (new buffers on the graphics card, edges, smooth shading) gets the box by itself: busyHold.
+  const HEAVY = 300000;                                      // triangles: from here on a command counts as long
+  const BZ = { on: false, painted: false, own: false, t0: 0, p: 0, a: 0, b: 1, tick: 0, last: 0, seq: 0, live: new Map() };
+  function busyTime(ms) {
+    const s = Math.max(0, Math.round(ms / 1000));
+    return s < 60 ? s + ' s' : Math.floor(s / 60) + L(' phút ', ' min ') + String(s % 60).padStart(2, '0') + ' s';
+  }
+  function busyMeta() {
+    const el = performance.now() - BZ.t0, p = BZ.p;
+    $('busyPct').textContent = p > 0 ? Math.min(99, Math.floor(p * 100)) + '%' : '';
+    $('busyEl').textContent = el >= 1000 ? busyTime(el) : '';
+    $('busyEta').textContent = p > 0.03 && el > 2500 ? L('còn khoảng ', 'about ') + busyTime(Math.max(1000, el * (1 - p) / p)) + L('', ' left') : '';
+  }
+  function busyBox(text) {
+    if (!BZ.on) {
+      BZ.on = true; BZ.painted = false; $('busy').style.display = 'flex';
+      const n = ++BZ.seq; busyPaint().then(function () { if (n === BZ.seq) BZ.painted = true; });
+    }
+    BZ.t0 = BZ.last = performance.now(); BZ.p = 0; BZ.a = 0; BZ.b = 1;
+    if (text) $('busyText').textContent = text;
+    $('bar').classList.add('ind'); $('bar').firstElementChild.style.width = '0%';
+    clearInterval(BZ.tick); BZ.tick = setInterval(busyMeta, 250); busyMeta();
+  }
+  function busyHide() {
+    BZ.on = BZ.own = BZ.painted = false; BZ.seq++; clearInterval(BZ.tick);
+    $('busy').style.display = 'none';
+  }
+  function setBusy(on, text) {
+    busy = on;
+    if (on) { BZ.own = false; busyBox(text); return; }
+    if (!BZ.on) return;
+    if (busyDraw() < HEAVY) { busyHide(); return; }
+    BZ.own = true; dirty = true;                             // the result is still to be drawn: the box goes after that frame
+    $('busyText').textContent = busyDrawText();
+  }
+  function setProgress(p) {
+    p = BZ.a + (BZ.b - BZ.a) * Math.max(0, Math.min(1, p || 0));
+    if (p <= BZ.p) return;                                   // never backwards
+    BZ.p = p; $('bar').classList.remove('ind'); $('bar').firstElementChild.style.width = (p * 100).toFixed(1) + '%';
+  }
+  // the part of the bar that the next setProgress(0..1) fills
+  function busyRange(a, b) { BZ.a = a; BZ.b = b; }
+  // resolves once the page has been painted (a hidden browser tab paints nothing: then after a moment)
+  function busyPaint() {
+    return new Promise(function (res) {
+      const t = setTimeout(res, 150);
+      requestAnimationFrame(function () { setTimeout(function () { clearTimeout(t); BZ.last = performance.now(); res(); }, 0); });
+    });
+  }
+  async function busyStep(p, text) {
+    if (!busy) return;
+    if (p !== null) setProgress(p);
+    if (text) $('busyText').textContent = text;
+    if (!BZ.painted || performance.now() - BZ.last > 100) { busyMeta(); await busyPaint(); }
+  }
+  // tris: number of triangles the command works on. Errors go to the error box either way
+  function busyDo(tris, text, fn) {
+    if (tris < HEAVY) {
+      try { const r = fn(); return r && r.catch ? r.catch(showError) : r; } catch (e) { showError(e); return undefined; }
+    }
+    return (async function () {
+      setBusy(true, text);
+      try { await busyPaint(); return await fn(); } catch (e) { showError(e); } finally { setBusy(false); }
+    })();
+  }
+  function trisOf(list) { let n = 0; for (const b of list) n += (b.geo || b).indices.length / 3; return n; }
+
+  // ---------- drawing what the graphics card does not have yet ----------
+  // triangles whose buffers the next frame has to build; g.bz: what was built (or tried) for this geometry already
+  function busyDrawKey() { return ($('cWire').checked ? 'w' : '') + (ZS.on ? 'z' + zsSmoothEff : ''); }
+  function busyDraw() {
+    const key = busyDrawKey(), seen = new Set(); let n = 0;
+    for (const b of S.bodies) {
+      const g = b.geo; if (!b.visible || !g || seen.has(g)) continue; seen.add(g);
+      if (g.gl && g.bz === key) continue;
+      const nt = g.indices.length / 3;
+      if (!g.gl) n += nt;
+      if ($('cWire').checked && !g.brepE && !(g.gl && g.gl.line)) n += nt;
+      if (ZS.on && !(g.zs && g.zs.ang === zsSmoothEff && g.zs.ref === g.gl)) n += nt;
+    }
+    return n;
+  }
+  function busyDrawText() { return L('Đang dựng hình 3D...', 'Preparing the 3D view...'); }
+  // asked before each frame: true = not now, the box has to come on the screen first
+  function busyHold() {
+    if (BZ.on) return !BZ.painted;
+    if (busyDraw() < HEAVY) return false;
+    BZ.own = true; busyBox(busyDrawText()); return true;
+  }
+  function busyDrawn() {
+    const key = busyDrawKey();
+    for (const b of S.bodies) if (b.visible && b.geo) b.geo.bz = key;
+    if (BZ.own && !busy) busyHide();
+  }
+
+  // ---------- background work ----------
+  // shown after half a second (or at once with now = true), so quick work does not make it blink; text null = finished
+  function live(key, text, now) {
+    const e = BZ.live.get(key);
+    if (!text) { if (e) { clearTimeout(e.t); BZ.live.delete(key); liveShow(); } return; }
+    if (e) { e.text = text; if (now) e.on = true; liveShow(); return; }
+    const n = { text: text, on: !!now, t: 0 };
+    n.t = setTimeout(function () { n.on = true; liveShow(); }, 500);
+    BZ.live.set(key, n); liveShow();
+  }
+  function liveShow() {
+    const l = Array.from(BZ.live.values()).filter(function (e) { return e.on; });
+    $('live').style.display = l.length ? 'flex' : 'none';
+    if (l.length) $('liveText').textContent = l[l.length - 1].text;
+  }
   // ================= sketches (parametric, with constraints) =================
   // A sketch lives on a plane {o, u, v, n}. Its model (see core_sketch.js) holds points shared by lines, circles and
   // arcs, plus constraints and dimensions. Finished sketches stay in the "Sketches" list on the left.
@@ -10805,7 +10996,9 @@ var wasm_bindgen = (function(exports) {
     closeFeature(); showError(null); setBusy(true, 'Boolean...');
     try {
       pushUndo();
+      let nt = 0;
       for (const t of targets) {
+        await busyStep(nt++ / targets.length, targets.length > 1 ? 'Boolean... ' + nt + ' / ' + targets.length : '');
         const r = await boolRun(worldMesh(t), { positions: m.positions, indices: m.indices }, p.op === 'add' ? 'union' : p.op === 'remove' ? 'subtract' : 'intersect');
         if (!r.indices.length) { removeBody(t); continue; }
         setGeo(t, makeGeo(r.positions, r.indices)); t.matrix = M.ident(); t.matrix0 = M.ident(); t.orig = t.geo;
@@ -10838,6 +11031,7 @@ var wasm_bindgen = (function(exports) {
       setBusy(true, L('Dựng lại khối...', 'Rebuilding the solid...'));
       const keep = [];
       for (const f of feats) {
+        await busyStep((keep.length + dropped.length) / feats.length, f.type + '... ' + (keep.length + dropped.length + 1) + ' / ' + feats.length); await busyPaint();
         try { if (!DRESS[f.type]) throw new Error(f.type); mesh = await DRESS[f.type].apply(mesh, f, true); keep.push(f); } catch (e) { dropped.push(f.type); }
       }
       recipe.feats = keep;
@@ -11159,6 +11353,7 @@ var wasm_bindgen = (function(exports) {
       buildDlg(); dlgPreview(); return;
     }
     if (!h) return;
+    if (featWait(h.body, function () { if (S.od === od && od.active === key) dlgClick(px, py, h); })) return;
     const D = DRESS[od.cmd], kind = D.boxes.filter(function (b) { return b[0] === key; })[0][1];
     if (od.body && od.body !== h.body) { const any = Object.keys(od.sel).some(function (k) { return od.sel[k].length; }); if (any) { flash(L('Các lựa chọn phải nằm trên cùng một body', 'Everything picked must be on the same body')); return; } }
     od.body = h.body;
@@ -11190,7 +11385,7 @@ var wasm_bindgen = (function(exports) {
     if (!od.body) return false;
     return DRESS[od.cmd].boxes.every(function (b) { return od.cmd === 'shell' || od.sel[b[0]].length; });
   }
-  let prevTimer = 0, prevSeq = 0;
+  let prevTimer = 0, prevSeq = 0, prevMs = 0;             // prevMs: how long the last preview took
   function dlgPreview() {
     clearTimeout(prevTimer);
     const od = S.od;
@@ -11199,13 +11394,18 @@ var wasm_bindgen = (function(exports) {
     if (!dlgReady()) return;
     const seq = ++prevSeq;
     prevTimer = setTimeout(async function () {
+      const t0 = performance.now();
+      live('prev', L('Đang tính xem trước...', 'Computing the preview...'), prevMs > 400);
       try {
+        if (prevMs > 400) await busyPaint();
         const r = await dlgCompute();
+        prevMs = performance.now() - t0;
         if (seq !== prevSeq || S.od !== od) return;
         const g = r.map(function (x) { return { geo: makeGeo(x.mesh.positions, x.mesh.indices), matrix: x.matrix, color: GHOST.result, alpha: 0.75 }; });
         setGhosts(g, r.map(function (x) { return x.hide; }).flat());
         dlgNote();
       } catch (e) { if (seq === prevSeq && S.od === od) { setGhosts([], []); dlgNote('<span style="color:var(--bad)">' + esc(e.message || e) + '</span>'); } }
+      finally { if (seq === prevSeq || !S.od) live('prev', null); }
     }, 220);
   }
   // compute the outcome: [{mesh, matrix, hide: [bodies], body}]
@@ -11216,11 +11416,12 @@ var wasm_bindgen = (function(exports) {
       if (bad.length) throw new Error(L('Body "', 'Body "') + bad[0].name + L('" còn viền hở: vá kín trước', '" has open borders: close it first'));
       if (od.op === 'subtract') {
         const out = [];
-        for (const t of od.sel.targets) { let cur = worldMesh(t); for (const tool of od.sel.tools) cur = await boolRun(cur, worldMesh(tool), 'subtract'); out.push({ mesh: cur, matrix: M.ident(), hide: [t].concat(od.keep ? [] : od.sel.tools), body: t }); }
+        let k = 0; const all = od.sel.targets.length * od.sel.tools.length;
+        for (const t of od.sel.targets) { let cur = worldMesh(t); for (const tool of od.sel.tools) { await dlgStep(k++, all); cur = await boolRun(cur, worldMesh(tool), 'subtract'); } out.push({ mesh: cur, matrix: M.ident(), hide: [t].concat(od.keep ? [] : od.sel.tools), body: t }); }
         return out;
       }
       let cur = worldMesh(od.sel.tools[0]);
-      for (let i = 1; i < od.sel.tools.length; i++) cur = await boolRun(cur, worldMesh(od.sel.tools[i]), od.op);
+      for (let i = 1; i < od.sel.tools.length; i++) { await dlgStep(i - 1, od.sel.tools.length - 1); cur = await boolRun(cur, worldMesh(od.sel.tools[i]), od.op); }
       return [{ mesh: cur, matrix: M.ident(), hide: od.keep ? [] : od.sel.tools.slice(), body: od.sel.tools[0] }];
     }
     const b = od.body;
@@ -11240,14 +11441,16 @@ var wasm_bindgen = (function(exports) {
     const mesh = await DRESS[od.cmd].apply(src, rec, again);
     return [{ mesh: mesh, matrix: b.matrix, hide: [b], body: b, rec: rec }];
   }
+  function dlgStep(i, n) { return n > 1 ? busyStep(i / n, 'Boolean... ' + (i + 1) + ' / ' + n) : null; }
   async function dlgOk() {
     const od = S.od;
     if (!od || busy) return;
     if (!dlgReady()) { flash(L('Chưa chọn đủ', 'Not everything is picked yet')); return; }
-    clearTimeout(prevTimer); prevSeq++;
+    clearTimeout(prevTimer); prevSeq++; live('prev', null);
     showError(null); setBusy(true, od.cmd === 'boolean' ? 'Boolean...' : DRESS[od.cmd].title + '...');
     const t0 = performance.now();
     try {
+      await busyPaint();
       const res = await dlgCompute();
       pushUndo();
       if (od.cmd === 'boolean') {
@@ -11706,7 +11909,9 @@ var wasm_bindgen = (function(exports) {
     return g;
   }
   // mesh of a recipe from the engine, or null (then the caller uses the mesh method)
+  // (it runs on the page: the busy box or the note of the previews is put on the screen first)
   async function brepMeshOf(r) {
+    if (busy || BZ.live.size) await busyPaint();
     try {
       const id = await brepSolid(r);
       if (id === null) { brLast = brCan(r) ? brWhy : L('lệnh này chưa có trong lõi B-rep (Replace face)', 'this command is not in the B-rep engine yet (Replace face)'); return null; }
@@ -11725,10 +11930,13 @@ var wasm_bindgen = (function(exports) {
     if (!l.length) { needSel(); return; }
     const solids = l.filter(function (b) { return (b.solid && brCan(b.solid)) || b.geo.step; });
     if (!solids.length) { flash(L('STEP (solid) chỉ xuất khối solid dựng từ sketch và đang là B-rep. Sketch / geometry xuất bằng nút STEP ở danh sách Sketches / Geos', 'STEP (solid) is only for B-rep solids built from sketches. Sketches / geometry go out with the STEP button on the Sketches / Geos list'), true); return; }
-    showError(null); setBusy(true, 'STEP...');
+    if (busy) return;
+    showError(null); setBusy(true, L('Đang xuất STEP...', 'Writing STEP...'));
     try {
+      await busyPaint();
       const ids = [];
       for (const b of solids) {
+        await busyStep(0.8 * ids.length / solids.length, L('Đang xuất STEP... ', 'Writing STEP... ') + Math.min(solids.length, ids.length + 1) + ' / ' + solids.length);
         if (b.geo.step && !(b.solid && brCan(b.solid))) {         // a solid from Mesh -> STEP: read its STEP back, placed as the body
           if (!(await brepLib())) throw new Error(L('Không khởi động được lõi B-rep', 'The B-rep engine could not start'));
           for (const rb of brCall({ op: 'stepImport', text: b.geo.step }).bodies) { ids.push(brCall({ op: 'transform', id: rb.id, m: Array.from(b.matrix) }).id); brCall({ op: 'free', id: rb.id }); }
@@ -11738,6 +11946,7 @@ var wasm_bindgen = (function(exports) {
         if (id === null) throw new Error(L('Không khởi động được lõi B-rep', 'The B-rep engine could not start'));
         ids.push(brCall({ op: 'transform', id: id, m: Array.from(b.matrix) }).id);   // both column-major
       }
+      setProgress(0.8); await busyPaint();
       const txt = brCall({ op: 'step', ids: ids }).step;
       for (const id of ids) brCall({ op: 'free', id: id });
       download([txt], (solids.length === 1 ? safe(solids[0].name) : 'solids') + '.step');
@@ -12908,11 +13117,12 @@ var wasm_bindgen = (function(exports) {
     if (!list.length) { flash(L('Hãy tick hoặc bấm chọn các body cần xếp lên bàn in', 'Tick or click the bodies to lay out on the plate')); return; }
     const o = slaOpt();
     setBusy(true, L('Đang xếp lên bàn in…', 'Laying out on the plate…'));
-    setTimeout(function () {
+    setTimeout(async function () {
       try {
         if (undo) pushUndo();
         slaClearSup();
-        if (orient) for (const b of list) { const R = slaOrientMatrix(b); if (R) b.matrix = M.mul(R, b.matrix); }
+        let done = 0;
+        if (orient) for (const b of list) { await busyStep(0.9 * done++ / list.length, list.length > 1 ? L('Đang xếp lên bàn in… ', 'Laying out on the plate… ') + done + ' / ' + list.length : ''); const R = slaOrientMatrix(b); if (R) b.matrix = M.mul(R, b.matrix); }
         const items = list.map(function (b) { const t = tightBox(b); return { w: t.max[0] - t.min[0], d: t.max[1] - t.min[1], h: t.max[2] - t.min[2], t: t }; });
         const L1 = slaLayout(items, o);
         list.forEach(function (b, i) { const it = items[i]; b.matrix = M.mul(M.trans([L1.pos[i][0] - it.t.min[0], L1.pos[i][1] - it.t.min[1], o.lift - it.t.min[2]]), b.matrix); b.off = [0, 0, 0]; });
@@ -12927,7 +13137,7 @@ var wasm_bindgen = (function(exports) {
         dirty = true;
       } catch (e) { showError(e); }
       setBusy(false);
-    }, 20);
+    }, 60);
   }
   // only move the last laid-out set (the spread slider)
   function slaRespread() {
@@ -13422,13 +13632,15 @@ var wasm_bindgen = (function(exports) {
     if (!list.length) { flash(L('Hãy tick các part trên bàn in cần tạo support', 'Tick the parts on the plate that need supports')); return; }
     const o = supOpt();
     setBusy(true, L('Đang tạo support…', 'Generating supports…'));
-    setTimeout(function () {
+    setTimeout(async function () {
       try {
         pushUndo();
         const names = new Set(list.map(function (b) { return 'SLA_sup_' + b.name; }));
         for (const b of S.bodies.filter(function (b) { return slaIsSup(b) && names.has(b.name); })) removeBody(b);
         let n = 0, dr = 0, sh = 0, np = 0, nc = 0, nl = 0; const made = [];
+        let done = 0;
         for (const b of list) {
+          await busyStep(done++ / list.length, list.length > 1 ? L('Đang tạo support… ', 'Generating supports… ') + done + ' / ' + list.length + ' · ' + b.name : '');
           const r = supBuild(b, o); dr += r.dropped; sh += r.short;
           if (!r.mesh) continue;
           n += r.n; np++; nc += r.cols; nl += r.links || 0;
@@ -13439,7 +13651,7 @@ var wasm_bindgen = (function(exports) {
         dirty = true;
       } catch (e) { showError(e); }
       setBusy(false);
-    }, 20);
+    }, 60);
   }
   $('supGo').addEventListener('click', supGenerate);
   $('supDel').addEventListener('click', function () { if (blocked()) return; if (!S.bodies.some(slaIsSup)) return; pushUndo(); slaClearSup(); commitTransform([]); $('slaRes').textContent = L('Đã xóa support', 'Supports removed'); dirty = true; });
@@ -13449,8 +13661,8 @@ var wasm_bindgen = (function(exports) {
     const base = parts.length ? parts : S.bodies.filter(function (b) { return b.visible && !slaIsAux(b); });
     return base.concat(S.bodies.filter(function (b) { return slaIsAux(b) && b.visible; }));
   }
-  $('supZip').addEventListener('click', function () { const l = slaPlateBodies(); if (!l.length) return; try { zipBodies(l, 'sla_plate.zip'); } catch (e) { showError(e); } });
-  $('supMerge').addEventListener('click', function () { const l = slaPlateBodies(); if (!l.length) return; try { download([core.writeSTL(concatMeshes(l), 'sla_plate')], 'sla_plate.stl'); } catch (e) { showError(e); } });
+  $('supZip').addEventListener('click', function () { if (busy) return; const l = slaPlateBodies(); if (l.length) zipBodies(l, 'sla_plate.zip'); });
+  $('supMerge').addEventListener('click', function () { if (busy) return; const l = slaPlateBodies(); if (l.length) mergeStl(l, 'sla_plate'); });
 
   // ---------- the settings: sliders, remembered between sessions, loaded from a Voxeldance .vdssf file ----------
   function supSave() {
@@ -13655,7 +13867,7 @@ var wasm_bindgen = (function(exports) {
   }
   // closed outlines of a (welded, closed) mesh at every layer; the slice is taken at the layer's z, kept just inside
   // the part at the first and last layer and moved off any corner lying exactly on it
-  function slcPart(mesh, t) {
+  async function slcPart(mesh, t, step) {
     const P = mesh.positions, I = mesh.indices, nt = I.length / 3, nv = P.length / 3;
     let z0 = Infinity, z1 = -Infinity, x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
     for (let i = 0; i < P.length; i += 3) { x0 = Math.min(x0, P[i]); x1 = Math.max(x1, P[i]); y0 = Math.min(y0, P[i + 1]); y1 = Math.max(y1, P[i + 1]); z0 = Math.min(z0, P[i + 2]); z1 = Math.max(z1, P[i + 2]); }
@@ -13664,7 +13876,9 @@ var wasm_bindgen = (function(exports) {
     ord.sort(function (a, b) { return tz0[a] - tz0[b]; });
     let next = 0, act = [];
     const layers = [];
-    for (const zl of slcLayers(z0, z1, t)) {
+    const all = slcLayers(z0, z1, t);
+    for (const zl of all) {
+      if (step && (layers.length & 7) === 0) await step(layers.length / all.length);
       let zs = Math.min(Math.max(zl, z0 + 1e-4), z1 - 1e-4);
       while (next < nt && tz0[ord[next]] <= zs + 1e-3) act.push(ord[next++]);
       act = act.filter(function (k) { return Math.max(P[I[k * 3] * 3 + 2], P[I[k * 3 + 1] * 3 + 2], P[I[k * 3 + 2] * 3 + 2]) >= zs - 1e-3; });
@@ -13751,11 +13965,13 @@ var wasm_bindgen = (function(exports) {
     if (!list.length) { flash(L('Chưa có part nào trên bàn in', 'No part on the plate')); return; }
     const t = Math.max(0.005, slaNum('slcT', 0.1)), beam = slaNum('slcBeam', 0), pkg = ($('slcPkg').value || ('MeshExpert ' + APP_VER)).replace(/\s+-/g, ' ').trim();
     setBusy(true, L('Đang cắt lớp SLC…', 'Slicing to SLC…'));
-    setTimeout(function () {
+    setTimeout(async function () {
       try {
-        const files = []; let nl = 0, ns = 0;
+        const files = []; let nl = 0, ns = 0, done = 0;
         for (const b of list) {
-          const nm = safe(b.name), r = slcPart(worldMesh(b), t);
+          const at = done++, head = L('Đang cắt lớp SLC… ', 'Slicing to SLC… ') + (list.length > 1 ? done + ' / ' + list.length + ' · ' : '') + b.name;
+          await busyStep(at / list.length, head);
+          const nm = safe(b.name), r = await slcPart(worldMesh(b), t, function (p) { return busyStep((at + 0.9 * p) / list.length); });
           files.push({ name: nm + '.slc', data: slcWrite('PART', r.ext, t, beam, r.layers, pkg) }); nl += r.layers.length;
           const sb = S.bodies.find(function (x) { return x.name === 'SLA_sup_' + b.name && x.visible; }), W = sb ? supWalls(sb) : null;
           if (W && W.length) { const q = slcSupport(W, t); files.push({ name: nm + '_s.slc', data: slcWrite('SUPPORT', q.ext, t, beam, q.layers, pkg) }); ns++; }
@@ -13765,7 +13981,7 @@ var wasm_bindgen = (function(exports) {
         $('slaRes').textContent = L('Đã xuất SLC: ', 'SLC written: ') + list.length + ' part' + L(', ', ', ') + ns + L(' file support · lớp ', ' support files · layer ') + t + ' mm' + (ns < list.length ? L(' · part chưa có support: chỉ có file part', ' · parts without supports: part file only') : '');
       } catch (e) { showError(e); }
       setBusy(false);
-    }, 20);
+    }, 60);
   }
   $('slcGo').addEventListener('click', slcExport);
   [['slcTR', 'slcT']].forEach(function (p) { const r = $(p[0]), nn = $(p[1]); r.addEventListener('input', function () { nn.value = r.value; }); nn.addEventListener('input', function () { r.value = nn.value; }); });
@@ -14134,6 +14350,7 @@ var wasm_bindgen = (function(exports) {
     const r = o.solid ? rdRecipe(f) : null;
     if (r) {
       setBusy(true, L('Dựng khối B-rep...', 'Building the B-rep solid...'));
+      await busyPaint();
       let bm = null; try { await brepLib(); bm = await brepMeshOf(r); } catch (e) { bm = null; }
       let geo = null;
       if (bm) geo = brGeo(bm);
@@ -14161,6 +14378,7 @@ var wasm_bindgen = (function(exports) {
     if (S.rd.n >= nt) { flash(L('Không thể xoá mọi mặt của body', 'Cannot remove every face of the body'), true); return; }
     setBusy(true, 'Remove face...');
     try {
+      await busyPaint();
       const P = b.geo.positions, I = b.geo.indices;
       if (b.solid && brCan(b.solid)) {                         // exact: the engine removes the faces and heals the gap
         // one point well inside each picked face (a face counts when a good part of it is painted): points near a face's
@@ -14194,7 +14412,7 @@ var wasm_bindgen = (function(exports) {
       for (let t = 0; t < nt; t++) if (!sel[t]) keep.push(I[3 * t], I[3 * t + 1], I[3 * t + 2]);
       const why = b.solid && brCan(b.solid) ? brLast : '';
       const lvl = +$('rfFill').value || 1;
-      const r = await run('fill', { mesh: { positions: P, indices: new Uint32Array(keep) }, opt: { level: lvl, maxPerimeter: 0, stitch: 0 } });
+      const r = await run('fill', { mesh: { positions: P, indices: new Uint32Array(keep) }, opt: { level: lvl, maxPerimeter: 0, stitch: 0 } }, setProgress);
       pushUndo();
       const wasSolid = !!b.solid;
       setGeo(b, makeGeo(r.positions, r.indices));
@@ -14451,9 +14669,13 @@ var wasm_bindgen = (function(exports) {
   // ---------- surfaces into the body list ----------
   function segMake() {
     if (!segValid() || blocked()) return;
-    const src = S.seg.body, P = src.geo.positions, I = src.geo.indices, L0 = S.seg.labels;
+    const src = S.seg.body;
     const which = $('segOnlySel').checked && S.seg.sel.size ? segSelList() : S.seg.regs.map(function (g, i) { return i; });
     if (!which.length) return;
+    busyDo(trisOf([src]), L('Đang tạo surface...', 'Making the surfaces...'), function () { segMakeNow(src, which); });
+  }
+  function segMakeNow(src, which) {
+    const P = src.geo.positions, I = src.geo.indices, L0 = S.seg.labels;
     pushUndo();
     const idxOf = new Map(); which.forEach(function (r, i) { idxOf.set(r, i); });
     const lists = which.map(function () { return []; });
@@ -14751,17 +14973,17 @@ var wasm_bindgen = (function(exports) {
     if (ck.parts > 1) why.push(L(ck.parts + ' khối rời: hãy Tách body rồi chuyển từng khối', ck.parts + ' separate pieces: split the body and convert one at a time'));
     if (why.length) { flash(L('Không chuyển được ', 'Cannot convert ') + src.name + ': ' + why.join('; '), true); return; }
     const wm = worldMesh(src), tol = m2sTol(), maxS = m2sMaxT();
+    const t0 = performance.now(), what = fromRegions ? L('Đang dựng khối theo vùng', 'Building the solid from the regions') : L('Đang nhận diện mặt và dựng khối', 'Finding the faces and building the solid');
+    setBusy(true, what + '...'); await busyPaint();
     let job;
     try { job = brepRecon({ pos: Array.from(wm.positions), tri: Array.from(wm.indices), tol: tol, groups: fromRegions ? m2sGroups() : null }); }
-    catch (e) { showError(e); return; }
+    catch (e) { setBusy(false); showError(e); return; }
     S.m2s.job = job;
-    const t0 = performance.now(), what = fromRegions ? L('Đang dựng khối theo vùng', 'Building the solid from the regions') : L('Đang nhận diện mặt và dựng khối', 'Finding the faces and building the solid');
-    setBusy(true, what + '...');
     $('busyStop').style.display = 'block';
     const tick = setInterval(function () {
       const s = (performance.now() - t0) / 1000;
-      $('busyText').textContent = what + '... ' + Math.round(s) + ' s';
-      setProgress(Math.min(1, s / maxS));                    // no stages are told: the bar is the time limit
+      // the engine tells no stages: the bar only shows that it runs, next to the time passed and the time limit
+      $('busyText').textContent = what + L('... (tối đa ', '... (at most ') + maxS + ' s)';
       if (s > maxS && !S.m2s.late) { S.m2s.late = true; job.stop(); }
     }, 500);
     S.m2s.late = false;
@@ -14940,28 +15162,36 @@ var wasm_bindgen = (function(exports) {
   async function s2write(h, q) { const w = await h.createWritable(); await w.write(s2stl(q)); await w.close(); }
   async function s2save() {
     if (!S2.out) return;
+    if (busy) return;
+    const big = trisOf(S2.out.bodies.map(function (b) { return b.mesh; })) >= HEAVY;
+    const start = async function () { if (big) { setBusy(true, stlText()); await busyPaint(); } };
     const l = s2parts();
     try {
       if (l.length === 1) {
         const name = l[0].name + '.stl';
-        if (!window.showSaveFilePicker) { download([s2stl(l[0])], name); return; }
+        if (!window.showSaveFilePicker) { await start(); download([s2stl(l[0])], name); return; }
         const h = await window.showSaveFilePicker({ suggestedName: name, types: [{ description: 'STL', accept: { 'model/stl': ['.stl'] } }] });
-        await s2write(h, l[0]); flash(L('Đã lưu ', 'Saved ') + (h.name || name)); return;
+        await start(); await s2write(h, l[0]); flash(L('Đã lưu ', 'Saved ') + (h.name || name)); return;
       }
-      if (!window.showDirectoryPicker) { download(core.zipStore(l.map(function (q) { return { name: q.name + '.stl', data: s2stl(q) }; })), s2base(S2.files[0].name) + '_stl.zip'); return; }
+      if (!window.showDirectoryPicker) { await start(); download(core.zipStore(l.map(function (q) { return { name: q.name + '.stl', data: s2stl(q) }; })), s2base(S2.files[0].name) + '_stl.zip'); return; }
       const d = await window.showDirectoryPicker({ mode: 'readwrite' }), had = new Set();
       for await (const k of d.keys()) had.add(k.toLowerCase());
-      let ren = 0;
+      let ren = 0, done = 0;
+      await start();
       for (const q of l) {                                    // a file already in the folder is never written over
         let n = q.name + '.stl', i = 2; while (had.has(n.toLowerCase())) n = q.name + '_' + i++ + '.stl';
         if (n !== q.name + '.stl') ren++;
-        had.add(n.toLowerCase()); await s2write(await d.getFileHandle(n, { create: true }), q);
+        had.add(n.toLowerCase()); await busyStep(done++ / l.length, L('Đang xuất STL... ', 'Writing STL... ') + done + ' / ' + l.length); await s2write(await d.getFileHandle(n, { create: true }), q);
       }
       flash(L('Đã lưu ', 'Saved ') + l.length + L(' file STL vào ', ' STL files to ') + d.name + (ren ? L(' · ' + ren + ' file trùng tên được thêm số', ' · ' + ren + ' got a number (name in use)') : ''), true);
     } catch (e) { if (!(e && e.name === 'AbortError')) showError(e); }
+    finally { if (big && busy) setBusy(false); }
   }
   function s2open() {
     if (!S2.out || blocked()) return;
+    busyDo(trisOf(S2.out.bodies.map(function (b) { return b.mesh; })), L('Đang mở STL...', 'Opening the STL...'), s2openNow);
+  }
+  function s2openNow() {
     showError(null);
     const l = s2parts(), add = [];
     pushUndo();
@@ -15485,7 +15715,9 @@ var wasm_bindgen = (function(exports) {
     const o = patOpt(), mats = patMats(o);
     setBusy(true, 'Pattern...');
     try {
+      await busyPaint();
       pushUndo();
+      let done = 0; const all = list.length * mats.length;
       const made = [];
       for (const b of list) {
         const group = [b];
@@ -15497,7 +15729,7 @@ var wasm_bindgen = (function(exports) {
         if (o.merge) {
           if (group.some(function (g) { return !closedBody(g); })) throw new Error(L('Body "', 'Body "') + b.name + L('" còn viền hở: không gộp được', '" has open borders: cannot merge'));
           let cur = worldMesh(group[0]);
-          for (let i = 1; i < group.length; i++) cur = await boolRun(cur, worldMesh(group[i]), 'union');
+          for (let i = 1; i < group.length; i++) { await busyStep(done++ / all, 'Pattern... ' + done + ' / ' + all); cur = await boolRun(cur, worldMesh(group[i]), 'union'); }
           for (const g of group.slice(1)) removeBody(g);
           setGeo(b, makeGeo(cur.positions, cur.indices)); b.matrix = M.ident(); b.matrix0 = M.ident(); b.orig = b.geo;
         }
@@ -15630,9 +15862,11 @@ var wasm_bindgen = (function(exports) {
     const o = mirOpt(), R = mirMat(o.p, o.n);
     setBusy(true, 'Mirror...');
     try {
+      await busyPaint();
       pushUndo();
-      const made = [], meshOnly = [];
+      const made = [], meshOnly = []; let done = 0;
       for (const b of list) {
+        await busyStep(done++ / list.length, list.length > 1 ? 'Mirror... ' + done + ' / ' + list.length : '');
         const m = mirLocal(b, R);
         if (o.merge) {
           if (b.solid && brCan(b.solid)) {                     // one exact solid: the recipe gets a mirror + union step
@@ -16287,6 +16521,8 @@ var wasm_bindgen = (function(exports) {
   // ---------- rendering
   async function v6Render(o, k, ss, quick) {
     if (!o.exp && !v6Names(o).length && !o.iso) throw new Error(L('Chưa chọn view nào', 'No view chosen'));
+    // an export shows its progress view by view on the busy box, the preview goes through quick.tick
+    if (!quick && busy) { let n = 0; o = Object.assign({}, o); o.step = function (all) { return busyStep(0.05 + 0.75 * Math.min(1, n++ / Math.max(1, all))); }; }
     let sc6 = await v6Scene(o, 0);
     if (quick) await quick.tick();
     let plan = o.exp ? v6ExpPlan(o, sc6) : null;
@@ -16302,6 +16538,7 @@ var wasm_bindgen = (function(exports) {
     try {
       if (o.exp) {
         for (const it of plan.items) {
+          if (o.step) await o.step(plan.items.length);
           const sl = 'p:' + it.id;
           out.parts.push(Object.assign(mark(v6View(G, sc6, [it.p], it.D || plan.D, sc * k, ss, M.lw * k, at(oi, sl)), sl), { id: it.id, n: it.n, b: it.p.b, cx: it.cx, cy: it.cy }));
           if (quick) await quick.tick(out);
@@ -16311,11 +16548,13 @@ var wasm_bindgen = (function(exports) {
         const os = Object.assign({}, oi, { snap: true });
         // the view the eye goes to first (front), then the others; the iso view last
         const names = v6Names(o).slice().sort(function (a, b) { return (a === 'front' ? 0 : 1) - (b === 'front' ? 0 : 1); });
-        for (const n of names) { out.views[n] = mark(v6View(G, sc6, sc6.preps, v6Dirs(V6_VIEWS[n]), sc * k, ss, M.lw * k, at(os, 'v:' + n)), 'v:' + n); if (quick) await quick.tick(out); }
+        const nall = names.length + (V6S.secs['6v'] || []).length + (V6S.xvs['6v'] || []).length + (o.iso ? 1 : 0);
+        for (const n of names) { if (o.step) await o.step(nall); out.views[n] = mark(v6View(G, sc6, sc6.preps, v6Dirs(V6_VIEWS[n]), sc * k, ss, M.lw * k, at(os, 'v:' + n)), 'v:' + n); if (quick) await quick.tick(out); }
         // section views of the views on the sheet: the bodies beyond the cutting plane, cut faces hatched (2.5 mm apart on paper)
         out.secs = {};
         for (const sec of (V6S.secs['6v'] || [])) {
           if (!out.views[sec.view]) continue;
+          if (o.step) await o.step(nall);
           const D = v6SecDirs(sec), sl = 's:' + sec.id;
           out.secs[sec.id] = mark(v6View(G, sc6, sc6.preps, D, sc * k, ss, M.lw * k, at(Object.assign({}, os, { clip: D.z, hpx: 2.5 * M.ppmm * k }), sl)), sl);
           if (quick) await quick.tick(out);
@@ -16323,16 +16562,19 @@ var wasm_bindgen = (function(exports) {
         out.xvs = {};
         for (const xv of (V6S.xvs['6v'] || [])) {
           const J = v6XvJob(xv, out, sc, M, k); if (!J) continue;
+          if (o.step) await o.step(nall);
           const sl = 'x:' + xv.id;
           out.xvs[xv.id] = mark(v6View(G, sc6, sc6.preps, J.D, sc * k * J.m, ss, M.lw * k, at(Object.assign({}, os, J.o), sl)), sl);
           if (quick) await quick.tick(out);
         }
+        if (o.iso && o.step) await o.step(nall);
         if (o.iso) out.iso = mark(v6View(G, sc6, sc6.preps, v6Dirs(v6IsoSpec(o.az, o.el)), sc * k * o.isoK, ss, M.lw * k * Math.min(1, o.isoK), at(oi, 'iso')), 'iso', o.isoK);
         const v2 = {}; for (const n of v6Names(o)) v2[n] = out.views[n]; out.views = v2;       // keep the usual order
       }
     } finally { v6Release(G, sc6); }
     if (quick) v6VcDrop(used);
     await v6PicsReady();
+    if (o.step) await busyStep(0.85);
     return out;
   }
   const V6_STALE = { stale: true };
@@ -17147,6 +17389,7 @@ var wasm_bindgen = (function(exports) {
     if (v6Busy) { v6Again = true; return; }
     v6Busy = true;
     const o = v6Sync(), pc = $('v6Prev'), gen = V6S.gen;
+    live('v6', L('Đang dựng bản vẽ...', 'Drawing the sheet...'));
     try {
       const L = v6Layout(o), k = v6WantK(o, L, V6S.vz > 1.05 ? V6S.kx || 1 : 1), big = o.W * o.H * k * k, old = V6S.prev;
       let shown = performance.now(), views = 0;
@@ -17187,7 +17430,7 @@ var wasm_bindgen = (function(exports) {
       if (e === V6_STALE) return;     // a newer setting came in: the next render starts below
       const g = pc.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#fff'; g.fillRect(0, 0, pc.width, pc.height); g.fillStyle = '#a33'; g.font = '13px sans-serif'; g.fillText(e.message, 10, 22);
       V6S.prev = null; v6Info(o, null, 0);
-    } finally { v6Busy = false; if (v6Again) { v6Again = false; v6Preview(); } }
+    } finally { v6Busy = false; if (!v6Again || !v6Act) live('v6', null); if (v6Again) { v6Again = false; v6Preview(); } }
   }
   // Smooth preview: zoom, pan and hover only scale a cached bitmap of the composed sheet (drawn once at the render size)
   // and redraw the selection boxes; the sharp vector compose at screen resolution follows once the mouse rests.
@@ -18005,8 +18248,9 @@ var wasm_bindgen = (function(exports) {
     return { blob: await new Promise(function (r) { cv.toBlob(r, 'image/png'); }), w: cv.width, h: cv.height };
   }
   $('v6Copy').addEventListener('click', function () {
+    if (busy) return;
     setBusy(true, L('Đang chép ảnh…', 'Copying the picture…'));
-    v6MailBlob().then(function (r) {
+    busyPaint().then(v6MailBlob).then(function (r) {
       setBusy(false);
       return navigator.clipboard.write([new ClipboardItem({ 'image/png': r.blob })]).then(function () { flash(L('Đã chép ảnh vào clipboard (', 'Picture copied to the clipboard (') + r.w + ' × ' + r.h + ' px)'); });
     }).catch(function (e) { setBusy(false); showError(e); });
@@ -20104,7 +20348,8 @@ var wasm_bindgen = (function(exports) {
     try {
       for (let si = 0; si < list.length; si++) {
         const s = list[si];
-        if (list.length > 1) { $('busyText').textContent = L('Đang xuất từng Sheet… ', 'Exporting each sheet… ') + (si + 1) + ' / ' + list.length; setProgress(si / list.length); }
+        if (list.length > 1) { $('busyText').textContent = L('Đang xuất từng Sheet… ', 'Exporting each sheet… ') + (si + 1) + ' / ' + list.length; }
+        busyRange(si / list.length, (si + 1) / list.length); setProgress(0);
         await new Promise(function (r) { setTimeout(r, 30); });
         if (d.active !== s.id) { d.active = s.id; v6Put(s.work); }
         let blob;
@@ -20141,7 +20386,8 @@ var wasm_bindgen = (function(exports) {
       for (let i = 0; i < list.length; i++) {
         const id = list[i], s = dwSheet(id);
         // page count on the busy box, and a moment for the page to show it before the next sheet is drawn
-        if (list.length > 1) { $('busyText').textContent = L('Đang dựng PDF… trang ', 'Building the PDF… page ') + (i + 1) + ' / ' + list.length; setProgress(i / list.length); }
+        if (list.length > 1) { $('busyText').textContent = L('Đang dựng PDF… trang ', 'Building the PDF… page ') + (i + 1) + ' / ' + list.length; }
+        busyRange(0.95 * i / list.length, 0.95 * (i + 1) / list.length); setProgress(0);
         await new Promise(function (r) { setTimeout(r, 30); });
         if (d.active !== id) { d.active = id; v6Put(s.work); }
         pages.push(await dwPdfPage());
@@ -20791,11 +21037,16 @@ var wasm_bindgen = (function(exports) {
     if (blocked()) return;
     tbGo(t);
     const name = tbName(t), used = new Set(TB.list.map(tbName)); let i = 2; while (used.has(name + ' (' + i + ')')) i++;
-    const buf = await new Blob(sessionParts()).arrayBuffer();
-    if (blocked()) return;
-    const n = tbNew(); if (!n) return;
-    try { loadSession(buf); secUI(); n.label = name + ' (' + i + ')'; n.base = ''; } catch (e) { tbClose(n, true); throw e; }
-    tbRender();
+    const big = trisOf(S.bodies) >= HEAVY;
+    if (big) { setBusy(true, L('Đang nhân bản phiên...', 'Duplicating the session...')); await busyPaint(); }
+    try {
+      const buf = await new Blob(sessionParts()).arrayBuffer();
+      if (!big && blocked()) return;
+      await busyStep(0.5);
+      const n = tbNew(big); if (!n) return;
+      try { loadSession(buf); secUI(); n.label = name + ' (' + i + ')'; n.base = ''; } catch (e) { tbClose(n, true); throw e; }
+      tbRender();
+    } finally { if (big) setBusy(false); }
   }
   // a session file being opened: the tab that already holds this file, or null
   async function tbFind(handle) {

@@ -14,16 +14,16 @@
   // per-vertex / per-triangle analyses (deviation, undercut, collision) are cut into parts that run on several
   // workers at once and are put back together in order, so the result is exactly the one a single job gives.
   function runCmd(c, cmd, p, prog) {
-    if (cmd === 'parse') return c.parse(p.name, p.buffer);
+    if (cmd === 'parse') return c.parse(p.name, p.buffer, prog);
     if (cmd === 'decimate') return c.decimate(p.mesh, p.opt, prog);
-    if (cmd === 'split') return c.splitAdv(p.mesh, p.opt);
-    if (cmd === 'fill') return c.fillHoles(p.mesh, p.opt);
+    if (cmd === 'split') return c.splitAdv(p.mesh, p.opt, prog);
+    if (cmd === 'fill') return c.fillHoles(p.mesh, p.opt, prog);
     if (cmd === 'segment') return c.segment(p.mesh, p.opt, prog);
     if (cmd === 'dynamesh') return c.dynamesh(p.meshes, p.opt, prog);
     if (cmd === 'smooth') return c.smooth(p.mesh, p.opt, prog);
     if (cmd === 'bool') return c.boolean(p.a, p.b, p.op, prog);
     if (cmd === 'undercut') return c.undercut(p.mesh, p.dir, p.minDraft, prog, p.r);
-    if (cmd === 'collide') return c.collide(p.a, p.b, p.r);
+    if (cmd === 'collide') return c.collide(p.a, p.b, p.r, prog);
     if (cmd === 'collideContain') return c.collideContain(p.a, p.b);
     if (cmd === 'deviation') return c.deviation(p.b, p.a, prog, p.r);
     if (cmd === 'icp') return c.icp(p.b, p.a, 40, prog);
@@ -238,7 +238,7 @@
     if (g.gl.hl) { gl.deleteVertexArray(g.gl.hl.vao); gl.deleteBuffer(g.gl.hl.buf); }
     if (g.gl.vaoB) { gl.deleteVertexArray(g.gl.vaoB); gl.deleteBuffer(g.gl.bufB); }
     zsFree(g);
-    g.gl = null;
+    g.gl = null; g.bz = null;
   }
   function freeAna(b) {
     if (b.ana && gl) { gl.deleteVertexArray(b.ana.vao); gl.deleteBuffer(b.ana.pb); gl.deleteBuffer(b.ana.cb); }
@@ -603,7 +603,7 @@
     gl.uniform3f(U.uT, cam.target[0], cam.target[1], cam.target[2]);
     gl.uniform3f(U.uS, 1 / (cam.zoom * cam.w / H), 1 / cam.zoom, -1 / depthRange());
   }
-  function frame() { requestAnimationFrame(frame); if (!dirty) return; dirty = false; render(); }
+  function frame() { requestAnimationFrame(frame); if (!dirty || busyHold()) return; dirty = false; render(); busyDrawn(); }
   function render() {
     const dpr = window.devicePixelRatio || 1;
     W = Math.max(1, canvas.clientWidth); H = Math.max(1, canvas.clientHeight);
@@ -1138,18 +1138,32 @@
     const key = b.matrix.join();
     if (featKnown(b) || (b.featJob && b.featJob.key === key && b.featJob.geo === b.geo)) return;
     const job = b.featJob = { key: key, geo: b.geo }, wm = worldMesh(b);
-    runOne('features', { mesh: wm }, null, true).then(function (f) {
+    job.done = runOne('features', { mesh: wm }, null, true).then(function (f) {
       if (b.featJob === job) b.featJob = null;
+      featNote();
       if (b.geo !== job.geo || b.matrix.join() !== key) return;
       if (!featKnown(b)) b.feat = { key: key, geo: job.geo, f: f };
       core.featuresPut(wm, undefined, b.feat.f);
       skHovAgain();
-    }, function () { if (b.featJob === job) b.featJob = null; });
+    }, function () { if (b.featJob === job) b.featJob = null; featNote(); });
   }
   // the faces of a body for the tools that light up what is under the mouse: null while a big body is not recognised yet
   function featSoon(b) {
     if (featKnown(b) || b.geo.indices.length < FEAT_BIG || (!poolOK && S.tool !== 'secpick')) return featOf(b);   // no workers: a sketch needs the flat face, a section can do without
-    featStart(b); return null;
+    featStart(b); if (b.featJob) { b.featJob.ask = true; featNote(); } return null;
+  }
+  // a tool is waiting for the faces: say so
+  function featNote() {
+    live('feat', S.bodies.some(function (b) { return b.featJob && b.featJob.ask; }) ? L('Đang nhận diện các mặt...', 'Recognising the faces...') : null);
+  }
+  // for a click that cannot do without the faces of a big body: true = being recognised behind the busy box, then() is called after it
+  function featWait(b, then) {
+    if (featKnown(b) || b.geo.indices.length < FEAT_BIG || !poolOK || busy) return false;
+    featStart(b);
+    const job = b.featJob; if (!job) return false;
+    setBusy(true, L('Đang nhận diện các mặt...', 'Recognising the faces...'));
+    job.done.then(function () { setBusy(false); if (S.bodies.indexOf(b) >= 0 && featKnown(b)) then(); });
+    return true;
   }
   let featT = 0;
   function featPrefetch() {
@@ -1368,13 +1382,6 @@
     if (e) console.error(e);
   }
   $('errX').addEventListener('click', function () { showError(null); });
-  function setBusy(on, text) {
-    busy = on;
-    $('busy').style.display = on ? 'flex' : 'none';
-    if (text) $('busyText').textContent = text;
-    $('bar').firstElementChild.style.width = '0%';
-  }
-  function setProgress(p) { $('bar').firstElementChild.style.width = Math.round(p * 100) + '%'; }
   function resetBox(id) { const el = $(id); if (el.dataset.vi !== undefined) el.innerHTML = lang === 'en' ? el.dataset.en : el.dataset.vi; }
   function toolHint(t) {
     return {
@@ -1440,7 +1447,7 @@
   // body list columns: drag the edge of a header cell to widen / narrow it (double-click: default width)
   // version of the app: shown next to the name, in the Drawing Workspace header and the window title; raised with every
   // published fix (patch number) or feature set (minor number)
-  const APP_VER = '1.27.0';
+  const APP_VER = '1.28.0';
   (function () { const v = 'v' + APP_VER; $('appVer').textContent = v; document.title = 'MeshExpert ' + v; })();
   const BL_DEF = { cn: 200, ct: 58, cm: 58 };
   let blCols = Object.assign({}, BL_DEF);
@@ -2428,7 +2435,8 @@
     for (let i = 0; i < items.length; i++) {
       const g = items[i].src.geo;
       const r = await run('split', { mesh: { positions: g.positions, indices: g.indices },
-        opt: { mode: o.mode, angle: o.angle, minTris: +$('vMin').value || 1, keepSmall: $('cKeep').checked, maxParts: SPLIT_MAX_PARTS } });
+        opt: { mode: o.mode, angle: o.angle, minTris: +$('vMin').value || 1, keepSmall: $('cKeep').checked, maxParts: SPLIT_MAX_PARTS } },
+        function (p) { setProgress((k + (i + p) / items.length) / n); });
       r.cut = !(r.bodies.length <= 1 && !r.smallComponents);
       pieces += r.cut ? r.bodies.length : 1;
       res.push(r);
@@ -2537,7 +2545,7 @@
       for (let i = 0; i < list.length; i++) {
         const b = list[i], sc = Math.cbrt(Math.abs(M.det3(b.matrix))) || 1;
         const r = await run('fill', { mesh: { positions: b.geo.positions, indices: b.geo.indices },
-          opt: { level: +$('holeLv').value, maxPerimeter: (+$('holeMax').value || 0) / sc, stitch: (+$('holeStitch').value || 0) / sc } });
+          opt: { level: +$('holeLv').value, maxPerimeter: (+$('holeMax').value || 0) / sc, stitch: (+$('holeStitch').value || 0) / sc } }, function (p) { setProgress((i + p) / list.length); });
         filled += r.filled; skipped += r.skipped; added += r.added; stitched += r.stitched;
         if (r.added || r.stitched) setGeo(b, makeGeo(r.positions, r.indices));
         left += holesOf(b.geo).edges;
@@ -2570,6 +2578,9 @@
     if (blocked()) return;
     const list = needSel();
     if (list.length < 2) { if (list.length) flash(L('Hãy tick ít nhất 2 body để gộp', 'Tick at least 2 bodies to merge')); return; }
+    return busyDo(trisOf(list), L('Đang gộp body...', 'Merging...'), function () { joinNow(list); });
+  }
+  function joinNow(list) {
     pushUndo();
     const m = concatMeshes(list), first = list[0], at = S.bodies.indexOf(first);
     for (const b of list) removeBody(b);
@@ -2678,7 +2689,8 @@
     try {
       for (let k = 0; k < cand.length; k++) {
         const A = list[cand[k][0]], B = list[cand[k][1]];
-        const r = await run('collide', { a: mesh(A), b: mesh(B) });
+        if (cand.length > 1) await busyStep(null, L('Đang kiểm tra va chạm... cặp ', 'Checking collisions... pair ') + (k + 1) + ' / ' + cand.length);
+        const r = await run('collide', { a: mesh(A), b: mesh(B) }, function (p) { setProgress((k + p) / cand.length); });
         setProgress((k + 1) / cand.length);
         if (r.pairs > 0) pairs.push({ a: A, b: B, fa: r.flagsA, fb: r.flagsB, contain: 0 });
         else if (r.contain) {
@@ -2856,26 +2868,39 @@
     setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
   }
   function safe(n) { return n.replace(/[\\/:*?"<>|]/g, '_'); }
+  // STL files written on the page: behind the busy box when they are big
+  const stlText = function () { return L('Đang xuất STL...', 'Writing STL...'); };
   function zipBodies(list, name) {
-    download(core.zipStore(list.map(function (b) { return { name: safe(b.name) + '.stl', data: core.writeSTL(exportMesh(b), b.name) }; })), name);
+    return busyDo(trisOf(list), stlText(), async function () {
+      const files = [];
+      for (let i = 0; i < list.length; i++) {
+        const b = list[i];
+        await busyStep(0.9 * i / list.length, L('Đang xuất STL... ', 'Writing STL... ') + (i + 1) + ' / ' + list.length);
+        files.push({ name: safe(b.name) + '.stl', data: core.writeSTL(exportMesh(b), b.name) });
+      }
+      await busyStep(0.9, L('Đang đóng gói ZIP...', 'Packing the ZIP...'));
+      download(core.zipStore(files), name);
+    });
+  }
+  function mergeStl(list, title) {
+    return busyDo(trisOf(list), stlText(), function () { download([core.writeSTL(concatMeshes(list), title)], title + '.stl'); });
   }
   $('bStl').addEventListener('click', function () {
+    if (busy) return;
     const l = needSel();
-    try {
-      if (l.length === 1) download([core.writeSTL(exportMesh(l[0]), l[0].name)], safe(l[0].name) + '.stl');
-      else if (l.length) zipBodies(l, 'bodies_selected.zip');
-    } catch (e) { showError(e); }
+    if (l.length === 1) busyDo(trisOf(l), stlText(), function () { download([core.writeSTL(exportMesh(l[0]), l[0].name)], safe(l[0].name) + '.stl'); });
+    else if (l.length) zipBodies(l, 'bodies_selected.zip');
   });
   $('bZip').addEventListener('click', function () {
+    if (busy) return;
     const l = visibleBodies();
-    try { if (!l.length) flash(L('Chưa có body nào đang hiện', 'No visible body')); else zipBodies(l, 'bodies.zip'); } catch (e) { showError(e); }
+    if (!l.length) flash(L('Chưa có body nào đang hiện', 'No visible body')); else zipBodies(l, 'bodies.zip');
   });
   $('bMerge').addEventListener('click', function () {
+    if (busy) return;
     const s = selBodies(), l = s.length ? s : visibleBodies();
     if (!l.length) { flash(L('Chưa có body nào', 'No body')); return; }
-    try {
-      download([core.writeSTL(concatMeshes(l), 'merged')], 'merged.stl');
-    } catch (e) { showError(e); }
+    mergeStl(l, 'merged');
   });
 
   // ================= session (.mrtl) =================
@@ -2955,9 +2980,19 @@
     tbRender();
   }
   const MRTL_TYPES = [{ description: 'MeshExpert session', accept: { 'application/octet-stream': ['.mrtl'] } }];
+  // a big session is written piece by piece, with the busy box showing how far it is
   async function sesWrite(handle) {
-    const w = await handle.createWritable();
-    await w.write(new Blob(sessionParts(), { type: 'application/octet-stream' })); await w.close();
+    const big = trisOf(S.bodies) >= HEAVY;
+    if (big) { setBusy(true, L('Đang lưu phiên...', 'Saving the session...')); await busyPaint(); }
+    try {
+      const parts = sessionParts(), w = await handle.createWritable();
+      if (!big) await w.write(new Blob(parts, { type: 'application/octet-stream' }));
+      else {
+        const blob = new Blob(parts, { type: 'application/octet-stream' }), step = 8 << 20;
+        for (let at = 0; at < blob.size; at += step) { await w.write(blob.slice(at, Math.min(blob.size, at + step))); await busyStep(0.95 * Math.min(1, (at + step) / blob.size)); }
+      }
+      await w.close();
+    } finally { if (big) setBusy(false); }
   }
   async function saveSessionAs() {
     if (blocked()) return;
@@ -2969,7 +3004,7 @@
       flash(L('Đã lưu phiên vào ', 'Session saved to ') + S.sesName);
     } else {
       const n = prompt(L('Tên file phiên:', 'Session file name:'), name); if (!n) return;
-      S.sesName = /\.mrtl$/i.test(n) ? n : n + '.mrtl'; download(sessionParts(), S.sesName); sesShow(); tbSaved();
+      await busyDo(trisOf(S.bodies), L('Đang lưu phiên...', 'Saving the session...'), function () { S.sesName = /\.mrtl$/i.test(n) ? n : n + '.mrtl'; download(sessionParts(), S.sesName); sesShow(); tbSaved(); });
     }
   }
   async function saveSession() {
@@ -3001,6 +3036,14 @@
   });
 
   // ================= file loading =================
+  // a file's bytes; big files in pieces so the bar moves while a slow disk or network drive is read
+  async function readFile(file) {
+    const step = 16 << 20;
+    if (file.size <= 2 * step) return file.arrayBuffer();
+    const out = new Uint8Array(file.size);
+    for (let at = 0; at < file.size; at += step) { out.set(new Uint8Array(await file.slice(at, Math.min(file.size, at + step)).arrayBuffer()), at); setProgress(Math.min(1, (at + step) / file.size)); }
+    return out.buffer;
+  }
   async function handleFiles(files, handles) {
     if (!files.length || blocked()) return;
     showError(null);
@@ -3010,14 +3053,17 @@
       const file = files[i], ext = (file.name.split('.').pop() || '').toLowerCase();
       $('busyText').textContent = L('Đang đọc ', 'Reading ') + file.name + ' (' + (i + 1) + '/' + files.length + ')...';
       try {
-        const buffer = await file.arrayBuffer();
+        const at = function (p) { return (i + p) / files.length; };
+        busyRange(at(0), at(0.3));
+        const buffer = await readFile(file);
+        busyRange(at(0.3), at(1));
         if (ext === 'mrtl') {
           // each session file has its own tab; one that is already open is only brought to the front
           const h = handles && handles[i], was = await tbFind(h);
-          if (was) { tbGo(was, true); flash(L('Phiên này đang mở sẵn', 'This session is already open')); } else tbOpenFile(buffer, file.name, h);
+          if (was) { tbGo(was, true); flash(L('Phiên này đang mở sẵn', 'This session is already open')); } else { await busyPaint(); tbOpenFile(buffer, file.name, h); }
           added = 0; pushed = true;
         } else if (ext === 'stl' || ext === 'obj') {
-          const m = await run('parse', { name: file.name, buffer: buffer });
+          const m = await run('parse', { name: file.name, buffer: buffer }, setProgress);
           if (!pushed) { pushUndo(); pushed = true; }
           addBody(safe(file.name.replace(/\.[^.]+$/, '')), makeGeo(m.positions, m.indices));
           added++;
@@ -3027,7 +3073,7 @@
           added += await openStep(file.name, buffer);
         } else showError(L('Bỏ qua "' + file.name + '": chỉ hỗ trợ .stl, .obj, .step, .stp, .mrtl', 'Skipped "' + file.name + '": only .stl, .obj, .step, .stp, .mrtl are supported'));
       } catch (e) { showError(file.name + ': ' + (e.message || e)); }
-      setProgress((i + 1) / files.length);
+      busyRange(0, 1); setProgress((i + 1) / files.length);
     }
     setBusy(false);
     if (added) {

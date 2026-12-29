@@ -587,7 +587,8 @@
     <div class="row"><span class="lbl" data-en="Density">Khối lượng riêng</span><input type="number" id="dens" class="s" step="0.01" min="0" value="0"><span class="unit" style="color:#fff">g/cm³</span></div>
   </div>
   <div id="status"></div>
-  <div id="busy"><div class="bx"><div id="busyText">...</div><div id="bar"><i></i></div><button id="busyStop" style="display:none" data-en="Stop">Dừng</button></div></div>
+  <div id="live"><span id="liveText"></span><div class="lbar"><b aria-busy="true"></b></div></div>
+  <div id="busy"><div class="bx"><div id="busyText">...</div><div id="bar" class="ind"><i></i><b aria-busy="true"></b></div><div id="busyMeta"><span id="busyPct"></span><span id="busyEl"></span><span id="busyEta"></span></div><button id="busyStop" style="display:none" data-en="Stop">Dừng</button></div></div>
 </div>
 
 

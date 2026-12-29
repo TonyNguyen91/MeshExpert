@@ -190,7 +190,7 @@
     return t > E && t < 1 - E;
   }
   // r = [t0, t1): only that range of A's triangles, and no containment test (see collideMerge / collideContain)
-  function collide(A, B, r) {
+  function collide(A, B, r, prog) {
     const PA = A.positions, IA = A.indices, PB = B.positions, IB = B.indices;
     const ntA = IA.length / 3, ntB = IB.length / 3, t0 = r ? r[0] : 0, t1 = r ? r[1] : ntA;
     const bvh = buildBVH(PB, IB);
@@ -199,6 +199,7 @@
     let pairs = 0;
     const st = [];
     for (let t = t0; t < t1; t++) {
+      if (prog && (t & 16383) === 0) prog(0.2 + 0.8 * (t - t0) / (t1 - t0));
       const a0 = 3 * IA[3 * t], a1 = 3 * IA[3 * t + 1], a2 = 3 * IA[3 * t + 2];
       const x0 = Math.min(PA[a0], PA[a1], PA[a2]), x1 = Math.max(PA[a0], PA[a1], PA[a2]);
       const y0 = Math.min(PA[a0 + 1], PA[a1 + 1], PA[a2 + 1]), y1 = Math.max(PA[a0 + 1], PA[a1 + 1], PA[a2 + 1]);
@@ -756,8 +757,9 @@
   // shellPass until nothing more comes apart: once other shells are out of the way, an edge that looked doubtful can turn
   // out to be a plain crossing. Each pass gives every shell its own vertices, so shells no longer see each other; the
   // triangles keep their order. One split therefore gives everything that splitting the pieces again would give.
-  function shellLabels(P, I, nv) {
+  function shellLabels(P, I, nv, prog) {
     const first = shellPass(P, I, nv);
+    if (prog) prog(0.35);
     let sh = first;
     if (first.info.multi) for (let round = 0; round < 16 && sh.count > 1 && sh.info.multi; round++) {
       const nt = I.length / 3, start = new Int32Array(sh.count + 1), order = new Int32Array(nt);
@@ -775,12 +777,13 @@
       for (let v = 0; v < n; v++) { const a = 3 * from[v]; P2[3 * v] = P[a]; P2[3 * v + 1] = P[a + 1]; P2[3 * v + 2] = P[a + 2]; }
       const next = shellPass(P2, I2, n), done = next.count === sh.count;
       sh = next;
+      if (prog) prog(0.35 + 0.35 * (1 - Math.pow(0.6, round + 1)));
       if (done) break;
     }
     return { label: sh.label, count: sh.count, info: { adj: sh.info.adj, border: first.info.border, multi: first.info.multi } };
   }
 
-  function splitAdv(mesh, opt) {
+  function splitAdv(mesh, opt, prog) {
     const P = mesh.positions, I = mesh.indices, nv = P.length / 3, nt = I.length / 3;
     const mode = opt.mode || 'vertex';
     const par = new Int32Array(nt);
@@ -797,7 +800,7 @@
       adj = info.adj;
       for (let h = 0; h < 3 * nt; h++) if (adj[h] > h) union((h / 3) | 0, (adj[h] / 3) | 0);
     } else {
-      const sh = shellLabels(P, I, nv), shell = sh.label;
+      const sh = shellLabels(P, I, nv, prog), shell = sh.label;
       info = sh.info;
       adj = info.adj;
       if (mode === 'shell') {
@@ -848,6 +851,7 @@
         }
       }
     }
+    if (prog) prog(0.75);
     // region ids
     const label = new Int32Array(nt), idOf = new Int32Array(nt).fill(-1);
     let nc = 0;
@@ -1578,7 +1582,7 @@
   }
   // opt.level: 1 = flat patch, 2 = patch re-meshed to the size of the surrounding triangles, 3 = also bent to continue the
   // surface around the hole. opt.maxPerimeter (0 = every hole), opt.stitch (tolerance, 0 = off), opt.only (loop numbers).
-  function fillHoles(mesh, opt) {
+  function fillHoles(mesh, opt, prog) {
     let P = mesh.positions, I = mesh.indices, stitched = 0;
     if (opt.stitch > 0) { const s = stitch(mesh, opt.stitch); P = s.positions; I = s.indices; stitched = s.merged; }
     const nv0 = P.length / 3, level = opt.level || 1, B = borderLoops(P, I), loops = B.loops;
@@ -1606,6 +1610,7 @@
       let per = 0;
       for (let i = 0; i < n; i++) per += ln(sub(loop[i], loop[(i + 1) % n]));
       const idx = fi++;
+      if (prog) prog(0.1 + 0.8 * idx / loops.length);
       if ((opt.maxPerimeter > 0 && per > opt.maxPerimeter) || (opt.only && opt.only.indexOf(idx) < 0)) { skipped++; continue; }
       // 1) close the loop by clipping, each time, the corner with the smallest opening
       const ring = loop.slice(), nr = ring.map(function (v) { const q = vn.get(v) || [0, 0, 1], l = ln(q) || 1; return [q[0] / l, q[1] / l, q[2] / l]; });

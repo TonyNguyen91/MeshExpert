@@ -116,17 +116,17 @@
     if (ck.parts > 1) why.push(L(ck.parts + ' khối rời: hãy Tách body rồi chuyển từng khối', ck.parts + ' separate pieces: split the body and convert one at a time'));
     if (why.length) { flash(L('Không chuyển được ', 'Cannot convert ') + src.name + ': ' + why.join('; '), true); return; }
     const wm = worldMesh(src), tol = m2sTol(), maxS = m2sMaxT();
+    const t0 = performance.now(), what = fromRegions ? L('Đang dựng khối theo vùng', 'Building the solid from the regions') : L('Đang nhận diện mặt và dựng khối', 'Finding the faces and building the solid');
+    setBusy(true, what + '...'); await busyPaint();
     let job;
     try { job = brepRecon({ pos: Array.from(wm.positions), tri: Array.from(wm.indices), tol: tol, groups: fromRegions ? m2sGroups() : null }); }
-    catch (e) { showError(e); return; }
+    catch (e) { setBusy(false); showError(e); return; }
     S.m2s.job = job;
-    const t0 = performance.now(), what = fromRegions ? L('Đang dựng khối theo vùng', 'Building the solid from the regions') : L('Đang nhận diện mặt và dựng khối', 'Finding the faces and building the solid');
-    setBusy(true, what + '...');
     $('busyStop').style.display = 'block';
     const tick = setInterval(function () {
       const s = (performance.now() - t0) / 1000;
-      $('busyText').textContent = what + '... ' + Math.round(s) + ' s';
-      setProgress(Math.min(1, s / maxS));                    // no stages are told: the bar is the time limit
+      // the engine tells no stages: the bar only shows that it runs, next to the time passed and the time limit
+      $('busyText').textContent = what + L('... (tối đa ', '... (at most ') + maxS + ' s)';
       if (s > maxS && !S.m2s.late) { S.m2s.late = true; job.stop(); }
     }, 500);
     S.m2s.late = false;

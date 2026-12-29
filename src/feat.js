@@ -268,7 +268,9 @@
     closeFeature(); showError(null); setBusy(true, 'Boolean...');
     try {
       pushUndo();
+      let nt = 0;
       for (const t of targets) {
+        await busyStep(nt++ / targets.length, targets.length > 1 ? 'Boolean... ' + nt + ' / ' + targets.length : '');
         const r = await boolRun(worldMesh(t), { positions: m.positions, indices: m.indices }, p.op === 'add' ? 'union' : p.op === 'remove' ? 'subtract' : 'intersect');
         if (!r.indices.length) { removeBody(t); continue; }
         setGeo(t, makeGeo(r.positions, r.indices)); t.matrix = M.ident(); t.matrix0 = M.ident(); t.orig = t.geo;
@@ -301,6 +303,7 @@
       setBusy(true, L('Dựng lại khối...', 'Rebuilding the solid...'));
       const keep = [];
       for (const f of feats) {
+        await busyStep((keep.length + dropped.length) / feats.length, f.type + '... ' + (keep.length + dropped.length + 1) + ' / ' + feats.length); await busyPaint();
         try { if (!DRESS[f.type]) throw new Error(f.type); mesh = await DRESS[f.type].apply(mesh, f, true); keep.push(f); } catch (e) { dropped.push(f.type); }
       }
       recipe.feats = keep;
@@ -622,6 +625,7 @@
       buildDlg(); dlgPreview(); return;
     }
     if (!h) return;
+    if (featWait(h.body, function () { if (S.od === od && od.active === key) dlgClick(px, py, h); })) return;
     const D = DRESS[od.cmd], kind = D.boxes.filter(function (b) { return b[0] === key; })[0][1];
     if (od.body && od.body !== h.body) { const any = Object.keys(od.sel).some(function (k) { return od.sel[k].length; }); if (any) { flash(L('Các lựa chọn phải nằm trên cùng một body', 'Everything picked must be on the same body')); return; } }
     od.body = h.body;
@@ -653,7 +657,7 @@
     if (!od.body) return false;
     return DRESS[od.cmd].boxes.every(function (b) { return od.cmd === 'shell' || od.sel[b[0]].length; });
   }
-  let prevTimer = 0, prevSeq = 0;
+  let prevTimer = 0, prevSeq = 0, prevMs = 0;             // prevMs: how long the last preview took
   function dlgPreview() {
     clearTimeout(prevTimer);
     const od = S.od;
@@ -662,13 +666,18 @@
     if (!dlgReady()) return;
     const seq = ++prevSeq;
     prevTimer = setTimeout(async function () {
+      const t0 = performance.now();
+      live('prev', L('Đang tính xem trước...', 'Computing the preview...'), prevMs > 400);
       try {
+        if (prevMs > 400) await busyPaint();
         const r = await dlgCompute();
+        prevMs = performance.now() - t0;
         if (seq !== prevSeq || S.od !== od) return;
         const g = r.map(function (x) { return { geo: makeGeo(x.mesh.positions, x.mesh.indices), matrix: x.matrix, color: GHOST.result, alpha: 0.75 }; });
         setGhosts(g, r.map(function (x) { return x.hide; }).flat());
         dlgNote();
       } catch (e) { if (seq === prevSeq && S.od === od) { setGhosts([], []); dlgNote('<span style="color:var(--bad)">' + esc(e.message || e) + '</span>'); } }
+      finally { if (seq === prevSeq || !S.od) live('prev', null); }
     }, 220);
   }
   // compute the outcome: [{mesh, matrix, hide: [bodies], body}]
@@ -679,11 +688,12 @@
       if (bad.length) throw new Error(L('Body "', 'Body "') + bad[0].name + L('" còn viền hở: vá kín trước', '" has open borders: close it first'));
       if (od.op === 'subtract') {
         const out = [];
-        for (const t of od.sel.targets) { let cur = worldMesh(t); for (const tool of od.sel.tools) cur = await boolRun(cur, worldMesh(tool), 'subtract'); out.push({ mesh: cur, matrix: M.ident(), hide: [t].concat(od.keep ? [] : od.sel.tools), body: t }); }
+        let k = 0; const all = od.sel.targets.length * od.sel.tools.length;
+        for (const t of od.sel.targets) { let cur = worldMesh(t); for (const tool of od.sel.tools) { await dlgStep(k++, all); cur = await boolRun(cur, worldMesh(tool), 'subtract'); } out.push({ mesh: cur, matrix: M.ident(), hide: [t].concat(od.keep ? [] : od.sel.tools), body: t }); }
         return out;
       }
       let cur = worldMesh(od.sel.tools[0]);
-      for (let i = 1; i < od.sel.tools.length; i++) cur = await boolRun(cur, worldMesh(od.sel.tools[i]), od.op);
+      for (let i = 1; i < od.sel.tools.length; i++) { await dlgStep(i - 1, od.sel.tools.length - 1); cur = await boolRun(cur, worldMesh(od.sel.tools[i]), od.op); }
       return [{ mesh: cur, matrix: M.ident(), hide: od.keep ? [] : od.sel.tools.slice(), body: od.sel.tools[0] }];
     }
     const b = od.body;
@@ -703,14 +713,16 @@
     const mesh = await DRESS[od.cmd].apply(src, rec, again);
     return [{ mesh: mesh, matrix: b.matrix, hide: [b], body: b, rec: rec }];
   }
+  function dlgStep(i, n) { return n > 1 ? busyStep(i / n, 'Boolean... ' + (i + 1) + ' / ' + n) : null; }
   async function dlgOk() {
     const od = S.od;
     if (!od || busy) return;
     if (!dlgReady()) { flash(L('Chưa chọn đủ', 'Not everything is picked yet')); return; }
-    clearTimeout(prevTimer); prevSeq++;
+    clearTimeout(prevTimer); prevSeq++; live('prev', null);
     showError(null); setBusy(true, od.cmd === 'boolean' ? 'Boolean...' : DRESS[od.cmd].title + '...');
     const t0 = performance.now();
     try {
+      await busyPaint();
       const res = await dlgCompute();
       pushUndo();
       if (od.cmd === 'boolean') {

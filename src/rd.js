@@ -361,6 +361,7 @@
     const r = o.solid ? rdRecipe(f) : null;
     if (r) {
       setBusy(true, L('Dựng khối B-rep...', 'Building the B-rep solid...'));
+      await busyPaint();
       let bm = null; try { await brepLib(); bm = await brepMeshOf(r); } catch (e) { bm = null; }
       let geo = null;
       if (bm) geo = brGeo(bm);
@@ -388,6 +389,7 @@
     if (S.rd.n >= nt) { flash(L('Không thể xoá mọi mặt của body', 'Cannot remove every face of the body'), true); return; }
     setBusy(true, 'Remove face...');
     try {
+      await busyPaint();
       const P = b.geo.positions, I = b.geo.indices;
       if (b.solid && brCan(b.solid)) {                         // exact: the engine removes the faces and heals the gap
         // one point well inside each picked face (a face counts when a good part of it is painted): points near a face's
@@ -421,7 +423,7 @@
       for (let t = 0; t < nt; t++) if (!sel[t]) keep.push(I[3 * t], I[3 * t + 1], I[3 * t + 2]);
       const why = b.solid && brCan(b.solid) ? brLast : '';
       const lvl = +$('rfFill').value || 1;
-      const r = await run('fill', { mesh: { positions: P, indices: new Uint32Array(keep) }, opt: { level: lvl, maxPerimeter: 0, stitch: 0 } });
+      const r = await run('fill', { mesh: { positions: P, indices: new Uint32Array(keep) }, opt: { level: lvl, maxPerimeter: 0, stitch: 0 } }, setProgress);
       pushUndo();
       const wasSolid = !!b.solid;
       setGeo(b, makeGeo(r.positions, r.indices));

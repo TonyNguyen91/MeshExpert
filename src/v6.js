@@ -598,6 +598,8 @@
   // ---------- rendering
   async function v6Render(o, k, ss, quick) {
     if (!o.exp && !v6Names(o).length && !o.iso) throw new Error(L('Chưa chọn view nào', 'No view chosen'));
+    // an export shows its progress view by view on the busy box, the preview goes through quick.tick
+    if (!quick && busy) { let n = 0; o = Object.assign({}, o); o.step = function (all) { return busyStep(0.05 + 0.75 * Math.min(1, n++ / Math.max(1, all))); }; }
     let sc6 = await v6Scene(o, 0);
     if (quick) await quick.tick();
     let plan = o.exp ? v6ExpPlan(o, sc6) : null;
@@ -613,6 +615,7 @@
     try {
       if (o.exp) {
         for (const it of plan.items) {
+          if (o.step) await o.step(plan.items.length);
           const sl = 'p:' + it.id;
           out.parts.push(Object.assign(mark(v6View(G, sc6, [it.p], it.D || plan.D, sc * k, ss, M.lw * k, at(oi, sl)), sl), { id: it.id, n: it.n, b: it.p.b, cx: it.cx, cy: it.cy }));
           if (quick) await quick.tick(out);
@@ -622,11 +625,13 @@
         const os = Object.assign({}, oi, { snap: true });
         // the view the eye goes to first (front), then the others; the iso view last
         const names = v6Names(o).slice().sort(function (a, b) { return (a === 'front' ? 0 : 1) - (b === 'front' ? 0 : 1); });
-        for (const n of names) { out.views[n] = mark(v6View(G, sc6, sc6.preps, v6Dirs(V6_VIEWS[n]), sc * k, ss, M.lw * k, at(os, 'v:' + n)), 'v:' + n); if (quick) await quick.tick(out); }
+        const nall = names.length + (V6S.secs['6v'] || []).length + (V6S.xvs['6v'] || []).length + (o.iso ? 1 : 0);
+        for (const n of names) { if (o.step) await o.step(nall); out.views[n] = mark(v6View(G, sc6, sc6.preps, v6Dirs(V6_VIEWS[n]), sc * k, ss, M.lw * k, at(os, 'v:' + n)), 'v:' + n); if (quick) await quick.tick(out); }
         // section views of the views on the sheet: the bodies beyond the cutting plane, cut faces hatched (2.5 mm apart on paper)
         out.secs = {};
         for (const sec of (V6S.secs['6v'] || [])) {
           if (!out.views[sec.view]) continue;
+          if (o.step) await o.step(nall);
           const D = v6SecDirs(sec), sl = 's:' + sec.id;
           out.secs[sec.id] = mark(v6View(G, sc6, sc6.preps, D, sc * k, ss, M.lw * k, at(Object.assign({}, os, { clip: D.z, hpx: 2.5 * M.ppmm * k }), sl)), sl);
           if (quick) await quick.tick(out);
@@ -634,16 +639,19 @@
         out.xvs = {};
         for (const xv of (V6S.xvs['6v'] || [])) {
           const J = v6XvJob(xv, out, sc, M, k); if (!J) continue;
+          if (o.step) await o.step(nall);
           const sl = 'x:' + xv.id;
           out.xvs[xv.id] = mark(v6View(G, sc6, sc6.preps, J.D, sc * k * J.m, ss, M.lw * k, at(Object.assign({}, os, J.o), sl)), sl);
           if (quick) await quick.tick(out);
         }
+        if (o.iso && o.step) await o.step(nall);
         if (o.iso) out.iso = mark(v6View(G, sc6, sc6.preps, v6Dirs(v6IsoSpec(o.az, o.el)), sc * k * o.isoK, ss, M.lw * k * Math.min(1, o.isoK), at(oi, 'iso')), 'iso', o.isoK);
         const v2 = {}; for (const n of v6Names(o)) v2[n] = out.views[n]; out.views = v2;       // keep the usual order
       }
     } finally { v6Release(G, sc6); }
     if (quick) v6VcDrop(used);
     await v6PicsReady();
+    if (o.step) await busyStep(0.85);
     return out;
   }
   const V6_STALE = { stale: true };
@@ -1458,6 +1466,7 @@
     if (v6Busy) { v6Again = true; return; }
     v6Busy = true;
     const o = v6Sync(), pc = $('v6Prev'), gen = V6S.gen;
+    live('v6', L('Đang dựng bản vẽ...', 'Drawing the sheet...'));
     try {
       const L = v6Layout(o), k = v6WantK(o, L, V6S.vz > 1.05 ? V6S.kx || 1 : 1), big = o.W * o.H * k * k, old = V6S.prev;
       let shown = performance.now(), views = 0;
@@ -1498,7 +1507,7 @@
       if (e === V6_STALE) return;     // a newer setting came in: the next render starts below
       const g = pc.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#fff'; g.fillRect(0, 0, pc.width, pc.height); g.fillStyle = '#a33'; g.font = '13px sans-serif'; g.fillText(e.message, 10, 22);
       V6S.prev = null; v6Info(o, null, 0);
-    } finally { v6Busy = false; if (v6Again) { v6Again = false; v6Preview(); } }
+    } finally { v6Busy = false; if (!v6Again || !v6Act) live('v6', null); if (v6Again) { v6Again = false; v6Preview(); } }
   }
   // Smooth preview: zoom, pan and hover only scale a cached bitmap of the composed sheet (drawn once at the render size)
   // and redraw the selection boxes; the sharp vector compose at screen resolution follows once the mouse rests.
@@ -2316,8 +2325,9 @@
     return { blob: await new Promise(function (r) { cv.toBlob(r, 'image/png'); }), w: cv.width, h: cv.height };
   }
   $('v6Copy').addEventListener('click', function () {
+    if (busy) return;
     setBusy(true, L('Đang chép ảnh…', 'Copying the picture…'));
-    v6MailBlob().then(function (r) {
+    busyPaint().then(v6MailBlob).then(function (r) {
       setBusy(false);
       return navigator.clipboard.write([new ClipboardItem({ 'image/png': r.blob })]).then(function () { flash(L('Đã chép ảnh vào clipboard (', 'Picture copied to the clipboard (') + r.w + ' × ' + r.h + ' px)'); });
     }).catch(function (e) { setBusy(false); showError(e); });
