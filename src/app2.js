@@ -1461,7 +1461,7 @@
     $('bSplit').classList.toggle('primary', S.sel.size > 0);
     // things that only work on ticked bodies stay plain (colour / opacity greyed out) until something is ticked
     $('bStl').classList.toggle('primary', S.sel.size > 0); $('bApply').classList.toggle('primary', S.sel.size > 0);
-    $('bStep').classList.toggle('primary', selBodies().some(function (b) { return b.solid && b.geo && b.geo.brep; }));   // STEP only lights for ticked B-rep solids
+    $('bStep').classList.toggle('primary', selBodies().some(function (b) { return b.geo && b.geo.brep && brOut(b); }));   // STEP only lights for ticked B-rep solids
     $('col').disabled = $('opa').disabled = !S.sel.size;
     $('col').closest('label').classList.toggle('off', !S.sel.size);
     const live = S.spl && S.spl.items.every(function (it) { return it.out.length && it.out.every(function (b) { return S.bodies.indexOf(b) >= 0; }); });
@@ -1478,7 +1478,7 @@
   // body list columns: drag the edge of a header cell to widen / narrow it (double-click: default width)
   // version of the app: shown next to the name, in the Drawing Workspace header and the window title; raised with every
   // published fix (patch number) or feature set (minor number)
-  const APP_VER = '1.30.0';
+  const APP_VER = '1.30.1';
   (function () { const v = 'v' + APP_VER; $('appVer').textContent = v; document.title = 'MeshExpert ' + v; })();
   const BL_DEF = { cn: 200, ct: 58, cm: 58 };
   let blCols = Object.assign({}, BL_DEF);
@@ -1540,7 +1540,7 @@
       dr.addEventListener('dblclick', function (e) { e.stopPropagation(); });
       const chip = document.createElement('span'); chip.className = 'chip'; chip.style.background = 'rgb(' + b.color.join(',') + ')';
       const nm = document.createElement('span'); nm.className = 'nm'; const isB = !!(b.geo && b.geo.brep);
-      nm.textContent = (b.solid && !isB ? '◆ ' : '') + b.name; nm.title = b.name + (b.solid ? L(' (khối solid: còn sửa được thông số)', ' (solid: its parameters can still be edited)') : '') + (isB ? L(' — khối B-rep chính xác, xuất được STEP', ' — exact B-rep solid, can be saved as STEP') : L(' — lưới tam giác', ' — triangle mesh'));
+      nm.textContent = (b.solid && !isB ? '◆ ' : '') + b.name; nm.title = b.name + (b.solid ? L(' (khối solid: còn sửa được thông số)', ' (solid: its parameters can still be edited)') : '') + (isB ? brOut(b) ? L(' — khối B-rep chính xác, xuất được STEP', ' — exact B-rep solid, can be saved as STEP') : L(' — khối B-rep, không còn dữ liệu để xuất STEP', ' — B-rep solid, without the data to save it as STEP') : L(' — lưới tam giác', ' — triangle mesh'));
       const kb = document.createElement('span'); kb.className = 'kind ' + (isB ? 'kb' : 'km'); kb.textContent = isB ? 'B-rep' : L('Lưới', 'Mesh'); nm.insertBefore(kb, nm.firstChild);
       nm.addEventListener('dblclick', function (e) { e.stopPropagation(); renameBody(b); });
       const ct = document.createElement('span'); ct.className = 'num'; ct.textContent = fmtN(b.geo.indices.length / 3);
@@ -2955,7 +2955,7 @@
       }
       meta.bodies.push({ name: b.name, color: b.color, opacity: b.opacity, visible: vis && vis.has(b) ? vis.get(b) : b.visible, matrix: mq ? mq.matrix : b.matrix, matrix0: mq ? mq.matrix0 : b.matrix0,
         material: b.material, density: b.density, solid: b.solid || null, sel: !aux && S.sel.has(b), noDrw: b.noDrw ? 1 : undefined, uid: b.uid, pos: g.pos, nv: g.nv, idx: g.idx, nt: g.nt, sla: aux ? 1 : undefined, surf: b.geo.surf ? 1 : undefined,
-        step: b.geo.step || undefined, brepE: b.geo.step && b.geo.brepE ? Array.from(b.geo.brepE) : undefined });
+        step: b.geo.step || undefined, stepO: b.geo.step && b.geo.stepOpen ? 1 : undefined, brepE: b.geo.step && b.geo.brepE ? Array.from(b.geo.brepE) : undefined });
     }
     let json = JSON.stringify(meta);
     let bytes = new TextEncoder().encode(json);
@@ -2979,7 +2979,7 @@
         geos.set(gk, g);
       }
       if (o.surf) g.surf = true;
-      if (o.step) { g.step = o.step; if (o.brepE) { g.brep = true; g.brepE = Uint32Array.from(o.brepE); } }   // a solid from Mesh -> STEP
+      if (o.step) { g.step = o.step; if (o.stepO) g.stepOpen = true; if (o.brepE) { g.brep = true; g.brepE = Uint32Array.from(o.brepE); } }   // a solid from Mesh -> STEP or a STEP file
       const b = addBody(o.name, g, o);
       if (o.sla) { S.bodies.splice(S.bodies.indexOf(b), 1); slaAux.push(b); continue; }
       if (o.sel) S.sel.add(b);

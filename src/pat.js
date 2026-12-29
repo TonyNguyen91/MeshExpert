@@ -216,6 +216,7 @@
           continue;
         }
         const geo = mirGeo(b.geo, m), solid = b.solid ? mirRecipe(b.solid, m, false) : null;
+        if (b.geo.step) { geo.step = await stepMoved(b.geo.step, m); geo.stepOpen = b.geo.stepOpen; }   // its exact faces, reflected too
         if (o.keep) {
           const c = addBody(b.name + '_mirror', geo, { orig: geo, matrix: b.matrix.slice(), color: b.color, opacity: b.opacity, material: b.material, density: b.density, solid: solid });
           c.geoBrep = b.geoBrep; made.push(c);

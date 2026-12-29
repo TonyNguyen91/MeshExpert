@@ -2,7 +2,7 @@
 <html lang="vi" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="mx-version" content="1.30.0">
+<meta name="mx-version" content="1.30.1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https://raw.githubusercontent.com; media-src 'none'; object-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MeshExpert</title>
@@ -7991,7 +7991,7 @@ var wasm_bindgen = (function(exports) {
     $('bSplit').classList.toggle('primary', S.sel.size > 0);
     // things that only work on ticked bodies stay plain (colour / opacity greyed out) until something is ticked
     $('bStl').classList.toggle('primary', S.sel.size > 0); $('bApply').classList.toggle('primary', S.sel.size > 0);
-    $('bStep').classList.toggle('primary', selBodies().some(function (b) { return b.solid && b.geo && b.geo.brep; }));   // STEP only lights for ticked B-rep solids
+    $('bStep').classList.toggle('primary', selBodies().some(function (b) { return b.geo && b.geo.brep && brOut(b); }));   // STEP only lights for ticked B-rep solids
     $('col').disabled = $('opa').disabled = !S.sel.size;
     $('col').closest('label').classList.toggle('off', !S.sel.size);
     const live = S.spl && S.spl.items.every(function (it) { return it.out.length && it.out.every(function (b) { return S.bodies.indexOf(b) >= 0; }); });
@@ -8008,7 +8008,7 @@ var wasm_bindgen = (function(exports) {
   // body list columns: drag the edge of a header cell to widen / narrow it (double-click: default width)
   // version of the app: shown next to the name, in the Drawing Workspace header and the window title; raised with every
   // published fix (patch number) or feature set (minor number)
-  const APP_VER = '1.30.0';
+  const APP_VER = '1.30.1';
   (function () { const v = 'v' + APP_VER; $('appVer').textContent = v; document.title = 'MeshExpert ' + v; })();
   const BL_DEF = { cn: 200, ct: 58, cm: 58 };
   let blCols = Object.assign({}, BL_DEF);
@@ -8070,7 +8070,7 @@ var wasm_bindgen = (function(exports) {
       dr.addEventListener('dblclick', function (e) { e.stopPropagation(); });
       const chip = document.createElement('span'); chip.className = 'chip'; chip.style.background = 'rgb(' + b.color.join(',') + ')';
       const nm = document.createElement('span'); nm.className = 'nm'; const isB = !!(b.geo && b.geo.brep);
-      nm.textContent = (b.solid && !isB ? '◆ ' : '') + b.name; nm.title = b.name + (b.solid ? L(' (khối solid: còn sửa được thông số)', ' (solid: its parameters can still be edited)') : '') + (isB ? L(' — khối B-rep chính xác, xuất được STEP', ' — exact B-rep solid, can be saved as STEP') : L(' — lưới tam giác', ' — triangle mesh'));
+      nm.textContent = (b.solid && !isB ? '◆ ' : '') + b.name; nm.title = b.name + (b.solid ? L(' (khối solid: còn sửa được thông số)', ' (solid: its parameters can still be edited)') : '') + (isB ? brOut(b) ? L(' — khối B-rep chính xác, xuất được STEP', ' — exact B-rep solid, can be saved as STEP') : L(' — khối B-rep, không còn dữ liệu để xuất STEP', ' — B-rep solid, without the data to save it as STEP') : L(' — lưới tam giác', ' — triangle mesh'));
       const kb = document.createElement('span'); kb.className = 'kind ' + (isB ? 'kb' : 'km'); kb.textContent = isB ? 'B-rep' : L('Lưới', 'Mesh'); nm.insertBefore(kb, nm.firstChild);
       nm.addEventListener('dblclick', function (e) { e.stopPropagation(); renameBody(b); });
       const ct = document.createElement('span'); ct.className = 'num'; ct.textContent = fmtN(b.geo.indices.length / 3);
@@ -9485,7 +9485,7 @@ var wasm_bindgen = (function(exports) {
       }
       meta.bodies.push({ name: b.name, color: b.color, opacity: b.opacity, visible: vis && vis.has(b) ? vis.get(b) : b.visible, matrix: mq ? mq.matrix : b.matrix, matrix0: mq ? mq.matrix0 : b.matrix0,
         material: b.material, density: b.density, solid: b.solid || null, sel: !aux && S.sel.has(b), noDrw: b.noDrw ? 1 : undefined, uid: b.uid, pos: g.pos, nv: g.nv, idx: g.idx, nt: g.nt, sla: aux ? 1 : undefined, surf: b.geo.surf ? 1 : undefined,
-        step: b.geo.step || undefined, brepE: b.geo.step && b.geo.brepE ? Array.from(b.geo.brepE) : undefined });
+        step: b.geo.step || undefined, stepO: b.geo.step && b.geo.stepOpen ? 1 : undefined, brepE: b.geo.step && b.geo.brepE ? Array.from(b.geo.brepE) : undefined });
     }
     let json = JSON.stringify(meta);
     let bytes = new TextEncoder().encode(json);
@@ -9509,7 +9509,7 @@ var wasm_bindgen = (function(exports) {
         geos.set(gk, g);
       }
       if (o.surf) g.surf = true;
-      if (o.step) { g.step = o.step; if (o.brepE) { g.brep = true; g.brepE = Uint32Array.from(o.brepE); } }   // a solid from Mesh -> STEP
+      if (o.step) { g.step = o.step; if (o.stepO) g.stepOpen = true; if (o.brepE) { g.brep = true; g.brepE = Uint32Array.from(o.brepE); } }   // a solid from Mesh -> STEP or a STEP file
       const b = addBody(o.name, g, o);
       if (o.sla) { S.bodies.splice(S.bodies.indexOf(b), 1); slaAux.push(b); continue; }
       if (o.sel) S.sel.add(b);
@@ -11982,11 +11982,24 @@ var wasm_bindgen = (function(exports) {
     if (isBrep) flash(L('Khối B-rep (chính xác, xuất được STEP)', 'B-rep solid (exact, can be saved as STEP)'));
     else flash(L('Khối dựng bằng lưới — ', 'Built as a mesh — ') + (brLast || L('lõi B-rep không chạy', 'the B-rep engine did not run')), true);
   }
+  // can the body be saved as STEP: a recipe the engine builds, or a geometry that keeps its STEP text
+  function brOut(b) { return !!((b.solid && brCan(b.solid)) || (b.geo && b.geo.step)); }
+  // the STEP text of a solid moved by m (column-major, a reflection too); '' when the engine cannot
+  async function stepMoved(text, m) {
+    try {
+      if (!(await brepLib())) return '';
+      const ids = [];
+      for (const rb of brCall({ op: 'stepImport', text: text }).bodies) { ids.push(brCall({ op: 'transform', id: rb.id, m: Array.from(m) }).id); brCall({ op: 'free', id: rb.id }); }
+      const t = ids.length ? brCall({ op: 'step', ids: ids }).step : '';
+      for (const id of ids) brCall({ op: 'free', id: id });
+      return t;
+    } catch (e) { console.warn('B-rep:', e.message || e); return ''; }
+  }
   async function exportStep() {
     const l = selBodies();
     if (!l.length) { needSel(); return; }
-    const solids = l.filter(function (b) { return (b.solid && brCan(b.solid)) || b.geo.step; });
-    if (!solids.length) { flash(L('STEP (solid) chỉ xuất khối solid dựng từ sketch và đang là B-rep. Sketch / geometry xuất bằng nút STEP ở danh sách Sketches / Geos', 'STEP (solid) is only for B-rep solids built from sketches. Sketches / geometry go out with the STEP button on the Sketches / Geos list'), true); return; }
+    const solids = l.filter(brOut);
+    if (!solids.length) { flash(L('Body đang tick không có dữ liệu B-rep để xuất STEP (body mở từ file STEP bằng bản cũ: hãy mở lại file STEP gốc). Sketch / geometry xuất bằng nút STEP ở danh sách Sketches / Geos', 'The ticked bodies have no B-rep data to save as STEP (opened from a STEP file by an older version: open that file again). Sketches / geometry go out with the STEP button on the Sketches / Geos list'), true); return; }
     if (busy) return;
     let dir; try { dir = await outDir(); } catch (e) { showError(e); return; }
     if (dir === false) return;
@@ -11996,7 +12009,7 @@ var wasm_bindgen = (function(exports) {
       const ids = [];
       for (const b of solids) {
         await busyStep(0.8 * ids.length / solids.length, L('Đang xuất STEP... ', 'Writing STEP... ') + Math.min(solids.length, ids.length + 1) + ' / ' + solids.length);
-        if (b.geo.step && !(b.solid && brCan(b.solid))) {         // a solid from Mesh -> STEP: read its STEP back, placed as the body
+        if (b.geo.step && !(b.solid && brCan(b.solid))) {         // from Mesh -> STEP or a STEP file: read its STEP back, placed as the body
           if (!(await brepLib())) throw new Error(L('Không khởi động được lõi B-rep', 'The B-rep engine could not start'));
           for (const rb of brCall({ op: 'stepImport', text: b.geo.step }).bodies) { ids.push(brCall({ op: 'transform', id: rb.id, m: Array.from(b.matrix) }).id); brCall({ op: 'free', id: rb.id }); }
           continue;
@@ -12009,8 +12022,9 @@ var wasm_bindgen = (function(exports) {
       const txt = brCall({ op: 'step', ids: ids }).step;
       for (const id of ids) brCall({ op: 'free', id: id });
       const where = await outSave(dir, [[(solids.length === 1 ? safe(solids[0].name) : 'solids') + '.step', [txt]]]);
-      const skip = l.length - solids.length;
-      flash(L('Đã xuất STEP: ', 'STEP written: ') + solids.length + L(' khối', ' solids') + (skip ? L(' · bỏ qua ', ' · skipped ') + skip + L(' body không phải B-rep', ' non-B-rep bodies') : '') + where, true);
+      const skip = l.length - solids.length, holes = solids.filter(function (b) { return b.geo.stepOpen; }).length;
+      flash(L('Đã xuất STEP: ', 'STEP written: ') + solids.length + L(' khối', ' solids') + (skip ? L(' · bỏ qua ', ' · skipped ') + skip + L(' body không phải B-rep', ' non-B-rep bodies') : '') +
+        (holes ? L(' · ' + holes + ' khối hở (thiếu mặt từ lúc mở file)', ' · ' + holes + ' open (faces missing since the file was opened)') : '') + where, true);
     } catch (e) { showError(e); }
     setBusy(false);
   }
@@ -12083,11 +12097,20 @@ var wasm_bindgen = (function(exports) {
           const rb = f.bodies[i];
           let mesh = null, err = '';
           try { mesh = weld(call(q.chord ? { op: 'mesh', id: rb.id, chord: q.chord } : { op: 'mesh', id: rb.id, display: true })); } catch (x) { err = String(x && x.message || x); }
-          try { call({ op: 'free', id: rb.id }); } catch (x) { /* ignore */ }
+          if (q.chord || !mesh) { try { call({ op: 'free', id: rb.id }); } catch (x) { /* ignore */ } }
           postMessage({ kind: 'body', i: i, name: rb.name, color: rb.color, hidden: rb.hidden, closed: rb.closed, refused: rb.refused, mesh: mesh, err: err },
             mesh ? [mesh.positions.buffer, mesh.indices.buffer, mesh.edges.buffer] : []);
         }
-        postMessage({ kind: 'done', readMs: t1 - t0, meshMs: performance.now() - t1 });
+        const t2 = performance.now();
+        // opened as bodies: each solid's own STEP text, so it can be saved as STEP again. Last, because an engine
+        // that stops on one solid must not cost the bodies already shown
+        if (!q.chord) for (let i = 0; i < f.bodies.length; i++) {
+          let step = '';
+          try { step = call({ op: 'step', ids: [f.bodies[i].id] }).step; } catch (x) { if (x instanceof WebAssembly.RuntimeError) { w = null; break; } }
+          try { call({ op: 'free', id: f.bodies[i].id }); } catch (x) { /* ignore */ }
+          postMessage({ kind: 'step', i: i, step: step });
+        }
+        postMessage({ kind: 'done', readMs: t1 - t0, meshMs: t2 - t1 });
       } catch (x) {
         w = null;                                             // the engine may have stopped: a fresh one next time
         postMessage({ kind: 'error', message: String(x && x.message || x) });
@@ -12147,30 +12170,36 @@ var wasm_bindgen = (function(exports) {
   // open a STEP file: each solid becomes a B-rep body (true edges, name and colour from the file); returns how many
   async function openStep(fname, buffer) {
     const base = safe(fname.replace(/\.[^.]+$/, ''));
+    const geos = [];                                          // by the solid's number in the file
     let added = 0, open = 0, failed = 0, count = 0, warns = [], lastDraw = 0;
     const say = function (s) { $('busyText').textContent = fname + ': ' + s; };
     say(L('đang đọc cấu trúc file...', 'reading the file structure...'));
     const end = await stepRead(buffer, function (m) {
       if (m.kind === 'progress') { say(L('dựng khối ', 'building solids ') + m.done + ' / ' + m.total); setProgress(m.total ? 0.85 * m.done / m.total : 0); }
       else if (m.kind === 'head') { count = m.count; warns = m.warnings || []; say(L('chia lưới ', 'meshing ') + '0 / ' + count); }
-      else if (m.kind === 'body') {
-        say(L('chia lưới ', 'meshing ') + (m.i + 1) + ' / ' + count); setProgress(0.85 + 0.15 * (m.i + 1) / Math.max(1, count));
+      else if (m.kind === 'step') {
+        say(L('giữ dữ liệu B-rep ', 'keeping the B-rep data ') + (m.i + 1) + ' / ' + count); setProgress(0.95 + 0.05 * (m.i + 1) / Math.max(1, count));
+        if (m.step && geos[m.i]) geos[m.i].step = m.step;
+      } else if (m.kind === 'body') {
+        say(L('chia lưới ', 'meshing ') + (m.i + 1) + ' / ' + count); setProgress(0.85 + 0.1 * (m.i + 1) / Math.max(1, count));
         if (!m.mesh) { failed++; console.warn('STEP ' + fname + ' / ' + m.name + ':', m.err); return; }
-        const g = makeGeo(m.mesh.positions, m.mesh.indices); g.brep = true; g.brepE = m.mesh.edges;
+        const g = makeGeo(m.mesh.positions, m.mesh.indices); g.brep = true; g.brepE = m.mesh.edges; geos[m.i] = g;
         const col = m.color ? m.color.map(function (c) { return Math.round(255 * Math.min(1, Math.max(0, c))); }) : undefined;
         const nb = addBody(safe(m.name || base), g, { color: col, visible: !m.hidden });
         nb.geoBrep = true; added++;
-        if (!m.closed) open++;
+        if (!m.closed) { open++; g.stepOpen = true; }
         const now = performance.now();                         // show the solids as they come (not on every one)
         if (added === 1 || now - lastDraw > 400) { lastDraw = now; sceneChanged(added === 1); refresh(); }
       }
     });
     if (!count) throw new Error(L('file không có khối nào', 'the file has no solids'));
+    const noStep = geos.filter(function (g) { return !g.step; }).length;
     if (warns.length) console.warn('STEP ' + fname + ':', warns);
     const sec = function (ms) { return (ms / 1000).toFixed(1) + ' s'; };
     flash(L('Đã mở STEP: ', 'STEP opened: ') + added + L(' khối', ' solids') +
       L(' (đọc ' + sec(end.readMs) + ', chia lưới ' + sec(end.meshMs) + ')', ' (read ' + sec(end.readMs) + ', mesh ' + sec(end.meshMs) + ')') +
       (open ? L(' · ' + open + ' khối hở (thiếu mặt)', ' · ' + open + ' open (faces missing)') : '') +
+      (noStep ? L(' · ' + noStep + ' khối không xuất lại STEP được', ' · ' + noStep + ' cannot be saved as STEP again') : '') +
       (failed ? L(' · ' + failed + ' khối không chia lưới được', ' · ' + failed + ' could not be meshed') : '') +
       (warns.length ? L(' · ' + warns.length + ' cảnh báo (xem Console F12)', ' · ' + warns.length + ' warnings (see Console F12)') : ''), true);
     return added;
@@ -15932,6 +15961,7 @@ var wasm_bindgen = (function(exports) {
           continue;
         }
         const geo = mirGeo(b.geo, m), solid = b.solid ? mirRecipe(b.solid, m, false) : null;
+        if (b.geo.step) { geo.step = await stepMoved(b.geo.step, m); geo.stepOpen = b.geo.stepOpen; }   // its exact faces, reflected too
         if (o.keep) {
           const c = addBody(b.name + '_mirror', geo, { orig: geo, matrix: b.matrix.slice(), color: b.color, opacity: b.opacity, material: b.material, density: b.density, solid: solid });
           c.geoBrep = b.geoBrep; made.push(c);

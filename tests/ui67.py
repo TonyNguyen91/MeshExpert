@@ -1,4 +1,4 @@
-# Browser test (v1.30.0): Section view of the 3D workspace, Onshape style.
+# Browser test (v1.30.1): Section view of the 3D workspace, Onshape style.
 # - opening the panel goes straight to Snap; cut faces are closed and hatched, touching bodies in different directions
 # - a click on a cut face shows its arrow: drag = move, click = other side, arcs / ball = turn
 # - Exclude / Include bodies; Intersection: only the region the planes share is removed, each plane can be flipped
@@ -24,7 +24,7 @@ with sync_playwright() as p:
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
     pg=b.new_context(viewport={'width':1600,'height':900},offline=True).new_page(); J=pg.evaluate; pg.set_default_timeout(20000)
     errs=[]; pg.on('pageerror',lambda e: errs.append(str(e))); pg.on('console',lambda m: errs.append(m.text) if m.type in('error','warning') and 'ReadPixels' not in m.text else None); pg.on('dialog',lambda d: d.accept())
-    pg.goto('file://'+os.path.abspath(PAGE)); ok('Version 1.30.0',J("document.getElementById('appVer').textContent")=='v1.30.0')
+    pg.goto('file://'+os.path.abspath(PAGE)); ok('Version 1.30.1',J("document.getElementById('appVer').textContent")=='v1.30.1')
     pg.set_input_files('#file',[D+'/%s.stl'%n for n in ['housing','insert','side','core']]); pg.wait_for_function("__mrt.S.bodies.length==4")
     J("document.getElementById('cAxes').checked=false")
     fr=lambda: J("new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))")
