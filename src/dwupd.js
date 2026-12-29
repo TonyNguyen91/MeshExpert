@@ -14,12 +14,31 @@
   // drawing state keys (placements, groups) use body ids at run time and body uids in the file
   function dwIdOf(uid) { const b = dwBodyByUid(uid); return b ? b.id : undefined; }
   function dwUidOf(id) { id = +id; const b = S.bodies.find(function (x) { return x.id === id; }); return b ? b.uid : undefined; }
-  // the bodies the open sheet draws: every body of the model but the ones this sheet hides
+  // the bodies the open sheet draws: every body of the model but the ones switched off for the whole Drawing (b.noDrw,
+  // sheet icon in the 3D body list) and the ones this sheet hides
   function dwBodies() {
     if (!DW.doc) return v6Live();
-    return S.bodies.filter(function (b) { return V6S.hide.indexOf(b.uid) < 0; });
+    return S.bodies.filter(function (b) { return !b.noDrw && V6S.hide.indexOf(b.uid) < 0; });
   }
-  function dwHideOf(s) { return ((s.id === dwDoc().active ? V6S.hide : s.work.hide) || []).filter(function (u) { return !!dwBodyByUid(u); }); }
+  function dwHideOf(s) {
+    const h = (s.id === dwDoc().active ? V6S.hide : s.work.hide) || [];
+    return S.bodies.filter(function (b) { return b.noDrw || h.indexOf(b.uid) >= 0; }).map(function (b) { return b.uid; });
+  }
+  // bodies switched off for the whole Drawing are wanted in one sheet (sid, null = a sheet about to be made): switch them
+  // on again; the other sheets keep not showing them (their own hide list)
+  function dwDrwOn(uids, sid) {
+    const bs = S.bodies.filter(function (b) { return b.noDrw && uids.indexOf(b.uid) >= 0; }), d = dwDoc();
+    if (!bs.length) return;
+    pushUndo();
+    d.sheets.forEach(function (s) {
+      if (s.id === sid) return;
+      const act = s.id === d.active, h = act ? V6S.hide : (s.work.hide || (s.work.hide = []));
+      bs.forEach(function (b) { if (h.indexOf(b.uid) < 0) h.push(b.uid); });
+      if (act) dwCapture(); else dwHist(s).last = null;   // not a step of that sheet's undo
+    });
+    bs.forEach(function (b) { b.noDrw = false; });
+    updateList();
+  }
   function dwViewsOf(s) {
     const st = s.id === dwDoc().active ? v6Grab() : s.work, m = st.mode === 'exp' ? 'exp' : '6v', c = st.cfg[m] || {};
     if (m === 'exp') return ['Exploded view'];

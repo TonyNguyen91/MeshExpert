@@ -59,9 +59,13 @@
   .box .pair:hover { background: var(--surface-btn); }
   .box .pair.sel { background: #5a2326; }
   .list { max-height: 300px; overflow-y: auto; border: 1px solid var(--line); border-radius: 4px; background: var(--surface-input); }
-  .brow { display: grid; grid-template-columns: 16px 16px 11px var(--cn, 120px) var(--ct, 58px) var(--cm, 58px); align-items: center; gap: 4px; padding: 3px 5px; border-bottom: 1px solid #1d242c; cursor: pointer; min-width: max-content; }
+  .brow { display: grid; grid-template-columns: 16px 16px 18px 11px var(--cn, 120px) var(--ct, 58px) var(--cm, 58px); align-items: center; gap: 4px; padding: 3px 5px; border-bottom: 1px solid #1d242c; cursor: pointer; min-width: max-content; }
   #bodyList { overflow-x: auto; }
   #bodyList > .brow, #bodyList > .empty { width: max-content; min-width: 100%; box-sizing: border-box; }
+  .brow .drwI { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; min-width: 0; min-height: 0; padding: 0; margin: 0; line-height: 0; background: transparent; border: 1px solid transparent; border-radius: 3px; color: #9cc4ee; }
+  .brow button.drwI:hover { border-color: var(--accent); }
+  .brow button.drwI.off { color: #6b7a8c; }
+  .brow.hd .drwI { color: inherit; }
   .brow .rzc { position: relative; padding-right: 6px; }
   .brow .rz { position: absolute; right: -4px; top: -3px; bottom: -3px; width: 7px; cursor: col-resize; border-right: 1px solid #3a4552; }
   .brow .rz:hover { border-right: 2px solid var(--accent); }

@@ -2,7 +2,7 @@
 <html lang="vi" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="mx-version" content="1.26.0">
+<meta name="mx-version" content="1.27.0">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https://raw.githubusercontent.com; media-src 'none'; object-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MeshExpert</title>
@@ -200,9 +200,13 @@ button.primary:hover:not(:disabled), button.on:hover:not(:disabled) {
   .box .pair:hover { background: var(--surface-btn); }
   .box .pair.sel { background: #5a2326; }
   .list { max-height: 300px; overflow-y: auto; border: 1px solid var(--line); border-radius: 4px; background: var(--surface-input); }
-  .brow { display: grid; grid-template-columns: 16px 16px 11px var(--cn, 120px) var(--ct, 58px) var(--cm, 58px); align-items: center; gap: 4px; padding: 3px 5px; border-bottom: 1px solid #1d242c; cursor: pointer; min-width: max-content; }
+  .brow { display: grid; grid-template-columns: 16px 16px 18px 11px var(--cn, 120px) var(--ct, 58px) var(--cm, 58px); align-items: center; gap: 4px; padding: 3px 5px; border-bottom: 1px solid #1d242c; cursor: pointer; min-width: max-content; }
   #bodyList { overflow-x: auto; }
   #bodyList > .brow, #bodyList > .empty { width: max-content; min-width: 100%; box-sizing: border-box; }
+  .brow .drwI { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; min-width: 0; min-height: 0; padding: 0; margin: 0; line-height: 0; background: transparent; border: 1px solid transparent; border-radius: 3px; color: #9cc4ee; }
+  .brow button.drwI:hover { border-color: var(--accent); }
+  .brow button.drwI.off { color: #6b7a8c; }
+  .brow.hd .drwI { color: inherit; }
   .brow .rzc { position: relative; padding-right: 6px; }
   .brow .rz { position: absolute; right: -4px; top: -3px; bottom: -3px; width: 7px; cursor: col-resize; border-right: 1px solid #3a4552; }
   .brow .rz:hover { border-right: 2px solid var(--accent); }
@@ -776,6 +780,8 @@ html.light #leftTop.over #expBox { background: #eae4d5; }
 html.light .box .good { color: #32a95f; }
 html.light .box .pair.sel { background: #dca5a8; }
 html.light .brow { border-bottom: 1px solid #d3dae2; }
+html.light .brow .drwI { color: #3e8cde; }
+html.light .brow button.drwI.off { color: #5d6a79; }
 html.light .brow .rz { border-right: 1px solid #adb8c5; }
 html.light .brow.sel { background: #efd9b5; }
 html.light .item { border-bottom: 1px solid #d3dae2; }
@@ -975,7 +981,7 @@ html.light .dwsNode .eye { color: #3f74ad; } html.light .dwsNode .eye.off { colo
       <div class="rgrp"><div class="rbody"><div class="rcol"><button data-tool="gpoint" class="sb" title="Point: đặt điểm trên mesh / theo bộ lọc" data-en-title="Point: place a point on the mesh / as the filter allows"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 12h10M12 7v10" stroke="#ff7ad9"/><circle cx="12" cy="12" r="2.6" fill="#ff7ad9" stroke="#ffd2f2"/></svg><span>Point</span></button><button data-tool="gline" class="sb" title="Line: điểm–điểm hoặc điểm–mặt" data-en-title="Line: point–point or point–plane"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19L20 5" stroke="#ffd166" stroke-width="2"/><circle cx="4" cy="19" r="2" fill="#ffd166"/><circle cx="20" cy="5" r="2" fill="#ffd166"/></svg><span>Line</span></button></div><div class="rcol"><button data-tool="gplane" class="sb" title="Plane: theo mặt (offset, đảo chiều) hoặc 3 điểm" data-en-title="Plane: on a face (offset, flip) or 3 points"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16l5-9h13l-5 9z" fill="rgba(120,200,255,.25)" stroke="#78c8ff"/><path d="M12 11.5V4" stroke="#78c8ff"/></svg><span>Plane</span></button><button data-tool="gaxis" class="sb" title="Axis: trục từ mặt trụ / cạnh hoặc 2 điểm" data-en-title="Axis: from a cylinder / edge or 2 points"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20" stroke="#c58bff" stroke-width="1.8" stroke-dasharray="4 2 1 2"/><ellipse cx="12" cy="12" rx="6" ry="2.4" stroke="#6f8aa8"/></svg><span>Axis</span></button></div></div><div class="rtitle" data-en="Geometry">Geometry</div></div>
 <div class="rgrp"><div class="rbody"><div class="rcol"><button id="bExtrude" class="sb" title="Extrude: đùn biên dạng kín của sketch" data-en-title="Extrude: push closed sketch profiles out"><svg viewBox="0 0 24 24" width="18" height="18" stroke-width="1.4" stroke-linejoin="round"><path d="M4 16l6 3 10-5-6-3z" fill="#3d6fa8" stroke="#9cc4ee"/><path d="M4 16V8l6 3v8M10 11l10-5v8M4 8l10-5 6 3" fill="none" stroke="#dfe6ee"/><path d="M15 12V3m-2 2l2-2 2 2" stroke="#f0a030" fill="none"/></svg><span>Extrude</span></button><button id="bRevolve" class="sb" title="Revolve: xoay biên dạng quanh trục" data-en-title="Revolve: turn profiles about an axis"><svg viewBox="0 0 24 24" width="18" height="18" stroke-width="1.4" stroke-linejoin="round"><path d="M7 2v20" stroke="#c58bff" stroke-dasharray="2 2"/><path d="M10 5h6v11h-6z" fill="#3d6fa8" stroke="#9cc4ee"/><path d="M2.5 16.5a9.5 3.5 0 0 0 19 0" fill="none" stroke="#f0a030" stroke-width="1.8"/><path d="M21.5 16.5l-2.6-.4m2.6.4l.8-2.5" stroke="#f0a030" stroke-width="1.8" fill="none"/></svg><span>Revolve</span></button><button id="b_boolean" class="sb" title="Boolean: gộp / trừ / giao các body" data-en-title="Boolean: union / subtract / intersect"><svg viewBox="0 0 24 24" width="18" height="18" stroke-width="1.4" stroke-linejoin="round"><circle cx="9" cy="12" r="6" fill="#3d6fa8" stroke="#9cc4ee"/><circle cx="15" cy="12" r="6" fill="rgba(240,160,48,.55)" stroke="#ffd28a"/></svg><span>Boolean</span></button></div><div class="rcol"><button id="b_fillet" class="sb" title="Fillet: bo tròn cạnh" data-en-title="Fillet: round edges"><svg viewBox="0 0 24 24" width="18" height="18" stroke-width="1.4" stroke-linejoin="round"><path d="M4 20V10a6 6 0 0 1 6-6h10v16z" fill="#3d6fa8" stroke="#9cc4ee"/><path d="M4 10a6 6 0 0 1 6-6" fill="none" stroke="#f0a030" stroke-width="2.2"/></svg><span>Fillet</span></button><button id="b_chamfer" class="sb" title="Chamfer: vát cạnh" data-en-title="Chamfer: bevel edges"><svg viewBox="0 0 24 24" width="18" height="18" stroke-width="1.4" stroke-linejoin="round"><path d="M4 20V10l6-6h10v16z" fill="#3d6fa8" stroke="#9cc4ee"/><path d="M4 10l6-6" fill="none" stroke="#f0a030" stroke-width="2.2"/></svg><span>Chamfer</span></button><button id="b_shell" class="sb" title="Shell: làm rỗng khối thành vỏ" data-en-title="Shell: hollow out a solid"><svg viewBox="0 0 24 24" width="18" height="18" stroke-width="1.4" stroke-linejoin="round"><path d="M3 8l9-4 9 4v10l-9 4-9-4z" fill="#3d6fa8" stroke="#9cc4ee"/><path d="M6 9l6-2.7L18 9v7.5l-6 2.7-6-2.7z" fill="#14181d" stroke="#f0a030"/></svg><span>Shell</span></button></div><div class="rcol"><button id="b_draft" class="sb" title="Draft: nghiêng mặt để thoát khuôn" data-en-title="Draft: tilt faces for mould release"><svg viewBox="0 0 24 24" width="18" height="18" stroke-width="1.4" stroke-linejoin="round"><path d="M6 20l3-16h9v16z" fill="#3d6fa8" stroke="#9cc4ee"/><path d="M6 20l3-16" stroke="#f0a030" stroke-width="2.2"/><path d="M6 20V6" stroke="#dfe6ee" stroke-dasharray="2 2"/><path d="M6 10a4 4 0 0 1 1.9.3" stroke="#ffd28a" fill="none"/></svg><span>Draft</span></button><div class="rcol"><button id="b_pattern" class="sb" title="Pattern: nhân bản body đang tick theo hướng (Linear) hoặc quanh trục (Circular)" data-en-title="Pattern: copy the ticked bodies along a direction (Linear) or around an axis (Circular)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><rect x="2" y="13" width="5" height="5" fill="#3d6fa8" stroke="#9cc4ee"/><rect x="9.5" y="13" width="5" height="5" fill="rgba(61,111,168,.45)" stroke="#9cc4ee" stroke-dasharray="1.5 1"/><path d="M2 21h11M10.5 19.5l2.5 1.5-2.5 1.5" stroke="#f0a030"/><path d="M15 9a5 5 0 1 1 6 4" stroke="#f0a030" stroke-dasharray="2 1.6"/><rect x="16" y="2" width="4" height="4" fill="rgba(61,111,168,.45)" stroke="#9cc4ee" stroke-dasharray="1.5 1"/><circle cx="19" cy="9" r="1" fill="#f0a030" stroke="none"/></svg><span data-en="Pattern">Pattern</span></button><button id="b_mirror" class="sb" title="Mirror: đối xứng body đang tick qua một mặt phẳng (tạo bản sao, đối xứng tại chỗ hoặc gộp thành một khối)" data-en-title="Mirror: reflect the ticked bodies across a plane (a copy, in place, or merged into one solid)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path d="M12 2v20" stroke="#f0a030" stroke-dasharray="2.5 1.6"/><path d="M10 6L3 18h7z" fill="#3d6fa8" stroke="#9cc4ee"/><path d="M14 6l7 12h-7z" fill="rgba(61,111,168,.45)" stroke="#9cc4ee" stroke-dasharray="1.5 1"/></svg><span data-en="Mirror">Mirror</span></button></div></div></div><div class="rtitle" data-en="Feature">Feature</div></div>
    <div class="rgrp"><div class="rbody"><div class="rcol"><button id="b_moveface" class="sb" title="Move face: dời mặt phẳng / mặt trụ" data-en-title="Move face: move flat / cylindrical faces"><svg viewBox="0 0 24 24" width="18" height="18" stroke-width="1.4" stroke-linejoin="round"><path d="M4 20V11h12v9z" fill="#3d6fa8" stroke="#9cc4ee"/><path d="M4 11h12" stroke="#f0a030" stroke-width="2.2"/><path d="M10 9V3m-2 2l2-2 2 2" stroke="#f0a030" fill="none"/><path d="M4 7h12" stroke="#f0a030" stroke-dasharray="2 2"/></svg><span>Move face</span></button><button id="b_replace" class="sb" title="Replace face: đưa mặt về mặt phẳng của mặt khác" data-en-title="Replace face: put faces onto another face"><svg viewBox="0 0 24 24" width="18" height="18" stroke-width="1.4" stroke-linejoin="round"><path d="M3 20V13h10v7z" fill="#3d6fa8" stroke="#9cc4ee"/><path d="M3 13h10" stroke="#f0a030" stroke-width="2.2"/><path d="M14 6h7v14h-7z" fill="#5a6676" stroke="#b8c4d2"/><path d="M8 11V6h4m-2-2l2 2-2 2" stroke="#f0a030" fill="none"/></svg><span>Replace face</span></button><div class="rcol"><button class="sb popb" data-pop="rf" title="Remove face: xoá mặt (lỗ, boss, fillet, chamfer...) rồi vá kín" data-en-title="Remove face: delete faces (holes, bosses, fillets, chamfers...) and close the gap"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path d="M3 17l7 4 11-6-7-4z" fill="#3d6fa8" stroke="#9cc4ee"/><path d="M3 17V9l7 4v8M10 13l11-6v8" fill="rgba(61,111,168,.5)" stroke="#9cc4ee"/><ellipse cx="15" cy="10" rx="2.3" ry="1.2" fill="#ee2a1f" stroke="#ff8a7a"/><path d="M16 2l5 5M21 2l-5 5" stroke="#ff6b5e" stroke-width="1.8"/></svg><span data-en="Remove face">Remove face</span></button></div></div></div><div class="rtitle" data-en="Synchronous Modeling">Synchronous Modeling</div></div>
-   <div class="rgrp"><div class="rbody"><div class="rcol"><label class="mini" data-en-title="Colour and opacity of the ticked bodies" title="Màu và độ đục của các body đang tick"><input type="color" id="col" value="#92aac8"><input type="range" id="opa" min="5" max="100" value="100"><span class="unit" id="opaV">100%</span></label><button class="sb popb" data-pop="explode" title="Tách xa các body để nhìn" data-en-title="Spread the bodies apart"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="6" height="6" fill="#3d6fa8" stroke="#9cc4ee"/><path d="M3 3l4 4M21 3l-4 4M3 21l4-4M21 21l-4-4" stroke="#f0a030"/></svg><span data-en="Explode">Explode</span></button><button class="sb popb" data-pop="section" title="Mặt cắt (section)" data-en-title="Section view"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8l8-4 8 4v8l-8 4-8-4z" fill="#3d6fa8" stroke="#9cc4ee"/><path d="M2 12h20" stroke="#ff6b5e" stroke-width="2"/></svg><span data-en="Section">Mặt cắt</span></button></div><div class="tgrid"><label class="tg" title="Cạnh lưới" data-en-title="Edges"><input type="checkbox" id="cWire"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20L12 4l9 16zM7.5 12h9M12 4v16" stroke="#9cc4ee"/></svg></label><label class="tg" title="Viền hở (đỏ)" data-en-title="Open borders (red)"><input type="checkbox" id="cHoles" checked><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" fill="#3d6fa8" stroke="#9cc4ee"/><circle cx="12" cy="12" r="5" fill="#14181d" stroke="#ff3b30" stroke-width="2"/></svg></label><label class="tg" title="Hệ trục XYZ" data-en-title="XYZ axes"><input type="checkbox" id="cAxes" checked><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19V5M5 19h14M5 19l9-6" stroke-width="2"/><path d="M5 19V5" stroke="#4f9bff" stroke-width="2"/><path d="M5 19h14" stroke="#ff5a52" stroke-width="2"/><path d="M5 19l9-6" stroke="#52d06a" stroke-width="2"/></svg></label><label class="tg" title="Bảng thông tin" data-en-title="Info panel"><input type="checkbox" id="cInfo" checked><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" stroke="#9cc4ee"/><path d="M12 11v6" stroke="#f0a030" stroke-width="2"/><circle cx="12" cy="7.5" r="1.2" fill="#f0a030"/></svg></label></div></div><div class="rtitle" data-en="Display">Hiển thị</div></div>
+   <div class="rgrp"><div class="rbody"><div class="rcol"><label class="mini" data-en-title="Colour and opacity of the ticked bodies" title="Màu và độ đục của các body đang tick"><input type="color" id="col" value="#92aac8"><input type="range" id="opa" min="5" max="100" value="100"><span class="unit" id="opaV">100%</span></label><button class="sb popb" data-pop="explode" title="Tách xa các body để nhìn" data-en-title="Spread the bodies apart"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="6" height="6" fill="#3d6fa8" stroke="#9cc4ee"/><path d="M3 3l4 4M21 3l-4 4M3 21l4-4M21 21l-4-4" stroke="#f0a030"/></svg><span data-en="Explode">Explode</span></button><button class="sb popb" data-pop="section" title="Mặt cắt (section)" data-en-title="Section view"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8l8-4 8 4v8l-8 4-8-4z" fill="#3d6fa8" stroke="#9cc4ee"/><path d="M2 12h20" stroke="#ff6b5e" stroke-width="2"/></svg><span data-en="Section">Mặt cắt</span></button></div><div class="tgrid"><label class="tg" title="Cạnh lưới" data-en-title="Edges"><input type="checkbox" id="cWire"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20L12 4l9 16zM7.5 12h9M12 4v16" stroke="#9cc4ee"/></svg></label><label class="tg" title="Viền hở (đỏ)" data-en-title="Open borders (red)"><input type="checkbox" id="cHoles" checked><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" fill="#3d6fa8" stroke="#9cc4ee"/><circle cx="12" cy="12" r="5" fill="#14181d" stroke="#ff3b30" stroke-width="2"/></svg></label><label class="tg" title="Hệ trục XYZ" data-en-title="XYZ axes"><input type="checkbox" id="cAxes" checked><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19V5M5 19h14M5 19l9-6" stroke-width="2"/><path d="M5 19V5" stroke="#4f9bff" stroke-width="2"/><path d="M5 19h14" stroke="#ff5a52" stroke-width="2"/><path d="M5 19l9-6" stroke="#52d06a" stroke-width="2"/></svg></label><label class="tg" title="Bảng thông tin" data-en-title="Info panel"><input type="checkbox" id="cInfo" checked><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" stroke="#9cc4ee"/><path d="M12 11v6" stroke="#f0a030" stroke-width="2"/><circle cx="12" cy="7.5" r="1.2" fill="#f0a030"/></svg></label></div><button class="bb" id="bRevHS" title="Đảo ẩn / hiện: hiện các body đang ẩn và ẩn các body đang hiện; bấm lại để quay về" data-en-title="Swap hidden and shown bodies; press again to go back"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8.2l5 2.4v5.6l-5 2.4-5-2.4v-5.6z" fill="#3d6fa8" stroke="#9cc4ee"/><path d="M7 10.6l5 2.4 5-2.4M12 13v5.6" stroke="#9cc4ee"/><path d="M3 9a9.5 9.5 0 0 1 17-2.5M20.5 2.8v4h-4M21 15a9.5 9.5 0 0 1-17 2.5M3.5 21.2v-4h4" stroke="#f0a030" stroke-width="1.8"/></svg><span>Revert HS</span></button></div><div class="rtitle" data-en="Display">Hiển thị</div></div>
    <div class="rgrp"><div class="rbody"><button id="bNormal" class="bb hl" title="Nhìn thẳng theo hướng chuẩn gần nhất (X / Y / Z)" data-en-title="Look straight along the nearest standard direction (X / Y / Z)"><svg viewBox="0 0 24 24" width="32" height="32" stroke-width="1.5"><rect x="4" y="6" width="16" height="13" fill="#3d6fa8" stroke="#9cc4ee"/><path d="M12 1v9m-3-3l3 3 3-3" stroke="#f0a030" fill="none" stroke-width="2"/><circle cx="12" cy="12.5" r="1.6" fill="#f0a030"/></svg><span>Normal</span></button><div class="rcol"><button id="bFit" class="sb" title="Thu vừa màn hình" data-en-title="Fit the view"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke-width="1.6"><path d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5" stroke="#9cc4ee"/><rect x="8" y="8" width="8" height="8" fill="#3d6fa8" stroke="#dfe6ee"/></svg><span>Fit</span></button><button id="bIso" class="sb" title="Hướng nhìn Iso" data-en-title="Isometric view"><svg viewBox="0 0 24 24" width="18" height="18" stroke-width="1.3" stroke-linejoin="round"><path d="M12 3l8 4.5-8 4.5-8-4.5z" fill="#5d8fc8" stroke="#dfe6ee"/><path d="M4 7.5V16l8 4.5V12z" fill="#3d6fa8" stroke="#dfe6ee"/><path d="M20 7.5V16l-8 4.5V12z" fill="#2c5486" stroke="#dfe6ee"/></svg><span>Iso</span></button></div></div><div class="rtitle" data-en="Orient">Hướng nhìn</div></div>
    <div class="rgrp"><div class="rbody"><div class="rcol"><button class="sb" data-tool="dist" title="Đo khoảng cách" data-en-title="Distance"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18M6 9l-3 3 3 3M18 9l3 3-3 3" stroke="#f0a030" stroke-width="1.8"/><path d="M3 6v12M21 6v12" stroke="#9cc4ee"/></svg><span data-en="Distance">Khoảng cách</span></button><button class="sb" data-tool="angle" title="Đo góc" data-en-title="Angle"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M4 20L16 6" stroke="#9cc4ee" stroke-width="1.8"/><path d="M11 20a7 7 0 0 0-2.3-5.2" stroke="#f0a030" stroke-width="1.8"/></svg><span data-en="Angle">Góc</span></button><button class="sb" data-tool="radius" title="Đo bán kính: rê chuột để đọc R min / R max" data-en-title="Radius: move the mouse to read R min / R max"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5" stroke="#9cc4ee"/><path d="M12 12l6-6" stroke="#f0a030" stroke-width="1.8"/><circle cx="12" cy="12" r="1.3" fill="#f0a030"/></svg><span data-en="Radius">Bán kính</span></button></div><div class="rcol"><button class="sb" data-tool="thick" title="Đo bề dày" data-en-title="Wall thickness"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16M10 4v16" stroke="#9cc4ee" stroke-width="2"/><path d="M14 12h7M14 12l2.5-2.5M14 12l2.5 2.5M4 12h6" stroke="#f0a030"/></svg><span data-en="Wall thickness">Bề dày</span></button><button class="sb popb" data-pop="undercut" title="Tooling analysis (undercut)" data-en-title="Tooling analysis (undercut)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M6 20V9h12v11" stroke="#9cc4ee"/><path d="M6 9l6-5 6 5" fill="#3d6fa8" stroke="#9cc4ee"/><path d="M9 14h3v6" stroke="#ff6b5e" stroke-width="2"/><path d="M12 2v3" stroke="#f0a030"/></svg><span data-en="Undercut">Undercut</span></button><button class="sb popb" data-pop="collide" title="Kiểm tra va chạm" data-en-title="Collision check"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="10" height="10" fill="#3d6fa8" stroke="#9cc4ee"/><rect x="11" y="4" width="10" height="10" fill="rgba(240,160,48,.5)" stroke="#ffd28a"/><path d="M11 7h2v7h-2z" fill="#ff3b30"/></svg><span data-en="Collision">Va chạm</span></button></div><div class="rcol"><button class="sb popb" data-pop="compare" title="So sánh mesh" data-en-title="Compare meshes"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17c3-8 6-8 9-4s6 4 9-4" stroke="#9cc4ee" stroke-width="1.8"/><path d="M3 19c3-8 6-8 9-4s6 4 9-4" stroke="#f0a030" stroke-width="1.8" stroke-dasharray="2 2"/></svg><span data-en="Compare">So sánh mesh</span></button></div></div><div class="rtitle" data-en="Analysis">Analysis</div></div>
    <div class="rgrp"><div class="rbody"><button class="bb popb" data-pop="rd" title="Basic Surface Recognition: nhận diện Plane / Sphere / Cylinder / Cone từ mesh" data-en-title="Basic Surface Recognition: recognise a plane / sphere / cylinder / cone on a mesh"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l4-9 5 3 4-6 5 7-3 6-6 2z" fill="rgba(156,196,238,.15)" stroke="#9cc4ee" stroke-width="1"/><path d="M7 8l5 3M12 11l4-6M12 11l-2 8M12 11l6 3" stroke="#9cc4ee" stroke-width=".8"/><path d="M10 19l2-8 6 3-3 6z" fill="#ee2a1f" stroke="#ff8a7a" stroke-width=".8"/><ellipse cx="17" cy="8" rx="4" ry="1.6" stroke="#3ce0ff"/><path d="M13 8v6M21 8v6" stroke="#3ce0ff"/><path d="M13 14a4 1.6 0 0 0 8 0" stroke="#3ce0ff"/></svg><span data-en="Surface Recognition">Surface Recognition</span></button></div><div class="rtitle" data-en="Reverse Design">Reverse Design</div></div>
@@ -6696,6 +6702,7 @@ var wasm_bindgen = (function(exports) {
       id: S.idSeq++, name: uniqueName(name), geo: geo, orig: o.orig || geo, matrix: m, matrix0: o.matrix0 ? o.matrix0.slice() : m.slice(),
       color: o.color ? o.color.slice() : nextColor(), opacity: o.opacity === undefined ? 1 : o.opacity, visible: o.visible !== false,
       material: o.material || '', density: o.density || 0, off: [0, 0, 0], ana: null, stats: null, solid: o.solid || null,
+      noDrw: !!o.noDrw,            // left out of the Drawing (every sheet)
       uid: o.uid || dwNewUid()     // stable id (drawings refer to bodies by it)
     };
     if (o.index === undefined) S.bodies.push(b); else S.bodies.splice(o.index, 0, b);
@@ -6825,7 +6832,7 @@ var wasm_bindgen = (function(exports) {
     return {
       bodies: S.bodies.map(function (b) {
         return { id: b.id, name: b.name, geo: b.geo, orig: b.orig, matrix: b.matrix.slice(), matrix0: b.matrix0.slice(), color: b.color.slice(), opacity: b.opacity,
-          visible: vis && vis.has(b) ? vis.get(b) : b.visible, material: b.material, density: b.density, solid: b.solid || null, uid: b.uid };
+          visible: vis && vis.has(b) ? vis.get(b) : b.visible, material: b.material, density: b.density, solid: b.solid || null, noDrw: !!b.noDrw, uid: b.uid };
       }),
       sel: selBodies().map(function (b) { return b.id; }), measures: JSON.parse(JSON.stringify(S.measures)), sketches: JSON.stringify(S.sketches), skSel: S.skSel, geos: JSON.stringify(S.geos), geoSeq: S.geoSeq
     };
@@ -7912,7 +7919,7 @@ var wasm_bindgen = (function(exports) {
   // body list columns: drag the edge of a header cell to widen / narrow it (double-click: default width)
   // version of the app: shown next to the name, in the Drawing Workspace header and the window title; raised with every
   // published fix (patch number) or feature set (minor number)
-  const APP_VER = '1.26.0';
+  const APP_VER = '1.27.0';
   (function () { const v = 'v' + APP_VER; $('appVer').textContent = v; document.title = 'MeshExpert ' + v; })();
   const BL_DEF = { cn: 200, ct: 58, cm: 58 };
   let blCols = Object.assign({}, BL_DEF);
@@ -7943,12 +7950,17 @@ var wasm_bindgen = (function(exports) {
     window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
   }
   blColApply();
+  // drawing sheet icon of the body list: the body is in the Drawing (b.noDrw false) or left out of it
+  function drwIcon(on) {
+    return '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 1.5h7L13 4.5v10H3z"/><path d="M10 1.5v3h3"/>' +
+      (on ? '<path d="M5.2 7.2h3.2v3H5.2zM5.2 12.4h5.6M10.8 7.2v3"/>' : '<path d="M1.5 14.5l13-13"/>') + '</svg>';
+  }
   function updateList() {
     const box = $('bodyList');
     box.innerHTML = '';
     $('bSaveSes').disabled = $('bSaveAs').disabled = $('bClear').disabled = !S.bodies.length;
     const hd = document.createElement('div'); hd.className = 'brow hd';
-    hd.innerHTML = '<span title="Highlight">☑</span><span title="' + L('Ẩn / hiện', 'Show / hide') + '">👁</span><span></span><span class="rzc">' + L('Tên', 'Name') +
+    hd.innerHTML = '<span title="Highlight">☑</span><span title="' + L('Ẩn / hiện', 'Show / hide') + '">👁</span><span class="drwI" title="' + L('Ẩn / hiện trong Drawing', 'Show / hide in the Drawing') + '">' + drwIcon(true) + '</span><span></span><span class="rzc">' + L('Tên', 'Name') +
       '<i class="rz" data-col="cn"></i></span><span class="num rzc">' + L('Tam giác', 'Tris') + '<i class="rz" data-col="ct"></i></span><span class="num rzc">' + L('K.lượng', 'Mass') + '<i class="rz" data-col="cm"></i></span>';
     hd.querySelectorAll('.rz').forEach(function (z) { z.addEventListener('pointerdown', blColDrag); z.addEventListener('dblclick', function (e) { e.stopPropagation(); blColSet(z.dataset.col, null); }); });
     box.appendChild(hd);
@@ -7963,6 +7975,10 @@ var wasm_bindgen = (function(exports) {
       const cv = document.createElement('input'); cv.type = 'checkbox'; cv.checked = b.visible; cv.title = L('Ẩn / hiện', 'Show / hide');
       cv.addEventListener('click', function (e) { e.stopPropagation(); });
       cv.addEventListener('change', function () { if (S.cmp) { cv.checked = !cv.checked; blocked(); return; } pushUndo(); b.visible = cv.checked; updateExplode(); sceneChanged(false); });
+      const dr = document.createElement('button'); dr.type = 'button'; dr.className = 'drwI' + (b.noDrw ? ' off' : ''); dr.innerHTML = drwIcon(!b.noDrw); dr.setAttribute('aria-pressed', String(!b.noDrw));
+      dr.title = b.noDrw ? L('Đang ẩn trong Drawing. Bấm để hiện', 'Hidden in the Drawing. Click to show') : L('Đang hiện trong Drawing. Bấm để ẩn', 'Shown in the Drawing. Click to hide');
+      dr.addEventListener('click', function (e) { e.stopPropagation(); if (blocked()) return; pushUndo(); b.noDrw = !b.noDrw; updateList(); });
+      dr.addEventListener('dblclick', function (e) { e.stopPropagation(); });
       const chip = document.createElement('span'); chip.className = 'chip'; chip.style.background = 'rgb(' + b.color.join(',') + ')';
       const nm = document.createElement('span'); nm.className = 'nm'; const isB = !!(b.geo && b.geo.brep);
       nm.textContent = (b.solid && !isB ? '◆ ' : '') + b.name; nm.title = b.name + (b.solid ? L(' (khối solid: còn sửa được thông số)', ' (solid: its parameters can still be edited)') : '') + (isB ? L(' — khối B-rep chính xác, xuất được STEP', ' — exact B-rep solid, can be saved as STEP') : L(' — lưới tam giác', ' — triangle mesh'));
@@ -7970,7 +7986,7 @@ var wasm_bindgen = (function(exports) {
       nm.addEventListener('dblclick', function (e) { e.stopPropagation(); renameBody(b); });
       const ct = document.createElement('span'); ct.className = 'num'; ct.textContent = fmtN(b.geo.indices.length / 3);
       const ms = document.createElement('span'); ms.className = 'num'; ms.textContent = b.density > 0 ? massTxt(getStats(b).volume / 1000 * b.density) : '-';
-      row.appendChild(cs); row.appendChild(cv); row.appendChild(chip); row.appendChild(nm); row.appendChild(ct); row.appendChild(ms);
+      row.appendChild(cs); row.appendChild(cv); row.appendChild(dr); row.appendChild(chip); row.appendChild(nm); row.appendChild(ct); row.appendChild(ms);
       row.addEventListener('click', function () { if (blocked() || dlgPickBody(b)) return; select([b], true); });
       row.addEventListener('contextmenu', function (e) { e.preventDefault(); openMenu(e.clientX, e.clientY, b); });
       frag.appendChild(row);
@@ -8691,6 +8707,15 @@ var wasm_bindgen = (function(exports) {
   $('bShowAll').addEventListener('click', function () { setVisible(function () { return true; }); });
   $('bHideSel').addEventListener('click', function () { if (!S.cmp && needSel().length) { setVisible(function (b) { return b.visible && !S.sel.has(b); }); S.sel.clear(); refresh(); } });
   $('bIsolate').addEventListener('click', function () { if (!S.cmp && needSel().length) setVisible(function (b) { return S.sel.has(b); }); });
+  // Revert HS: hidden bodies come back, shown ones are hidden; again = back as it was. A body that gets hidden is unticked
+  $('bRevHS').addEventListener('click', function () {
+    if (blocked()) return;
+    if (!S.bodies.length) { flash(L('Chưa có body nào', 'No bodies yet')); return; }
+    setVisible(function (b) { return !b.visible; });
+    for (const b of S.bodies) if (!b.visible) S.sel.delete(b);
+    refresh();
+    const n = visibleBodies().length; flash(L('Đang hiện ' + n + ' body, ẩn ' + (S.bodies.length - n), n + ' bodies shown, ' + (S.bodies.length - n) + ' hidden'));
+  });
   // display (one undo step per drag of the control)
   let dispUndo = false;
   function dispEdit(fn) {
@@ -9352,7 +9377,7 @@ var wasm_bindgen = (function(exports) {
         geos.set(b.geo, g);
       }
       meta.bodies.push({ name: b.name, color: b.color, opacity: b.opacity, visible: vis && vis.has(b) ? vis.get(b) : b.visible, matrix: mq ? mq.matrix : b.matrix, matrix0: mq ? mq.matrix0 : b.matrix0,
-        material: b.material, density: b.density, solid: b.solid || null, sel: !aux && S.sel.has(b), uid: b.uid, pos: g.pos, nv: g.nv, idx: g.idx, nt: g.nt, sla: aux ? 1 : undefined, surf: b.geo.surf ? 1 : undefined,
+        material: b.material, density: b.density, solid: b.solid || null, sel: !aux && S.sel.has(b), noDrw: b.noDrw ? 1 : undefined, uid: b.uid, pos: g.pos, nv: g.nv, idx: g.idx, nt: g.nt, sla: aux ? 1 : undefined, surf: b.geo.surf ? 1 : undefined,
         step: b.geo.step || undefined, brepE: b.geo.step && b.geo.brepE ? Array.from(b.geo.brepE) : undefined });
     }
     let json = JSON.stringify(meta);
@@ -19854,12 +19879,31 @@ var wasm_bindgen = (function(exports) {
   // drawing state keys (placements, groups) use body ids at run time and body uids in the file
   function dwIdOf(uid) { const b = dwBodyByUid(uid); return b ? b.id : undefined; }
   function dwUidOf(id) { id = +id; const b = S.bodies.find(function (x) { return x.id === id; }); return b ? b.uid : undefined; }
-  // the bodies the open sheet draws: every body of the model but the ones this sheet hides
+  // the bodies the open sheet draws: every body of the model but the ones switched off for the whole Drawing (b.noDrw,
+  // sheet icon in the 3D body list) and the ones this sheet hides
   function dwBodies() {
     if (!DW.doc) return v6Live();
-    return S.bodies.filter(function (b) { return V6S.hide.indexOf(b.uid) < 0; });
+    return S.bodies.filter(function (b) { return !b.noDrw && V6S.hide.indexOf(b.uid) < 0; });
   }
-  function dwHideOf(s) { return ((s.id === dwDoc().active ? V6S.hide : s.work.hide) || []).filter(function (u) { return !!dwBodyByUid(u); }); }
+  function dwHideOf(s) {
+    const h = (s.id === dwDoc().active ? V6S.hide : s.work.hide) || [];
+    return S.bodies.filter(function (b) { return b.noDrw || h.indexOf(b.uid) >= 0; }).map(function (b) { return b.uid; });
+  }
+  // bodies switched off for the whole Drawing are wanted in one sheet (sid, null = a sheet about to be made): switch them
+  // on again; the other sheets keep not showing them (their own hide list)
+  function dwDrwOn(uids, sid) {
+    const bs = S.bodies.filter(function (b) { return b.noDrw && uids.indexOf(b.uid) >= 0; }), d = dwDoc();
+    if (!bs.length) return;
+    pushUndo();
+    d.sheets.forEach(function (s) {
+      if (s.id === sid) return;
+      const act = s.id === d.active, h = act ? V6S.hide : (s.work.hide || (s.work.hide = []));
+      bs.forEach(function (b) { if (h.indexOf(b.uid) < 0) h.push(b.uid); });
+      if (act) dwCapture(); else dwHist(s).last = null;   // not a step of that sheet's undo
+    });
+    bs.forEach(function (b) { b.noDrw = false; });
+    updateList();
+  }
   function dwViewsOf(s) {
     const st = s.id === dwDoc().active ? v6Grab() : s.work, m = st.mode === 'exp' ? 'exp' : '6v', c = st.cfg[m] || {};
     if (m === 'exp') return ['Exploded view'];
@@ -19895,16 +19939,18 @@ var wasm_bindgen = (function(exports) {
     DW.sig = ''; dwRefresh(true);
   }
   // ===================== Drawing: bodies of each sheet =====================
-  // A sheet draws every body of the 3D model; it can hide some of them for itself (state.hide, by body uid). The list in
+  // A sheet draws every body of the 3D model; it can hide some of them for itself (state.hide, by body uid); b.noDrw leaves a body out of every sheet. The list in
   // the Drawing Tree shows them all with an eye to hide / show. "Create Drawing Sheet" (3D menu) makes a sheet that shows
   // only the picked bodies (the others hidden in it).
   function dwSrcHide(uid, on) {
-    const i = V6S.hide.indexOf(uid);
-    if (on && i < 0) V6S.hide.push(uid); else if (!on && i >= 0) V6S.hide.splice(i, 1); else return;
+    const i = V6S.hide.indexOf(uid), b = dwBodyByUid(uid), off = !on && !!b && b.noDrw;
+    if (off) dwDrwOn([uid], dwDoc().active);
+    if (on && i < 0) V6S.hide.push(uid); else if (!on && i >= 0) V6S.hide.splice(i, 1); else if (!off) return;
     V6S.prev = null; v6Preview(); dwCapture(); dwRefresh(true);
   }
   // show only these bodies in the open sheet (null = show every body)
   function dwSrcOnly(uids) {
+    dwDrwOn(uids || S.bodies.map(function (b) { return b.uid; }), dwDoc().active);
     V6S.hide = uids ? S.bodies.map(function (b) { return b.uid; }).filter(function (u) { return uids.indexOf(u) < 0; }) : [];
     V6S.prev = null; v6Preview(); dwCapture(); dwRefresh(true);
   }
@@ -19913,6 +19959,7 @@ var wasm_bindgen = (function(exports) {
     const sel = S.bodies.filter(function (b) { return S.sel.has(b); });
     if (!sel.length) { flash(L('Chọn body trong 3D trước', 'Pick bodies in 3D first')); return; }
     if (!DW.open) dwOpen();
+    dwDrwOn(sel.map(function (b) { return b.uid; }), null);
     const s = dwNewSheet(sel.map(function (b) { return b.uid; }));
     flash(L('Đã tạo ', 'Created ') + s.name + ' (' + sel.length + ' body)');
   }
@@ -20635,7 +20682,7 @@ var wasm_bindgen = (function(exports) {
   function tbContent() {
     dwCapture();
     const d = dwDoc();
-    return JSON.stringify([S.bodies.map(function (b) { return [b.uid, b.name, tbGeoId(b.geo), b.matrix, b.color, b.opacity, b.visible, b.material, b.density]; }), S.sketches, S.geos, S.measures,
+    return JSON.stringify([S.bodies.map(function (b) { return [b.uid, b.name, tbGeoId(b.geo), b.matrix, b.color, b.opacity, b.visible, b.material, b.density, !!b.noDrw]; }), S.sketches, S.geos, S.measures,
       d.name, d.sheets.map(function (s) { return [s.name, s.snt || '', !!s.noExp, dwCanon(s.work)]; })]);
   }
   function tbSaved() { TB.cur.base = tbContent(); TB.cur.label = null; tbRender(); }

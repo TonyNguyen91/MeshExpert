@@ -223,6 +223,7 @@
       id: S.idSeq++, name: uniqueName(name), geo: geo, orig: o.orig || geo, matrix: m, matrix0: o.matrix0 ? o.matrix0.slice() : m.slice(),
       color: o.color ? o.color.slice() : nextColor(), opacity: o.opacity === undefined ? 1 : o.opacity, visible: o.visible !== false,
       material: o.material || '', density: o.density || 0, off: [0, 0, 0], ana: null, stats: null, solid: o.solid || null,
+      noDrw: !!o.noDrw,            // left out of the Drawing (every sheet)
       uid: o.uid || dwNewUid()     // stable id (drawings refer to bodies by it)
     };
     if (o.index === undefined) S.bodies.push(b); else S.bodies.splice(o.index, 0, b);
@@ -352,7 +353,7 @@
     return {
       bodies: S.bodies.map(function (b) {
         return { id: b.id, name: b.name, geo: b.geo, orig: b.orig, matrix: b.matrix.slice(), matrix0: b.matrix0.slice(), color: b.color.slice(), opacity: b.opacity,
-          visible: vis && vis.has(b) ? vis.get(b) : b.visible, material: b.material, density: b.density, solid: b.solid || null, uid: b.uid };
+          visible: vis && vis.has(b) ? vis.get(b) : b.visible, material: b.material, density: b.density, solid: b.solid || null, noDrw: !!b.noDrw, uid: b.uid };
       }),
       sel: selBodies().map(function (b) { return b.id; }), measures: JSON.parse(JSON.stringify(S.measures)), sketches: JSON.stringify(S.sketches), skSel: S.skSel, geos: JSON.stringify(S.geos), geoSeq: S.geoSeq
     };
@@ -1439,7 +1440,7 @@
   // body list columns: drag the edge of a header cell to widen / narrow it (double-click: default width)
   // version of the app: shown next to the name, in the Drawing Workspace header and the window title; raised with every
   // published fix (patch number) or feature set (minor number)
-  const APP_VER = '1.26.0';
+  const APP_VER = '1.27.0';
   (function () { const v = 'v' + APP_VER; $('appVer').textContent = v; document.title = 'MeshExpert ' + v; })();
   const BL_DEF = { cn: 200, ct: 58, cm: 58 };
   let blCols = Object.assign({}, BL_DEF);
@@ -1470,12 +1471,17 @@
     window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
   }
   blColApply();
+  // drawing sheet icon of the body list: the body is in the Drawing (b.noDrw false) or left out of it
+  function drwIcon(on) {
+    return '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 1.5h7L13 4.5v10H3z"/><path d="M10 1.5v3h3"/>' +
+      (on ? '<path d="M5.2 7.2h3.2v3H5.2zM5.2 12.4h5.6M10.8 7.2v3"/>' : '<path d="M1.5 14.5l13-13"/>') + '</svg>';
+  }
   function updateList() {
     const box = $('bodyList');
     box.innerHTML = '';
     $('bSaveSes').disabled = $('bSaveAs').disabled = $('bClear').disabled = !S.bodies.length;
     const hd = document.createElement('div'); hd.className = 'brow hd';
-    hd.innerHTML = '<span title="Highlight">☑</span><span title="' + L('Ẩn / hiện', 'Show / hide') + '">👁</span><span></span><span class="rzc">' + L('Tên', 'Name') +
+    hd.innerHTML = '<span title="Highlight">☑</span><span title="' + L('Ẩn / hiện', 'Show / hide') + '">👁</span><span class="drwI" title="' + L('Ẩn / hiện trong Drawing', 'Show / hide in the Drawing') + '">' + drwIcon(true) + '</span><span></span><span class="rzc">' + L('Tên', 'Name') +
       '<i class="rz" data-col="cn"></i></span><span class="num rzc">' + L('Tam giác', 'Tris') + '<i class="rz" data-col="ct"></i></span><span class="num rzc">' + L('K.lượng', 'Mass') + '<i class="rz" data-col="cm"></i></span>';
     hd.querySelectorAll('.rz').forEach(function (z) { z.addEventListener('pointerdown', blColDrag); z.addEventListener('dblclick', function (e) { e.stopPropagation(); blColSet(z.dataset.col, null); }); });
     box.appendChild(hd);
@@ -1490,6 +1496,10 @@
       const cv = document.createElement('input'); cv.type = 'checkbox'; cv.checked = b.visible; cv.title = L('Ẩn / hiện', 'Show / hide');
       cv.addEventListener('click', function (e) { e.stopPropagation(); });
       cv.addEventListener('change', function () { if (S.cmp) { cv.checked = !cv.checked; blocked(); return; } pushUndo(); b.visible = cv.checked; updateExplode(); sceneChanged(false); });
+      const dr = document.createElement('button'); dr.type = 'button'; dr.className = 'drwI' + (b.noDrw ? ' off' : ''); dr.innerHTML = drwIcon(!b.noDrw); dr.setAttribute('aria-pressed', String(!b.noDrw));
+      dr.title = b.noDrw ? L('Đang ẩn trong Drawing. Bấm để hiện', 'Hidden in the Drawing. Click to show') : L('Đang hiện trong Drawing. Bấm để ẩn', 'Shown in the Drawing. Click to hide');
+      dr.addEventListener('click', function (e) { e.stopPropagation(); if (blocked()) return; pushUndo(); b.noDrw = !b.noDrw; updateList(); });
+      dr.addEventListener('dblclick', function (e) { e.stopPropagation(); });
       const chip = document.createElement('span'); chip.className = 'chip'; chip.style.background = 'rgb(' + b.color.join(',') + ')';
       const nm = document.createElement('span'); nm.className = 'nm'; const isB = !!(b.geo && b.geo.brep);
       nm.textContent = (b.solid && !isB ? '◆ ' : '') + b.name; nm.title = b.name + (b.solid ? L(' (khối solid: còn sửa được thông số)', ' (solid: its parameters can still be edited)') : '') + (isB ? L(' — khối B-rep chính xác, xuất được STEP', ' — exact B-rep solid, can be saved as STEP') : L(' — lưới tam giác', ' — triangle mesh'));
@@ -1497,7 +1507,7 @@
       nm.addEventListener('dblclick', function (e) { e.stopPropagation(); renameBody(b); });
       const ct = document.createElement('span'); ct.className = 'num'; ct.textContent = fmtN(b.geo.indices.length / 3);
       const ms = document.createElement('span'); ms.className = 'num'; ms.textContent = b.density > 0 ? massTxt(getStats(b).volume / 1000 * b.density) : '-';
-      row.appendChild(cs); row.appendChild(cv); row.appendChild(chip); row.appendChild(nm); row.appendChild(ct); row.appendChild(ms);
+      row.appendChild(cs); row.appendChild(cv); row.appendChild(dr); row.appendChild(chip); row.appendChild(nm); row.appendChild(ct); row.appendChild(ms);
       row.addEventListener('click', function () { if (blocked() || dlgPickBody(b)) return; select([b], true); });
       row.addEventListener('contextmenu', function (e) { e.preventDefault(); openMenu(e.clientX, e.clientY, b); });
       frag.appendChild(row);
@@ -2218,6 +2228,15 @@
   $('bShowAll').addEventListener('click', function () { setVisible(function () { return true; }); });
   $('bHideSel').addEventListener('click', function () { if (!S.cmp && needSel().length) { setVisible(function (b) { return b.visible && !S.sel.has(b); }); S.sel.clear(); refresh(); } });
   $('bIsolate').addEventListener('click', function () { if (!S.cmp && needSel().length) setVisible(function (b) { return S.sel.has(b); }); });
+  // Revert HS: hidden bodies come back, shown ones are hidden; again = back as it was. A body that gets hidden is unticked
+  $('bRevHS').addEventListener('click', function () {
+    if (blocked()) return;
+    if (!S.bodies.length) { flash(L('Chưa có body nào', 'No bodies yet')); return; }
+    setVisible(function (b) { return !b.visible; });
+    for (const b of S.bodies) if (!b.visible) S.sel.delete(b);
+    refresh();
+    const n = visibleBodies().length; flash(L('Đang hiện ' + n + ' body, ẩn ' + (S.bodies.length - n), n + ' bodies shown, ' + (S.bodies.length - n) + ' hidden'));
+  });
   // display (one undo step per drag of the control)
   let dispUndo = false;
   function dispEdit(fn) {
@@ -2879,7 +2898,7 @@
         geos.set(b.geo, g);
       }
       meta.bodies.push({ name: b.name, color: b.color, opacity: b.opacity, visible: vis && vis.has(b) ? vis.get(b) : b.visible, matrix: mq ? mq.matrix : b.matrix, matrix0: mq ? mq.matrix0 : b.matrix0,
-        material: b.material, density: b.density, solid: b.solid || null, sel: !aux && S.sel.has(b), uid: b.uid, pos: g.pos, nv: g.nv, idx: g.idx, nt: g.nt, sla: aux ? 1 : undefined, surf: b.geo.surf ? 1 : undefined,
+        material: b.material, density: b.density, solid: b.solid || null, sel: !aux && S.sel.has(b), noDrw: b.noDrw ? 1 : undefined, uid: b.uid, pos: g.pos, nv: g.nv, idx: g.idx, nt: g.nt, sla: aux ? 1 : undefined, surf: b.geo.surf ? 1 : undefined,
         step: b.geo.step || undefined, brepE: b.geo.step && b.geo.brepE ? Array.from(b.geo.brepE) : undefined });
     }
     let json = JSON.stringify(meta);
