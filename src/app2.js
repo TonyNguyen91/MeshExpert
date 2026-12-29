@@ -199,6 +199,37 @@
     ['PCABS', 'PC/ABS', 'PC/ABS', 1.15], ['POM', 'POM', 'POM', 1.41], ['PA6', 'PA6', 'PA6', 1.14], ['PA66GF30', 'PA66 GF30', 'PA66 GF30', 1.36],
     ['HDPE', 'PE-HD', 'PE-HD', 0.95], ['PVC120', 'PVC', 'PVC', 1.20], ['PVC', 'PVC', 'PVC', 1.25], ['PVC130', 'PVC', 'PVC', 1.30], ['PVC135', 'PVC', 'PVC', 1.35], ['PVC140', 'PVC', 'PVC', 1.40], ['PMMA', 'PMMA', 'PMMA', 1.18], ['TPU', 'TPU', 'TPU', 1.20], ['PLA', 'PLA', 'PLA', 1.24],
     ['PETG', 'PETG', 'PETG', 1.27], ['AL', 'Nhôm', 'Aluminium', 2.70], ['ZAMAK', 'Kẽm (Zamak 3)', 'Zinc (Zamak 3)', 6.60], ['STEEL', 'Thép', 'Steel', 7.85], ['custom', 'Tùy chọn', 'Custom', 1]];
+  // the user's own materials (Drawing > Parts > +), kept on this computer. The key carries name and density
+  // ('u:1.13:Name'), so a body keeps its material in the session file and on computers that do not have it in the list
+  let UMATS = [];                                                 // [{ n: name, d: g/cm³ }]
+  function matLoad() {
+    try { const a = JSON.parse(localStorage.getItem('mx.mats') || '[]'); UMATS = Array.isArray(a) ? a.filter(function (m) { return m && typeof m.n === 'string' && m.n.trim() && +m.d > 0; }).map(function (m) { return { n: m.n, d: +m.d }; }) : []; } catch (e) { /* no storage: the list lives as long as the page */ }
+  }
+  matLoad();
+  function matKey(n, d) { return 'u:' + d + ':' + n; }
+  function matOwn(key) { const x = /^u:([\d.e+-]+):([^]+)$/.exec(key || ''); return x && +x[1] > 0 ? [key, x[2], x[2], +x[1]] : null; }
+  function matFind(key) { return MATS.find(function (m) { return m[0] === key; }) || matOwn(key); }
+  // built-in + own + own ones that only the open bodies know; "custom" stays last
+  function matAll() {
+    const own = UMATS.map(function (m) { return matKey(m.n, m.d); });
+    for (const b of S.bodies) if (own.indexOf(b.material) < 0 && matOwn(b.material)) own.push(b.material);
+    return MATS.slice(0, -1).concat(own.map(matOwn), MATS.slice(-1));
+  }
+  function matTxt(m) { return (lang === 'en' ? m[2] : m[1]) + (m[3] && m[0] !== 'custom' ? ' (' + m[3] + ')' : ''); }
+  // options of a material list; add = with "+ New material…" (value '+') at the end
+  function matOpts(sel, add) {
+    const v = sel.value;
+    sel.innerHTML = '';
+    matAll().concat(add ? [['+', '+ Vật liệu mới…', '+ New material…', 0]] : []).forEach(function (m) { const o = document.createElement('option'); o.value = m[0]; o.textContent = matTxt(m); sel.appendChild(o); });
+    sel.value = v; if (sel.selectedIndex < 0) sel.value = '';
+  }
+  // refill the lists on screen when the materials or the language changed
+  let matSig = '';
+  function matSync() {
+    const sig = lang + JSON.stringify(matAll()); if (sig === matSig) return;
+    matSig = sig; matOpts($('mat')); matOpts($('v6PMat'), true);
+    document.querySelectorAll('#dwsRibbon select[data-bind=v6PMat]').forEach(function (s) { matOpts(s, true); });
+  }
 
   // ================= geometry & bodies =================
   function makeGeo(positions, indices) {
@@ -1447,7 +1478,7 @@
   // body list columns: drag the edge of a header cell to widen / narrow it (double-click: default width)
   // version of the app: shown next to the name, in the Drawing Workspace header and the window title; raised with every
   // published fix (patch number) or feature set (minor number)
-  const APP_VER = '1.28.0';
+  const APP_VER = '1.29.0';
   (function () { const v = 'v' + APP_VER; $('appVer').textContent = v; document.title = 'MeshExpert ' + v; })();
   const BL_DEF = { cn: 200, ct: 58, cm: 58 };
   let blCols = Object.assign({}, BL_DEF);
@@ -1569,7 +1600,7 @@
       tr.insertCell().textContent = r[1];
     }
     const first = sel[0];
-    $('mat').value = first ? first.material : '';
+    matSync(); $('mat').value = first ? first.material : '';
     $('dens').value = first ? first.density : 0;
     if (first) {
       $('col').value = '#' + first.color.map(function (c) { return ('0' + c.toString(16)).slice(-2); }).join('');
@@ -1578,12 +1609,6 @@
   }
 
   // ================= language =================
-  function fillMats() {
-    const sel = $('mat'), v = sel.value;
-    sel.innerHTML = '';
-    for (const m of MATS) { const o = document.createElement('option'); o.value = m[0]; o.textContent = (lang === 'en' ? m[2] : m[1]) + (m[3] && m[0] !== 'custom' ? ' (' + m[3] + ')' : ''); sel.appendChild(o); }
-    sel.value = v;
-  }
   function ucLegend() {
     return '<span class="chip" style="background:#3cdc6e"></span> ' + L('Thoát khuôn phía +', 'Released by + half') + '&nbsp; <span class="chip" style="background:#46a0ff"></span> ' + L('Phía −', '− half') +
       '<br><span class="chip" style="background:#ffdc28"></span> ' + L('Thiếu góc thoát', 'Draft too small') + '&nbsp; <span class="chip" style="background:#ff323c"></span> Undercut';
@@ -1601,7 +1626,7 @@
     $('bVi').classList.toggle('on', lang === 'vi'); $('bEn').classList.toggle('on', lang === 'en');
     $('lMax').textContent = modeValue() === 'edge' ? L('Edge Length (tối thiểu)', 'Edge Length (minimum)') : 'Maximum';
     $('ucRes').innerHTML = ucLegend();
-    fillMats(); updateMeasList(); refresh(); updateCmpUI(); updateSplitUI(); updateHoleUI(); updateSketchList(); secUI(); tipKeys();
+    matSync(); updateMeasList(); refresh(); updateCmpUI(); updateSplitUI(); updateHoleUI(); updateSketchList(); secUI(); tipKeys();
     if (S.col) renderCollisions();
     flash('');
   }
@@ -2262,7 +2287,7 @@
   $('opa').addEventListener('change', function () { dispUndo = false; });
   // material
   $('mat').addEventListener('change', function () {
-    const m = MATS.find(function (x) { return x[0] === $('mat').value; });
+    const m = matFind($('mat').value);
     if (S.cmp || !selBodies().length) { updateInfo(); return; }
     pushUndo();
     for (const b of selBodies()) { b.material = m[0]; if (m[0] !== 'custom') b.density = m[3]; else if (!b.density) b.density = 1; }

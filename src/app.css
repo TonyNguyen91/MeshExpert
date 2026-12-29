@@ -216,6 +216,13 @@
   .licIt.on, .licIt.on:hover { color: inherit; } .licIt.on span { color: var(--accent); }
   .licIt.on { background: var(--surface-btn); box-shadow: 2px 0 0 var(--accent) inset; }
   #licTxt { flex: 1; min-width: 0; margin: 0; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; background: var(--surface-input); border: 1px solid var(--line); border-radius: 4px; padding: 10px 12px; }
+  #matdlg { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(0, 0, 0, .5); z-index: 1000; }
+  .matBox { width: min(420px, 94vw); background: var(--popover); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+  .matBox .lbl { width: 105px; flex: none; } #matN { flex: 1; min-width: 0; margin: 0; } #matDR { flex: 1; min-width: 0; margin: 0; } #matD { width: 74px; }
+  #matMsg { color: #ff7b72; min-height: 18px; font-size: 12px; }
+  #matList { max-height: min(240px, 40vh); overflow-y: auto; } #matList .matIt { display: flex; align-items: center; gap: 4px; }
+  #matList .licIt { flex: 1; min-width: 0; display: flex; gap: 8px; } #matList .licIt span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #matList .none { color: var(--muted); padding: 4px 6px; }
   .selbox { border: 1px solid var(--line); border-radius: 4px; padding: 4px 6px; margin: 5px 0; background: var(--surface-input); cursor: pointer; }
   .selbox.on { border-color: #4f9bff; box-shadow: 0 0 0 1px #4f9bff inset; }
   .selbox .sbt { color: var(--muted); font-size: 11.5px; } .selbox .cnt { color: var(--accent); }

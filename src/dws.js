@@ -438,7 +438,7 @@
       dwGrp('Linh kiện', 'Parts', dwCol(dwSB('data-chk="#v6PN"', 'name', 'Tên', 'Name', 'Ghi tên linh kiện dưới hình', 'Part names under the pictures') + dwSB('data-chk="#v6PM"', 'mass', 'Vật liệu + KL', 'Material + Mass', 'Ghi vật liệu + khối lượng dưới hình', 'Material + mass under the pictures') +
           dwSB('data-chk="#v6Tot"', 'mass', 'Tổng KL', 'Total Mass', 'Tổng khối lượng theo vật liệu (góc dưới phải, kéo để dời)', 'Total mass per material (bottom right, drag to move)')) +
         dwCol(dwRow('<input type="text" data-bind="v6PName" class="dwsTxt" placeholder="—"' + dwTip('Tên body của linh kiện đang chọn trên bản vẽ (đổi cả trong 3D)', 'Name of the body of the part picked on the sheet (renames it in 3D too)') + '>') +
-          dwRow(dwSel('v6PMat', 'Vật liệu của linh kiện đang chọn', 'Material of the picked part')) +
+          dwRow(dwSel('v6PMat', 'Vật liệu của linh kiện đang chọn', 'Material of the picked part') + dwGB('data-act="mats"', '+', 'Vật liệu tùy ý: tự nhập tên và khối lượng riêng, sửa / xoá vật liệu đã thêm', 'Own materials: type a name and a density, change / delete the ones you added'), 'matr') +
           dwRow('<span data-text="v6PMass"></span>', 'mass'))) +
       dwGrp('Khung', 'Frames', dwCol(dwSB('data-act="rect"', 'frame', 'Khung', 'Frame', 'Kẻ khung chữ nhật chia khu vực một cụm: kéo trên bản vẽ (bấm một điểm = khung mặc định). Kéo cạnh / tên để dời, kéo góc để đổi cỡ (tự thẳng hàng với khung khác), bấm đúp tên để sửa, chuột phải để sửa / xoá. Esc để thôi', 'Draw a rectangle around the parts of one group: drag on the sheet (a click gives a default frame). Drag an edge / the name to move, the corner to resize (snaps to the other frames), double-click the name to edit, right-click to rename / delete. Esc to stop') +
           dwRow(dwSel('v6Rp', 'Vị trí tên khung đang chọn (và khung mới): trong / ngoài khung, góc trên / dưới, trái / phải', 'Where the name of the picked frame (and of new frames) sits: inside / outside, top / bottom, left / right') + '<input type="color" data-bind="v6Rc"' + dwTip('Màu khung đang chọn (và khung mới)', 'Colour of the picked frame (and new frames)') + '>')) +
@@ -495,6 +495,7 @@
   // ribbon -> panel controls (the panel stays the one place the drawing reads its settings from)
   function dwFire(el) { el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); }
   const DW_ACT = {
+    mats: function () { matDlg(v6PickedBodies()); },
     newSheet: function () { dwNewSheet(); },
     pdf: function () { const s = dwCur(); dwExportPdf([s.id], s.name).catch(showError); },
     pdfAll: function () { const l = dwExpSheets(); if (l.length) return dwExportPdf(l.map(function (s) { return s.id; }), dwDocName(), dwSkipTxt()).catch(showError); },

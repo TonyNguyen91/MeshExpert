@@ -354,10 +354,10 @@
   }
   // one material for several bodies (a list of the materials)
   function v6MatMenu(bs, x, y) {
-    showMenu(MATS.filter(function (m) { return m[0]; }).map(function (m) {
+    showMenu(matAll().filter(function (m) { return m[0]; }).map(function (m) {
       const on = bs.length && bs.every(function (b) { return b.material === m[0]; });
-      return [(on ? '✓ ' : '') + (lang === 'en' ? m[2] : m[1]) + (m[3] && m[0] !== 'custom' ? ' (' + m[3] + ')' : ''), function () { bs.forEach(function (b) { v6SetMat(b, m[0]); }); v6PartRow(); v6Paint(); v6Preview(); }, 'dot'];
-    }), x, y);
+      return [(on ? '✓ ' : '') + matTxt(m), function () { bs.forEach(function (b) { v6SetMat(b, m[0]); }); v6PartRow(); v6Paint(); v6Preview(); }, 'dot'];
+    }).concat([null, [L('Vật liệu mới…', 'New material…'), function () { matDlg(bs); }, 'ren']]), x, y);
   }
   // one colour for several bodies (the system colour picker; changes the bodies in 3D too, one undo step)
   // (x, y): where the menu was opened; the colour picker opens there, inside the window

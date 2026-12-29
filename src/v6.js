@@ -78,7 +78,7 @@
   function v6mm(v) { return (Math.round(v * 10) / 10).toFixed(1) + ' mm'; }
   function v6in(v) { return (v / 25.4).toFixed(2) + ' in'; }
   function v6Txt(v, unit) { return unit === 'mm' ? v6mm(v) : unit === 'in' ? v6in(v) : v6mm(v) + '  (' + v6in(v) + ')'; }
-  function v6Mat(b) { const m = MATS.find(function (x) { return x[0] === b.material; }); return m && m[0] ? (m[0] === 'custom' ? b.density + ' g/cm³' : (lang === 'en' ? m[2] : m[1])) : ''; }
+  function v6Mat(b) { const m = matFind(b.material); return m && m[0] ? (m[0] === 'custom' ? b.density + ' g/cm³' : (lang === 'en' ? m[2] : m[1])) : ''; }
   function v6Mass(b) { return b.density > 0 ? massTxt(getStats(b).volume / 1000 * b.density) : ''; }
   // two bodies have the same mass (or, without material, the same volume) within 0.5 %
   function v6Same(a, b) {
@@ -1396,12 +1396,8 @@
     document.querySelectorAll('#pop_v6 .v6part').forEach(function (r) { r.style.display = b ? '' : 'none'; });
     if (!b) return;
     if (document.activeElement !== $('v6PName')) $('v6PName').value = b.name;
-    $('v6PMat').value = MATS.some(function (m) { return m[0] === b.material; }) ? b.material : '';
+    matSync(); $('v6PMat').value = matFind(b.material) ? b.material : '';
     $('v6PMass').textContent = v6Mass(b) || L('chưa có vật liệu', 'no material');
-  }
-  function v6MatOpts(sel) {
-    sel.innerHTML = '';
-    for (const m of MATS) { const op = document.createElement('option'); op.value = m[0]; op.textContent = (lang === 'en' ? m[2] : m[1]) + (m[3] && m[0] !== 'custom' ? ' (' + m[3] + ')' : ''); sel.appendChild(op); }
   }
   // body changes made here go to the body itself (and so to the body list and Properties)
   function v6SetName(b, n) {
@@ -1410,7 +1406,7 @@
     pushUndo(); b.name = ''; b.name = uniqueName(safe(n)); refresh();
   }
   function v6SetMat(b, key) {
-    const m = MATS.find(function (x) { return x[0] === key; }); if (!m || key === b.material) return;
+    const m = matFind(key); if (!m || key === b.material) return;
     pushUndo(); b.material = m[0]; if (m[0] !== 'custom') b.density = m[3]; else if (!b.density) b.density = 1;
     refresh();
   }
@@ -1718,7 +1714,7 @@
     let fr = null;
     if (h.kind === 'note') { n = v6Note(h.id); t.value = n.text; t.rows = Math.max(2, n.text.split('\n').length); ms.style.display = 'none'; }
     else if (h.kind === 'rect') { fr = v6Rect(h.id); if (!fr) return; t.value = fr.title || ''; t.rows = 1; ms.style.display = 'none'; }
-    else { b = S.bodies.find(function (x) { return x.id === h.id; }); if (!b) return; t.value = b.name; t.rows = 1; v6MatOpts(ms); ms.value = MATS.some(function (m) { return m[0] === b.material; }) ? b.material : ''; ms.style.display = ''; }
+    else { b = S.bodies.find(function (x) { return x.id === h.id; }); if (!b) return; t.value = b.name; t.rows = 1; matOpts(ms, true); ms.value = matFind(b.material) ? b.material : ''; ms.style.display = ''; }
     // several parts picked (and this one among them): one material for all of them, no name
     let bs = null;
     if (b && V6S.mode === 'exp') {
@@ -1744,6 +1740,10 @@
   }
   $('v6EdOk').addEventListener('click', function () { v6EditDone(true); });
   $('v6EdNo').addEventListener('click', function () { v6EditDone(false); });
+  $('v6EdM').addEventListener('change', function () {            // "+ New material…": the name typed so far is kept
+    const E = V6S.edit; if (this.value !== '+' || !E) return;
+    v6EditDone(true); matDlg(E.bs || [E.b]);
+  });
   $('v6EdM').addEventListener('keydown', function (e) {
     if (e.key === 'Enter') { e.preventDefault(); v6EditDone(true); } else if (e.key === 'Escape') { e.preventDefault(); v6EditDone(false); }
     e.stopPropagation();
@@ -2142,18 +2142,18 @@
     $(id).addEventListener('input', function () { const v = parseFloat(this.value); if (isFinite(v)) v6RotSet(i, v, false); });
   });
   // part row in the panel: rename / material of the selected part, straight onto the body
-  v6MatOpts($('v6PMat'));
   $('v6PName').addEventListener('change', function () { const b = S.bodies.find(function (x) { return x.id === V6S.psel; }); if (b) { v6SetName(b, this.value); v6PartRow(); v6Paint(); } });
   $('v6PName').addEventListener('keydown', function (e) { if (e.key === 'Enter') this.blur(); e.stopPropagation(); });
   $('v6PMat').addEventListener('change', function () {           // every picked part takes the material
     const v = this.value, bs = v6PSel().map(function (id) { return S.bodies.find(function (x) { return x.id === id; }); }).filter(Boolean);
+    if (v === '+') { v6PartRow(); matDlg(bs); return; }
     if (bs.length) { bs.forEach(function (b) { v6SetMat(b, v); }); v6PartRow(); v6Paint(); }
   });
   // the body list / Properties changed a name, material or what is shown: follow
   let v6Sig = '';
   setInterval(function () {
     if (!v6Act || !V6S.prev) return;
-    const sig = S.bodies.map(function (b) { return b.id + ':' + b.name + ':' + b.material + ':' + b.density + ':' + (b.visible ? 1 : 0) + (S.sel.has(b) ? 1 : 0) + ':' + b.color.join(','); }).join('|');
+    const sig = S.bodies.map(function (b) { return b.id + ':' + b.name + ':' + encodeURIComponent(b.material) + ':' + b.density + ':' + (b.visible ? 1 : 0) + (S.sel.has(b) ? 1 : 0) + ':' + b.color.join(','); }).join('|');
     if (v6Sig && sig !== v6Sig) {
       const geoSig = function (s) { return s.split('|').map(function (x) { const p = x.split(':'); return p[0] + p[4].charAt(0) + p[5]; }).join('|'); };
       if (geoSig(sig) !== geoSig(v6Sig)) v6Preview(); else { v6PartRow(); v6Paint(); }

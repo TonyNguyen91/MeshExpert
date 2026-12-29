@@ -1,4 +1,4 @@
-# Browser test (v1.28.0): every long command shows progress.
+# Browser test (v1.29.0): every long command shows progress.
 # - the bar on the busy box keeps moving while the page itself is computing, also with "animation effects" off
 # - percent, time passed and time left; never backwards; an error closes the box
 # - commands that used to stop the page without a word (STL / ZIP / merged STL, session save, duplicate session, merge
@@ -37,7 +37,7 @@ with sync_playwright() as p:
     cx=b.new_context(viewport={'width':1600,'height':900},offline=True,accept_downloads=True); pg=cx.new_page(); J=pg.evaluate; pg.set_default_timeout(90000)
     errs=[]; pg.on('pageerror',lambda e: errs.append(str(e)))
     pg.add_init_script("window.showSaveFilePicker=undefined;window.showOpenFilePicker=undefined")
-    pg.goto('file://'+os.path.abspath(PAGE)); ok('Version 1.28.0',J("document.getElementById('appVer').textContent")=='v1.28.0')
+    pg.goto('file://'+os.path.abspath(PAGE)); ok('Version 1.29.0',J("document.getElementById('appVer').textContent")=='v1.29.0')
     # every state of the box: text, percent, width of the bar; painted = still there one frame later
     J("""()=>{window.LOG=[];const b=document.getElementById('busy'),i=document.querySelector('#bar i'),t=document.getElementById('busyText');
       const f=()=>{if(b.style.display=='flex')LOG.push([t.textContent,parseFloat(i.style.width)||0])};

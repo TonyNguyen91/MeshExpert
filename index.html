@@ -2,7 +2,7 @@
 <html lang="vi" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="mx-version" content="1.28.0">
+<meta name="mx-version" content="1.29.0">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https://raw.githubusercontent.com; media-src 'none'; object-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MeshExpert</title>
@@ -357,6 +357,13 @@ button.primary:hover:not(:disabled), button.on:hover:not(:disabled) {
   .licIt.on, .licIt.on:hover { color: inherit; } .licIt.on span { color: var(--accent); }
   .licIt.on { background: var(--surface-btn); box-shadow: 2px 0 0 var(--accent) inset; }
   #licTxt { flex: 1; min-width: 0; margin: 0; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; background: var(--surface-input); border: 1px solid var(--line); border-radius: 4px; padding: 10px 12px; }
+  #matdlg { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(0, 0, 0, .5); z-index: 1000; }
+  .matBox { width: min(420px, 94vw); background: var(--popover); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+  .matBox .lbl { width: 105px; flex: none; } #matN { flex: 1; min-width: 0; margin: 0; } #matDR { flex: 1; min-width: 0; margin: 0; } #matD { width: 74px; }
+  #matMsg { color: #ff7b72; min-height: 18px; font-size: 12px; }
+  #matList { max-height: min(240px, 40vh); overflow-y: auto; } #matList .matIt { display: flex; align-items: center; gap: 4px; }
+  #matList .licIt { flex: 1; min-width: 0; display: flex; gap: 8px; } #matList .licIt span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #matList .none { color: var(--muted); padding: 4px 6px; }
   .selbox { border: 1px solid var(--line); border-radius: 4px; padding: 4px 6px; margin: 5px 0; background: var(--surface-input); cursor: pointer; }
   .selbox.on { border-color: #4f9bff; box-shadow: 0 0 0 1px #4f9bff inset; }
   .selbox .sbt { color: var(--muted); font-size: 11.5px; } .selbox .cnt { color: var(--accent); }
@@ -635,6 +642,7 @@ button.primary:hover:not(:disabled), button.on:hover:not(:disabled) {
   #dwsRibbon input[type=number]::-webkit-inner-spin-button, #dwsRibbon input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
   #dwsRibbon input[type=number] { -moz-appearance: textfield; }
   .dwsRow.off { opacity: .4; }
+  #dwsRibbon .dwsRow.matr select { flex: 1; min-width: 0; width: 60px; }
   #dwsRibbon .dwsRow.sm input[type=range] { width: 52px; } #dwsRibbon .dwsRow.sm input[type=number] { width: 40px; }
   #dwsRibbon .dwsRow.sel2 select { max-width: 62px; }
   #dwsRibbon .rgrp.dwsTypeG { margin-left: auto; }
@@ -828,6 +836,8 @@ html.light #sktools .flt button.on { background: #c0cddb; border-color: #3d6fa8;
 html.light .srow { border-bottom: 1px solid #d3dae2; }
 html.light .srow.sel { background: #efd9b5; }
 html.light #licdlg { background: rgba(255,255,255,0.5); }
+html.light #matdlg { background: rgba(255,255,255,0.5); }
+html.light #matMsg { color: #ff1a0b; }
 html.light .selbox.on { border-color: #4f9bff; box-shadow: 0 0 0 1px #4f9bff inset; }
 html.light .selbox .sbe { color: #5d6a79; }
 html.light .mkTools button.on { background: rgba(240,160,48,0.16); }
@@ -1154,6 +1164,17 @@ html.light .dwsNode .eye { color: #3f74ad; } html.light .dwsNode .eye.off { colo
     <div class="licBox">
       <div class="licHd"><b data-en="Licences">Giấy phép</b><span class="grow"></span><span data-en="Text size">Cỡ chữ</span><input type="range" id="licFs" min="9" max="20" step="1" value="12"><span class="unit" id="licFsV"></span><button id="licSave" data-en="Save .txt">Lưu .txt</button><button id="licClose">✕</button></div>
       <div class="licBd"><div class="licL"><input type="search" id="licFind" aria-label="Search"><div id="licList"></div></div><pre id="licTxt" tabindex="0"></pre></div>
+    </div>
+  </div>
+  <div id="matdlg" role="dialog" aria-modal="true" aria-labelledby="matTit">
+    <div class="matBox">
+      <div class="licHd"><b id="matTit" data-en="Own materials">Vật liệu tùy ý</b><span class="grow"></span><button id="matX">✕</button></div>
+      <div class="row"><span class="lbl" data-en="Name">Tên</span><input type="text" id="matN" maxlength="40" autocomplete="off"></div>
+      <div class="row"><span class="lbl" data-en="Density">Khối lượng riêng</span><input type="range" id="matDR" min="0" max="1000" step="1"><input type="number" id="matD" class="s" min="0.001" max="100" step="0.01"><span class="unit">g/cm³</span></div>
+      <div id="matMsg" role="alert"></div>
+      <div class="btns"><button id="matSetB" class="primary"></button><button id="matSave" data-en="Save">Lưu</button><button id="matNew" data-en="Add another">Thêm vật liệu khác</button></div>
+      <div class="licG" data-en="Your materials (click one to change it)">Vật liệu đã thêm (bấm vào để sửa)</div>
+      <div id="matList"></div>
     </div>
   </div>
   <div id="setdlg">
@@ -6703,6 +6724,37 @@ var wasm_bindgen = (function(exports) {
     ['PCABS', 'PC/ABS', 'PC/ABS', 1.15], ['POM', 'POM', 'POM', 1.41], ['PA6', 'PA6', 'PA6', 1.14], ['PA66GF30', 'PA66 GF30', 'PA66 GF30', 1.36],
     ['HDPE', 'PE-HD', 'PE-HD', 0.95], ['PVC120', 'PVC', 'PVC', 1.20], ['PVC', 'PVC', 'PVC', 1.25], ['PVC130', 'PVC', 'PVC', 1.30], ['PVC135', 'PVC', 'PVC', 1.35], ['PVC140', 'PVC', 'PVC', 1.40], ['PMMA', 'PMMA', 'PMMA', 1.18], ['TPU', 'TPU', 'TPU', 1.20], ['PLA', 'PLA', 'PLA', 1.24],
     ['PETG', 'PETG', 'PETG', 1.27], ['AL', 'Nhôm', 'Aluminium', 2.70], ['ZAMAK', 'Kẽm (Zamak 3)', 'Zinc (Zamak 3)', 6.60], ['STEEL', 'Thép', 'Steel', 7.85], ['custom', 'Tùy chọn', 'Custom', 1]];
+  // the user's own materials (Drawing > Parts > +), kept on this computer. The key carries name and density
+  // ('u:1.13:Name'), so a body keeps its material in the session file and on computers that do not have it in the list
+  let UMATS = [];                                                 // [{ n: name, d: g/cm³ }]
+  function matLoad() {
+    try { const a = JSON.parse(localStorage.getItem('mx.mats') || '[]'); UMATS = Array.isArray(a) ? a.filter(function (m) { return m && typeof m.n === 'string' && m.n.trim() && +m.d > 0; }).map(function (m) { return { n: m.n, d: +m.d }; }) : []; } catch (e) { /* no storage: the list lives as long as the page */ }
+  }
+  matLoad();
+  function matKey(n, d) { return 'u:' + d + ':' + n; }
+  function matOwn(key) { const x = /^u:([\d.e+-]+):([^]+)$/.exec(key || ''); return x && +x[1] > 0 ? [key, x[2], x[2], +x[1]] : null; }
+  function matFind(key) { return MATS.find(function (m) { return m[0] === key; }) || matOwn(key); }
+  // built-in + own + own ones that only the open bodies know; "custom" stays last
+  function matAll() {
+    const own = UMATS.map(function (m) { return matKey(m.n, m.d); });
+    for (const b of S.bodies) if (own.indexOf(b.material) < 0 && matOwn(b.material)) own.push(b.material);
+    return MATS.slice(0, -1).concat(own.map(matOwn), MATS.slice(-1));
+  }
+  function matTxt(m) { return (lang === 'en' ? m[2] : m[1]) + (m[3] && m[0] !== 'custom' ? ' (' + m[3] + ')' : ''); }
+  // options of a material list; add = with "+ New material…" (value '+') at the end
+  function matOpts(sel, add) {
+    const v = sel.value;
+    sel.innerHTML = '';
+    matAll().concat(add ? [['+', '+ Vật liệu mới…', '+ New material…', 0]] : []).forEach(function (m) { const o = document.createElement('option'); o.value = m[0]; o.textContent = matTxt(m); sel.appendChild(o); });
+    sel.value = v; if (sel.selectedIndex < 0) sel.value = '';
+  }
+  // refill the lists on screen when the materials or the language changed
+  let matSig = '';
+  function matSync() {
+    const sig = lang + JSON.stringify(matAll()); if (sig === matSig) return;
+    matSig = sig; matOpts($('mat')); matOpts($('v6PMat'), true);
+    document.querySelectorAll('#dwsRibbon select[data-bind=v6PMat]').forEach(function (s) { matOpts(s, true); });
+  }
 
   // ================= geometry & bodies =================
   function makeGeo(positions, indices) {
@@ -7951,7 +8003,7 @@ var wasm_bindgen = (function(exports) {
   // body list columns: drag the edge of a header cell to widen / narrow it (double-click: default width)
   // version of the app: shown next to the name, in the Drawing Workspace header and the window title; raised with every
   // published fix (patch number) or feature set (minor number)
-  const APP_VER = '1.28.0';
+  const APP_VER = '1.29.0';
   (function () { const v = 'v' + APP_VER; $('appVer').textContent = v; document.title = 'MeshExpert ' + v; })();
   const BL_DEF = { cn: 200, ct: 58, cm: 58 };
   let blCols = Object.assign({}, BL_DEF);
@@ -8073,7 +8125,7 @@ var wasm_bindgen = (function(exports) {
       tr.insertCell().textContent = r[1];
     }
     const first = sel[0];
-    $('mat').value = first ? first.material : '';
+    matSync(); $('mat').value = first ? first.material : '';
     $('dens').value = first ? first.density : 0;
     if (first) {
       $('col').value = '#' + first.color.map(function (c) { return ('0' + c.toString(16)).slice(-2); }).join('');
@@ -8082,12 +8134,6 @@ var wasm_bindgen = (function(exports) {
   }
 
   // ================= language =================
-  function fillMats() {
-    const sel = $('mat'), v = sel.value;
-    sel.innerHTML = '';
-    for (const m of MATS) { const o = document.createElement('option'); o.value = m[0]; o.textContent = (lang === 'en' ? m[2] : m[1]) + (m[3] && m[0] !== 'custom' ? ' (' + m[3] + ')' : ''); sel.appendChild(o); }
-    sel.value = v;
-  }
   function ucLegend() {
     return '<span class="chip" style="background:#3cdc6e"></span> ' + L('Thoát khuôn phía +', 'Released by + half') + '&nbsp; <span class="chip" style="background:#46a0ff"></span> ' + L('Phía −', '− half') +
       '<br><span class="chip" style="background:#ffdc28"></span> ' + L('Thiếu góc thoát', 'Draft too small') + '&nbsp; <span class="chip" style="background:#ff323c"></span> Undercut';
@@ -8105,7 +8151,7 @@ var wasm_bindgen = (function(exports) {
     $('bVi').classList.toggle('on', lang === 'vi'); $('bEn').classList.toggle('on', lang === 'en');
     $('lMax').textContent = modeValue() === 'edge' ? L('Edge Length (tối thiểu)', 'Edge Length (minimum)') : 'Maximum';
     $('ucRes').innerHTML = ucLegend();
-    fillMats(); updateMeasList(); refresh(); updateCmpUI(); updateSplitUI(); updateHoleUI(); updateSketchList(); secUI(); tipKeys();
+    matSync(); updateMeasList(); refresh(); updateCmpUI(); updateSplitUI(); updateHoleUI(); updateSketchList(); secUI(); tipKeys();
     if (S.col) renderCollisions();
     flash('');
   }
@@ -8766,7 +8812,7 @@ var wasm_bindgen = (function(exports) {
   $('opa').addEventListener('change', function () { dispUndo = false; });
   // material
   $('mat').addEventListener('change', function () {
-    const m = MATS.find(function (x) { return x[0] === $('mat').value; });
+    const m = matFind($('mat').value);
     if (S.cmp || !selBodies().length) { updateInfo(); return; }
     pushUndo();
     for (const b of selBodies()) { b.material = m[0]; if (m[0] !== 'custom') b.density = m[3]; else if (!b.density) b.density = 1; }
@@ -16001,7 +16047,7 @@ var wasm_bindgen = (function(exports) {
   function v6mm(v) { return (Math.round(v * 10) / 10).toFixed(1) + ' mm'; }
   function v6in(v) { return (v / 25.4).toFixed(2) + ' in'; }
   function v6Txt(v, unit) { return unit === 'mm' ? v6mm(v) : unit === 'in' ? v6in(v) : v6mm(v) + '  (' + v6in(v) + ')'; }
-  function v6Mat(b) { const m = MATS.find(function (x) { return x[0] === b.material; }); return m && m[0] ? (m[0] === 'custom' ? b.density + ' g/cm³' : (lang === 'en' ? m[2] : m[1])) : ''; }
+  function v6Mat(b) { const m = matFind(b.material); return m && m[0] ? (m[0] === 'custom' ? b.density + ' g/cm³' : (lang === 'en' ? m[2] : m[1])) : ''; }
   function v6Mass(b) { return b.density > 0 ? massTxt(getStats(b).volume / 1000 * b.density) : ''; }
   // two bodies have the same mass (or, without material, the same volume) within 0.5 %
   function v6Same(a, b) {
@@ -17319,12 +17365,8 @@ var wasm_bindgen = (function(exports) {
     document.querySelectorAll('#pop_v6 .v6part').forEach(function (r) { r.style.display = b ? '' : 'none'; });
     if (!b) return;
     if (document.activeElement !== $('v6PName')) $('v6PName').value = b.name;
-    $('v6PMat').value = MATS.some(function (m) { return m[0] === b.material; }) ? b.material : '';
+    matSync(); $('v6PMat').value = matFind(b.material) ? b.material : '';
     $('v6PMass').textContent = v6Mass(b) || L('chưa có vật liệu', 'no material');
-  }
-  function v6MatOpts(sel) {
-    sel.innerHTML = '';
-    for (const m of MATS) { const op = document.createElement('option'); op.value = m[0]; op.textContent = (lang === 'en' ? m[2] : m[1]) + (m[3] && m[0] !== 'custom' ? ' (' + m[3] + ')' : ''); sel.appendChild(op); }
   }
   // body changes made here go to the body itself (and so to the body list and Properties)
   function v6SetName(b, n) {
@@ -17333,7 +17375,7 @@ var wasm_bindgen = (function(exports) {
     pushUndo(); b.name = ''; b.name = uniqueName(safe(n)); refresh();
   }
   function v6SetMat(b, key) {
-    const m = MATS.find(function (x) { return x[0] === key; }); if (!m || key === b.material) return;
+    const m = matFind(key); if (!m || key === b.material) return;
     pushUndo(); b.material = m[0]; if (m[0] !== 'custom') b.density = m[3]; else if (!b.density) b.density = 1;
     refresh();
   }
@@ -17641,7 +17683,7 @@ var wasm_bindgen = (function(exports) {
     let fr = null;
     if (h.kind === 'note') { n = v6Note(h.id); t.value = n.text; t.rows = Math.max(2, n.text.split('\n').length); ms.style.display = 'none'; }
     else if (h.kind === 'rect') { fr = v6Rect(h.id); if (!fr) return; t.value = fr.title || ''; t.rows = 1; ms.style.display = 'none'; }
-    else { b = S.bodies.find(function (x) { return x.id === h.id; }); if (!b) return; t.value = b.name; t.rows = 1; v6MatOpts(ms); ms.value = MATS.some(function (m) { return m[0] === b.material; }) ? b.material : ''; ms.style.display = ''; }
+    else { b = S.bodies.find(function (x) { return x.id === h.id; }); if (!b) return; t.value = b.name; t.rows = 1; matOpts(ms, true); ms.value = matFind(b.material) ? b.material : ''; ms.style.display = ''; }
     // several parts picked (and this one among them): one material for all of them, no name
     let bs = null;
     if (b && V6S.mode === 'exp') {
@@ -17667,6 +17709,10 @@ var wasm_bindgen = (function(exports) {
   }
   $('v6EdOk').addEventListener('click', function () { v6EditDone(true); });
   $('v6EdNo').addEventListener('click', function () { v6EditDone(false); });
+  $('v6EdM').addEventListener('change', function () {            // "+ New material…": the name typed so far is kept
+    const E = V6S.edit; if (this.value !== '+' || !E) return;
+    v6EditDone(true); matDlg(E.bs || [E.b]);
+  });
   $('v6EdM').addEventListener('keydown', function (e) {
     if (e.key === 'Enter') { e.preventDefault(); v6EditDone(true); } else if (e.key === 'Escape') { e.preventDefault(); v6EditDone(false); }
     e.stopPropagation();
@@ -18065,18 +18111,18 @@ var wasm_bindgen = (function(exports) {
     $(id).addEventListener('input', function () { const v = parseFloat(this.value); if (isFinite(v)) v6RotSet(i, v, false); });
   });
   // part row in the panel: rename / material of the selected part, straight onto the body
-  v6MatOpts($('v6PMat'));
   $('v6PName').addEventListener('change', function () { const b = S.bodies.find(function (x) { return x.id === V6S.psel; }); if (b) { v6SetName(b, this.value); v6PartRow(); v6Paint(); } });
   $('v6PName').addEventListener('keydown', function (e) { if (e.key === 'Enter') this.blur(); e.stopPropagation(); });
   $('v6PMat').addEventListener('change', function () {           // every picked part takes the material
     const v = this.value, bs = v6PSel().map(function (id) { return S.bodies.find(function (x) { return x.id === id; }); }).filter(Boolean);
+    if (v === '+') { v6PartRow(); matDlg(bs); return; }
     if (bs.length) { bs.forEach(function (b) { v6SetMat(b, v); }); v6PartRow(); v6Paint(); }
   });
   // the body list / Properties changed a name, material or what is shown: follow
   let v6Sig = '';
   setInterval(function () {
     if (!v6Act || !V6S.prev) return;
-    const sig = S.bodies.map(function (b) { return b.id + ':' + b.name + ':' + b.material + ':' + b.density + ':' + (b.visible ? 1 : 0) + (S.sel.has(b) ? 1 : 0) + ':' + b.color.join(','); }).join('|');
+    const sig = S.bodies.map(function (b) { return b.id + ':' + b.name + ':' + encodeURIComponent(b.material) + ':' + b.density + ':' + (b.visible ? 1 : 0) + (S.sel.has(b) ? 1 : 0) + ':' + b.color.join(','); }).join('|');
     if (v6Sig && sig !== v6Sig) {
       const geoSig = function (s) { return s.split('|').map(function (x) { const p = x.split(':'); return p[0] + p[4].charAt(0) + p[5]; }).join('|'); };
       if (geoSig(sig) !== geoSig(v6Sig)) v6Preview(); else { v6PartRow(); v6Paint(); }
@@ -18611,10 +18657,10 @@ var wasm_bindgen = (function(exports) {
   }
   // one material for several bodies (a list of the materials)
   function v6MatMenu(bs, x, y) {
-    showMenu(MATS.filter(function (m) { return m[0]; }).map(function (m) {
+    showMenu(matAll().filter(function (m) { return m[0]; }).map(function (m) {
       const on = bs.length && bs.every(function (b) { return b.material === m[0]; });
-      return [(on ? '✓ ' : '') + (lang === 'en' ? m[2] : m[1]) + (m[3] && m[0] !== 'custom' ? ' (' + m[3] + ')' : ''), function () { bs.forEach(function (b) { v6SetMat(b, m[0]); }); v6PartRow(); v6Paint(); v6Preview(); }, 'dot'];
-    }), x, y);
+      return [(on ? '✓ ' : '') + matTxt(m), function () { bs.forEach(function (b) { v6SetMat(b, m[0]); }); v6PartRow(); v6Paint(); v6Preview(); }, 'dot'];
+    }).concat([null, [L('Vật liệu mới…', 'New material…'), function () { matDlg(bs); }, 'ren']]), x, y);
   }
   // one colour for several bodies (the system colour picker; changes the bodies in 3D too, one undo step)
   // (x, y): where the menu was opened; the colour picker opens there, inside the window
@@ -18640,6 +18686,64 @@ var wasm_bindgen = (function(exports) {
     v6PClear(); V6S.prev = null; v6Preview();
     if (typeof dwCapture === 'function' && typeof DW !== 'undefined' && DW.doc) { dwCapture(); dwRefresh(true); }
   }
+  // ================= own materials (Drawing: "+" beside the material of a part) =================
+  // MD.bs = the parts the dialog was opened for, MD.ed = the material being changed (null: a new one)
+  const MD = { bs: [], ed: null };
+  // slider 0–1000 <-> 0.01–25 g/cm³ on a log scale: foam, plastics and metals all get a fair share of the travel
+  function matR2D(r) { return +(0.01 * Math.pow(2500, r / 1000)).toPrecision(3); }
+  function matD2R(d) { return Math.max(0, Math.min(1000, Math.round(1000 * Math.log(d / 0.01) / Math.log(2500)))); }
+  function matStore() { try { localStorage.setItem('mx.mats', JSON.stringify(UMATS)); } catch (e) { /* no storage */ } }
+  function matMsg(t) { $('matMsg').textContent = t || ''; }
+  function matEdit(m) {
+    MD.ed = m; $('matN').value = m ? m.n : ''; $('matD').value = m ? m.d : 1; $('matDR').value = matD2R(m ? m.d : 1);
+    matMsg(''); matDraw(); $('matN').focus(); $('matN').select();
+  }
+  function matDraw() {
+    const n = MD.bs.length, box = $('matList');
+    $('matSetB').style.display = n ? '' : 'none'; $('matSave').classList.toggle('primary', !n);
+    $('matSetB').textContent = n > 1 ? L('Lưu và gán cho ' + n + ' linh kiện', 'Save and set on ' + n + ' parts') : L('Lưu và gán cho ', 'Save and set on ') + (n ? MD.bs[0].name : '');
+    $('matNew').style.display = MD.ed ? '' : 'none';
+    box.textContent = '';
+    if (!UMATS.length) { const d = document.createElement('div'); d.className = 'none'; d.textContent = L('Chưa có vật liệu nào.', 'None yet.'); box.appendChild(d); }
+    UMATS.forEach(function (m) {
+      const r = document.createElement('div'), b = document.createElement('button'), a = document.createElement('span'), s = document.createElement('small'), x = document.createElement('button');
+      r.className = 'matIt'; b.className = 'licIt' + (m === MD.ed ? ' on' : ''); a.textContent = m.n; s.textContent = m.d + ' g/cm³'; b.append(a, s);
+      b.addEventListener('click', function () { matEdit(m); });
+      x.textContent = '✕'; x.title = L('Xoá khỏi danh sách; linh kiện đang dùng vẫn giữ vật liệu này', 'Delete from the list; parts that use it keep it');
+      x.addEventListener('click', function () { UMATS.splice(UMATS.indexOf(m), 1); matStore(); matSync(); if (MD.ed === m) matEdit(null); else matDraw(); });
+      r.append(b, x); box.appendChild(r);
+    });
+  }
+  function matDlg(bs) { matLoad(); MD.bs = (bs || []).slice(); $('matdlg').style.display = 'flex'; matEdit(null); }
+  function matClose() { $('matdlg').style.display = 'none'; }
+  // set: also give the material to the parts the dialog was opened for
+  function matSave(set) {
+    const n = $('matN').value.replace(/\s+/g, ' ').trim(), d = +(+$('matD').value).toPrecision(6);
+    if (!n) { matMsg(L('Nhập tên vật liệu.', 'Type a name.')); $('matN').focus(); return; }
+    if (!(d >= 0.001 && d <= 100)) { matMsg(L('Khối lượng riêng phải từ 0,001 đến 100 g/cm³.', 'The density must be 0.001 to 100 g/cm³.')); $('matD').focus(); return; }
+    if (UMATS.some(function (m) { return m !== MD.ed && m.n.toLowerCase() === n.toLowerCase(); })) { matMsg(L('Đã có vật liệu tên này: bấm vào nó trong danh sách để sửa.', 'There is a material with this name: click it in the list to change it.')); $('matN').focus(); return; }
+    const key = matKey(n, d), old = MD.ed && matKey(MD.ed.n, MD.ed.d);
+    if (MD.ed) { MD.ed.n = n; MD.ed.d = d; } else UMATS.push({ n: n, d: d });
+    matStore();
+    // bodies that take it: the parts it is set on, and those that used the material before it was changed (one undo step)
+    const to = S.bodies.filter(function (b) { return b.material !== key && ((old && b.material === old) || (set && MD.bs.indexOf(b) >= 0)); });
+    if (to.length) { pushUndo(); to.forEach(function (b) { b.material = key; b.density = d; }); refresh(); }
+    matSync(); v6PartRow(); if (V6S.prev) v6Paint();
+    if (set || !MD.bs.length && !MD.ed) matClose(); else matEdit(null);
+  }
+  $('matDR').addEventListener('input', function () { $('matD').value = matR2D(+this.value); matMsg(''); });
+  $('matD').addEventListener('input', function () { if (+this.value > 0) $('matDR').value = matD2R(+this.value); matMsg(''); });
+  $('matN').addEventListener('input', function () { matMsg(''); });
+  $('matSetB').addEventListener('click', function () { matSave(true); });
+  $('matSave').addEventListener('click', function () { matSave(false); });
+  $('matNew').addEventListener('click', function () { matEdit(null); });
+  $('matX').addEventListener('click', matClose);
+  window.addEventListener('keydown', function (e) {               // no app shortcut runs behind the dialog
+    if ($('matdlg').style.display !== 'flex') return;
+    if (e.key === 'Escape') matClose();
+    else if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); matSave(MD.bs.length > 0); }
+    e.stopPropagation();
+  }, true);
   // ---------- drawing effects (Drawing Workspace, Effects tab): run on the depth picture of each view after it is drawn
   // Depth step lines: a line where the depth jumps, put on the lower (farther) side and thicker for a higher step, so
   // two faces at different heights with the same normal are told apart and the reader sees which one is lower.
@@ -19657,7 +19761,7 @@ var wasm_bindgen = (function(exports) {
       dwGrp('Linh kiện', 'Parts', dwCol(dwSB('data-chk="#v6PN"', 'name', 'Tên', 'Name', 'Ghi tên linh kiện dưới hình', 'Part names under the pictures') + dwSB('data-chk="#v6PM"', 'mass', 'Vật liệu + KL', 'Material + Mass', 'Ghi vật liệu + khối lượng dưới hình', 'Material + mass under the pictures') +
           dwSB('data-chk="#v6Tot"', 'mass', 'Tổng KL', 'Total Mass', 'Tổng khối lượng theo vật liệu (góc dưới phải, kéo để dời)', 'Total mass per material (bottom right, drag to move)')) +
         dwCol(dwRow('<input type="text" data-bind="v6PName" class="dwsTxt" placeholder="—"' + dwTip('Tên body của linh kiện đang chọn trên bản vẽ (đổi cả trong 3D)', 'Name of the body of the part picked on the sheet (renames it in 3D too)') + '>') +
-          dwRow(dwSel('v6PMat', 'Vật liệu của linh kiện đang chọn', 'Material of the picked part')) +
+          dwRow(dwSel('v6PMat', 'Vật liệu của linh kiện đang chọn', 'Material of the picked part') + dwGB('data-act="mats"', '+', 'Vật liệu tùy ý: tự nhập tên và khối lượng riêng, sửa / xoá vật liệu đã thêm', 'Own materials: type a name and a density, change / delete the ones you added'), 'matr') +
           dwRow('<span data-text="v6PMass"></span>', 'mass'))) +
       dwGrp('Khung', 'Frames', dwCol(dwSB('data-act="rect"', 'frame', 'Khung', 'Frame', 'Kẻ khung chữ nhật chia khu vực một cụm: kéo trên bản vẽ (bấm một điểm = khung mặc định). Kéo cạnh / tên để dời, kéo góc để đổi cỡ (tự thẳng hàng với khung khác), bấm đúp tên để sửa, chuột phải để sửa / xoá. Esc để thôi', 'Draw a rectangle around the parts of one group: drag on the sheet (a click gives a default frame). Drag an edge / the name to move, the corner to resize (snaps to the other frames), double-click the name to edit, right-click to rename / delete. Esc to stop') +
           dwRow(dwSel('v6Rp', 'Vị trí tên khung đang chọn (và khung mới): trong / ngoài khung, góc trên / dưới, trái / phải', 'Where the name of the picked frame (and of new frames) sits: inside / outside, top / bottom, left / right') + '<input type="color" data-bind="v6Rc"' + dwTip('Màu khung đang chọn (và khung mới)', 'Colour of the picked frame (and new frames)') + '>')) +
@@ -19714,6 +19818,7 @@ var wasm_bindgen = (function(exports) {
   // ribbon -> panel controls (the panel stays the one place the drawing reads its settings from)
   function dwFire(el) { el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); }
   const DW_ACT = {
+    mats: function () { matDlg(v6PickedBodies()); },
     newSheet: function () { dwNewSheet(); },
     pdf: function () { const s = dwCur(); dwExportPdf([s.id], s.name).catch(showError); },
     pdfAll: function () { const l = dwExpSheets(); if (l.length) return dwExportPdf(l.map(function (s) { return s.id; }), dwDocName(), dwSkipTxt()).catch(showError); },

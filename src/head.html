@@ -201,6 +201,17 @@
       <div class="licBd"><div class="licL"><input type="search" id="licFind" aria-label="Search"><div id="licList"></div></div><pre id="licTxt" tabindex="0"></pre></div>
     </div>
   </div>
+  <div id="matdlg" role="dialog" aria-modal="true" aria-labelledby="matTit">
+    <div class="matBox">
+      <div class="licHd"><b id="matTit" data-en="Own materials">Vật liệu tùy ý</b><span class="grow"></span><button id="matX">✕</button></div>
+      <div class="row"><span class="lbl" data-en="Name">Tên</span><input type="text" id="matN" maxlength="40" autocomplete="off"></div>
+      <div class="row"><span class="lbl" data-en="Density">Khối lượng riêng</span><input type="range" id="matDR" min="0" max="1000" step="1"><input type="number" id="matD" class="s" min="0.001" max="100" step="0.01"><span class="unit">g/cm³</span></div>
+      <div id="matMsg" role="alert"></div>
+      <div class="btns"><button id="matSetB" class="primary"></button><button id="matSave" data-en="Save">Lưu</button><button id="matNew" data-en="Add another">Thêm vật liệu khác</button></div>
+      <div class="licG" data-en="Your materials (click one to change it)">Vật liệu đã thêm (bấm vào để sửa)</div>
+      <div id="matList"></div>
+    </div>
+  </div>
   <div id="setdlg">
     <div class="ft"><b data-en="Settings">Cài đặt</b><span class="grow"></span><button id="setClose">✕</button></div>
     <div id="setTabs"><button data-k="gen" data-en="General">Chung</button><button data-k="view" data-en="3D view">Hiển thị 3D</button><button data-k="keys" data-en="Shortcuts">Phím tắt</button><button data-k="about" data-en="About">Giới thiệu</button></div>
