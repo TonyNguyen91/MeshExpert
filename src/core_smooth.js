@@ -192,27 +192,33 @@
     for (let i = 0; i < P.length; i += 3) { const d = Math.hypot(P[i] - O[i], P[i + 1] - O[i + 1], P[i + 2] - O[i + 2]); if (d > 0) { moved++; sum += d; if (d > mx) mx = d; } }
     return { positions: P, max: mx, mean: sum / Math.max(1, S.nv), moved: moved, locked: locked / Math.max(1, S.nv - S.dup.length), vol0: smVolume(O, mesh.indices), vol1: smVolume(P, mesh.indices) };
   }
-  // One touch of the brush: the vertices joined to triangle tri within R of c, on the side seen along vd, less and less
-  // towards the rim. P is changed in place (O = the places before the stroke, for maxDev). list = the changed vertices.
-  function smDab(S, P, O, c, R, tri, vd, opt) {
-    const st = ++S.stamp, J = S.J, R2 = R * R, verts = [], W = [];
-    smNormals(S, P, [tri]);
-    const turn = S.N[3 * tri] * vd[0] + S.N[3 * tri + 1] * vd[1] + S.N[3 * tri + 2] * vd[2] > 0 ? -1 : 1;
+  // The vertices joined to triangle tri within R of c -> { verts, W, turn }; W = wf(distance / R). vd: only the side seen
+  // along it (null: every side). mask: weight of each vertex (null: 1). turn: -1 / 1 = the triangles' normals point to the eye / away.
+  function smTouch(S, P, c, R, tri, vd, wf, mask) {
+    const st = ++S.stamp, J = S.J, R2 = R * R, verts = [], W = []; let turn = -1;
+    if (vd) { smNormals(S, P, [tri]); turn = S.N[3 * tri] * vd[0] + S.N[3 * tri + 1] * vd[1] + S.N[3 * tri + 2] * vd[2] > 0 ? 1 : -1; }
     const seen = function (v) {
       for (let j = S.vs[v]; j < S.vs[v + 1]; j++) {
         const t = S.vt[j], a = 3 * J[3 * t], b = 3 * J[3 * t + 1], q = 3 * J[3 * t + 2];
         const ux = P[b] - P[a], uy = P[b + 1] - P[a + 1], uz = P[b + 2] - P[a + 2], x = P[q] - P[a], y = P[q + 1] - P[a + 1], z = P[q + 2] - P[a + 2];
-        if (((uy * z - uz * y) * vd[0] + (uz * x - ux * z) * vd[1] + (ux * y - uy * x) * vd[2]) * turn < 0) return true;
+        if (((uy * z - uz * y) * vd[0] + (uz * x - ux * z) * vd[1] + (ux * y - uy * x) * vd[2]) * turn > 0) return true;
       }
       return false;
     };
     const add = function (v) {
       if (S.mv[v] === st) return; S.mv[v] = st;
       const x = P[3 * v] - c[0], y = P[3 * v + 1] - c[1], z = P[3 * v + 2] - c[2], d2 = (x * x + y * y + z * z) / R2;
-      if (d2 < 1 && seen(v)) { verts.push(v); W.push((1 - d2) * (1 - d2)); }
+      if (d2 < 1 && (!vd || seen(v))) { verts.push(v); W.push(wf(Math.sqrt(d2)) * (mask ? mask[v] : 1)); }
     };
     for (let k = 0; k < 3; k++) add(J[3 * tri + k]);
     for (let i = 0; i < verts.length; i++) for (let j = S.ns[verts[i]]; j < S.ns[verts[i] + 1]; j++) add(S.nb[j]);
+    return { verts: verts, W: W, turn: turn };
+  }
+  // One touch of the brush: the vertices joined to triangle tri within R of c, on the side seen along vd, less and less
+  // towards the rim. P is changed in place (O = the places before the stroke, for maxDev). list = the changed vertices.
+  // opt.mask: weight of each vertex (optional).
+  function smDab(S, P, O, c, R, tri, vd, opt) {
+    const J = S.J, q = smTouch(S, P, c, R, tri, vd, function (d) { return (1 - d * d) * (1 - d * d); }, opt.mask), verts = q.verts, W = q.W, st = S.stamp;
     if (!verts.length) return verts;
     const s = Math.max(0, Math.min(1, opt.strength)), cosA = Math.cos((opt.ang || 40) * Math.PI / 180), pol = opt.mode === 'polish', lim = opt.maxDev > 0 ? opt.maxDev : 0;
     // the triangles around those vertices, and one ring more (their normals are read, not filtered)

@@ -19,7 +19,7 @@
   }
   function smBrushSet(on) {
     SM.on = on; SM.at = null;
-    if (on) { segSetMode(null); if (S.tool !== 'select') setTool('select'); }
+    if (on) { segSetMode(null); msSet(null); scSet(null); if (S.tool !== 'select') setTool('select'); }
     smShow();
   }
   [['smStrR', 'smStr'], ['smItR', 'smIt'], ['smAngR', 'smAng'], ['smDevR', 'smDev'], ['smPxR', 'smPx']].forEach(function (p) {
@@ -29,7 +29,7 @@
   });
   ['smMode', 'smSharp'].forEach(function (id) { $(id).addEventListener('change', smShow); });
   $('smBrush').addEventListener('click', function () { smBrushSet(!SM.on); });
-  document.querySelectorAll('#segSec .segm').forEach(function (b) { b.addEventListener('click', function () { if (S.seg.mode && SM.on) smBrushSet(false); }); });
+  document.querySelectorAll('#segSec .segm').forEach(function (b) { b.addEventListener('click', function () { if (!S.seg.mode) return; if (SM.on) smBrushSet(false); msSet(null); scSet(null); }); });
   window.addEventListener('keydown', function (e) { if (e.key === 'Escape' && SM.on && !SM.st) smBrushSet(false); });
 
   function smNewGeo(old, positions) { const g = makeGeo(positions, old.indices); if (old.surf) g.surf = true; return g; }
@@ -61,10 +61,25 @@
   $('smRun').addEventListener('click', function () { smRun().catch(showError); });
 
   // ---------- brush ----------
-  function smStart(h) {
+  function smPrepOf(g) { let pr = SM.prep.get(g.indices); if (!pr) SM.prep.set(g.indices, pr = core.smPrep(g.positions, g.indices)); return pr; }
+  // brushes: is the body ready? A big one is prepared behind the progress box first, the stroke starts with the next press
+  function smReady(list) {
+    list = list.filter(function (b) { return !b.geo.walls && !(SM.prep.has(b.geo.indices) && b.geo.bvh); });
+    if (trisOf(list) < HEAVY) return true;
+    if (!busy) busyDo(trisOf(list), L('Đang chuẩn bị mesh cho cọ...', 'Preparing the mesh for the brush...'), async function () {
+      for (let i = 0; i < list.length; i++) { smPrepOf(list[i].geo); await busyStep((i + 0.6) / list.length); ensureBVH(list[i].geo); await busyStep((i + 1) / list.length); }
+    });
+    return false;
+  }
+  // a brush radius of px pixels on the screen, at the picked place, in the body's own units
+  function smPxLocal(b, h, px) {
+    const vd = camDir(), e = V.norm(V.cross(vd, Math.abs(vd[0]) < 0.9 ? [1, 0, 0] : [0, 1, 0])), a = project(h.point), c = project(V.add(h.point, e));
+    return px / (Math.hypot(c[0] - a[0], c[1] - a[1]) || 1) / smScale(b);
+  }
+  // starts a stroke (one Undo step); res: the box that shows the result
+  function smStart(h, res) {
     const b = h.body, old = b.geo, P = Float32Array.from(old.positions);
-    let pr = SM.prep.get(old.indices);
-    if (!pr) SM.prep.set(old.indices, pr = core.smPrep(old.positions, old.indices));
+    const pr = smPrepOf(old);
     ensureBVH(old);
     pushUndo();
     const g = smNewGeo(old, P);
@@ -75,16 +90,17 @@
       old.holes = null; g.gl = old.gl; g.zs = old.zs; old.gl = null; old.zs = null;
     }
     setGeo(b, g);
-    SM.st = { b: b, O: old.positions, P: P, pr: pr, dup: pr.dup.length ? smDups(pr) : null, last: null, max: 0, seen: new Uint8Array(pr.nv), n: 0 };
+    SM.st = { b: b, O: old.positions, P: P, pr: pr, dup: pr.dup.length ? smDups(pr) : null, last: null, res: res || 'smRes', max: 0, seen: new Uint8Array(pr.nv), n: 0 };
   }
   function smDups(pr) { if (!pr.dm) { pr.dm = new Map(); for (const v of pr.dup) { const a = pr.dm.get(pr.map[v]); if (a) a.push(v); else pr.dm.set(pr.map[v], [v]); } } return pr.dm; }
   function smDabAt(px, py) {
     const q = SM.st, h = pick(px, py, [q.b]); if (!h) return;
-    const mi = M.inv(h.dm), vd = camDir(), e = V.norm(V.cross(vd, Math.abs(vd[0]) < 0.9 ? [1, 0, 0] : [0, 1, 0]));
-    const a = project(h.point), c = project(V.add(h.point, e)), ppm = Math.hypot(c[0] - a[0], c[1] - a[1]) || 1;
-    const R = smNum('smPx', 2, 1000, 40) / ppm / smScale(q.b);
-    const vs = core.smDab(q.pr, q.P, q.O, M.point(mi, h.point), R, h.tri, M.vec(mi, vd), smOpt(q.b)), P = q.P, O = q.O;
-    if (!vs.length) return;
+    const mi = M.inv(h.dm), R = smPxLocal(q.b, h, smNum('smPx', 2, 1000, 40));
+    smTouched(core.smDab(q.pr, q.P, q.O, M.point(mi, h.point), R, h.tri, M.vec(mi, camDir()), smOpt(q.b)));
+  }
+  // vertices vs were moved in the stroke's array: their twins follow, the picture and the largest shift are updated
+  function smTouched(vs) {
+    const q = SM.st, P = q.P, O = q.O; if (!vs.length) return;
     let all = vs;
     if (q.dup) { all = vs.slice(); for (const v of vs) for (const w of q.dup.get(v) || []) { P[3 * w] = P[3 * v]; P[3 * w + 1] = P[3 * v + 1]; P[3 * w + 2] = P[3 * v + 2]; all.push(w); } }
     for (const v of vs) { const d = Math.hypot(P[3 * v] - O[3 * v], P[3 * v + 1] - O[3 * v + 1], P[3 * v + 2] - O[3 * v + 2]); if (d > q.max) q.max = d; if (!q.seen[v]) { q.seen[v] = 1; q.n++; } }
@@ -136,13 +152,14 @@
     old.holes = null; g.gl = old.gl; g.zs = old.zs; old.gl = null; old.zs = null;
     g.bvh = core.refitBVH(old.bvh, q.P);
     setGeo(q.b, g); geomChanged();
-    $('smRes').innerHTML = L('Đỉnh dịch: lớn nhất ', 'Vertices moved: at most ') + '<b>' + f2(q.max * smScale(q.b), 3) + '</b> mm · ' + fmtN(q.n) + L(' đỉnh', ' vertices');
+    $(q.res).innerHTML = L('Đỉnh dịch: lớn nhất ', 'Vertices moved: at most ') + '<b>' + f2(q.max * smScale(q.b), 3) + '</b> mm · ' + fmtN(q.n) + L(' đỉnh', ' vertices');
   }
   canvas.addEventListener('pointerdown', function (e) {
     if (!smLive() || e.button !== 0) return;
     const p = evPos(e), h = pick(p[0], p[1]);
     if (!h || h.body.geo.walls) return;                      // empty space: as usual
     e.stopImmediatePropagation(); e.preventDefault();
+    if (!smReady([h.body])) return;
     try { canvas.setPointerCapture(e.pointerId); } catch (er) { /* pointer gone */ }
     smStart(h); SM.st.last = p; smDabAt(p[0], p[1]);
   }, true);

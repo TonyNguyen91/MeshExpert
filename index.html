@@ -2,7 +2,7 @@
 <html lang="vi" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="mx-version" content="1.30.1">
+<meta name="mx-version" content="1.31.0">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https://raw.githubusercontent.com; media-src 'none'; object-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MeshExpert</title>
@@ -1019,6 +1019,7 @@ html.light .dwsNode .eye { color: #3f74ad; } html.light .dwsNode .eye.off { colo
   </div>
   <div class="rpage" data-page="mesh">
    <div class="rgrp"><div class="rbody"><button class="bb popb mtb" data-pop="dec" title="Decimate: giảm số tam giác" data-en-title="Decimate: fewer triangles"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19L8 5l5 14z" fill="rgba(156,196,238,.15)" stroke="#9cc4ee"/><path d="M5.5 12h5M8 5v14M4.3 15.5h7.4" stroke="#9cc4ee" stroke-width=".7"/><path d="M14 12h3" stroke="#f0a030"/><path d="M16 10l2 2-2 2" stroke="#f0a030"/><path d="M19 19l2-7 2 7z" stroke="#3ce0ff" transform="translate(-1 0)"/></svg><span data-en="Decimate">Decimate</span></button><button class="bb popb mtb" data-pop="dyn" title="Dynamesh: tạo lại lưới đều" data-en-title="Dynamesh: rebuild an even mesh"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8" fill="rgba(156,196,238,.15)" stroke="#9cc4ee"/><path d="M4 12h16M12 4v16M6.3 6.3l11.4 11.4M17.7 6.3L6.3 17.7" stroke="#3ce0ff" stroke-width=".7"/></svg><span data-en="Dynamesh">Dynamesh</span></button><button class="bb popb mtb" data-pop="smo" title="Smooth / Polish: làm mịn bề mặt mesh" data-en-title="Smooth / Polish: smooth the surface of a mesh"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l2-3 2 3 2-4 2 4 2-2" stroke="#9cc4ee"/><path d="M2 18c4-5 7-5 10-3s6 2 10-2v6H2z" fill="rgba(60,224,255,.18)" stroke="#3ce0ff"/><path d="M14 9l5-6 2.5 2-5 6z" fill="rgba(240,160,48,.25)" stroke="#f0a030"/><path d="M14 9c-1.5 .5-1.5 2-2.5 3 2 .3 4 .2 5-1" stroke="#f0a030"/></svg><span data-en="Smooth">Smooth</span></button></div><div class="rtitle" data-en="Mesh">Lưới</div></div>
+   <div class="rgrp"><div class="rbody"><button class="bb popb mtb" data-pop="msel" title="Chọn mesh: đánh dấu vùng tam giác rồi xoá, tách, offset, làm mịn" data-en-title="Select mesh: mark triangles, then delete, split off, offset or smooth them"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19L8 5l5 14z" fill="rgba(60,224,255,.45)" stroke="#3ce0ff"/><path d="M8 5h10l-5 14M18 5l4 14h-9" stroke="#9cc4ee"/><path d="M14 11l7 3-3 1.200-1.200 3z" fill="#f0a030" stroke="#ffd28a"/></svg><span data-en="Select mesh">Chọn mesh</span></button><button class="bb popb mtb" data-pop="scu" title="Sculpt: nặn mesh bằng cọ (Standard, Clay, Inflate, Move, Pinch, Flatten, Crease, Smooth)" data-en-title="Sculpt: shape the mesh with brushes (Standard, Clay, Inflate, Move, Pinch, Flatten, Crease, Smooth)"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20c3 0 4-1 5.500-4S11 11 13 14s4 6 9 6z" fill="rgba(156,196,238,.3)" stroke="#9cc4ee"/><path d="M12 10l6-7 3 2.500-6 7z" fill="rgba(240,160,48,.3)" stroke="#f0a030"/><path d="M12 10l-1.500 3.500L15 12.500" stroke="#f0a030"/></svg><span>Sculpt</span></button></div><div class="rtitle">Modify</div></div>
    <div class="rgrp"><div class="rbody"><button class="bb popb mtb" data-pop="seg" title="Segment tool: chia vùng bề mặt" data-en-title="Segment tool: split the surface into regions"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l4-10 6 2 6-5 2 9-6 6z" fill="rgba(156,196,238,.12)" stroke="#9cc4ee"/><path d="M7 7l6 2-2 8-8 0z" fill="rgba(238,42,31,.45)" stroke="#ff8a7a" stroke-width=".8"/><path d="M13 9l6-5 2 9-10 4z" fill="rgba(60,224,255,.35)" stroke="#3ce0ff" stroke-width=".8"/></svg><span data-en="Segment tool">Segment</span></button><button class="bb popb mtb" data-pop="m2s" title="Mesh → STEP: dựng khối solid từ mesh" data-en-title="Mesh → STEP: build a solid from the mesh"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18l3-8 4 2 2-5" stroke="#9cc4ee" stroke-width="1"/><path d="M11 12h3" stroke="#f0a030"/><path d="M13 10l2 2-2 2" stroke="#f0a030"/><path d="M16 9l4-2 3 2v7l-3 2-4-2z" fill="rgba(240,160,48,.18)" stroke="#f0a030"/><path d="M16 9l4 2 3-2M20 11v7" stroke="#f0a030" stroke-width=".8"/></svg><span data-en="Mesh → STEP">Mesh → STEP</span></button></div><div class="rtitle" data-en="Mesh to CAD">Mesh sang CAD</div></div>
    <div class="rgrp"><div class="rbody"><button class="bb popb mtb" data-pop="s2m" title="STP → STL: chuyển file STEP thành mesh STL" data-en-title="STP → STL: convert STEP files to STL meshes"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 8l4-2 3.5 2v7l-3.5 2-4-2z" fill="rgba(240,160,48,.18)" stroke="#f0a030"/><path d="M1.5 8l4 2 3.5-2M5.5 10v7" stroke="#f0a030" stroke-width=".8"/><path d="M11 12h3M13 10l2 2-2 2" stroke="#f0a030"/><path d="M16 17l3-10 4 7z" fill="rgba(156,196,238,.15)" stroke="#9cc4ee"/><path d="M17.5 12l3.5-1.5M17.5 12l2 3.5M21 10.5l-1.5 5" stroke="#9cc4ee" stroke-width=".8"/></svg><span data-en="STP → STL">STP → STL</span></button></div><div class="rtitle" data-en="CAD to mesh">CAD sang Mesh</div></div>
    <div class="rgrp rcap rlast"><div class="rbody"><button class="bb" id="bOrig" title="Back to Original Mesh: đưa body đang tick về mesh gốc" data-en-title="Back to Original Mesh: the ticked bodies go back to the mesh they came in with"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7l5.5 9.5h-11z" fill="rgba(156,196,238,.15)" stroke="#9cc4ee"/><path d="M9.2 11.8h5.6M12 16.5l-2.8-4.7M12 16.5l2.8-4.7" stroke="#9cc4ee" stroke-width=".7"/><path d="M4.2 7.5A9.3 9.3 0 1 1 2.7 12" stroke="#f0a030" stroke-width="1.8"/><path d="M3.6 3.2l.4 4.6 4.6-.5" stroke="#f0a030" stroke-width="1.8"/></svg><span>Back to Original Mesh</span></button></div><div class="rtitle" data-en="Restore">Khôi phục</div></div>
@@ -1305,6 +1306,51 @@ html.light .dwsNode .eye { color: #3f74ad; } html.light .dwsNode .eye.off { colo
     <div class="box" id="s2Res"></div>
     <div class="row"><span class="lbl" data-en="Result">Kết quả</span><select id="s2Mode" style="flex:1"><option value="one" data-en="One STL per STP file">Mỗi file STP một STL</option><option value="each" data-en="One STL per solid">Mỗi khối một STL</option></select></div>
     <div class="btns"><button id="s2Save" title="Lưu STL vào thư mục xuất file" data-en-title="Save the STL into the export folder" data-en="Save to disk">Lưu vào ổ</button><button class="outBtn" style="display:none" title="Thư mục xuất file, file trùng tên được ghi đè" data-en-title="Export folder, files of the same name are replaced"><span class="outNm"></span></button><button id="s2Open" title="Đưa mesh vào phiên đang mở" data-en-title="Add the mesh to the open session" data-en="Open in the app">Mở trên app</button></div>
+  </div></div>
+   <div class="pop mpop" id="pop_msel"><div class="pophd"><b data-en="Select mesh">Chọn mesh</b><span class="grow"></span><button class="popx" data-pop="msel">✕</button></div><div class="c" id="mselSec">
+    <div class="segtools">
+      <button class="msm" data-m="brush" title="Bôi lên mesh để chọn; Alt: bỏ chọn" data-en-title="Rub the mesh to select; Alt: unselect" data-en="Brush">Cọ bôi</button>
+      <button class="msm" data-m="rect" title="Kéo khung chữ nhật; Alt: bỏ chọn" data-en-title="Drag a box; Alt: unselect" data-en="Box">Khung</button>
+      <button class="msm" data-m="lasso" title="Vẽ đường bao tự do; Alt: bỏ chọn" data-en-title="Draw a free outline; Alt: unselect" data-en="Lasso">Lasso</button>
+      <button class="msm" data-m="face" title="Bấm một chỗ: chọn cả mặt tới cạnh gãy hơn góc đã đặt; Alt: bỏ chọn" data-en-title="Click: the whole face up to edges bent more than the angle; Alt: unselect" data-en="Smooth face">Mặt liền</button>
+      <button class="msm" data-m="shell" title="Bấm một chỗ: chọn cả khối tam giác nối liền; Alt: bỏ chọn" data-en-title="Click: every connected triangle; Alt: unselect" data-en="Shell">Khối liền</button>
+    </div>
+    <div class="row" id="msBrRow" title="Bán kính cọ trên màn hình" data-en-title="Radius of the brush on the screen"><span class="lbl" data-en="Brush size">Cỡ cọ</span><input type="range" id="msPxR" min="5" max="200" step="1" value="30" style="width:110px"><input type="number" id="msPx" class="s" value="30" min="2" max="1000" step="1"><span class="unit">px</span></div>
+    <div class="row" id="msAngRow" title="Mặt liền dừng ở cạnh gãy hơn góc này" data-en-title="Smooth face stops at edges bent more than this"><span class="lbl" data-en="Edge angle">Góc cạnh</span><input type="range" id="msAngR" min="1" max="90" step="1" value="15" style="width:110px"><input type="number" id="msAng" class="s" value="15" min="0" max="179" step="1"><span class="unit">°</span></div>
+    <div class="row"><label title="Chọn cả tam giác bị che khuất (Khung, Lasso)" data-en-title="Also triangles hidden behind others (Box, Lasso)"><input type="checkbox" id="msThru"> <span data-en="Select through">Chọn xuyên</span></label><label title="Mọi công cụ chọn thành bỏ chọn (như giữ Alt)" data-en-title="Every tool unselects (like holding Alt)"><input type="checkbox" id="msMinus"> <span data-en="Unselect">Bỏ chọn</span></label></div>
+    <div class="segtools">
+      <button id="msAll" title="Chọn hết tam giác của body đang tick" data-en-title="Every triangle of the ticked bodies" data-en="All">Tất cả</button>
+      <button id="msInv" title="Đảo vùng chọn" data-en-title="Invert the selection" data-en="Invert">Đảo</button>
+      <button id="msClear" title="Bỏ toàn bộ vùng chọn" data-en-title="Select nothing" data-en="Clear">Bỏ hết</button>
+      <button id="msGrow" title="Nới thêm một hàng tam giác" data-en-title="One row of triangles more" data-en="Grow">Nới</button>
+      <button id="msShrink" title="Thu bớt một hàng tam giác" data-en-title="One row of triangles less" data-en="Shrink">Thu</button>
+      <button id="msUndo" title="Lùi một thao tác chọn" data-en-title="Undo one selection step" data-en="↶ Undo">↶ Lùi</button>
+    </div>
+    <div class="btns"><button id="msDel" title="Xoá tam giác đang chọn (phím Delete), để lại lỗ hở" data-en-title="Delete the selected triangles (Delete key); leaves a hole" data-en="Delete">Xoá</button><button id="msSplit" title="Tách vùng chọn thành body riêng" data-en-title="The selection becomes a body of its own" data-en="Split to new body">Tách thành body</button></div>
+    <div class="row" title="Offset và Smooth giảm dần về 0 trong khoảng này tính từ mép vùng chọn" data-en-title="Offset and Smooth fade to nothing over this distance from the border"><span class="lbl" data-en="Soft border">Viền mềm</span><input type="range" id="msSoftR" min="0" max="20" step="0.1" value="2" style="width:110px"><input type="number" id="msSoft" class="s" value="2" min="0" max="1000" step="0.1"><span class="unit">mm</span></div>
+    <div class="row" title="Dương: đẩy ra ngoài; âm: lún vào" data-en-title="Positive: out; negative: in"><span class="lbl" data-en="Offset">Offset</span><input type="range" id="msDistR" min="-5" max="5" step="0.05" value="0.5" style="width:110px"><input type="number" id="msDist" class="s" value="0.5" min="-1000" max="1000" step="0.05"><span class="unit">mm</span></div>
+    <div class="row" title="Càng nhiều lượt càng mịn" data-en-title="More passes, smoother"><span class="lbl" data-en="Smooth passes">Lượt mịn</span><input type="range" id="msStrR" min="1" max="100" step="1" value="20" style="width:110px"><input type="number" id="msStr" class="s" value="20" min="1" max="500" step="1"><span class="unit"></span></div>
+    <div class="btns"><button class="primary" id="msOff" title="Đẩy vùng chọn theo pháp tuyến" data-en-title="Push the selection along its normals" data-en="Offset">Offset</button><button id="msSmo" title="Làm mịn riêng vùng chọn" data-en-title="Smooth only the selection" data-en="Smooth">Smooth</button></div>
+    <div class="box" id="msRes"></div>
+  </div></div>
+   <div class="pop mpop" id="pop_scu"><div class="pophd"><b>Sculpt</b><span class="grow"></span><button class="popx" data-pop="scu">✕</button></div><div class="c" id="scuSec">
+    <div class="segtools" style="grid-template-columns:repeat(4,1fr)">
+      <button class="scb" data-b="standard" title="Đắp nổi theo hướng mặt" data-en-title="Raises the surface">Standard</button>
+      <button class="scb" data-b="clay" title="Đắp đất: lấp đầy thành lớp phẳng" data-en-title="Builds up flat layers of clay">Clay</button>
+      <button class="scb" data-b="inflate" title="Phồng theo pháp tuyến từng đỉnh" data-en-title="Swells each vertex along its normal">Inflate</button>
+      <button class="scb" data-b="move" title="Kéo cả vùng theo chuột" data-en-title="Pulls the area along with the mouse">Move</button>
+      <button class="scb" data-b="pinch" title="Chụm bề mặt vào tâm cọ" data-en-title="Draws the surface together">Pinch</button>
+      <button class="scb" data-b="flatten" title="Ép phẳng" data-en-title="Presses flat">Flatten</button>
+      <button class="scb" data-b="crease" title="Khía rãnh sắc" data-en-title="Cuts a sharp groove">Crease</button>
+      <button class="scb" data-b="smooth" title="Làm mịn (giữ Shift với mọi cọ)" data-en-title="Smooths (hold Shift with any brush)">Smooth</button>
+    </div>
+    <div class="row" title="Bán kính cọ trên màn hình" data-en-title="Radius of the brush on the screen"><span class="lbl" data-en="Brush size">Cỡ cọ</span><input type="range" id="scPxR" min="5" max="200" step="1" value="50" style="width:110px"><input type="number" id="scPx" class="s" value="50" min="2" max="1000" step="1"><span class="unit">px</span></div>
+    <div class="row" title="Mỗi cọ nhớ cường độ riêng" data-en-title="Each brush keeps its own strength"><span class="lbl" data-en="Strength">Cường độ</span><input type="range" id="scStrR" min="0" max="100" step="1" value="40" style="width:110px"><input type="number" id="scStr" class="s" value="40" min="0" max="100" step="1"><span class="unit">%</span></div>
+    <div class="row" title="Lực giảm dần từ đâu ra mép cọ; nhỏ = mép gắt" data-en-title="How far in from the rim the force fades; small = hard rim"><span class="lbl" data-en="Soft edge">Viền mềm</span><input type="range" id="scSoftR" min="5" max="100" step="1" value="70" style="width:110px"><input type="number" id="scSoft" class="s" value="70" min="5" max="100" step="1"><span class="unit">%</span></div>
+    <div class="row"><label title="Đẩy ngược lại: lún vào thay vì nổi lên (giữ Alt: tạm đảo)" data-en-title="The other way round: in instead of out (hold Alt: for one stroke)"><input type="checkbox" id="scInv"> <span data-en="Invert (Alt)">Đảo chiều (Alt)</span></label></div>
+    <div class="row" title="Nặn hai bên cùng lúc, qua giữa body theo trục của body" data-en-title="Both sides at once, about the middle of the body along its own axis"><span class="lbl" data-en="Symmetry">Đối xứng</span><select id="scSym" style="width:170px"><option value="off" data-en="Off">Tắt</option><option value="x">X</option><option value="y">Y</option><option value="z">Z</option></select></div>
+    <div class="row" title="Vùng đánh dấu bằng công cụ Chọn mesh" data-en-title="The area marked with Select mesh"><span class="lbl" data-en="Selected area">Vùng đang chọn</span><select id="scUse" style="width:170px"><option value="in" data-en="Only inside it">Chỉ nặn trong vùng</option><option value="out" data-en="Keep it as it is">Khoá, không nặn</option><option value="off" data-en="Ignore">Bỏ qua</option></select></div>
+    <div class="box" id="scRes"></div>
   </div></div>
    <div class="pop mpop" id="pop_draw"><div class="pophd"><b>Draw</b><span class="grow"></span><button class="popx" id="mkX">✕</button></div><div class="c">
     <div class="mkTools"><button type="button" data-mk="sel" title="Chọn: kéo để dời, Delete để xoá, bấm đúp để sửa chữ (V)" data-en-title="Select: drag to move, Delete to remove, double-click to edit a text (V)"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#9cc4ee" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l12 9-5.2 1 3 6.2-2.3 1.1-3-6.2L6.500 18z" fill="#3d6fa8"/></svg></button><button type="button" data-mk="pen" title="Bút vẽ tự do (P)" data-en-title="Pen (P)"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#9cc4ee" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1.200-4.500L16.500 4l3.500 3.500L8.500 18.800z" fill="#3d6fa8"/><path d="M14 6.500l3.500 3.500" stroke="#f0a030"/></svg></button><button type="button" data-mk="hl" title="Bút dạ quang (H)" data-en-title="Highlighter (H)"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#9cc4ee" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 13l7-9 4 3-6.500 9.500z" fill="#3d6fa8"/><path d="M9 13l4.500 3.500-2 1.500H7.500z" fill="#ffd800" stroke="#ffd800"/><path d="M3 21h15" stroke="#ffd800" stroke-width="3"/></svg></button><button type="button" data-mk="er" title="Tẩy (E)" data-en-title="Eraser (E)"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#9cc4ee" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19l-5-5L13.500 4.500l6 6L11 19z" fill="#3d6fa8"/><path d="M8.500 9.500l6 6" stroke="#f0a030"/><path d="M9 19h11"/></svg></button><button type="button" data-mk="text" title="Chữ: bấm vào chỗ cần ghi rồi gõ (T)" data-en-title="Text: click the place, then type (T)"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#9cc4ee" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg></button><button type="button" data-mk="pick" title="Lấy màu trên màn hình (I)" data-en-title="Pick a colour from the screen (I)"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#9cc4ee" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4 8-8 3 3-8 8z" fill="#3d6fa8"/><path d="M12 7l5 5M14.500 6.500l2-2a2.100 2.100 0 0 1 3 3l-2 2z" stroke="#f0a030"/></svg></button><button type="button" data-mk="line" title="Đường thẳng (Shift: ngang, dọc, 45°) (L)" data-en-title="Line (Shift: level, upright, 45°) (L)"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#9cc4ee" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20L20 4"/></svg></button><button type="button" data-mk="arrow" title="Mũi tên (Shift: ngang, dọc, 45°) (A)" data-en-title="Arrow (Shift: level, upright, 45°) (A)"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#9cc4ee" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20L17 7"/><path d="M20 4l-2.500 8L12 6.500z" fill="#f0a030" stroke="#f0a030"/></svg></button><button type="button" data-mk="rect" title="Hình chữ nhật (Shift: vuông) (R)" data-en-title="Rectangle (Shift: square) (R)"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#9cc4ee" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.500" y="6" width="17" height="12"/></svg></button><button type="button" data-mk="ell" title="Hình elip (Shift: tròn) (O)" data-en-title="Ellipse (Shift: circle) (O)"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#9cc4ee" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="12" rx="9" ry="6.500"/></svg></button><button type="button" data-mk="fill" title="Đổ màu vào vùng cùng màu (F)" data-en-title="Fill an area of one colour (F)"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#9cc4ee" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4l8.500 8.500-7 7a1.500 1.500 0 0 1-2 0L4 14a1.500 1.500 0 0 1 0-2z" fill="#3d6fa8"/><path d="M4 13h14" stroke="#f0a030"/><path d="M20.500 15.500c1 1.700 1.500 2.500 1.500 3.200a1.500 1.500 0 0 1-3 0c0-.7.500-1.500 1.500-3.200z" fill="#f0a030" stroke="#f0a030"/></svg></button></div>
@@ -3659,27 +3705,33 @@ function MeshCore() {
     for (let i = 0; i < P.length; i += 3) { const d = Math.hypot(P[i] - O[i], P[i + 1] - O[i + 1], P[i + 2] - O[i + 2]); if (d > 0) { moved++; sum += d; if (d > mx) mx = d; } }
     return { positions: P, max: mx, mean: sum / Math.max(1, S.nv), moved: moved, locked: locked / Math.max(1, S.nv - S.dup.length), vol0: smVolume(O, mesh.indices), vol1: smVolume(P, mesh.indices) };
   }
-  // One touch of the brush: the vertices joined to triangle tri within R of c, on the side seen along vd, less and less
-  // towards the rim. P is changed in place (O = the places before the stroke, for maxDev). list = the changed vertices.
-  function smDab(S, P, O, c, R, tri, vd, opt) {
-    const st = ++S.stamp, J = S.J, R2 = R * R, verts = [], W = [];
-    smNormals(S, P, [tri]);
-    const turn = S.N[3 * tri] * vd[0] + S.N[3 * tri + 1] * vd[1] + S.N[3 * tri + 2] * vd[2] > 0 ? -1 : 1;
+  // The vertices joined to triangle tri within R of c -> { verts, W, turn }; W = wf(distance / R). vd: only the side seen
+  // along it (null: every side). mask: weight of each vertex (null: 1). turn: -1 / 1 = the triangles' normals point to the eye / away.
+  function smTouch(S, P, c, R, tri, vd, wf, mask) {
+    const st = ++S.stamp, J = S.J, R2 = R * R, verts = [], W = []; let turn = -1;
+    if (vd) { smNormals(S, P, [tri]); turn = S.N[3 * tri] * vd[0] + S.N[3 * tri + 1] * vd[1] + S.N[3 * tri + 2] * vd[2] > 0 ? 1 : -1; }
     const seen = function (v) {
       for (let j = S.vs[v]; j < S.vs[v + 1]; j++) {
         const t = S.vt[j], a = 3 * J[3 * t], b = 3 * J[3 * t + 1], q = 3 * J[3 * t + 2];
         const ux = P[b] - P[a], uy = P[b + 1] - P[a + 1], uz = P[b + 2] - P[a + 2], x = P[q] - P[a], y = P[q + 1] - P[a + 1], z = P[q + 2] - P[a + 2];
-        if (((uy * z - uz * y) * vd[0] + (uz * x - ux * z) * vd[1] + (ux * y - uy * x) * vd[2]) * turn < 0) return true;
+        if (((uy * z - uz * y) * vd[0] + (uz * x - ux * z) * vd[1] + (ux * y - uy * x) * vd[2]) * turn > 0) return true;
       }
       return false;
     };
     const add = function (v) {
       if (S.mv[v] === st) return; S.mv[v] = st;
       const x = P[3 * v] - c[0], y = P[3 * v + 1] - c[1], z = P[3 * v + 2] - c[2], d2 = (x * x + y * y + z * z) / R2;
-      if (d2 < 1 && seen(v)) { verts.push(v); W.push((1 - d2) * (1 - d2)); }
+      if (d2 < 1 && (!vd || seen(v))) { verts.push(v); W.push(wf(Math.sqrt(d2)) * (mask ? mask[v] : 1)); }
     };
     for (let k = 0; k < 3; k++) add(J[3 * tri + k]);
     for (let i = 0; i < verts.length; i++) for (let j = S.ns[verts[i]]; j < S.ns[verts[i] + 1]; j++) add(S.nb[j]);
+    return { verts: verts, W: W, turn: turn };
+  }
+  // One touch of the brush: the vertices joined to triangle tri within R of c, on the side seen along vd, less and less
+  // towards the rim. P is changed in place (O = the places before the stroke, for maxDev). list = the changed vertices.
+  // opt.mask: weight of each vertex (optional).
+  function smDab(S, P, O, c, R, tri, vd, opt) {
+    const J = S.J, q = smTouch(S, P, c, R, tri, vd, function (d) { return (1 - d * d) * (1 - d * d); }, opt.mask), verts = q.verts, W = q.W, st = S.stamp;
     if (!verts.length) return verts;
     const s = Math.max(0, Math.min(1, opt.strength)), cosA = Math.cos((opt.ang || 40) * Math.PI / 180), pol = opt.mode === 'polish', lim = opt.maxDev > 0 ? opt.maxDev : 0;
     // the triangles around those vertices, and one ring more (their normals are read, not filtered)
@@ -3707,6 +3759,166 @@ function MeshCore() {
       for (let j = -l - 1, e = j + nl[2 * i + 1]; j < e; j++) for (let q = 3 * order[j], z = q + 3; q < z; q++) for (let k = 0; k < 3; k++) { const x = P[3 * I[q] + k]; if (x < nb[o + k]) nb[o + k] = x; if (x > nb[o + 3 + k]) nb[o + 3 + k] = x; }
     }
     return { nb: nb, nl: nl, order: order, P: P, I: I };
+  }
+  // ---------- Sculpt brushes and triangle selection ----------
+  // S = smPrep(P, I). The triangles stay the same, only places change (in place, in P).
+  // scDab(S, P, c, R, tri, vd, opt) -> list of changed vertices       (one touch of a brush)
+  //   opt: brush, strength 0..1, inv (push in instead of out), soft 0..1 (0 = flat brush with a hard rim), mask
+  // scGrab(S, P, c, R, tri, opt) -> { verts, W, B }, scPull(P, grabs) (the Move brush: take hold once, then pull)
+  // msBrush / msFlood / msGrow: triangles for the selection, sel = one byte per triangle
+  function scFall(soft) {
+    const h = 1 - Math.max(0.05, Math.min(1, soft));
+    return function (d) { if (d <= h) return 1; const u = (d - h) / (1 - h); return (1 - u * u) * (1 - u * u); };
+  }
+  // how much each vertex may move: sel = the selected triangles, only true = just inside the selection, false = just outside
+  function scMask(S, sel, only) {
+    const m = new Uint8Array(S.nv).fill(1);
+    for (let t = 0; t < S.nt; t++) if (!sel[t] === !!only) for (let q = 3 * t; q < 3 * t + 3; q++) m[S.J[q]] = 0;
+    return m;
+  }
+  // area-weighted normal of a vertex, not normalised
+  function scVN(S, P, v, o) {
+    const J = S.J; o[0] = o[1] = o[2] = 0;
+    for (let j = S.vs[v]; j < S.vs[v + 1]; j++) {
+      const t = S.vt[j], a = 3 * J[3 * t], b = 3 * J[3 * t + 1], c = 3 * J[3 * t + 2];
+      const ux = P[b] - P[a], uy = P[b + 1] - P[a + 1], uz = P[b + 2] - P[a + 2], x = P[c] - P[a], y = P[c + 1] - P[a + 1], z = P[c + 2] - P[a + 2];
+      o[0] += uy * z - uz * y; o[1] += uz * x - ux * z; o[2] += ux * y - uy * x;
+    }
+    return o;
+  }
+  function scDab(S, P, c, R, tri, vd, opt) {
+    const s = Math.max(0, Math.min(1, opt.strength)), k = opt.brush, sg = opt.inv ? -1 : 1;
+    if (k === 'smooth') return smDab(S, P, P, c, R, tri, vd, { mode: 'smooth', strength: s, sharp: false, vol: false, fix: true, maxDev: 0, ang: 40, mask: opt.mask });
+    const q = smTouch(S, P, c, R, tri, vd, scFall(opt.soft), opt.mask), vs = q.verts, W = q.W, n = vs.length; if (!n) return vs;
+    // the plane under the brush: mean normal (towards the eye) and mean place, each vertex by its weight
+    const VN = new Float64Array(3 * n), o = [0, 0, 0]; let nx = 0, ny = 0, nz = 0, cx = 0, cy = 0, cz = 0, ws = 0;
+    for (let i = 0; i < n; i++) {
+      scVN(S, P, vs[i], o); const l = Math.hypot(o[0], o[1], o[2]) || 1, v = 3 * vs[i], g = -q.turn / l, w = W[i];
+      const x = VN[3 * i] = o[0] * g, y = VN[3 * i + 1] = o[1] * g, z = VN[3 * i + 2] = o[2] * g;
+      nx += w * x; ny += w * y; nz += w * z; cx += w * P[v]; cy += w * P[v + 1]; cz += w * P[v + 2]; ws += w;
+    }
+    if (!(ws > 0)) return [];
+    cx /= ws; cy /= ws; cz /= ws; { const l = Math.hypot(nx, ny, nz); if (!(l > 1e-9 * ws)) return []; nx /= l; ny /= l; nz /= l; }
+    const amp = 0.09 * R * s * sg, out = [];
+    for (let i = 0; i < n; i++) {
+      const w = W[i], v = 3 * vs[i]; if (!w) continue;
+      let dx = 0, dy = 0, dz = 0;
+      if (k === 'inflate') { dx = VN[3 * i] * amp * w; dy = VN[3 * i + 1] * amp * w; dz = VN[3 * i + 2] * amp * w; }
+      else if (k === 'clay' || k === 'flatten') {
+        const h = nx * (P[v] - cx) + ny * (P[v + 1] - cy) + nz * (P[v + 2] - cz); let m;
+        if (k === 'flatten') m = -h * w * s * 0.6;
+        else { const d = (amp - h) * sg; m = d > 0 ? sg * Math.min(d, 1.5 * Math.abs(amp)) * w : 0; }      // Clay fills up to a plane just over the surface
+        dx = nx * m; dy = ny * m; dz = nz * m;
+      } else if (k === 'pinch' || k === 'crease') {
+        const x = c[0] - P[v], y = c[1] - P[v + 1], z = c[2] - P[v + 2], h = nx * x + ny * y + nz * z;
+        const p = k === 'pinch' ? 0.18 * s * w * sg : 0.12 * s * w, m = k === 'crease' ? -1.3 * amp * w * w * w : 0;
+        dx = (x - nx * h) * p + nx * m; dy = (y - ny * h) * p + ny * m; dz = (z - nz * h) * p + nz * m;
+      } else { dx = nx * amp * w; dy = ny * amp * w; dz = nz * amp * w; }
+      P[v] += dx; P[v + 1] += dy; P[v + 2] += dz; out.push(vs[i]);
+    }
+    return out;
+  }
+  function scGrab(S, P, c, R, tri, opt) {
+    const q = smTouch(S, P, c, R, tri, null, scFall(opt.soft), opt.mask), vs = [], W = [], B = [];
+    for (let i = 0; i < q.verts.length; i++) if (q.W[i] > 0) { const v = q.verts[i]; vs.push(v); W.push(q.W[i]); B.push(P[3 * v], P[3 * v + 1], P[3 * v + 2]); }
+    return { verts: vs, W: W, B: B, d: [0, 0, 0] };
+  }
+  // every hold g pulled by g.d from where it was taken; a vertex in two holds (mirrored brush) gets both
+  function scPull(P, grabs) {
+    for (const g of grabs) for (let i = 0; i < g.verts.length; i++) { const v = 3 * g.verts[i]; P[v] = g.B[3 * i]; P[v + 1] = g.B[3 * i + 1]; P[v + 2] = g.B[3 * i + 2]; }
+    for (const g of grabs) for (let i = 0; i < g.verts.length; i++) { const v = 3 * g.verts[i], w = g.W[i]; P[v] += w * g.d[0]; P[v + 1] += w * g.d[1]; P[v + 2] += w * g.d[2]; }
+  }
+  // distance squared from p to the triangle a b c (corners as offsets into P)
+  function msDist2(P, a, b, c, p) {
+    const e0 = [P[b] - P[a], P[b + 1] - P[a + 1], P[b + 2] - P[a + 2]], e1 = [P[c] - P[a], P[c + 1] - P[a + 1], P[c + 2] - P[a + 2]], w = [p[0] - P[a], p[1] - P[a + 1], p[2] - P[a + 2]];
+    const dt = function (x, y) { return x[0] * y[0] + x[1] * y[1] + x[2] * y[2]; }, A = dt(e0, e0), B = dt(e0, e1), C = dt(e1, e1), D = dt(w, e0), E = dt(w, e1), den = A * C - B * B;
+    const at = function (u, v) { const x = w[0] - u * e0[0] - v * e1[0], y = w[1] - u * e0[1] - v * e1[1], z = w[2] - u * e0[2] - v * e1[2]; return x * x + y * y + z * z; };
+    if (den > 0) { const u = (C * D - B * E) / den, v = (A * E - B * D) / den; if (u >= 0 && v >= 0 && u + v <= 1) return at(u, v); }
+    const cl = function (x) { return x > 0 ? (x < 1 ? x : 1) : 0; }, L = A - 2 * B + C, k = L > 0 ? cl((A - B - D + E) / L) : 0;
+    return Math.min(at(A > 0 ? cl(D / A) : 0, 0), at(0, C > 0 ? cl(E / C) : 0), at(1 - k, k));
+  }
+  // triangles under the brush: joined to tri, touching the ball R around c, turned to the eye like tri
+  function msBrush(S, P, c, R, tri, vd) {
+    const st = ++S.stamp, J = S.J, out = [tri], R2 = R * R; S.mt[tri] = st;
+    const side = function (t) {
+      const a = 3 * J[3 * t], b = 3 * J[3 * t + 1], q = 3 * J[3 * t + 2], ux = P[b] - P[a], uy = P[b + 1] - P[a + 1], uz = P[b + 2] - P[a + 2], x = P[q] - P[a], y = P[q + 1] - P[a + 1], z = P[q + 2] - P[a + 2];
+      return (uy * z - uz * y) * vd[0] + (uz * x - ux * z) * vd[1] + (ux * y - uy * x) * vd[2];
+    };
+    const s0 = side(tri) > 0 ? 1 : -1;
+    for (let i = 0; i < out.length; i++) for (let q = 3 * out[i], e = q + 3; q < e; q++) for (let v = J[q], j = S.vs[v]; j < S.vs[v + 1]; j++) {
+      const t = S.vt[j]; if (S.mt[t] === st) continue; S.mt[t] = st;
+      if (side(t) * s0 > 0 && msDist2(P, 3 * J[3 * t], 3 * J[3 * t + 1], 3 * J[3 * t + 2], c) <= R2) out.push(t);
+    }
+    return out;
+  }
+  // from tri over every shared edge bent less than ang degrees (180 or more: the whole connected shell)
+  function msFlood(S, P, tri, ang) {
+    smNormals(S, P, null);
+    const st = ++S.stamp, J = S.J, N = S.N, out = [tri], cosA = ang >= 180 ? -2 : Math.cos(ang * Math.PI / 180); S.mt[tri] = st;
+    for (let i = 0; i < out.length; i++) for (let t = out[i], k = 0; k < 3; k++) {
+      const a = J[3 * t + k], b = J[3 * t + (k + 1) % 3];
+      for (let j = S.vs[a]; j < S.vs[a + 1]; j++) {
+        const u = S.vt[j]; if (S.mt[u] === st || (J[3 * u] !== b && J[3 * u + 1] !== b && J[3 * u + 2] !== b)) continue;
+        // needle triangles without a normal let the flood through
+        const f = !(S.A[u] > 0) || !(S.A[t] > 0) || N[3 * t] * N[3 * u] + N[3 * t + 1] * N[3 * u + 1] + N[3 * t + 2] * N[3 * u + 2] >= cosA;
+        if (f) { S.mt[u] = st; out.push(u); }
+      }
+    }
+    return out;
+  }
+  // one row of triangles more (grow) or less -> a new selection
+  function msGrow(S, sel, grow) {
+    const on = grow ? 1 : 0, at = new Uint8Array(S.nv), out = sel.slice();
+    for (let t = 0; t < S.nt; t++) if (sel[t] === on) for (let q = 3 * t; q < 3 * t + 3; q++) at[S.J[q]] = 1;
+    for (let t = 0; t < S.nt; t++) if (sel[t] !== on && (at[S.J[3 * t]] || at[S.J[3 * t + 1]] || at[S.J[3 * t + 2]])) out[t] = on;
+    return out;
+  }
+  // weight 0..1 of each vertex of the selection: 0 on its border, 1 from `soft` further in (measured along the edges)
+  function msWeights(S, P, sel, soft) {
+    const m = scMask(S, sel, true), W = Float32Array.from(m); if (!(soft > 0)) return W;
+    const D = new Float32Array(S.nv).fill(Infinity), inq = new Uint8Array(S.nv); let q = [];
+    for (let t = 0; t < S.nt; t++) if (sel[t]) for (let k = 3 * t; k < 3 * t + 3; k++) { const v = S.J[k]; if (!m[v] && D[v]) { D[v] = 0; q.push(v); } }
+    while (q.length) {
+      const nx = [];
+      for (const v of q) {
+        inq[v] = 0; const d = D[v];
+        for (let j = S.ns[v]; j < S.ns[v + 1]; j++) {
+          const u = S.nb[j]; if (!m[u]) continue;
+          const e = d + Math.hypot(P[3 * u] - P[3 * v], P[3 * u + 1] - P[3 * v + 1], P[3 * u + 2] - P[3 * v + 2]);
+          if (e < D[u] - 1e-6 * soft && e < soft) { D[u] = e; if (!inq[u]) { inq[u] = 1; nx.push(u); } }
+        }
+      }
+      q = nx;
+    }
+    for (let v = 0; v < S.nv; v++) if (m[v] && D[v] < soft) { const x = D[v] / soft; W[v] = x * x * (3 - 2 * x); }
+    return W;
+  }
+  function msFinish(S, P, O) {
+    for (const v of S.dup) { const a = 3 * v, b = 3 * S.map[v]; P[a] = P[b]; P[a + 1] = P[b + 1]; P[a + 2] = P[b + 2]; }
+    let mx = 0, n = 0; for (let i = 0; i < P.length; i += 3) { const d = Math.hypot(P[i] - O[i], P[i + 1] - O[i + 1], P[i + 2] - O[i + 2]); if (d > 0) { n++; if (d > mx) mx = d; } }
+    return { positions: P, max: mx, moved: n };
+  }
+  // the selection pushed out by dist along its normals (negative: in), fading over `soft` towards its border
+  function msOffset(mesh, sel, dist, soft) {
+    const O = mesh.positions, S = smPrep(O, mesh.indices), P = Float32Array.from(O), W = msWeights(S, O, sel, soft), o = [0, 0, 0], sg = smVolume(O, mesh.indices) < 0 ? -1 : 1;
+    for (let v = 0; v < S.nv; v++) { if (!W[v]) continue; scVN(S, O, v, o); const l = Math.hypot(o[0], o[1], o[2]); if (l > 0) for (let k = 0; k < 3; k++) P[3 * v + k] += sg * dist * W[v] * o[k] / l; }
+    return msFinish(S, P, O);
+  }
+  function msSmooth(mesh, sel, strength, iter, soft, prog) {
+    const O = mesh.positions, S = smPrep(O, mesh.indices), P = Float32Array.from(O), W = msWeights(S, O, sel, soft), vs = [], w = [], l = smLambda(strength);
+    for (let v = 0; v < S.nv; v++) if (W[v] > 0) { vs.push(v); w.push(W[v]); }
+    smKinds(S, P, vs, { mode: 'smooth', sharp: false, fix: true, ang: 40 });
+    for (let i = 0; i < iter; i++) { smLaplace(S, P, vs, w, l); if (prog) prog((i + 1) / iter); }
+    return msFinish(S, P, O);
+  }
+  // the mesh in two: [selected, the rest], each with only the vertices it uses
+  function msSplit(mesh, sel) {
+    const P = mesh.positions, I = mesh.indices;
+    return [1, 0].map(function (on) {
+      const map = new Int32Array(P.length / 3).fill(-1), X = [], J = []; let n = 0;
+      for (let t = 0; t < I.length / 3; t++) if (sel[t] === on) for (let q = 3 * t; q < 3 * t + 3; q++) { const v = I[q]; if (map[v] < 0) { map[v] = n++; X.push(P[3 * v], P[3 * v + 1], P[3 * v + 2]); } J.push(map[v]); }
+      return { positions: Float32Array.from(X), indices: Uint32Array.from(J) };
+    });
   }
   // ---------- principal curvatures of a mesh at one point ----------
   // curvAt(S, P, m, tri, pt, n, opt) -> { p, n, k1, k2, d1, d2, rms, rad, cnt } or null when the mesh is too coarse there
@@ -6329,7 +6541,7 @@ function MeshCore() {
   return { replaceFaceVerts: replaceFaceVerts, replaceCurvedVerts: replaceCurvedVerts, edgeTool: edgeTool, facePrism: facePrism, shellMesh: shellMesh, moveCylFace: moveCylFace, skModel: skModel, skSolve: skSolve, skAnalyse: skAnalyse, skCurValue: skCurValue, skCompact: skCompact, skDeleteEnts: skDeleteEnts, skMerge: skMerge, skFlat: skFlat, skFromFlat: skFromFlat, skRes: skRes, skVarMap: skVarMap, skGetX: skGetX, skScale: skScale, SK_DIMS: SK_DIMS,
     parse: parse, weld: weld, decimate: decimate, split: split, triangulate: triangulate, offsetLoop: offsetLoop, extrudeSolid: extrudeSolid, revolveSolid: revolveSolid, boolean: boolean, borderEdges: borderEdges, borderLoops: borderLoops, stitch: stitch, fillHoles: fillHoles, features: features, boundary: boundary, fillHoles: fillHoles, featEdges: featEdges, fitFace: fitFace, splitAdv: splitAdv, edgeAdjacency: edgeAdjacency, writeSTL: writeSTL, writeOBJ: writeOBJ, zipStore: zipStore,
     buildBVH: buildBVH, raycast: raycast, undercut: undercut, collide: collide, stats: stats, topology: topology, deviation: deviation, rigidFit: rigidFit, icp: icp,
-    undercutMerge: undercutMerge, collideMerge: collideMerge, collideContain: collideContain, deviationMerge: deviationMerge, featuresPut: featuresPut, featuresFresh: featuresNow, meshKey: meshKey, drawPrep: drawPrep, segment: segment, segFit: segFit, segNeighbours: segNeighbours, dynamesh: dynamesh, smooth: smooth, smPrep: smPrep, smDab: smDab, curvAt: curvAt, refitBVH: refitBVH };
+    undercutMerge: undercutMerge, collideMerge: collideMerge, collideContain: collideContain, deviationMerge: deviationMerge, featuresPut: featuresPut, featuresFresh: featuresNow, meshKey: meshKey, drawPrep: drawPrep, segment: segment, segFit: segFit, segNeighbours: segNeighbours, dynamesh: dynamesh, smooth: smooth, smPrep: smPrep, smDab: smDab, scDab: scDab, scMask: scMask, scGrab: scGrab, scPull: scPull, msBrush: msBrush, msFlood: msFlood, msGrow: msGrow, msOffset: msOffset, msSmooth: msSmooth, msSplit: msSplit, curvAt: curvAt, refitBVH: refitBVH };
 }
 /*CORE_END*/
 </script>
@@ -6551,6 +6763,8 @@ var wasm_bindgen = (function(exports) {
     if (cmd === 'segment') return c.segment(p.mesh, p.opt, prog);
     if (cmd === 'dynamesh') return c.dynamesh(p.meshes, p.opt, prog);
     if (cmd === 'smooth') return c.smooth(p.mesh, p.opt, prog);
+    if (cmd === 'msSmooth') return c.msSmooth(p.mesh, p.sel, p.strength, p.iter, p.soft, prog);
+    if (cmd === 'msOffset') return c.msOffset(p.mesh, p.sel, p.dist, p.soft);
     if (cmd === 'bool') return c.boolean(p.a, p.b, p.op, prog);
     if (cmd === 'undercut') return c.undercut(p.mesh, p.dir, p.minDraft, prog, p.r);
     if (cmd === 'collide') return c.collide(p.a, p.b, p.r, prog);
@@ -7200,7 +7414,7 @@ var wasm_bindgen = (function(exports) {
         const post = zsPostOn() && zsPrepass(opaque, pw, ph);
         if (post) { gl.clearColor(VIEW_BG()[0], VIEW_BG()[1], VIEW_BG()[2], 1); setCamUniforms(); }
         if (m2sSplitOn()) m2sDrawSplit(opaque, edges, pw, ph, dpr); else for (const b of opaque) drawBody(b, edges, false);
-        drawRdSel(); if (!m2sSplitOn()) drawSegSel();
+        drawRdSel(); if (!m2sSplitOn()) { drawSegSel(); drawMsel(); }
         if (post) zsComposite(pw, ph);
         if (!m2sSplitOn()) secCaps(pw, ph);
         if (trans.length) {
@@ -7489,7 +7703,7 @@ var wasm_bindgen = (function(exports) {
       }
     }
     if (S.show.box && tick.length) drawBBox(tick);
-    drawSla(); drawRd(); drawSeg(); drawSmooth(); drawUcHov(); drawGeos(); drawUcDir(); drawMeasures(); updGeoVisBtn();
+    drawSla(); drawRd(); drawSeg(); drawSmooth(); drawMselOv(); drawSculpt(); drawUcHov(); drawGeos(); drawUcDir(); drawMeasures(); updGeoVisBtn();
     drawSketch(); drawDlgSel();
     for (const p of S.tmp) dot2(project(p), '#ffcf5a', 4.5);
     drawSkHov();
@@ -8008,7 +8222,7 @@ var wasm_bindgen = (function(exports) {
   // body list columns: drag the edge of a header cell to widen / narrow it (double-click: default width)
   // version of the app: shown next to the name, in the Drawing Workspace header and the window title; raised with every
   // published fix (patch number) or feature set (minor number)
-  const APP_VER = '1.30.1';
+  const APP_VER = '1.31.0';
   (function () { const v = 'v' + APP_VER; $('appVer').textContent = v; document.title = 'MeshExpert ' + v; })();
   const BL_DEF = { cn: 200, ct: 58, cm: 58 };
   let blCols = Object.assign({}, BL_DEF);
@@ -11735,7 +11949,7 @@ var wasm_bindgen = (function(exports) {
     let zTop = 9;
     document.querySelectorAll('.mpop').forEach(function (p, n) {
       const hd = p.querySelector('.pophd'), key = 'mx.mpop.' + p.id;
-      const at = p.id === 'pop_draw' ? 0 : n, home = function () { p.style.left = (10 + at * 28) + 'px'; p.style.top = (44 + at * 28) + 'px'; fit(); };
+      const at = p.id === 'pop_draw' || p.id === 'pop_msel' ? 0 : p.id === 'pop_scu' ? 1 : n, home = function () { p.style.left = (10 + at * 28) + 'px'; p.style.top = (44 + at * 28) + 'px'; fit(); };
       // never taller than the room left under its top edge (the session tabs stay free): the rest scrolls
       const fit = function () { p.style.maxHeight = 'max(30px, calc(100% - ' + (parseFloat(p.style.top) || 0) + 'px - 6px))'; };
       home();
@@ -15593,7 +15807,7 @@ var wasm_bindgen = (function(exports) {
   }
   function smBrushSet(on) {
     SM.on = on; SM.at = null;
-    if (on) { segSetMode(null); if (S.tool !== 'select') setTool('select'); }
+    if (on) { segSetMode(null); msSet(null); scSet(null); if (S.tool !== 'select') setTool('select'); }
     smShow();
   }
   [['smStrR', 'smStr'], ['smItR', 'smIt'], ['smAngR', 'smAng'], ['smDevR', 'smDev'], ['smPxR', 'smPx']].forEach(function (p) {
@@ -15603,7 +15817,7 @@ var wasm_bindgen = (function(exports) {
   });
   ['smMode', 'smSharp'].forEach(function (id) { $(id).addEventListener('change', smShow); });
   $('smBrush').addEventListener('click', function () { smBrushSet(!SM.on); });
-  document.querySelectorAll('#segSec .segm').forEach(function (b) { b.addEventListener('click', function () { if (S.seg.mode && SM.on) smBrushSet(false); }); });
+  document.querySelectorAll('#segSec .segm').forEach(function (b) { b.addEventListener('click', function () { if (!S.seg.mode) return; if (SM.on) smBrushSet(false); msSet(null); scSet(null); }); });
   window.addEventListener('keydown', function (e) { if (e.key === 'Escape' && SM.on && !SM.st) smBrushSet(false); });
 
   function smNewGeo(old, positions) { const g = makeGeo(positions, old.indices); if (old.surf) g.surf = true; return g; }
@@ -15635,10 +15849,25 @@ var wasm_bindgen = (function(exports) {
   $('smRun').addEventListener('click', function () { smRun().catch(showError); });
 
   // ---------- brush ----------
-  function smStart(h) {
+  function smPrepOf(g) { let pr = SM.prep.get(g.indices); if (!pr) SM.prep.set(g.indices, pr = core.smPrep(g.positions, g.indices)); return pr; }
+  // brushes: is the body ready? A big one is prepared behind the progress box first, the stroke starts with the next press
+  function smReady(list) {
+    list = list.filter(function (b) { return !b.geo.walls && !(SM.prep.has(b.geo.indices) && b.geo.bvh); });
+    if (trisOf(list) < HEAVY) return true;
+    if (!busy) busyDo(trisOf(list), L('Đang chuẩn bị mesh cho cọ...', 'Preparing the mesh for the brush...'), async function () {
+      for (let i = 0; i < list.length; i++) { smPrepOf(list[i].geo); await busyStep((i + 0.6) / list.length); ensureBVH(list[i].geo); await busyStep((i + 1) / list.length); }
+    });
+    return false;
+  }
+  // a brush radius of px pixels on the screen, at the picked place, in the body's own units
+  function smPxLocal(b, h, px) {
+    const vd = camDir(), e = V.norm(V.cross(vd, Math.abs(vd[0]) < 0.9 ? [1, 0, 0] : [0, 1, 0])), a = project(h.point), c = project(V.add(h.point, e));
+    return px / (Math.hypot(c[0] - a[0], c[1] - a[1]) || 1) / smScale(b);
+  }
+  // starts a stroke (one Undo step); res: the box that shows the result
+  function smStart(h, res) {
     const b = h.body, old = b.geo, P = Float32Array.from(old.positions);
-    let pr = SM.prep.get(old.indices);
-    if (!pr) SM.prep.set(old.indices, pr = core.smPrep(old.positions, old.indices));
+    const pr = smPrepOf(old);
     ensureBVH(old);
     pushUndo();
     const g = smNewGeo(old, P);
@@ -15649,16 +15878,17 @@ var wasm_bindgen = (function(exports) {
       old.holes = null; g.gl = old.gl; g.zs = old.zs; old.gl = null; old.zs = null;
     }
     setGeo(b, g);
-    SM.st = { b: b, O: old.positions, P: P, pr: pr, dup: pr.dup.length ? smDups(pr) : null, last: null, max: 0, seen: new Uint8Array(pr.nv), n: 0 };
+    SM.st = { b: b, O: old.positions, P: P, pr: pr, dup: pr.dup.length ? smDups(pr) : null, last: null, res: res || 'smRes', max: 0, seen: new Uint8Array(pr.nv), n: 0 };
   }
   function smDups(pr) { if (!pr.dm) { pr.dm = new Map(); for (const v of pr.dup) { const a = pr.dm.get(pr.map[v]); if (a) a.push(v); else pr.dm.set(pr.map[v], [v]); } } return pr.dm; }
   function smDabAt(px, py) {
     const q = SM.st, h = pick(px, py, [q.b]); if (!h) return;
-    const mi = M.inv(h.dm), vd = camDir(), e = V.norm(V.cross(vd, Math.abs(vd[0]) < 0.9 ? [1, 0, 0] : [0, 1, 0]));
-    const a = project(h.point), c = project(V.add(h.point, e)), ppm = Math.hypot(c[0] - a[0], c[1] - a[1]) || 1;
-    const R = smNum('smPx', 2, 1000, 40) / ppm / smScale(q.b);
-    const vs = core.smDab(q.pr, q.P, q.O, M.point(mi, h.point), R, h.tri, M.vec(mi, vd), smOpt(q.b)), P = q.P, O = q.O;
-    if (!vs.length) return;
+    const mi = M.inv(h.dm), R = smPxLocal(q.b, h, smNum('smPx', 2, 1000, 40));
+    smTouched(core.smDab(q.pr, q.P, q.O, M.point(mi, h.point), R, h.tri, M.vec(mi, camDir()), smOpt(q.b)));
+  }
+  // vertices vs were moved in the stroke's array: their twins follow, the picture and the largest shift are updated
+  function smTouched(vs) {
+    const q = SM.st, P = q.P, O = q.O; if (!vs.length) return;
     let all = vs;
     if (q.dup) { all = vs.slice(); for (const v of vs) for (const w of q.dup.get(v) || []) { P[3 * w] = P[3 * v]; P[3 * w + 1] = P[3 * v + 1]; P[3 * w + 2] = P[3 * v + 2]; all.push(w); } }
     for (const v of vs) { const d = Math.hypot(P[3 * v] - O[3 * v], P[3 * v + 1] - O[3 * v + 1], P[3 * v + 2] - O[3 * v + 2]); if (d > q.max) q.max = d; if (!q.seen[v]) { q.seen[v] = 1; q.n++; } }
@@ -15710,13 +15940,14 @@ var wasm_bindgen = (function(exports) {
     old.holes = null; g.gl = old.gl; g.zs = old.zs; old.gl = null; old.zs = null;
     g.bvh = core.refitBVH(old.bvh, q.P);
     setGeo(q.b, g); geomChanged();
-    $('smRes').innerHTML = L('Đỉnh dịch: lớn nhất ', 'Vertices moved: at most ') + '<b>' + f2(q.max * smScale(q.b), 3) + '</b> mm · ' + fmtN(q.n) + L(' đỉnh', ' vertices');
+    $(q.res).innerHTML = L('Đỉnh dịch: lớn nhất ', 'Vertices moved: at most ') + '<b>' + f2(q.max * smScale(q.b), 3) + '</b> mm · ' + fmtN(q.n) + L(' đỉnh', ' vertices');
   }
   canvas.addEventListener('pointerdown', function (e) {
     if (!smLive() || e.button !== 0) return;
     const p = evPos(e), h = pick(p[0], p[1]);
     if (!h || h.body.geo.walls) return;                      // empty space: as usual
     e.stopImmediatePropagation(); e.preventDefault();
+    if (!smReady([h.body])) return;
     try { canvas.setPointerCapture(e.pointerId); } catch (er) { /* pointer gone */ }
     smStart(h); SM.st.last = p; smDabAt(p[0], p[1]);
   }, true);
@@ -15743,6 +15974,327 @@ var wasm_bindgen = (function(exports) {
     ctx.globalAlpha = 0.1; ctx.fillStyle = ctx.strokeStyle; ctx.fill(); ctx.globalAlpha = 1;
   }
   smShow();
+  // ================= Select mesh: mark triangles by hand, then delete / split off / offset / smooth them =================
+  // The marks are kept per triangle list (MS.sel: indices -> { a: one byte per triangle, n: how many, ver }), so they stay
+  // through everything that only moves vertices (sculpt, smooth, Undo of those) and are gone when the triangles change.
+  // The Sculpt brushes can work only inside them, or leave them alone.
+  const MS = { mode: null, at: null, drag: null, sel: new WeakMap(), hist: [], gpu: new WeakMap() };
+  const msOpen = function () { return document.body.classList.contains('tabMesh') && ($('pop_msel').classList.contains('on') || $('pop_scu').classList.contains('on')) && !S.sk && !S.cmp && !S.sla.env; };
+  const msLive = function () { return !!MS.mode && $('pop_msel').classList.contains('on') && msOpen() && S.tool === 'select' && !busy; };
+  function msOf(b) { const e = MS.sel.get(b.geo.indices); return e && e.n ? e : null; }
+  const msBodies = function () { return S.bodies.filter(function (b) { return b.visible && msOf(b); }); };
+  function msPut(I, a) { let n = 0; for (let i = 0; i < a.length; i++) n += a[i]; const o = MS.sel.get(I); MS.sel.set(I, { a: a, n: n, ver: (o ? o.ver : 0) + 1 }); }
+  // the marks of these bodies before a change, for the panel's own Undo
+  function msPush(list) {
+    MS.hist.push(list.map(function (b) { const I = b.geo.indices, e = MS.sel.get(I); return { I: I, a: e ? e.a.slice() : new Uint8Array(I.length / 3) }; }));
+    if (MS.hist.length > 25) MS.hist.shift();
+  }
+  function msArr(b) { const I = b.geo.indices; let e = MS.sel.get(I); if (!e) MS.sel.set(I, e = { a: new Uint8Array(I.length / 3), n: 0, ver: 0 }); return e; }
+  function msAdd(b, tris, on) { const e = msArr(b), v = on ? 1 : 0; let k = 0; for (const t of tris) if (e.a[t] !== v) { e.a[t] = v; k++; } if (k) { e.n += on ? k : -k; e.ver++; dirty = true; } return k; }
+  function msShow() {
+    const l = msBodies(); let n = 0; l.forEach(function (b) { n += msOf(b).n; }); MS.shown = n;
+    $('msRes').innerHTML = '<b>' + fmtN(n) + '</b> ' + L('tam giác đang chọn', 'triangles selected') + (l.length > 1 ? ' · ' + l.length + ' body' : '');
+    ['msClear', 'msGrow', 'msShrink', 'msDel', 'msSplit', 'msOff', 'msSmo'].forEach(function (id) { $(id).disabled = !n; });
+    $('msUndo').disabled = !MS.hist.length;
+    $('msBrRow').style.opacity = MS.mode === 'brush' ? 1 : 0.45; $('msAngRow').style.opacity = MS.mode === 'face' ? 1 : 0.45;
+    document.querySelectorAll('#mselSec .msm').forEach(function (b) { b.classList.toggle('on', b.dataset.m === MS.mode); });
+    dirty = true;
+  }
+  function msSet(m) {
+    if (!m && !MS.mode) return;
+    MS.mode = m; MS.at = null; MS.drag = null;
+    if (m) { segSetMode(null); if (SM.on) smBrushSet(false); scSet(null); if (S.tool !== 'select') setTool('select'); smReady(selBodies()); }
+    msShow();
+  }
+  [['msPxR', 'msPx'], ['msAngR', 'msAng'], ['msSoftR', 'msSoft'], ['msDistR', 'msDist'], ['msStrR', 'msStr']].forEach(function (p) {
+    const r = $(p[0]), n = $(p[1]);
+    r.addEventListener('input', function () { n.value = r.value; dirty = true; });
+    n.addEventListener('input', function () { r.value = n.value; dirty = true; });
+  });
+  document.querySelectorAll('#mselSec .msm').forEach(function (b) { b.addEventListener('click', function () { msSet(MS.mode === b.dataset.m ? null : b.dataset.m); }); });
+
+  // ---------- commands on the marks ----------
+  function msTargets() { const s = selBodies().filter(function (b) { return b.visible && !b.geo.walls; }); return s.length ? s : S.bodies.filter(function (b) { return b.visible && !b.geo.walls; }); }
+  function msEach(list, text, fn) {
+    if (blocked() || !list.length) return;
+    return busyDo(trisOf(list), text, function () { msPush(list); for (const b of list) msPut(b.geo.indices, fn(b)); msShow(); });
+  }
+  $('msAll').addEventListener('click', function () { msEach(msTargets(), L('Đang chọn...', 'Selecting...'), function (b) { return new Uint8Array(b.geo.indices.length / 3).fill(1); }); });
+  $('msInv').addEventListener('click', function () { const l = msBodies(); msEach(l.length ? l : msTargets(), L('Đang chọn...', 'Selecting...'), function (b) { return msArr(b).a.map(function (x) { return x ? 0 : 1; }); }); });
+  $('msClear').addEventListener('click', function () { msEach(msBodies(), L('Đang chọn...', 'Selecting...'), function (b) { return new Uint8Array(b.geo.indices.length / 3); }); });
+  $('msGrow').addEventListener('click', function () { msEach(msBodies(), L('Đang chọn...', 'Selecting...'), function (b) { return core.msGrow(smPrepOf(b.geo), msOf(b).a, true); }); });
+  $('msShrink').addEventListener('click', function () { msEach(msBodies(), L('Đang chọn...', 'Selecting...'), function (b) { return core.msGrow(smPrepOf(b.geo), msOf(b).a, false); }); });
+  $('msUndo').addEventListener('click', function () { const h = MS.hist.pop(); if (h) for (const x of h) msPut(x.I, x.a); msShow(); });
+
+  // the marked triangles are taken away (their hole stays open), or become a body of their own
+  function msCut(keep) {
+    if (blocked()) return;
+    const all = msBodies(), list = all.filter(function (b) { return msOf(b).n < msOf(b).a.length; });
+    if (!list.length) { if (all.length) flash(L('Đang chọn toàn bộ tam giác của body: bỏ bớt vùng chọn trước', 'Every triangle of the body is selected: select less first'), true); return; }
+    return busyDo(trisOf(list), keep ? L('Đang tách vùng chọn...', 'Splitting the selection off...') : L('Đang xoá vùng chọn...', 'Deleting the selection...'), async function () {
+      const out = [];
+      for (let i = 0; i < list.length; i++) { out.push(core.msSplit(list[i].geo, msOf(list[i]).a)); await busyStep((i + 1) / list.length); }
+      pushUndo();
+      list.forEach(function (b, i) {
+        const surf = b.geo.surf, mk = function (m) { const g = makeGeo(m.positions, m.indices); if (surf) g.surf = true; return g; };
+        setGeo(b, mk(out[i][1]));
+        if (keep) addBody(b.name + '_sel', mk(out[i][0]), { matrix: b.matrix, matrix0: b.matrix0, material: b.material, density: b.density, noDrw: b.noDrw, index: S.bodies.indexOf(b) + 1 });
+      });
+      geomChanged(); msShow();
+      flash(keep ? L('Đã tách ' + list.length + ' body mới', list.length + ' new bodies') : L('Đã xoá vùng chọn', 'Selection deleted'));
+    });
+  }
+  $('msDel').addEventListener('click', function () { msCut(false); });
+  $('msSplit').addEventListener('click', function () { msCut(true); });
+  async function msMove(cmd, text, opt) {
+    if (blocked()) return;
+    const list = msBodies(), out = []; if (!list.length) return;
+    showError(null); setBusy(true, text);
+    try { for (let i = 0; i < list.length; i++) { const b = list[i]; out.push(await run(cmd, Object.assign({ mesh: { positions: b.geo.positions, indices: b.geo.indices }, sel: msOf(b).a }, opt(b)), function (p) { setProgress((i + p) / list.length); })); } }
+    catch (e) { setBusy(false); showError(e); return; }
+    setBusy(false);
+    let mx = 0, n = 0; list.forEach(function (b, i) { mx = Math.max(mx, out[i].max * smScale(b)); n += out[i].moved; });
+    if (!n) { flash(L('Không có đỉnh nào nằm hẳn trong vùng chọn: chọn rộng hơn, hoặc chạy Dynamesh để có lưới dày hơn', 'No vertex lies fully inside the selection: select more, or run Dynamesh for a denser mesh'), true); return; }
+    pushUndo(); list.forEach(function (b, i) { if (out[i].moved) setGeo(b, smNewGeo(b.geo, out[i].positions)); }); geomChanged(); msShow();
+    $('msRes').innerHTML += '<br>' + L('Đỉnh dịch: lớn nhất ', 'Vertices moved: at most ') + '<b>' + f2(mx, 3) + '</b> mm · ' + fmtN(n) + L(' đỉnh', ' vertices');
+  }
+  $('msOff').addEventListener('click', function () { msMove('msOffset', 'Offset...', function (b) { return { dist: smNum('msDist', -1000, 1000, 0) / smScale(b), soft: smNum('msSoft', 0, 1000, 0) / smScale(b) }; }).catch(showError); });
+  $('msSmo').addEventListener('click', function () { msMove('msSmooth', 'Smooth...', function (b) { return { strength: 1, iter: Math.round(smNum('msStr', 1, 500, 20)), soft: smNum('msSoft', 0, 1000, 0) / smScale(b) }; }).catch(showError); });
+
+  // ---------- marking with the mouse ----------
+  function msBrushAt(px, py) {
+    const q = MS.drag, h = pick(px, py, q.b ? [q.b] : undefined); if (!h) return;
+    const mi = M.inv(h.dm), g = h.body.geo;
+    msAdd(h.body, core.msBrush(smPrepOf(g), g.positions, M.point(mi, h.point), smPxLocal(h.body, h, smNum('msPx', 2, 1000, 30)), h.tri, M.vec(mi, camDir())), q.on);
+  }
+  // every triangle whose middle is inside the outline (list of screen points); through: also those behind others
+  async function msArea(poly, on) {
+    const list = msTargets(), through = $('msThru').checked, cl = secClips(), clip = clipOn(), dv = V.mul(camDir(), -1), all = visibleBodies(), eps = sceneSize() * 1e-5;
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity; for (const p of poly) { x0 = Math.min(x0, p[0]); y0 = Math.min(y0, p[1]); x1 = Math.max(x1, p[0]); y1 = Math.max(y1, p[1]); }
+    if (x1 - x0 < 2 && y1 - y0 < 2) return;
+    const inside = function (x, y) {
+      if (x < x0 || x > x1 || y < y0 || y > y1) return false;
+      let r = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const a = poly[i], b = poly[j]; if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) r = !r; }
+      return r;
+    };
+    const rays = through ? null : all.map(function (b) { const mi = M.inv(dispMatrix(b)); return { b: b, mi: mi, d: M.vec(mi, dv), bvh: null, cut: clip && secHits(b) }; });
+    const hidden = function (p) {                            // something between this place and the eye?
+      for (const r of rays) {
+        if (!r.bvh) r.bvh = ensureBVH(r.b.geo);
+        const o = M.point(r.mi, p); let t0 = eps;
+        for (let k = 0; k < 200; k++) { const h = core.raycast(r.bvh, o, r.d, t0, Infinity); if (!h) break; if (r.cut && secCutAt(cl, V.add(p, V.mul(dv, h.t)))) { t0 = h.t + eps; continue; } return true; }
+      }
+      return false;
+    };
+    await busyDo(trisOf(list), L('Đang chọn...', 'Selecting...'), async function () {
+      msPush(list); let done = 0; const tot = trisOf(list), slow = tot >= HEAVY;
+      for (const b of list) {
+        const dm = dispMatrix(b), P = b.geo.positions, I = b.geo.indices, nt = I.length / 3, o = project(M.point(dm, [0, 0, 0])), hits = [], cut = clip && secHits(b);
+        // parallel view: screen place = o + x*ax + y*ay + z*az
+        const ax = [[1, 0, 0], [0, 1, 0], [0, 0, 1]].map(function (e) { const q = project(M.point(dm, e)); return [(q[0] - o[0]) / 3, (q[1] - o[1]) / 3]; });
+        for (let t = 0; t < nt; t++) {
+          if (slow && !(t & 4095)) await busyStep((done + t) / tot);
+          const a = 3 * I[3 * t], c = 3 * I[3 * t + 1], d = 3 * I[3 * t + 2], x = P[a] + P[c] + P[d], y = P[a + 1] + P[c + 1] + P[d + 1], z = P[a + 2] + P[c + 2] + P[d + 2];
+          if (!inside(o[0] + x * ax[0][0] + y * ax[1][0] + z * ax[2][0], o[1] + x * ax[0][1] + y * ax[1][1] + z * ax[2][1])) continue;
+          if (cut || !through) { const w = M.point(dm, [x / 3, y / 3, z / 3]); if ((cut && secCutAt(cl, w)) || (!through && hidden(w))) continue; }
+          hits.push(t);
+        }
+        done += nt; msAdd(b, hits, on);
+      }
+      msShow();
+    });
+  }
+  canvas.addEventListener('pointerdown', function (e) {
+    if (!msLive() || e.button !== 0) return;
+    const p = evPos(e), m = MS.mode, on = !e.altKey && !$('msMinus').checked;
+    if (m === 'rect' || m === 'lasso') MS.drag = { on: on, pts: [p] };
+    else {
+      const h = pick(p[0], p[1]); if (!h || h.body.geo.walls) return;            // empty space: as usual
+      if (smReady([h.body])) {
+        msPush([h.body]);
+        if (m === 'brush') { MS.drag = { on: on, b: h.body, last: p }; msBrushAt(p[0], p[1]); }
+        else { const g = h.body.geo; busyDo(trisOf([g]), L('Đang chọn...', 'Selecting...'), function () { msAdd(h.body, core.msFlood(smPrepOf(g), g.positions, h.tri, m === 'shell' ? 180 : smNum('msAng', 0, 179, 15)), on); msShow(); }); }
+      }
+    }
+    e.stopImmediatePropagation(); e.preventDefault();
+    if (MS.drag) try { canvas.setPointerCapture(e.pointerId); } catch (er) { /* pointer gone */ }
+  }, true);
+  canvas.addEventListener('pointermove', function (e) {
+    if (!msLive()) { if (MS.at) { MS.at = null; dirty = true; } return; }
+    const p = evPos(e), q = MS.drag; MS.at = p; dirty = true; if (!q) return;
+    e.stopImmediatePropagation();
+    if (MS.mode === 'rect') q.pts = [q.pts[0], p];
+    else if (MS.mode === 'lasso') q.pts.push(p);
+    else {
+      const step = Math.max(2, smNum('msPx', 2, 1000, 30) / 2), t0 = performance.now();
+      for (let d; (d = Math.hypot(p[0] - q.last[0], p[1] - q.last[1])) >= step;) {
+        if (performance.now() - t0 > 60) { q.last = p; break; }
+        q.last = [q.last[0] + (p[0] - q.last[0]) * step / d, q.last[1] + (p[1] - q.last[1]) * step / d]; msBrushAt(q.last[0], q.last[1]);
+      }
+    }
+  }, true);
+  window.addEventListener('pointerup', function () {
+    const q = MS.drag; if (!q) return; MS.drag = null;
+    if (q.pts) { const a = q.pts[0], c = q.pts[1]; if (c) msArea(MS.mode === 'rect' ? [a, [c[0], a[1]], c, [a[0], c[1]]] : q.pts, q.on).catch(showError); }
+    msShow();
+  });
+  window.addEventListener('pointercancel', function () { MS.drag = null; dirty = true; });
+  canvas.addEventListener('pointerleave', function () { if (MS.at) { MS.at = null; dirty = true; } });
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && MS.mode && !MS.drag) { msSet(null); return; }
+    // Delete takes the marked triangles, not the ticked body, while the tool is in use
+    if (e.key === 'Delete' && msLive() && msBodies().length && !/INPUT|TEXTAREA|SELECT/.test((e.target && e.target.tagName) || '')) { e.preventDefault(); e.stopImmediatePropagation(); msCut(false); }
+  }, true);
+
+  // ---------- picture ----------
+  function drawMsel() {                                      // the marked triangles, over their body, from the body's own vertex buffer
+    if (!msOpen()) return;
+    let n = 0; for (const b of msBodies()) n += msOf(b).n;
+    if (n !== MS.shown && !MS.drag) msShow();                // Undo or another tool changed the bodies
+    for (const b of S.bodies) {
+      const e = b.visible && msOf(b); if (!e) continue;
+      const I = b.geo.indices, pos = ensureGL(b.geo).pos; let g = MS.gpu.get(I);
+      if (!g) MS.gpu.set(I, g = { vao: null, ib: gl.createBuffer(), pos: null, ver: -1 });
+      if (g.pos !== pos) {
+        if (g.vao) gl.deleteVertexArray(g.vao);
+        g.vao = gl.createVertexArray(); g.pos = pos; gl.bindVertexArray(g.vao);
+        gl.bindBuffer(gl.ARRAY_BUFFER, pos); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, g.ib);
+      }
+      gl.bindVertexArray(g.vao);
+      if (g.ver !== e.ver) {
+        const X = new Uint32Array(3 * e.n); let k = 0; for (let t = 0; t < e.a.length; t++) if (e.a[t]) { X[k++] = I[3 * t]; X[k++] = I[3 * t + 1]; X[k++] = I[3 * t + 2]; }
+        gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, X, gl.DYNAMIC_DRAW); g.ver = e.ver;
+      }
+      gl.uniformMatrix4fv(U.uM, false, dispMatrix(b)); gl.frontFace(M.det3(b.matrix) < 0 ? gl.CW : gl.CCW);
+      secBody(b); gl.uniform1f(U.uSel, 0); gl.uniform1i(U.uMode, 0); gl.uniform4f(U.uColor, 0.1, 0.75, 1, 0.75);
+      gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+      gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-1, -2);
+      gl.drawElements(gl.TRIANGLES, 3 * e.n, gl.UNSIGNED_INT, 0);
+      gl.disable(gl.POLYGON_OFFSET_FILL); gl.depthMask(true); gl.disable(gl.BLEND);
+    }
+    gl.bindVertexArray(null);
+  }
+  function drawMselOv() {
+    if (!msLive()) return;
+    ctx.strokeStyle = '#3ce0ff'; ctx.lineWidth = 1.5; ctx.setLineDash([]);
+    const q = MS.drag;
+    if (MS.mode === 'brush' && MS.at) { ctx.beginPath(); ctx.arc(MS.at[0], MS.at[1], smNum('msPx', 2, 1000, 30), 0, 7); ctx.stroke(); }
+    else if (q && q.pts && q.pts.length > 1) {
+      ctx.setLineDash([6, 4]); ctx.beginPath();
+      if (MS.mode === 'rect') ctx.rect(q.pts[0][0], q.pts[0][1], q.pts[1][0] - q.pts[0][0], q.pts[1][1] - q.pts[0][1]);
+      else { q.pts.forEach(function (p, i) { if (i) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); }); ctx.closePath(); }
+      ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 0.1; ctx.fillStyle = ctx.strokeStyle; ctx.fill(); ctx.globalAlpha = 1;
+    }
+  }
+  new MutationObserver(function () { msShow(); }).observe($('pop_msel'), { attributes: true, attributeFilter: ['class'] });
+  // ================= Sculpt: brushes that push the surface about (core.scDab, core.scGrab) =================
+  // A stroke is the one of the Smooth brush (smStart / smTouched / smEnd in smooth.js): one Undo step, the picture updated in
+  // place, the triangles stay the same. Shift = Smooth, Alt = the other way round, as sculptors are used to.
+  const SC = { brush: null, at: null, twin: null, mask: null, mir: null, grab: null, str: { standard: 40, clay: 50, inflate: 40, move: 100, pinch: 50, flatten: 60, crease: 50, smooth: 60 }, cen: new WeakMap() };
+  const scLive = function () { return !!SC.brush && $('pop_scu').classList.contains('on') && msOpen() && S.tool === 'select' && !busy; };
+  const scPx = function () { return smNum('scPx', 2, 1000, 50); };
+  function scShow() {
+    document.querySelectorAll('#scuSec .scb').forEach(function (b) { b.classList.toggle('on', b.dataset.b === SC.brush); });
+    $('scInv').disabled = SC.brush === 'move' || SC.brush === 'smooth' || SC.brush === 'flatten';
+    dirty = true;
+  }
+  function scSet(k) {
+    if (!k && !SC.brush) return;
+    SC.brush = k; SC.at = SC.twin = null;
+    if (k) {
+      $('scStr').value = $('scStrR').value = SC.str[k];
+      segSetMode(null); if (SM.on) smBrushSet(false); msSet(null); if (S.tool !== 'select') setTool('select'); smReady(selBodies());
+    }
+    scShow();
+  }
+  [['scPxR', 'scPx'], ['scStrR', 'scStr'], ['scSoftR', 'scSoft']].forEach(function (p) {
+    const r = $(p[0]), n = $(p[1]), f = function () { if (p[1] === 'scStr' && SC.brush) SC.str[SC.brush] = smNum('scStr', 0, 100, 50); dirty = true; };
+    r.addEventListener('input', function () { n.value = r.value; f(); });
+    n.addEventListener('input', function () { r.value = n.value; f(); });
+  });
+  document.querySelectorAll('#scuSec .scb').forEach(function (b) { b.addEventListener('click', function () { scSet(SC.brush === b.dataset.b ? null : b.dataset.b); }); });
+  $('scSym').addEventListener('change', function () { SC.twin = null; dirty = true; });
+  window.addEventListener('keydown', function (e) { if (e.key === 'Escape' && SC.brush && !SM.st) scSet(null); });
+
+  // symmetry: x -> 2c - x along one axis of the body, c = the middle of the body when it was first sculpted
+  function scMirror(b) {
+    const k = ['x', 'y', 'z'].indexOf($('scSym').value); if (k < 0) return null;
+    let c = SC.cen.get(b.geo.indices); if (!c) SC.cen.set(b.geo.indices, c = [0, 1, 2].map(function (i) { return (b.geo.min[i] + b.geo.max[i]) / 2; }));
+    return { pt: function (p) { const q = p.slice(); q[k] = 2 * c[k] - q[k]; return q; }, vec: function (v) { const q = v.slice(); q[k] = -q[k]; return q; } };
+  }
+  function scHitLocal(b, px, py, mir) {                      // what is under the mirror image of the mouse, in the body's own space
+    const ray = screenRay(px, py), mi = M.inv(dispMatrix(b)), o = mir.pt(M.point(mi, ray.o)), d = mir.vec(M.vec(mi, ray.d));
+    const h = core.raycast(ensureBVH(b.geo), o, d, 0, Infinity);
+    return h && { tri: h.tri, p: V.add(o, V.mul(d, h.t)), d: d };
+  }
+  // the tree still has the surface as it was before the stroke: the same place on the triangle as it is now
+  function scNow(q, h) {
+    const I = q.b.geo.indices, O = q.O, P = q.P, v = [0, 1, 2].map(function (k) { return 3 * I[3 * h.tri + k]; }), at = function (A, i) { return [A[i], A[i + 1], A[i + 2]]; };
+    const a = at(O, v[0]), e0 = V.sub(at(O, v[1]), a), e1 = V.sub(at(O, v[2]), a), w = V.sub(h.p, a), A = V.dot(e0, e0), B = V.dot(e0, e1), C = V.dot(e1, e1), D = V.dot(w, e0), E = V.dot(w, e1), den = A * C - B * B;
+    if (!(den > 1e-12 * A * C)) return h.p;
+    const s = (C * D - B * E) / den, t = (A * E - B * D) / den, p = at(P, v[0]);
+    return V.add(p, V.add(V.mul(V.sub(at(P, v[1]), p), s), V.mul(V.sub(at(P, v[2]), p), t)));
+  }
+  function scDabAt(px, py) {
+    const q = SM.st, h = pick(px, py, [q.b]); if (!h) return;
+    const R = smPxLocal(q.b, h, scPx()), k = q.brush, opt = { brush: k, strength: SC.str[k] / 100, inv: q.inv, soft: smNum('scSoft', 5, 100, 70) / 100, mask: SC.mask }, got = new Set();
+    const mi = M.inv(h.dm), hs = [{ tri: h.tri, p: M.point(mi, h.point), d: M.vec(mi, camDir()) }, SC.mir && scHitLocal(q.b, px, py, SC.mir)];
+    for (const x of hs) if (x) for (const v of core.scDab(q.pr, q.P, scNow(q, x), R, x.tri, x.d, opt)) got.add(v);
+    smTouched(Array.from(got));
+  }
+  canvas.addEventListener('pointerdown', function (e) {
+    if (!scLive() || e.button !== 0) return;
+    const p = evPos(e), h = pick(p[0], p[1]); if (!h || h.body.geo.walls) return;       // empty space: as usual
+    e.stopImmediatePropagation(); e.preventDefault();
+    if (!smReady([h.body])) return;
+    const b = h.body, sel = $('scUse').value !== 'off' && msOf(b), pr = smPrepOf(b.geo);
+    SC.mask = sel ? core.scMask(pr, sel.a, $('scUse').value === 'in') : null; SC.mir = scMirror(b); SC.twin = null;
+    try { canvas.setPointerCapture(e.pointerId); } catch (er) { /* pointer gone */ }
+    smStart(h, 'scRes');
+    const q = SM.st; q.last = p; q.brush = e.shiftKey ? 'smooth' : SC.brush; q.inv = $('scInv').checked !== e.altKey; SC.grab = null;
+    if (q.brush !== 'move') { scDabAt(p[0], p[1]); return; }
+    const R = smPxLocal(b, h, scPx()), opt = { soft: smNum('scSoft', 5, 100, 70) / 100, mask: SC.mask }, y = SC.mir && scHitLocal(b, p[0], p[1], SC.mir);
+    SC.grab = { o: screenRay(p[0], p[1]).o, mi: M.inv(h.dm), a: core.scGrab(pr, q.P, M.point(M.inv(h.dm), h.point), R, h.tri, opt), b: y ? core.scGrab(pr, q.P, y.p, R, y.tri, opt) : null };
+  }, true);
+  canvas.addEventListener('pointermove', function (e) {
+    if (!scLive()) { if (SC.at) { SC.at = SC.twin = null; dirty = true; } return; }
+    const p = evPos(e), q = SM.st; SC.at = p; dirty = true;
+    if (!q) {                                                // where the mirrored brush would touch
+      SC.twin = null; if ($('scSym').value === 'off' || e.buttons) return;
+      const h = pick(p[0], p[1]); if (!h || h.body.geo.walls) return;
+      const x = scHitLocal(h.body, p[0], p[1], scMirror(h.body)); if (x) SC.twin = M.point(h.dm, x.p);
+      return;
+    }
+    e.stopImmediatePropagation();
+    if (q.brush === 'move') {
+      const g = SC.grab; if (!g) return;
+      const d = V.mul(M.vec(g.mi, V.sub(screenRay(p[0], p[1]).o, g.o)), SC.str.move / 100), l = [g.a]; g.a.d = d;
+      if (g.b) { g.b.d = SC.mir.vec(d); l.push(g.b); }
+      core.scPull(q.P, l); smTouched(g.b ? Array.from(new Set(g.a.verts.concat(g.b.verts))) : g.a.verts);
+      return;
+    }
+    const step = Math.max(2, scPx() / 4), t0 = performance.now();
+    for (let d; (d = Math.hypot(p[0] - q.last[0], p[1] - q.last[1])) >= step;) {
+      if (performance.now() - t0 > 60) { q.last = p; break; }       // a slow computer skips some rather than fall behind
+      q.last = [q.last[0] + (p[0] - q.last[0]) * step / d, q.last[1] + (p[1] - q.last[1]) * step / d]; scDabAt(q.last[0], q.last[1]);
+    }
+  }, true);
+  // before smEnd (which closes the stroke): too few vertices under the brush to give a shape
+  window.addEventListener('pointerup', function () {
+    const q = SM.st; if (!q || !q.brush) return; const n = SC.grab ? SC.grab.a.verts.length : q.n; SC.grab = null;
+    if (n < 12 && !SC.mask) flash(L('Lưới ở đây quá thưa để nặn: chạy Dynamesh trước để có lưới dày hơn', 'The mesh is too coarse here to sculpt: run Dynamesh first for a denser one'), true);
+  }, true);
+  canvas.addEventListener('pointerleave', function () { if (SC.at) { SC.at = SC.twin = null; dirty = true; } });
+  function drawSculpt() {
+    if (!SC.at || !scLive()) return;
+    const r = scPx(), h = 1 - smNum('scSoft', 5, 100, 70) / 100;
+    ctx.strokeStyle = '#ffb347'; ctx.lineWidth = 1.5; ctx.setLineDash([]);
+    ctx.beginPath(); ctx.arc(SC.at[0], SC.at[1], r, 0, 7); ctx.stroke();
+    if (h > 0.02) { ctx.globalAlpha = 0.5; ctx.beginPath(); ctx.arc(SC.at[0], SC.at[1], r * h, 0, 7); ctx.stroke(); ctx.globalAlpha = 1; }   // full strength up to here
+    if (SC.twin) dot2(project(SC.twin), '#ffb347', 4);
+  }
+  scShow(); msShow();
   // ================= Pattern: linear and circular copies of the ticked bodies (one command) =================
   // B-rep solids keep their recipe in every copy (still exact, STEP, editable); meshes share their triangles.
   // "Merge into one body" joins the original and its copies with a boolean union (the result is a mesh).
