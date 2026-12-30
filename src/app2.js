@@ -257,6 +257,7 @@
       color: o.color ? o.color.slice() : nextColor(), opacity: o.opacity === undefined ? 1 : o.opacity, visible: o.visible !== false,
       material: o.material || '', density: o.density || 0, off: [0, 0, 0], ana: null, stats: null, solid: o.solid || null,
       noDrw: !!o.noDrw,            // left out of the Drawing (every sheet)
+      lock: !!o.lock,              // locked: cannot be moved or edited (lockSkip / lockStop)
       uid: o.uid || dwNewUid()     // stable id (drawings refer to bodies by it)
     };
     if (o.index === undefined) S.bodies.push(b); else S.bodies.splice(o.index, 0, b);
@@ -369,6 +370,29 @@
     if (!s.length) flash(L('Hãy tick chọn body trước', 'Tick a body first'));
     return s;
   }
+  // Locked bodies (padlock of the body list): they stay where they are and as they are. A command that changes each body by
+  // itself leaves them out (lockSkip: the others go on); one that joins bodies or needs all of them stops (lockStop).
+  // How a body looks (colour, opacity, shown / hidden), its name and its material are not locked.
+  function lockNames(l) { return '"' + l.slice(0, 3).map(function (b) { return b.name; }).join('", "') + '"' + (l.length > 3 ? ' +' + (l.length - 3) : ''); }
+  function lockSkip(list) {
+    const l = list.filter(function (b) { return b.lock; });
+    if (l.length) flash(l.length < list.length ? L('Bỏ qua body đang khóa: ', 'Locked bodies left as they are: ') + lockNames(l) : L('Body đang khóa, bấm ổ khóa cạnh tên để mở: ', 'Locked, click the padlock next to the name to unlock: ') + lockNames(l));
+    return list.filter(function (b) { return !b.lock; });
+  }
+  function lockStop(list) {
+    const l = list.filter(function (b) { return b.lock; });
+    if (l.length) flash(L('Không làm được vì có body đang khóa: ', 'Not possible, these bodies are locked: ') + lockNames(l) + L('. Bấm ổ khóa cạnh tên để mở.', '. Click the padlock next to the name to unlock.'));
+    return l.length > 0;
+  }
+  const needEdit = function () { return lockSkip(needSel()); };        // the ticked bodies a command may change
+  const freeBodies = function () { return selBodies().filter(function (b) { return !b.lock; }); };
+  function setLock(list, on) {
+    if (!list.length || blocked()) return;
+    pushUndo();
+    for (const b of list) b.lock = on;
+    updateExplode(); dirty = true; updateList();
+    flash((on ? L('Đã khóa ', 'Locked ') : L('Đã mở khóa ', 'Unlocked ')) + lockNames(list) + (on ? L(': không di chuyển, không chỉnh sửa được', ': cannot be moved or edited') : ''));
+  }
   function blocked() {
     if (busy) return true;
     if (S.cmp) { flash(L('Hãy bấm Kết thúc ở mục So sánh mesh trước', 'Finish the mesh comparison first')); return true; }
@@ -386,7 +410,7 @@
     return {
       bodies: S.bodies.map(function (b) {
         return { id: b.id, name: b.name, geo: b.geo, orig: b.orig, matrix: b.matrix.slice(), matrix0: b.matrix0.slice(), color: b.color.slice(), opacity: b.opacity,
-          visible: vis && vis.has(b) ? vis.get(b) : b.visible, material: b.material, density: b.density, solid: b.solid || null, noDrw: !!b.noDrw, uid: b.uid };
+          visible: vis && vis.has(b) ? vis.get(b) : b.visible, material: b.material, density: b.density, solid: b.solid || null, noDrw: !!b.noDrw, lock: !!b.lock, uid: b.uid };
       }),
       sel: selBodies().map(function (b) { return b.id; }), measures: JSON.parse(JSON.stringify(S.measures)), sketches: JSON.stringify(S.sketches), skSel: S.skSel, geos: JSON.stringify(S.geos), geoSeq: S.geoSeq
     };
@@ -588,7 +612,7 @@
   function updateExplode() {
     const vis = visibleBodies();
     const c = vis.length ? boxCenter(unionBox(vis, false)) : [0, 0, 0];
-    for (const b of S.bodies) b.off = S.explode > 0 && b.visible ? V.mul(V.sub(boxCenter(bodyBox(b, false)), c), S.explode) : [0, 0, 0];
+    for (const b of S.bodies) b.off = S.explode > 0 && b.visible && !b.lock ? V.mul(V.sub(boxCenter(bodyBox(b, false)), c), S.explode) : [0, 0, 0];
   }
   // ================= drawing =================
   // the reference body is ghosted while a deviation map is shown on the other one
@@ -896,7 +920,7 @@
     const t = project(ringPt(pv, i, r * 1.22, th0 + ang));
     tag(t[0], t[1], AXN[i] + '  ' + (dr.ang > 0 ? '+' : '') + f2(dr.ang || 0, 1) + '°', '#ffffff', col);
   }
-  function gizmoActive() { return !S.cmp && (S.tool === 'move' || S.tool === 'rotate' || S.tool === 'scale') && selBodies().some(function (b) { return b.visible; }); }
+  function gizmoActive() { return !S.cmp && (S.tool === 'move' || S.tool === 'rotate' || S.tool === 'scale') && freeBodies().some(function (b) { return b.visible; }); }
   function drawTriad(x, y) {
     for (let i = 0; i < 3; i++) {
       const e = [x + cam.R[i] * 30, y - cam.R[3 + i] * 30];
@@ -990,7 +1014,7 @@
     // transform gizmo
     if (gizmoActive() && S.tool === 'move') drawXform();
     else if (gizmoActive()) {
-      const sel = selBodies().filter(function (b) { return b.visible; });
+      const sel = freeBodies().filter(function (b) { return b.visible; });
       const dg = drag && drag.type === 'giz' ? drag : null, hov = dg ? dg.axis : S.hov;
       // while rotating or scaling the handle stays where the drag started; while moving it travels with the bodies
       const pv = dg && S.tool !== 'move' ? dg.pv3 : $('pivot').value !== 'c' && !(S.tool === 'move' && dg) ? pivotPoint(sel) : boxCenter(unionBox(sel, true)), p = project(pv), Lw = 124 * 2 * cam.zoom / H, ends = [], arcs = [];
@@ -1041,7 +1065,7 @@
   // 3..5 plane with that normal, 6..8 turn about that axis.
   const GIZ_SQ = [0.2, 0.42], GIZ_XR = { r: 0.82, a0: 0.24, a1: Math.PI / 2 - 0.24 };
   function drawXform() {
-    const sel = selBodies().filter(function (b) { return b.visible; });
+    const sel = freeBodies().filter(function (b) { return b.visible; });
     const dg = drag && drag.type === 'giz' ? drag : null, hov = dg ? dg.hid : S.hov;
     const pv = dg ? (dg.kind === 'rot' ? dg.pv3 : V.add(dg.pv3, dg.d || [0, 0, 0])) : $('pivot').value !== 'c' ? pivotPoint(sel) : boxCenter(unionBox(sel, true));
     const p = project(pv), Lw = 150 * 2 * cam.zoom / H, w = viewer(), ends = [], arcs = [], quads = [], edge = [];
@@ -1448,6 +1472,7 @@
     $('tpScale').style.display = t === 'scale' ? 'flex' : 'none'; $('tpPivot').style.display = xf ? 'flex' : 'none';
     ucPickStop(); canvas.style.cursor = toolCursor(); S.hov = null; S.hovCom = null; S.hovEnt = null; S.radHov = null; S.skHov = null;
     if ((t === 'move' || t === 'rotate' || t === 'scale') && !S.sel.size) flash(L('Hãy tick chọn body trước', 'Tick a body first'));
+    else if (xf) lockSkip(selBodies());                      // the handle moves the others only
     else flash(toolHint(t), !!toolHint(t));
     dirty = true;
   }
@@ -1480,7 +1505,7 @@
   // body list columns: drag the edge of a header cell to widen / narrow it (double-click: default width)
   // version of the app: shown next to the name, in the Drawing Workspace header and the window title; raised with every
   // published fix (patch number) or feature set (minor number)
-  const APP_VER = '1.31.0';
+  const APP_VER = '1.32.0';
   (function () { const v = 'v' + APP_VER; $('appVer').textContent = v; document.title = 'MeshExpert ' + v; })();
   const BL_DEF = { cn: 200, ct: 58, cm: 58 };
   let blCols = Object.assign({}, BL_DEF);
@@ -1516,12 +1541,17 @@
     return '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 1.5h7L13 4.5v10H3z"/><path d="M10 1.5v3h3"/>' +
       (on ? '<path d="M5.2 7.2h3.2v3H5.2zM5.2 12.4h5.6M10.8 7.2v3"/>' : '<path d="M1.5 14.5l13-13"/>') + '</svg>';
   }
+  // padlock next to the name: closed = the body cannot be moved or edited
+  function lockIcon(on) {
+    return '<svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7.2" width="10" height="7" rx="1.2"' + (on ? ' fill="currentColor" fill-opacity=".35"' : '') + '/><path d="' +
+      (on ? 'M5.2 7.2V5a2.8 2.8 0 0 1 5.6 0v2.2' : 'M5.2 7.2V4.4a2.8 2.8 0 0 1 5.4-1') + '"/><path d="M8 10v1.6"/></svg>';
+  }
   function updateList() {
     const box = $('bodyList');
     box.innerHTML = '';
     $('bSaveSes').disabled = $('bSaveAs').disabled = $('bClear').disabled = !S.bodies.length;
     const hd = document.createElement('div'); hd.className = 'brow hd';
-    hd.innerHTML = '<span title="Highlight">☑</span><span title="' + L('Ẩn / hiện', 'Show / hide') + '">👁</span><span class="drwI" title="' + L('Ẩn / hiện trong Drawing', 'Show / hide in the Drawing') + '">' + drwIcon(true) + '</span><span></span><span class="rzc">' + L('Tên', 'Name') +
+    hd.innerHTML = '<span title="Highlight">☑</span><span title="' + L('Ẩn / hiện', 'Show / hide') + '">👁</span><span class="drwI" title="' + L('Ẩn / hiện trong Drawing', 'Show / hide in the Drawing') + '">' + drwIcon(true) + '</span><span></span><span class="lckI" title="' + L('Khóa / mở khóa body', 'Lock / unlock the body') + '">' + lockIcon(true) + '</span><span class="rzc">' + L('Tên', 'Name') +
       '<i class="rz" data-col="cn"></i></span><span class="num rzc">' + L('Tam giác', 'Tris') + '<i class="rz" data-col="ct"></i></span><span class="num rzc">' + L('K.lượng', 'Mass') + '<i class="rz" data-col="cm"></i></span>';
     hd.querySelectorAll('.rz').forEach(function (z) { z.addEventListener('pointerdown', blColDrag); z.addEventListener('dblclick', function (e) { e.stopPropagation(); blColSet(z.dataset.col, null); }); });
     box.appendChild(hd);
@@ -1541,13 +1571,20 @@
       dr.addEventListener('click', function (e) { e.stopPropagation(); if (blocked()) return; pushUndo(); b.noDrw = !b.noDrw; updateList(); });
       dr.addEventListener('dblclick', function (e) { e.stopPropagation(); });
       const chip = document.createElement('span'); chip.className = 'chip'; chip.style.background = 'rgb(' + b.color.join(',') + ')';
+      const lk = document.createElement(slaIsAux(b) ? 'span' : 'button'); lk.className = 'lckI' + (b.lock ? ' on' : '');   // SLA supports / guard blocks are remade by their own tools
+      if (!slaIsAux(b)) {
+        lk.type = 'button'; lk.innerHTML = lockIcon(b.lock); lk.setAttribute('aria-pressed', String(!!b.lock));
+        lk.title = b.lock ? L('Đang khóa: không di chuyển, không chỉnh sửa được. Bấm để mở khóa', 'Locked: cannot be moved or edited. Click to unlock') : L('Bấm để khóa body: giữ nguyên vị trí và hình dạng', 'Click to lock the body: it keeps its place and shape');
+        lk.addEventListener('click', function (e) { e.stopPropagation(); setLock([b], !b.lock); });
+        lk.addEventListener('dblclick', function (e) { e.stopPropagation(); });
+      }
       const nm = document.createElement('span'); nm.className = 'nm'; const isB = !!(b.geo && b.geo.brep);
       nm.textContent = (b.solid && !isB ? '◆ ' : '') + b.name; nm.title = b.name + (b.solid ? L(' (khối solid: còn sửa được thông số)', ' (solid: its parameters can still be edited)') : '') + (isB ? brOut(b) ? L(' — khối B-rep chính xác, xuất được STEP', ' — exact B-rep solid, can be saved as STEP') : L(' — khối B-rep, không còn dữ liệu để xuất STEP', ' — B-rep solid, without the data to save it as STEP') : L(' — lưới tam giác', ' — triangle mesh'));
       const kb = document.createElement('span'); kb.className = 'kind ' + (isB ? 'kb' : 'km'); kb.textContent = isB ? 'B-rep' : L('Lưới', 'Mesh'); nm.insertBefore(kb, nm.firstChild);
       nm.addEventListener('dblclick', function (e) { e.stopPropagation(); renameBody(b); });
       const ct = document.createElement('span'); ct.className = 'num'; ct.textContent = fmtN(b.geo.indices.length / 3);
       const ms = document.createElement('span'); ms.className = 'num'; ms.textContent = b.density > 0 ? massTxt(getStats(b).volume / 1000 * b.density) : '-';
-      row.appendChild(cs); row.appendChild(cv); row.appendChild(dr); row.appendChild(chip); row.appendChild(nm); row.appendChild(ct); row.appendChild(ms);
+      row.appendChild(cs); row.appendChild(cv); row.appendChild(dr); row.appendChild(chip); row.appendChild(lk); row.appendChild(nm); row.appendChild(ct); row.appendChild(ms);
       row.addEventListener('click', function () { if (blocked() || dlgPickBody(b)) return; select([b], true); });
       row.addEventListener('contextmenu', function (e) { e.preventDefault(); openMenu(e.clientX, e.clientY, b); });
       frag.appendChild(row);
@@ -1662,7 +1699,7 @@
   }
   function applyTransform(makeA) {
     if (blocked()) return;
-    const list = needSel();
+    const list = needEdit();
     if (!list.length) return;
     const A = makeA(list);
     if (!A) return;
@@ -1719,13 +1756,14 @@
     const st = S.mate;
     if ((!st || !st.a) && !e.body) { flash(L('Đối tượng thứ nhất phải nằm trên body cần dời', 'The first pick must be on the body to move')); return; }
     if (!st || !st.a) {
+      if (lockStop([e.body])) return;
       S.mate = { a: e }; S.tmp = [e.at];
       flash(L('Đã chọn ', 'Picked ') + (e.mg.t === 'plane' ? L('mặt', 'a face') : e.mg.t === 'point' ? L('điểm', 'a point') : L('trục', 'an axis')) + L(' trên "', ' on "') + e.body.name + L('". Giờ bấm đích (mặt / trục / điểm) trên body khác hoặc một geometry.', '". Now click the target (face / axis / point) on another body or a geometry.'), true);
       dirty = true; return;
     }
     if (e.body && e.body === st.a.body) { flash(L('Đích phải nằm trên body khác', 'The target must be on another body')); return; }
     if (e.mg.t !== st.a.mg.t && st.a.mg.t !== 'point' && e.mg.t !== 'point') { flash(L('Mặt ghép với mặt, trục với trục; điểm ghép được với điểm, mặt hoặc trục', 'Mate a face with a face, an axis with an axis; a point with a point, a face or an axis')); return; }
-    const list = S.sel.has(st.a.body) ? selBodies().filter(function (b) { return b !== e.body; }) : [st.a.body];
+    const list = S.sel.has(st.a.body) ? freeBodies().filter(function (b) { return b !== e.body; }) : [st.a.body];
     const m = { a: st.a, b: e, ids: list.map(function (b) { return b.id; }), flip: $('mtFlip').checked, gap: +$('mtOff').value || 0 };
     mateApply(m);
     S.mateLast = m; S.mate = null; S.tmp = [];
@@ -1735,6 +1773,7 @@
   $('bMateFlip').addEventListener('click', function () {
     const m = S.mateLast;
     if (!m || blocked()) { flash(L('Chưa có lần ghép nào', 'Nothing has been mated yet')); return; }
+    if (lockStop(S.bodies.filter(function (b) { return m.ids.indexOf(b.id) >= 0; }))) return;
     undo(); m.flip = !m.flip; mateApply(m);
   });
   $('bPivPick').addEventListener('click', function () {
@@ -1764,7 +1803,7 @@
   $('scY').disabled = $('scZ').disabled = true;
   function homeSelected() {
     if (blocked()) return;
-    const list = needSel();
+    const list = needEdit();
     if (!list.length) return;
     pushUndo();
     for (const b of list) b.matrix = b.matrix0.slice();
@@ -1893,7 +1932,7 @@
     else if (e.button === 0) {
       const h = gizmoActive() ? hitGizmo(p[0], p[1]) : null;
       if (h !== null) {
-        const list = selBodies(), start = new Map();
+        const list = freeBodies(), start = new Map();
         for (const b of list) start.set(b, b.matrix.slice());
         const kind = S.tool === 'scale' ? 'scale' : h < 0 ? 'free' : h < 3 ? 'ax' : h < 6 ? 'pl' : 'rot', ax = h < 0 ? -1 : h % 3;
         drag = { type: 'giz', axis: ax, hid: h, kind: kind, x0: p[0], y0: p[1], start: start, list: list, p: S.giz.p, Lw: S.giz.Lw, pv3: S.giz.pv, cam: cam,
@@ -2205,6 +2244,8 @@
         [L('Về vị trí lúc import', 'Back to import position'), homeSelected, 'home'], null,
         [L('Nhân bản', 'Duplicate'), function () { $('bDup').click(); }, 'dup']);
       if (n === 1) items.push([L('Đổi tên', 'Rename'), function () { renameBody(body); }, 'ren']);
+      const lk = selBodies().filter(function (b) { return !slaIsAux(b); }), on = lk.some(function (b) { return !b.lock; });
+      if (lk.length) items.push([on ? L('Khóa body tick', 'Lock ticked bodies') : L('Mở khóa body tick', 'Unlock ticked bodies'), function () { setLock(lk, on); }, on ? 'lock' : 'unlock']);
       items.push([L('Xóa', 'Delete'), deleteSelected, 'del'], null,
         ['Decimate…', function () { $('bApply').scrollIntoView({ block: 'center' }); flash(L('Đặt tham số Decimate ở khung bên trái rồi bấm Apply', 'Set the Decimate options on the left, then press Apply')); }, 'dec'],
         [L('Tách body', 'Split'), function () { openPop('split', true); $('bSplit').click(); }, 'split'],
@@ -2229,7 +2270,7 @@
   // ================= body actions =================
   function deleteSelected() {
     if (blocked()) return;
-    const list = needSel();
+    const list = needEdit();
     if (!list.length) return;
     pushUndo();
     for (const b of list) removeBody(b);
@@ -2383,7 +2424,7 @@
 
   $('bApply').addEventListener('click', async function () {
     if (blocked()) return;
-    const list = needSel();
+    const list = needEdit();
     if (!list.length) return;
     showError(null);
     const opt = { mode: modeValue(), useMax: $('cMax').checked, maxValue: +$('vMax').value || 0, useTarget: $('cPct').checked, freeEdge: $('cFree').checked, freeEdgeTol: +$('vFree').value || 0 };
@@ -2411,7 +2452,7 @@
   // the ticked bodies go back to the mesh they came in with (Decimate, Dynamesh, Smooth, Repair... undone at once); they stay where they are
   function backToOriginal() {
     if (blocked()) return;
-    const sel = needSel(); if (!sel.length) return;
+    const sel = needEdit(); if (!sel.length) return;
     const list = sel.filter(function (b) { return b.orig !== b.geo; });
     if (list.length) { pushUndo(); for (const b of list) setGeo(b, b.orig); geomChanged(); }
     flash(list.length ? L('Đã đưa ' + list.length + ' body về mesh gốc', list.length + (list.length > 1 ? ' bodies' : ' body') + ' back to the original mesh') : L('Body đang tick đang là mesh gốc', 'The ticked bodies are already the original mesh'));
@@ -2449,10 +2490,11 @@
     const s = S.spl, sel = selBodies();
     if (s && s.items.every(function (it) { return it.out.length && it.out.every(function (b) { return S.bodies.indexOf(b) >= 0; }); })) {
       const same = sel.every(function (b) { return s.items.some(function (it) { return !it.cut && it.out[0] === b; }); });
-      if (!sel.length || same) return s.items;
+      if (!sel.length || same) return lockStop([].concat.apply([], s.items.map(function (it) { return it.out; }))) ? null : s.items;
     }
     if (!sel.length) { flash(L('Hãy tick chọn body trước', 'Tick a body first')); return null; }
-    return sel.map(function (b) {
+    const free = lockSkip(sel); if (!free.length) return null;
+    return free.map(function (b) {
       return { src: { name: b.name, geo: b.geo, orig: b.orig, matrix: b.matrix.slice(), matrix0: b.matrix0.slice(), color: b.color.slice(), opacity: b.opacity, material: b.material, density: b.density }, out: [b], cut: false };
     });
   }
@@ -2514,7 +2556,7 @@
     if (blocked()) return;
     let items;
     if (how === 'auto') {
-      const list = needSel();
+      const list = needEdit();
       if (!list.length) return;
       S.spl = null; S.sel = new Set(list);
       items = splitTarget();
@@ -2563,7 +2605,8 @@
   $('holeLv').addEventListener('input', updateHoleUI);
   $('bFill').addEventListener('click', async function () {
     if (blocked()) return;
-    const list = needSel().filter(function (b) { return holesOf(b.geo).edges > 0; });
+    const free = needEdit(); if (!free.length) return;
+    const list = free.filter(function (b) { return holesOf(b.geo).edges > 0; });
     if (!list.length) { if (S.sel.size) flash(L('Các body đang tick không có viền hở', 'The ticked bodies have no open borders')); return; }
     showError(null); setBusy(true, L('Đang vá lưới...', 'Filling holes...'));
     try {
@@ -2605,6 +2648,7 @@
     if (blocked()) return;
     const list = needSel();
     if (list.length < 2) { if (list.length) flash(L('Hãy tick ít nhất 2 body để gộp', 'Tick at least 2 bodies to merge')); return; }
+    if (lockStop(list)) return;
     return busyDo(trisOf(list), L('Đang gộp body...', 'Merging...'), function () { joinNow(list); });
   }
   function joinNow(list) {
@@ -2812,12 +2856,12 @@
     return true;
   }
   $('bCmpAlign').addEventListener('click', function () {
-    if (!S.cmp || busy) return;
+    if (!S.cmp || busy || lockStop([S.cmp.b])) return;
     if (alignByPoints()) runDeviation();
   });
   $('bCmpIcp').addEventListener('click', async function () {
     const c = S.cmp;
-    if (!c || busy) return;
+    if (!c || busy || lockStop([c.b])) return;
     // start from the user's points: the automatic fit only refines a rough alignment
     if (!c.aligned && !alignByPoints()) { flash(L('Hãy bấm ít nhất 3 cặp điểm tương ứng trước để app có vị trí ban đầu', 'Click at least 3 matching point pairs first so the app has a starting position')); return; }
     setBusy(true, L('Đang tinh chỉnh vị trí (ICP)...', 'Refining the alignment (ICP)...'));
@@ -2956,7 +3000,7 @@
         geos.set(b.geo, g);
       }
       meta.bodies.push({ name: b.name, color: b.color, opacity: b.opacity, visible: vis && vis.has(b) ? vis.get(b) : b.visible, matrix: mq ? mq.matrix : b.matrix, matrix0: mq ? mq.matrix0 : b.matrix0,
-        material: b.material, density: b.density, solid: b.solid || null, sel: !aux && S.sel.has(b), noDrw: b.noDrw ? 1 : undefined, uid: b.uid, pos: g.pos, nv: g.nv, idx: g.idx, nt: g.nt, sla: aux ? 1 : undefined, surf: b.geo.surf ? 1 : undefined,
+        material: b.material, density: b.density, solid: b.solid || null, sel: !aux && S.sel.has(b), noDrw: b.noDrw ? 1 : undefined, lock: b.lock ? 1 : undefined, uid: b.uid, pos: g.pos, nv: g.nv, idx: g.idx, nt: g.nt, sla: aux ? 1 : undefined, surf: b.geo.surf ? 1 : undefined,
         step: b.geo.step || undefined, stepO: b.geo.step && b.geo.stepOpen ? 1 : undefined, brepE: b.geo.step && b.geo.brepE ? Array.from(b.geo.brepE) : undefined });
     }
     let json = JSON.stringify(meta);
@@ -3064,7 +3108,9 @@
   }
   $('bOpen').addEventListener('click', function () { openFiles(); });
   $('bClear').addEventListener('click', function () {
-    if (blocked() || !confirm(L('Xóa toàn bộ body và phép đo trong phiên này?', 'Remove every body and measurement in this session?'))) return;
+    if (blocked()) return;
+    const nl = S.bodies.filter(function (b) { return b.lock; }).length;
+    if (!confirm(L('Xóa toàn bộ body và phép đo trong phiên này?', 'Remove every body and measurement in this session?') + (nl ? L(' Gồm cả ' + nl + ' body đang khóa.', ' This includes ' + nl + ' locked bodies.') : ''))) return;
     pushUndo(); clearAll(); sceneChanged(true); refresh();
   });
 

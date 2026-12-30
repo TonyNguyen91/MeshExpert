@@ -285,6 +285,7 @@
     if (blocked()) return;
     const list = slaBodies();
     if (!list.length) { flash(L('Hãy tick hoặc bấm chọn các body cần xếp lên bàn in', 'Tick or click the bodies to lay out on the plate')); return; }
+    if (lockStop(list)) return;
     const o = slaOpt();
     setBusy(true, L('Đang xếp lên bàn in…', 'Laying out on the plate…'));
     setTimeout(async function () {
@@ -312,7 +313,7 @@
   // only move the last laid-out set (the spread slider)
   function slaRespread() {
     const list = slaLast();
-    if (!list.length) return;
+    if (!list.length || lockStop(list)) return;
     if (S.sla.armed) { pushUndo(); S.sla.armed = false; }
     slaClearSup();
     const o = slaOpt(), items = list.map(function (b) { const t = tightBox(b); return { w: t.max[0] - t.min[0], d: t.max[1] - t.min[1], h: t.max[2] - t.min[2], t: t }; }), L1 = slaLayout(items, o);
@@ -324,8 +325,9 @@
   // lift only the ticked bodies to the "lift off the plate" height
   function slaLiftSel() {
     if (blocked()) return;
-    const list = selBodies().filter(function (b) { return !slaIsAux(b); });
-    if (!list.length) { flash(L('Hãy tick hoặc bấm chọn body cần nâng', 'Tick or click the bodies to lift')); return; }
+    const all = selBodies().filter(function (b) { return !slaIsAux(b); });
+    if (!all.length) { flash(L('Hãy tick hoặc bấm chọn body cần nâng', 'Tick or click the bodies to lift')); return; }
+    const list = lockSkip(all); if (!list.length) return;
     const o = slaOpt();
     pushUndo();
     slaClearSup();

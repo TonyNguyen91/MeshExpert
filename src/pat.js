@@ -48,6 +48,7 @@
   async function patApply() {
     const list = patList(); if (!list.length || blocked()) { if (!list.length) needSel(); return; }
     const o = patOpt(), mats = patMats(o);
+    if (o.merge && lockStop(list)) return;                   // without Merge only copies are made
     setBusy(true, 'Pattern...');
     try {
       await busyPaint();
@@ -195,6 +196,7 @@
   async function mirApply() {
     const list = mirList(); if (!list.length || blocked()) { if (!list.length) needSel(); return; }
     const o = mirOpt(), R = mirMat(o.p, o.n);
+    if ((o.merge || !o.keep) && lockStop(list)) return;      // Keep: only a mirrored copy is made
     setBusy(true, 'Mirror...');
     try {
       await busyPaint();

@@ -40,9 +40,10 @@
 
   async function dynRun() {
     if (blocked()) return;
-    const list = needSel().filter(function (b) { return !b.geo.walls && !b.geo.surf; });
-    if (!list.length) return;
     const op = $('dynOp').value;
+    // joining makes a new body and leaves the ticked ones as they are, so locked ones may take part
+    const list = (op === 'each' ? needEdit() : needSel()).filter(function (b) { return !b.geo.walls && !b.geo.surf; });
+    if (!list.length) return;
     if ((op === 'sub' || op === 'and') && list.length < 2) { flash(L('Sub / Giao nhau cần tick ít nhất 2 body', 'Sub / Intersect needs at least 2 ticked bodies'), true); return; }
     showError(null);
     const res = Math.max(8, Math.min(4096, Math.round(dynNum('dynRes', 128))));

@@ -57,7 +57,7 @@
     if (!scLive() || e.button !== 0) return;
     const p = evPos(e), h = pick(p[0], p[1]); if (!h || h.body.geo.walls) return;       // empty space: as usual
     e.stopImmediatePropagation(); e.preventDefault();
-    if (!smReady([h.body])) return;
+    if (lockStop([h.body]) || !smReady([h.body])) return;
     const b = h.body, sel = $('scUse').value !== 'off' && msOf(b), pr = smPrepOf(b.geo);
     SC.mask = sel ? core.scMask(pr, sel.a, $('scUse').value === 'in') : null; SC.mir = scMirror(b); SC.twin = null;
     try { canvas.setPointerCapture(e.pointerId); } catch (er) { /* pointer gone */ }

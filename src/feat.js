@@ -1,5 +1,5 @@
   // ================= solids from sketches, boolean, solid edits, shortcuts =================
-  const CTX_ICO = {"zoom": "<circle cx=\"10\" cy=\"10\" r=\"6\" stroke=\"#9cc4ee\"/><path d=\"M15 15l5 5\" stroke=\"#9cc4ee\" stroke-width=\"2\"/><path d=\"M7.5 10h5M10 7.5v5\" stroke=\"#f0a030\"/>", "hide": "<path d=\"M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z\" stroke=\"#9cc4ee\"/><circle cx=\"12\" cy=\"12\" r=\"2.5\" stroke=\"#9cc4ee\"/><path d=\"M4 20L20 4\" stroke=\"#ff6b5e\" stroke-width=\"1.8\"/>", "iso1": "<circle cx=\"12\" cy=\"12\" r=\"9\" stroke=\"#9cc4ee\" stroke-dasharray=\"2 2\"/><circle cx=\"12\" cy=\"12\" r=\"4\" fill=\"#f0a030\" stroke=\"none\"/>", "move": "<path d=\"M12 3v18M3 12h18\" stroke=\"#9cc4ee\"/><path d=\"M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3\" stroke=\"#f0a030\"/>", "rot": "<path d=\"M19 12a7 7 0 1 1-2.1-5\" stroke=\"#9cc4ee\" stroke-width=\"1.8\"/><path d=\"M17.5 2.5L17 7l-4.5-.5\" stroke=\"#f0a030\" stroke-width=\"1.8\"/>", "scale": "<rect x=\"3\" y=\"10\" width=\"11\" height=\"11\" fill=\"#3d6fa8\" stroke=\"#9cc4ee\"/><path d=\"M10 14l10-10M14 4h6v6\" stroke=\"#f0a030\" stroke-width=\"1.8\"/>", "home": "<path d=\"M3 11l9-7 9 7\" stroke=\"#9cc4ee\"/><path d=\"M6 10v10h12V10\" stroke=\"#9cc4ee\"/><path d=\"M10 20v-5h4v5\" stroke=\"#f0a030\"/>", "dup": "<rect x=\"3\" y=\"3\" width=\"12\" height=\"12\" fill=\"#3d6fa8\" stroke=\"#9cc4ee\"/><rect x=\"9\" y=\"9\" width=\"12\" height=\"12\" fill=\"#14181d\" stroke=\"#f0a030\"/>", "ren": "<path d=\"M4 20h4L19 9l-4-4L4 16z\" stroke=\"#9cc4ee\"/><path d=\"M13 7l4 4\" stroke=\"#f0a030\"/>", "del": "<path d=\"M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13\" stroke=\"#ff6b5e\"/><path d=\"M10 11v6M14 11v6\" stroke=\"#ff6b5e\"/>", "dec": "<path d=\"M3 20L12 4l9 16z\" stroke=\"#9cc4ee\"/><path d=\"M7.5 12h9M12 4v16M7.5 12L12 20l4.5-8\" stroke=\"#9cc4ee\" stroke-width=\"1\"/><path d=\"M15 3h6M18 0v6\" stroke=\"#f0a030\" stroke-opacity=\"0\"/>", "split": "<rect x=\"2\" y=\"7\" width=\"8\" height=\"10\" fill=\"#3d6fa8\" stroke=\"#9cc4ee\"/><rect x=\"14\" y=\"7\" width=\"8\" height=\"10\" fill=\"#3d6fa8\" stroke=\"#9cc4ee\"/><path d=\"M12 3v18\" stroke=\"#f0a030\" stroke-dasharray=\"2 2\"/>", "edit": "<path d=\"M4 8l8-4 8 4v8l-8 4-8-4z\" fill=\"#3d6fa8\" stroke=\"#9cc4ee\"/><path d=\"M14 18l6-6 2 2-6 6h-2z\" fill=\"#f0a030\" stroke=\"#ffd28a\"/>", "mesh": "<path d=\"M4 8l8-4 8 4v8l-8 4-8-4z\" stroke=\"#9cc4ee\"/><path d=\"M4 8l8 4 8-4M12 12v8M4 16l8-4 8 4\" stroke=\"#f0a030\" stroke-width=\"1\"/>", "undo": "<path d=\"M9 5L4 10l5 5\" stroke=\"#f0a030\"/><path d=\"M4 10h10a6 6 0 0 1 0 12h-3\" stroke=\"#9cc4ee\"/>", "fillet": "<path d=\"M4 20V10a6 6 0 0 1 6-6h10v16z\" fill=\"#3d6fa8\" stroke=\"#9cc4ee\"/><path d=\"M4 10a6 6 0 0 1 6-6\" stroke=\"#f0a030\" stroke-width=\"2.2\"/>", "shell": "<path d=\"M3 8l9-4 9 4v10l-9 4-9-4z\" fill=\"#3d6fa8\" stroke=\"#9cc4ee\"/><path d=\"M6 9l6-2.7L18 9v7.5l-6 2.7-6-2.7z\" fill=\"#14181d\" stroke=\"#f0a030\"/>", "bool": "<circle cx=\"9\" cy=\"12\" r=\"6\" fill=\"#3d6fa8\" stroke=\"#9cc4ee\"/><circle cx=\"15\" cy=\"12\" r=\"6\" fill=\"rgba(240,160,48,.55)\" stroke=\"#ffd28a\"/>", "next": "<rect x=\"2\" y=\"7\" width=\"7\" height=\"10\" fill=\"#3d6fa8\" stroke=\"#9cc4ee\"/><rect x=\"11\" y=\"7\" width=\"4\" height=\"10\" fill=\"#3d6fa8\" stroke=\"#9cc4ee\"/><path d=\"M17 8l5 4-5 4z\" fill=\"#f0a030\" stroke=\"none\"/>", "merge": "<rect x=\"2\" y=\"7\" width=\"8\" height=\"10\" fill=\"#3d6fa8\" stroke=\"#9cc4ee\"/><rect x=\"14\" y=\"7\" width=\"8\" height=\"10\" fill=\"#3d6fa8\" stroke=\"#9cc4ee\"/><path d=\"M9 12h6M12 9l3 3-3 3\" stroke=\"#f0a030\" stroke-width=\"1.8\"/>", "uc": "<path d=\"M4 4h16v6h-6v4h6v6H4z\" fill=\"#3d6fa8\" stroke=\"#9cc4ee\"/><path d=\"M14 10h6v4h-6z\" fill=\"#ff6b5e\" stroke=\"none\" fill-opacity=\".8\"/>", "col": "<rect x=\"3\" y=\"6\" width=\"10\" height=\"10\" fill=\"#3d6fa8\" stroke=\"#9cc4ee\"/><rect x=\"10\" y=\"9\" width=\"10\" height=\"10\" fill=\"rgba(240,160,48,.5)\" stroke=\"#ffd28a\"/><path d=\"M10 9h3v7h-3z\" fill=\"#ff6b5e\" stroke=\"none\"/>", "cmp": "<path d=\"M3 17c3-8 6-8 9 0s6 8 9 0\" stroke=\"#9cc4ee\"/><path d=\"M3 13c3-8 6-8 9 0s6 8 9 0\" stroke=\"#f0a030\" stroke-dasharray=\"2 2\"/>", "stl": "<path d=\"M12 3v12M7 10l5 5 5-5\" stroke=\"#f0a030\" stroke-width=\"1.8\"/><path d=\"M4 17v3h16v-3\" stroke=\"#9cc4ee\"/>", "show": "<path d=\"M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z\" stroke=\"#9cc4ee\"/><circle cx=\"12\" cy=\"12\" r=\"2.8\" fill=\"#f0a030\" stroke=\"none\"/>", "tick": "<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"3\" stroke=\"#9cc4ee\"/><path d=\"M7 12l3.5 3.5L17 9\" stroke=\"#f0a030\" stroke-width=\"2\"/>", "untick": "<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"3\" stroke=\"#9cc4ee\"/>", "fit": "<path d=\"M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5\" stroke=\"#9cc4ee\"/><rect x=\"8\" y=\"8\" width=\"8\" height=\"8\" fill=\"#3d6fa8\" stroke=\"#f0a030\"/>", "isov": "<path d=\"M12 3l8 4.5v9L12 21l-8-4.5v-9z\" fill=\"#3d6fa8\" stroke=\"#9cc4ee\"/><path d=\"M4 7.5l8 4.5 8-4.5M12 12v9\" stroke=\"#f0a030\"/>", "dot": "<circle cx=\"12\" cy=\"12\" r=\"2\" fill=\"#9cc4ee\" stroke=\"none\"/>", "sk": "<path d=\"M3 17l7 4 11-6-7-4z\" fill=\"#3d6fa8\" stroke=\"#9cc4ee\"/><path d=\"M13 3l3 3-6 6-3.5.5.5-3.5z\" fill=\"#f0a030\" stroke=\"#ffd28a\"/>", "ext": "<path d=\"M4 16l6 3 10-5-6-3z\" fill=\"#3d6fa8\" stroke=\"#9cc4ee\"/><path d=\"M15 12V3m-2 2l2-2 2 2\" stroke=\"#f0a030\"/>", "step": "<path d=\"M4 8l8-4 8 4v8l-8 4-8-4z\" stroke=\"#9cc4ee\"/><path d=\"M12 9v8M9 14l3 3 3-3\" stroke=\"#f0a030\"/>"};
+  const CTX_ICO = {"lock": "<rect x=\"5\" y=\"11\" width=\"14\" height=\"9\" rx=\"1.5\" stroke=\"#ffb347\"/><path d=\"M8 11V8a4 4 0 0 1 8 0v3\" stroke=\"#ffb347\"/>", "unlock": "<rect x=\"5\" y=\"11\" width=\"14\" height=\"9\" rx=\"1.5\" stroke=\"#ffb347\"/><path d=\"M8 11V7a4 4 0 0 1 7.7-1.5\" stroke=\"#ffb347\"/>", "zoom": "<circle cx=\"10\" cy=\"10\" r=\"6\" stroke=\"#9cc4ee\"/><path d=\"M15 15l5 5\" stroke=\"#9cc4ee\" stroke-width=\"2\"/><path d=\"M7.5 10h5M10 7.5v5\" stroke=\"#f0a030\"/>", "hide": "<path d=\"M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z\" stroke=\"#9cc4ee\"/><circle cx=\"12\" cy=\"12\" r=\"2.5\" stroke=\"#9cc4ee\"/><path d=\"M4 20L20 4\" stroke=\"#ff6b5e\" stroke-width=\"1.8\"/>", "iso1": "<circle cx=\"12\" cy=\"12\" r=\"9\" stroke=\"#9cc4ee\" stroke-dasharray=\"2 2\"/><circle cx=\"12\" cy=\"12\" r=\"4\" fill=\"#f0a030\" stroke=\"none\"/>", "move": "<path d=\"M12 3v18M3 12h18\" stroke=\"#9cc4ee\"/><path d=\"M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3\" stroke=\"#f0a030\"/>", "rot": "<path d=\"M19 12a7 7 0 1 1-2.1-5\" stroke=\"#9cc4ee\" stroke-width=\"1.8\"/><path d=\"M17.5 2.5L17 7l-4.5-.5\" stroke=\"#f0a030\" stroke-width=\"1.8\"/>", "scale": "<rect x=\"3\" y=\"10\" width=\"11\" height=\"11\" fill=\"#3d6fa8\" stroke=\"#9cc4ee\"/><path d=\"M10 14l10-10M14 4h6v6\" stroke=\"#f0a030\" stroke-width=\"1.8\"/>", "home": "<path d=\"M3 11l9-7 9 7\" stroke=\"#9cc4ee\"/><path d=\"M6 10v10h12V10\" stroke=\"#9cc4ee\"/><path d=\"M10 20v-5h4v5\" stroke=\"#f0a030\"/>", "dup": "<rect x=\"3\" y=\"3\" width=\"12\" height=\"12\" fill=\"#3d6fa8\" stroke=\"#9cc4ee\"/><rect x=\"9\" y=\"9\" width=\"12\" height=\"12\" fill=\"#14181d\" stroke=\"#f0a030\"/>", "ren": "<path d=\"M4 20h4L19 9l-4-4L4 16z\" stroke=\"#9cc4ee\"/><path d=\"M13 7l4 4\" stroke=\"#f0a030\"/>", "del": "<path d=\"M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13\" stroke=\"#ff6b5e\"/><path d=\"M10 11v6M14 11v6\" stroke=\"#ff6b5e\"/>", "dec": "<path d=\"M3 20L12 4l9 16z\" stroke=\"#9cc4ee\"/><path d=\"M7.5 12h9M12 4v16M7.5 12L12 20l4.5-8\" stroke=\"#9cc4ee\" stroke-width=\"1\"/><path d=\"M15 3h6M18 0v6\" stroke=\"#f0a030\" stroke-opacity=\"0\"/>", "split": "<rect x=\"2\" y=\"7\" width=\"8\" height=\"10\" fill=\"#3d6fa8\" stroke=\"#9cc4ee\"/><rect x=\"14\" y=\"7\" width=\"8\" height=\"10\" fill=\"#3d6fa8\" stroke=\"#9cc4ee\"/><path d=\"M12 3v18\" stroke=\"#f0a030\" stroke-dasharray=\"2 2\"/>", "edit": "<path d=\"M4 8l8-4 8 4v8l-8 4-8-4z\" fill=\"#3d6fa8\" stroke=\"#9cc4ee\"/><path d=\"M14 18l6-6 2 2-6 6h-2z\" fill=\"#f0a030\" stroke=\"#ffd28a\"/>", "mesh": "<path d=\"M4 8l8-4 8 4v8l-8 4-8-4z\" stroke=\"#9cc4ee\"/><path d=\"M4 8l8 4 8-4M12 12v8M4 16l8-4 8 4\" stroke=\"#f0a030\" stroke-width=\"1\"/>", "undo": "<path d=\"M9 5L4 10l5 5\" stroke=\"#f0a030\"/><path d=\"M4 10h10a6 6 0 0 1 0 12h-3\" stroke=\"#9cc4ee\"/>", "fillet": "<path d=\"M4 20V10a6 6 0 0 1 6-6h10v16z\" fill=\"#3d6fa8\" stroke=\"#9cc4ee\"/><path d=\"M4 10a6 6 0 0 1 6-6\" stroke=\"#f0a030\" stroke-width=\"2.2\"/>", "shell": "<path d=\"M3 8l9-4 9 4v10l-9 4-9-4z\" fill=\"#3d6fa8\" stroke=\"#9cc4ee\"/><path d=\"M6 9l6-2.7L18 9v7.5l-6 2.7-6-2.7z\" fill=\"#14181d\" stroke=\"#f0a030\"/>", "bool": "<circle cx=\"9\" cy=\"12\" r=\"6\" fill=\"#3d6fa8\" stroke=\"#9cc4ee\"/><circle cx=\"15\" cy=\"12\" r=\"6\" fill=\"rgba(240,160,48,.55)\" stroke=\"#ffd28a\"/>", "next": "<rect x=\"2\" y=\"7\" width=\"7\" height=\"10\" fill=\"#3d6fa8\" stroke=\"#9cc4ee\"/><rect x=\"11\" y=\"7\" width=\"4\" height=\"10\" fill=\"#3d6fa8\" stroke=\"#9cc4ee\"/><path d=\"M17 8l5 4-5 4z\" fill=\"#f0a030\" stroke=\"none\"/>", "merge": "<rect x=\"2\" y=\"7\" width=\"8\" height=\"10\" fill=\"#3d6fa8\" stroke=\"#9cc4ee\"/><rect x=\"14\" y=\"7\" width=\"8\" height=\"10\" fill=\"#3d6fa8\" stroke=\"#9cc4ee\"/><path d=\"M9 12h6M12 9l3 3-3 3\" stroke=\"#f0a030\" stroke-width=\"1.8\"/>", "uc": "<path d=\"M4 4h16v6h-6v4h6v6H4z\" fill=\"#3d6fa8\" stroke=\"#9cc4ee\"/><path d=\"M14 10h6v4h-6z\" fill=\"#ff6b5e\" stroke=\"none\" fill-opacity=\".8\"/>", "col": "<rect x=\"3\" y=\"6\" width=\"10\" height=\"10\" fill=\"#3d6fa8\" stroke=\"#9cc4ee\"/><rect x=\"10\" y=\"9\" width=\"10\" height=\"10\" fill=\"rgba(240,160,48,.5)\" stroke=\"#ffd28a\"/><path d=\"M10 9h3v7h-3z\" fill=\"#ff6b5e\" stroke=\"none\"/>", "cmp": "<path d=\"M3 17c3-8 6-8 9 0s6 8 9 0\" stroke=\"#9cc4ee\"/><path d=\"M3 13c3-8 6-8 9 0s6 8 9 0\" stroke=\"#f0a030\" stroke-dasharray=\"2 2\"/>", "stl": "<path d=\"M12 3v12M7 10l5 5 5-5\" stroke=\"#f0a030\" stroke-width=\"1.8\"/><path d=\"M4 17v3h16v-3\" stroke=\"#9cc4ee\"/>", "show": "<path d=\"M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z\" stroke=\"#9cc4ee\"/><circle cx=\"12\" cy=\"12\" r=\"2.8\" fill=\"#f0a030\" stroke=\"none\"/>", "tick": "<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"3\" stroke=\"#9cc4ee\"/><path d=\"M7 12l3.5 3.5L17 9\" stroke=\"#f0a030\" stroke-width=\"2\"/>", "untick": "<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"3\" stroke=\"#9cc4ee\"/>", "fit": "<path d=\"M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5\" stroke=\"#9cc4ee\"/><rect x=\"8\" y=\"8\" width=\"8\" height=\"8\" fill=\"#3d6fa8\" stroke=\"#f0a030\"/>", "isov": "<path d=\"M12 3l8 4.5v9L12 21l-8-4.5v-9z\" fill=\"#3d6fa8\" stroke=\"#9cc4ee\"/><path d=\"M4 7.5l8 4.5 8-4.5M12 12v9\" stroke=\"#f0a030\"/>", "dot": "<circle cx=\"12\" cy=\"12\" r=\"2\" fill=\"#9cc4ee\" stroke=\"none\"/>", "sk": "<path d=\"M3 17l7 4 11-6-7-4z\" fill=\"#3d6fa8\" stroke=\"#9cc4ee\"/><path d=\"M13 3l3 3-6 6-3.5.5.5-3.5z\" fill=\"#f0a030\" stroke=\"#ffd28a\"/>", "ext": "<path d=\"M4 16l6 3 10-5-6-3z\" fill=\"#3d6fa8\" stroke=\"#9cc4ee\"/><path d=\"M15 12V3m-2 2l2-2 2 2\" stroke=\"#f0a030\"/>", "step": "<path d=\"M4 8l8-4 8 4v8l-8 4-8-4z\" stroke=\"#9cc4ee\"/><path d=\"M12 9v8M9 14l3 3 3-3\" stroke=\"#f0a030\"/>"};
   function ctxIcon(k) { return '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + (CTX_ICO[k] || CTX_ICO.dot) + '</svg>'; }
   // an icon for a menu line that did not name one, from its words
   function ctxGuess(t) {
@@ -247,7 +247,7 @@
   $('bRevolve').addEventListener('click', function () { openFeature('revolve'); });
   $('fOk').addEventListener('click', async function () {
     const fd = S.fd;
-    if (!fd || busy) return;
+    if (!fd || busy || (fd.edit && lockStop([fd.edit]))) return;
     featPreview();
     if (!fd.mesh) { flash(fd.err); return; }
     const sk = fdSketch(fd), p = featParams(), m = fd.mesh;
@@ -262,8 +262,9 @@
       geomChanged(); sceneChanged(false);
       return;
     }
-    const targets = selBodies();
-    if (!targets.length) { flash(L('Hãy tick body cần Add / Remove / Intersect', 'Tick the bodies to Add to / Remove from / Intersect with')); return; }
+    const ticked = selBodies();
+    if (!ticked.length) { flash(L('Hãy tick body cần Add / Remove / Intersect', 'Tick the bodies to Add to / Remove from / Intersect with')); return; }
+    const targets = lockSkip(ticked); if (!targets.length) return;
     if (!targets.every(closedBody)) { flash(L('Body đang tick còn viền hở: hãy vá kín trước (mục Vá lưới hở)', 'A ticked body has open borders: close it first (Repair open meshes)')); return; }
     closeFeature(); showError(null); setBusy(true, 'Boolean...');
     try {
@@ -279,8 +280,9 @@
     setBusy(false); geomChanged();
   });
   function solidToMesh(one) {
-    const list = (one ? [one] : selBodies()).filter(function (b) { return b.solid || (b.geo && b.geo.brep); });
-    if (!list.length) { flash(L('Không có khối solid nào đang được tick', 'No solid is ticked')); return; }
+    const all = (one ? [one] : selBodies()).filter(function (b) { return b.solid || (b.geo && b.geo.brep); });
+    if (!all.length) { flash(L('Không có khối solid nào đang được tick', 'No solid is ticked')); return; }
+    const list = lockSkip(all); if (!list.length) return;
     pushUndo();
     for (const b of list) { setGeo(b, makeGeo(b.geo.positions, b.geo.indices)); b.orig = b.geo; }   // a plain mesh: no recipe, no B-rep, triangles shown
     geomChanged();
@@ -288,6 +290,7 @@
     refresh();
   }
   function editSolid(b) {
+    if (lockStop([b])) return;
     if (b.solid && b.solid.fromMesh) { flash(L('Khối nhận diện từ mesh: sửa bằng Fillet, Shell, Move face... (không có sketch gốc)', 'Solid recognised from a mesh: edit it with Fillet, Shell, Move face... (it has no sketch)')); return; }
     if (b.solid) openFeature(b.solid.type, b);
   }
@@ -313,7 +316,7 @@
     if (dropped.length) flash(L('Không áp lại được trên hình mới, đã bỏ: ', 'Could not be replayed on the new shape, dropped: ') + dropped.join(', '), true);
   }
   async function regenFromSketch(s) {
-    const list = S.bodies.filter(function (b) { return b.solid && b.solid.sketchId === s.id; });
+    const list = lockSkip(S.bodies.filter(function (b) { return b.solid && b.solid.sketchId === s.id; }));   // a locked solid keeps the old sketch
     if (!list.length) return;
     const flat = core.skFlat(s.m);
     for (const b of list) {
@@ -551,7 +554,7 @@
     } else {
       for (const b of DRESS[cmd].boxes) od.sel[b[0]] = [];
       od.active = DRESS[cmd].boxes[0][0];
-      const sb = selBodies(); if (sb.length === 1) od.body = sb[0];
+      const sb = selBodies(); if (sb.length === 1) { if (lockStop(sb)) return; od.body = sb[0]; }
     }
     S.od = od;
     buildDlg();
@@ -624,7 +627,7 @@
       if (i >= 0) li.splice(i, 1); else { li.push(b); const j = (od.sel[other] || []).indexOf(b); if (j >= 0) od.sel[other].splice(j, 1); }
       buildDlg(); dlgPreview(); return;
     }
-    if (!h) return;
+    if (!h || lockStop([h.body])) return;
     if (featWait(h.body, function () { if (S.od === od && od.active === key) dlgClick(px, py, h); })) return;
     const D = DRESS[od.cmd], kind = D.boxes.filter(function (b) { return b[0] === key; })[0][1];
     if (od.body && od.body !== h.body) { const any = Object.keys(od.sel).some(function (k) { return od.sel[k].length; }); if (any) { flash(L('Các lựa chọn phải nằm trên cùng một body', 'Everything picked must be on the same body')); return; } }
@@ -718,6 +721,8 @@
     const od = S.od;
     if (!od || busy) return;
     if (!dlgReady()) { flash(L('Chưa chọn đủ', 'Not everything is picked yet')); return; }
+    // the bodies this command changes or uses up
+    if (lockStop(od.cmd !== 'boolean' ? [od.body] : od.sel.targets.concat(od.keep ? [] : od.sel.tools))) return;
     clearTimeout(prevTimer); prevSeq++; live('prev', null);
     showError(null); setBusy(true, od.cmd === 'boolean' ? 'Boolean...' : DRESS[od.cmd].title + '...');
     const t0 = performance.now();
@@ -754,7 +759,7 @@
   // a body row clicked in the list while the Boolean dialog is open goes into the active box
   function dlgPickBody(b) { if (!S.od || S.od.cmd !== 'boolean') return false; dlgClick(0, 0, { body: b }); return true; }
   function dropLastFeat(b) {
-    if (!b.solid || !b.solid.feats || !b.solid.feats.length) return;
+    if (!b.solid || !b.solid.feats || !b.solid.feats.length || lockStop([b])) return;
     const r = Object.assign({}, b.solid, { feats: b.solid.feats.slice(0, -1) });
     pushUndo();
     let base;

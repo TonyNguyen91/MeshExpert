@@ -1,4 +1,4 @@
-# Browser test (v1.31.0): Revert HS (Home > Display: hidden <-> shown bodies) and the sheet icon of the 3D body list
+# Browser test (v1.32.0): Revert HS (Home > Display: hidden <-> shown bodies) and the sheet icon of the 3D body list
 # (body left out of the Drawing, every sheet).
 # Run: python3 ui68.py <fixtures folder> [path to index.html] [folder for pictures]
 import sys,os
@@ -15,7 +15,7 @@ with sync_playwright() as p:
     def shot(n):
         if SH: pg.screenshot(path=os.path.join(SH,n))
     pg.goto('file://'+os.path.abspath(PAGE))
-    ok('Version 1.31.0',J("document.getElementById('appVer').textContent")=='v1.31.0')
+    ok('Version 1.32.0',J("document.getElementById('appVer').textContent")=='v1.32.0')
     ok('Revert HS sits in the Display group of Home',J("(()=>{const g=document.getElementById('bRevHS').closest('.rgrp');return !!g.querySelector('#cInfo')&&g.querySelector('.rtitle').dataset.en})()")=='Display')
     ok('No ribbon group folded at 1920 px',J("document.querySelectorAll('#ribbon .rgrp.ic,#ribbon .rgrp.ib').length")==0,J("document.getElementById('ribbon').className"))
     J("document.getElementById('bRevHS').click()"); ok('No bodies: nothing happens',J("__mrt.S.bodies.length")==0)

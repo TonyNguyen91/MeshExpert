@@ -53,7 +53,7 @@
   // the marked triangles are taken away (their hole stays open), or become a body of their own
   function msCut(keep) {
     if (blocked()) return;
-    const all = msBodies(), list = all.filter(function (b) { return msOf(b).n < msOf(b).a.length; });
+    const marked = msBodies(), all = lockSkip(marked), list = all.filter(function (b) { return msOf(b).n < msOf(b).a.length; });
     if (!list.length) { if (all.length) flash(L('Đang chọn toàn bộ tam giác của body: bỏ bớt vùng chọn trước', 'Every triangle of the body is selected: select less first'), true); return; }
     return busyDo(trisOf(list), keep ? L('Đang tách vùng chọn...', 'Splitting the selection off...') : L('Đang xoá vùng chọn...', 'Deleting the selection...'), async function () {
       const out = [];
@@ -72,7 +72,7 @@
   $('msSplit').addEventListener('click', function () { msCut(true); });
   async function msMove(cmd, text, opt) {
     if (blocked()) return;
-    const list = msBodies(), out = []; if (!list.length) return;
+    const list = lockSkip(msBodies()), out = []; if (!list.length) return;
     showError(null); setBusy(true, text);
     try { for (let i = 0; i < list.length; i++) { const b = list[i]; out.push(await run(cmd, Object.assign({ mesh: { positions: b.geo.positions, indices: b.geo.indices }, sel: msOf(b).a }, opt(b)), function (p) { setProgress((i + p) / list.length); })); } }
     catch (e) { setBusy(false); showError(e); return; }

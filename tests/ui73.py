@@ -1,4 +1,4 @@
-# Browser test (v1.31.0): Modify group of the Mesh Tools tab: Select mesh (src/msel.js) and Sculpt (src/sculpt.js).
+# Browser test (v1.32.0): Modify group of the Mesh Tools tab: Select mesh (src/msel.js) and Sculpt (src/sculpt.js).
 # - selection: brush, box (visible only / through), lasso, smooth face, shell, Alt, grow / shrink / invert, its own Undo
 # - commands: delete, split off, offset, smooth; one Undo step each
 # - sculpt: every brush changes the ball under it, one stroke = one Undo step, Alt, Shift, symmetry, only inside the selection
@@ -31,7 +31,7 @@ with sync_playwright() as p:
     ctx=b.new_context(viewport={'width':1600,'height':900},offline=True); pg=ctx.new_page(); J=pg.evaluate
     errs=[]; pg.on('pageerror',lambda e: errs.append(str(e))); pg.on('console',lambda m: errs.append(m.text) if m.type in('error','warning') and 'GL' in m.text and 'ReadPixels' not in m.text else None)
     pg.goto('file://'+os.path.abspath(PAGE))
-    ok('Version 1.31.0',J("document.getElementById('appVer').textContent")=='v1.31.0')
+    ok('Version 1.32.0',J("document.getElementById('appVer').textContent")=='v1.32.0')
     pg.click('#rtabs [data-tab=mesh]')
     ok('Modify group: Select mesh, Sculpt',J("[...document.querySelectorAll('#ribbon .rpage[data-page=mesh] .rgrp')].find(g=>g.querySelector('.rtitle').textContent=='Modify').querySelectorAll('.mtb').length")==2)
     pg.click('#ribbon .mtb[data-pop=msel]')

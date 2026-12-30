@@ -384,7 +384,7 @@
     $('rfRes').textContent = !S.rd.n ? '' : b.solid ? L('Khối B-rep: xoá mặt rồi kéo dài các mặt phẳng kề để vá (lỗ, boss, fillet, chamfer). Nếu lõi B-rep không làm được, khối sẽ được vá trên mesh và chuyển thành mesh.', 'B-rep solid: the faces go and the neighbouring planes extend to close the gap (holes, bosses, fillets, chamfers). If the B-rep engine cannot, it is patched as a mesh and becomes a mesh body.') : L('Mesh: xoá các tam giác đã chọn rồi vá kín lỗ.', 'Mesh: the picked triangles go and the hole is patched.');
   }
   async function rfApply() {
-    const b = S.rd.body; if (!b || !S.rd.n || blocked()) return;
+    const b = S.rd.body; if (!b || !S.rd.n || blocked() || lockStop([b])) return;
     const sel = S.rd.sel, nt = sel.length;
     if (S.rd.n >= nt) { flash(L('Không thể xoá mọi mặt của body', 'Cannot remove every face of the body'), true); return; }
     setBusy(true, 'Remove face...');

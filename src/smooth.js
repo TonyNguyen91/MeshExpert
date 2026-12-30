@@ -35,7 +35,7 @@
   function smNewGeo(old, positions) { const g = makeGeo(positions, old.indices); if (old.surf) g.surf = true; return g; }
   async function smRun() {
     if (blocked()) return;
-    const list = needSel().filter(function (b) { return !b.geo.walls; });
+    const list = needEdit().filter(function (b) { return !b.geo.walls; });
     if (!list.length) return;
     showError(null);
     const t0 = performance.now(), out = [];
@@ -159,7 +159,7 @@
     const p = evPos(e), h = pick(p[0], p[1]);
     if (!h || h.body.geo.walls) return;                      // empty space: as usual
     e.stopImmediatePropagation(); e.preventDefault();
-    if (!smReady([h.body])) return;
+    if (lockStop([h.body]) || !smReady([h.body])) return;
     try { canvas.setPointerCapture(e.pointerId); } catch (er) { /* pointer gone */ }
     smStart(h); SM.st.last = p; smDabAt(p[0], p[1]);
   }, true);

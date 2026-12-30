@@ -199,3 +199,9 @@ Yêu cầu: công cụ giống Auto Segment / Region của Geomagic Design X, đ
 - Chỉ một công cụ chuột chạy một lúc: `msSet(null)`, `scSet(null)`, `smBrushSet(false)`, `segSetMode(null)`.
 - Mesh từ 300 nghìn tam giác: `smReady` chuẩn bị sau khung progress khi bật cọ.
 - Chưa có: tự chia nhỏ tam giác dưới cọ (kiểu Sculptris Pro), alpha, layer.
+
+## Ổ khóa body (v1.32.0) — `b.lock`, hàm ở `src/app2.js` ngay trước `blocked()`
+- **Lệnh mới nào dời, sửa hoặc xoá body đều phải qua khóa**: `needEdit()` = body đang tick trừ body khóa (thay cho `needSel()`); `lockSkip(list)` bỏ body khóa ra và báo; `lockStop(list)` = true (đã báo) thì dừng, dùng khi lệnh cần đủ mọi body (Boolean, Gộp, xếp bàn in SLA) hoặc chỉ có một body. `setGeo` / `removeBody` không tự kiểm tra vì Lùi, đổi môi trường SLA và mở phiên cũng dùng chúng.
+- Không khóa: màu, độ trong, ẩn / hiện, tên, vật liệu, và lệnh chỉ tạo body mới (nhân bản, Pattern / Mirror giữ bản gốc, Segment surface, Dynamesh gộp).
+- Khóa là một bước Lùi, lưu trong .mrtl (`lock: 1`). Body phụ của SLA (support, khối chặn) không có ổ khóa. Mesh → STEP chạy lại khi khối cũ đang khóa thì tạo khối mới bên cạnh. Sửa sketch thì khối đang khóa giữ hình cũ.
+- Test `tests/ui74.py tests/fixtures [index] [thư mục ảnh]`.

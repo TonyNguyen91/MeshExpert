@@ -22,7 +22,7 @@
   function tbContent() {
     dwCapture();
     const d = dwDoc();
-    return JSON.stringify([S.bodies.map(function (b) { return [b.uid, b.name, tbGeoId(b.geo), b.matrix, b.color, b.opacity, b.visible, b.material, b.density, !!b.noDrw]; }), S.sketches, S.geos, S.measures,
+    return JSON.stringify([S.bodies.map(function (b) { return [b.uid, b.name, tbGeoId(b.geo), b.matrix, b.color, b.opacity, b.visible, b.material, b.density, !!b.noDrw, !!b.lock]; }), S.sketches, S.geos, S.measures,
       d.name, d.sheets.map(function (s) { return [s.name, s.snt || '', !!s.noExp, dwCanon(s.work)]; })]);
   }
   function tbSaved() { TB.cur.base = tbContent(); TB.cur.label = null; tbRender(); }
