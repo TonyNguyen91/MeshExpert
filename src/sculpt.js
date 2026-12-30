@@ -14,7 +14,7 @@
     SC.brush = k; SC.at = SC.twin = null;
     if (k) {
       $('scStr').value = $('scStrR').value = SC.str[k];
-      segSetMode(null); if (SM.on) smBrushSet(false); msSet(null); if (S.tool !== 'select') setTool('select'); smReady(selBodies());
+      segSetMode(null); if (SM.on) smBrushSet(false); msSet(null); qcSet(null); if (S.tool !== 'select') setTool('select'); smReady(selBodies());
     }
     scShow();
   }

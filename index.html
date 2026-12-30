@@ -2,7 +2,7 @@
 <html lang="vi" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="mx-version" content="1.33.0">
+<meta name="mx-version" content="1.34.0">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https://raw.githubusercontent.com; media-src 'none'; object-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MeshExpert</title>
@@ -1023,7 +1023,7 @@ html.light .dwsNode .eye { color: #3f74ad; } html.light .dwsNode .eye.off { colo
   </div>
   <div class="rpage" data-page="mesh">
    <div class="rgrp"><div class="rbody"><button class="bb popb mtb" data-pop="dec" title="Decimate: giảm số tam giác" data-en-title="Decimate: fewer triangles"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19L8 5l5 14z" fill="rgba(156,196,238,.15)" stroke="#9cc4ee"/><path d="M5.5 12h5M8 5v14M4.3 15.5h7.4" stroke="#9cc4ee" stroke-width=".7"/><path d="M14 12h3" stroke="#f0a030"/><path d="M16 10l2 2-2 2" stroke="#f0a030"/><path d="M19 19l2-7 2 7z" stroke="#3ce0ff" transform="translate(-1 0)"/></svg><span data-en="Decimate">Decimate</span></button><button class="bb popb mtb" data-pop="dyn" title="Dynamesh: tạo lại lưới đều" data-en-title="Dynamesh: rebuild an even mesh"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8" fill="rgba(156,196,238,.15)" stroke="#9cc4ee"/><path d="M4 12h16M12 4v16M6.3 6.3l11.4 11.4M17.7 6.3L6.3 17.7" stroke="#3ce0ff" stroke-width=".7"/></svg><span data-en="Dynamesh">Dynamesh</span></button><button class="bb popb mtb" data-pop="smo" title="Smooth / Polish: làm mịn bề mặt mesh" data-en-title="Smooth / Polish: smooth the surface of a mesh"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l2-3 2 3 2-4 2 4 2-2" stroke="#9cc4ee"/><path d="M2 18c4-5 7-5 10-3s6 2 10-2v6H2z" fill="rgba(60,224,255,.18)" stroke="#3ce0ff"/><path d="M14 9l5-6 2.5 2-5 6z" fill="rgba(240,160,48,.25)" stroke="#f0a030"/><path d="M14 9c-1.5 .5-1.5 2-2.5 3 2 .3 4 .2 5-1" stroke="#f0a030"/></svg><span data-en="Smooth">Smooth</span></button></div><div class="rtitle" data-en="Mesh">Lưới</div></div>
-   <div class="rgrp"><div class="rbody"><button class="bb popb mtb" data-pop="msel" title="Chọn mesh: đánh dấu vùng tam giác rồi xoá, tách, offset, làm mịn" data-en-title="Select mesh: mark triangles, then delete, split off, offset or smooth them"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19L8 5l5 14z" fill="rgba(60,224,255,.45)" stroke="#3ce0ff"/><path d="M8 5h10l-5 14M18 5l4 14h-9" stroke="#9cc4ee"/><path d="M14 11l7 3-3 1.200-1.200 3z" fill="#f0a030" stroke="#ffd28a"/></svg><span data-en="Select mesh">Chọn mesh</span></button><button class="bb popb mtb" data-pop="scu" title="Sculpt: nặn mesh bằng cọ (Standard, Clay, Inflate, Move, Pinch, Flatten, Crease, Smooth)" data-en-title="Sculpt: shape the mesh with brushes (Standard, Clay, Inflate, Move, Pinch, Flatten, Crease, Smooth)"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20c3 0 4-1 5.500-4S11 11 13 14s4 6 9 6z" fill="rgba(156,196,238,.3)" stroke="#9cc4ee"/><path d="M12 10l6-7 3 2.500-6 7z" fill="rgba(240,160,48,.3)" stroke="#f0a030"/><path d="M12 10l-1.500 3.500L15 12.500" stroke="#f0a030"/></svg><span>Sculpt</span></button><button class="bb popb mtb" data-pop="ext" title="Extrude to plane: kéo dài toàn bộ body tới một mặt phẳng, có góc nghiêng (draft); dùng cho mesh và khối B-rep" data-en-title="Extrude to plane: run the whole body on to a plane, with a draft angle; for meshes and B-rep solids"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M1.500 20l4-3h13l4 3-4 2.500h-13z" fill="rgba(240,160,48,.3)" stroke="#f0a030"/><path d="M7 7.500L5.500 19.500c2 1.300 11 1.300 13 0L17 7.500" fill="rgba(156,196,238,.18)" stroke="#9cc4ee" stroke-dasharray="2 1.600"/><circle cx="12" cy="6.500" r="5" fill="#3d6fa8" stroke="#9cc4ee"/><path d="M12 13v5M10.200 16.200L12 18l1.800-1.800" stroke="#ffd28a"/></svg><span>Extrude to plane</span></button></div><div class="rtitle">Modify</div></div>
+   <div class="rgrp"><div class="rbody"><button class="bb popb mtb" data-pop="msel" title="Chọn mesh: đánh dấu vùng tam giác rồi xoá, tách, offset, làm mịn" data-en-title="Select mesh: mark triangles, then delete, split off, offset or smooth them"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19L8 5l5 14z" fill="rgba(60,224,255,.45)" stroke="#3ce0ff"/><path d="M8 5h10l-5 14M18 5l4 14h-9" stroke="#9cc4ee"/><path d="M14 11l7 3-3 1.200-1.200 3z" fill="#f0a030" stroke="#ffd28a"/></svg><span data-en="Select mesh">Chọn mesh</span></button><button class="bb popb mtb" data-pop="scu" title="Sculpt: nặn mesh bằng cọ (Standard, Clay, Inflate, Move, Pinch, Flatten, Crease, Smooth)" data-en-title="Sculpt: shape the mesh with brushes (Standard, Clay, Inflate, Move, Pinch, Flatten, Crease, Smooth)"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20c3 0 4-1 5.500-4S11 11 13 14s4 6 9 6z" fill="rgba(156,196,238,.3)" stroke="#9cc4ee"/><path d="M12 10l6-7 3 2.500-6 7z" fill="rgba(240,160,48,.3)" stroke="#f0a030"/><path d="M12 10l-1.500 3.500L15 12.500" stroke="#f0a030"/></svg><span>Sculpt</span></button><button class="bb popb mtb" data-pop="qct" title="Quick cut: quét (khung, lasso, cọ) hoặc vẽ line / spline rồi cắt mesh theo phương nhìn hiện tại" data-en-title="Quick cut: sweep (box, lasso, brush) or draw a line / spline, and cut the mesh along the current view"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h11l-3 14H5z" fill="rgba(156,196,238,.3)" stroke="#9cc4ee"/><path d="M17 8l4 1-3 11h-3z" fill="rgba(255,59,48,.3)" stroke="#ff6b5e" stroke-dasharray="2 1.600"/><path d="M17 2c-3 5 0 7-2 11s-1 6-3 9" stroke="#ffd23f" stroke-width="1.800"/></svg><span>Quick cut</span></button><button class="bb popb mtb" data-pop="ext" title="Extrude to plane: kéo dài toàn bộ body tới một mặt phẳng, có góc nghiêng (draft); dùng cho mesh và khối B-rep" data-en-title="Extrude to plane: run the whole body on to a plane, with a draft angle; for meshes and B-rep solids"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M1.500 20l4-3h13l4 3-4 2.500h-13z" fill="rgba(240,160,48,.3)" stroke="#f0a030"/><path d="M7 7.500L5.500 19.500c2 1.300 11 1.300 13 0L17 7.500" fill="rgba(156,196,238,.18)" stroke="#9cc4ee" stroke-dasharray="2 1.600"/><circle cx="12" cy="6.500" r="5" fill="#3d6fa8" stroke="#9cc4ee"/><path d="M12 13v5M10.200 16.200L12 18l1.800-1.800" stroke="#ffd28a"/></svg><span>Extrude to plane</span></button></div><div class="rtitle">Modify</div></div>
    <div class="rgrp"><div class="rbody"><button class="bb popb mtb" data-pop="seg" title="Segment tool: chia vùng bề mặt" data-en-title="Segment tool: split the surface into regions"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l4-10 6 2 6-5 2 9-6 6z" fill="rgba(156,196,238,.12)" stroke="#9cc4ee"/><path d="M7 7l6 2-2 8-8 0z" fill="rgba(238,42,31,.45)" stroke="#ff8a7a" stroke-width=".8"/><path d="M13 9l6-5 2 9-10 4z" fill="rgba(60,224,255,.35)" stroke="#3ce0ff" stroke-width=".8"/></svg><span data-en="Segment tool">Segment</span></button><button class="bb popb mtb" data-pop="m2s" title="Mesh → STEP: dựng khối solid từ mesh" data-en-title="Mesh → STEP: build a solid from the mesh"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18l3-8 4 2 2-5" stroke="#9cc4ee" stroke-width="1"/><path d="M11 12h3" stroke="#f0a030"/><path d="M13 10l2 2-2 2" stroke="#f0a030"/><path d="M16 9l4-2 3 2v7l-3 2-4-2z" fill="rgba(240,160,48,.18)" stroke="#f0a030"/><path d="M16 9l4 2 3-2M20 11v7" stroke="#f0a030" stroke-width=".8"/></svg><span data-en="Mesh → STEP">Mesh → STEP</span></button></div><div class="rtitle" data-en="Mesh to CAD">Mesh sang CAD</div></div>
    <div class="rgrp"><div class="rbody"><button class="bb popb mtb" data-pop="s2m" title="STP → STL: chuyển file STEP thành mesh STL" data-en-title="STP → STL: convert STEP files to STL meshes"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 8l4-2 3.5 2v7l-3.5 2-4-2z" fill="rgba(240,160,48,.18)" stroke="#f0a030"/><path d="M1.5 8l4 2 3.5-2M5.5 10v7" stroke="#f0a030" stroke-width=".8"/><path d="M11 12h3M13 10l2 2-2 2" stroke="#f0a030"/><path d="M16 17l3-10 4 7z" fill="rgba(156,196,238,.15)" stroke="#9cc4ee"/><path d="M17.5 12l3.5-1.5M17.5 12l2 3.5M21 10.5l-1.5 5" stroke="#9cc4ee" stroke-width=".8"/></svg><span data-en="STP → STL">STP → STL</span></button></div><div class="rtitle" data-en="CAD to mesh">CAD sang Mesh</div></div>
    <div class="rgrp rcap rlast"><div class="rbody"><button class="bb" id="bOrig" title="Back to Original Mesh: đưa body đang tick về mesh gốc" data-en-title="Back to Original Mesh: the ticked bodies go back to the mesh they came in with"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7l5.5 9.5h-11z" fill="rgba(156,196,238,.15)" stroke="#9cc4ee"/><path d="M9.2 11.8h5.6M12 16.5l-2.8-4.7M12 16.5l2.8-4.7" stroke="#9cc4ee" stroke-width=".7"/><path d="M4.2 7.5A9.3 9.3 0 1 1 2.7 12" stroke="#f0a030" stroke-width="1.8"/><path d="M3.6 3.2l.4 4.6 4.6-.5" stroke="#f0a030" stroke-width="1.8"/></svg><span>Back to Original Mesh</span></button></div><div class="rtitle" data-en="Restore">Khôi phục</div></div>
@@ -1355,6 +1355,29 @@ html.light .dwsNode .eye { color: #3f74ad; } html.light .dwsNode .eye.off { colo
     <div class="row" title="Nặn hai bên cùng lúc, qua giữa body theo trục của body" data-en-title="Both sides at once, about the middle of the body along its own axis"><span class="lbl" data-en="Symmetry">Đối xứng</span><select id="scSym" style="width:170px"><option value="off" data-en="Off">Tắt</option><option value="x">X</option><option value="y">Y</option><option value="z">Z</option></select></div>
     <div class="row" title="Vùng đánh dấu bằng công cụ Chọn mesh" data-en-title="The area marked with Select mesh"><span class="lbl" data-en="Selected area">Vùng đang chọn</span><select id="scUse" style="width:170px"><option value="in" data-en="Only inside it">Chỉ nặn trong vùng</option><option value="out" data-en="Keep it as it is">Khoá, không nặn</option><option value="off" data-en="Ignore">Bỏ qua</option></select></div>
     <div class="box" id="scRes"></div>
+  </div></div>
+   <div class="pop mpop" id="pop_qct"><div class="pophd"><b>Quick cut</b><span class="grow"></span><button class="popx" data-pop="qct">✕</button></div><div class="c" id="qctSec">
+    <div class="segtools" style="grid-template-columns:repeat(5,1fr)">
+      <button class="qcm" data-m="rect" title="Kéo khung chữ nhật; Shift: vuông" data-en-title="Drag a box; Shift: square" data-en="Box">Khung</button>
+      <button class="qcm" data-m="lasso" title="Khoanh đường bao tự do" data-en-title="Draw a free outline">Lasso</button>
+      <button class="qcm" data-m="brush" title="Quét cọ tròn qua phần cần cắt" data-en-title="Sweep a round brush over the part to cut" data-en="Brush">Cọ quét</button>
+      <button class="qcm" data-m="line" title="Bấm từng điểm; Shift: bước 15°; kéo điểm để sửa, Alt + bấm: bỏ điểm; bấm điểm đầu: khép kín; bấm đúp / chuột phải: kết thúc; Enter: cắt" data-en-title="Click point by point; Shift: steps of 15°; drag a point to move it, Alt + click: remove it; click the first point: close; double click / right click: finish; Enter: cut">Line</button>
+      <button class="qcm" data-m="spline" title="Đường cong qua các điểm bấm; thao tác như Line" data-en-title="A curve through the clicked points; works like Line">Spline</button>
+    </div>
+    <div class="row" title="Phần trong = vùng quét, trong biên dạng kín, hoặc phía tô màu của biên dạng hở" data-en-title="Inside = what was swept, inside a closed profile, or the shaded side of an open one"><span class="lbl" data-en="Result">Kết quả</span><select id="qcOp" style="width:170px"><option value="out" data-en="Remove the inside">Xoá phần trong</option><option value="in" data-en="Keep only the inside">Chỉ giữ phần trong</option><option value="split" data-en="Split into two bodies">Tách thành 2 body</option></select></div>
+    <div class="row" id="qcBrRow" title="Bán kính cọ trên màn hình" data-en-title="Radius of the brush on the screen"><span class="lbl" data-en="Brush size">Cỡ cọ</span><input type="range" id="qcPxR" min="2" max="200" step="1" value="20" style="width:110px"><input type="number" id="qcPx" class="s" value="20" min="1" max="1000" step="1"><span class="unit">px</span></div>
+    <div class="row" id="qcSmRow" title="Bớt rung tay ở đường Lasso; 0 = giữ nguyên" data-en-title="Takes the shake out of the lasso; 0 = as drawn"><span class="lbl" data-en="Smoothing">Làm mượt</span><input type="range" id="qcSmR" min="0" max="100" step="1" value="30" style="width:110px"><input type="number" id="qcSm" class="s" value="30" min="0" max="100" step="1"><span class="unit">%</span></div>
+    <div class="row" id="qcSegRow" title="Số đoạn thẳng giữa hai điểm của Spline" data-en-title="Straight pieces between two points of the spline"><span class="lbl" data-en="Curve pieces">Độ mịn cong</span><input type="range" id="qcSegR" min="4" max="64" step="1" value="24" style="width:110px"><input type="number" id="qcSeg" class="s" value="24" min="2" max="100" step="1"><span class="unit"></span></div>
+    <div class="row" id="qcDepRow" title="Tính từ điểm gần mắt nhất của body trong biên dạng" data-en-title="From the point of the body nearest to the eye inside the outline"><span class="lbl" data-en="Depth">Độ sâu</span><input type="range" id="qcDepR" min="0.1" max="100" step="0.1" value="5" style="width:110px"><input type="number" id="qcDep" class="s" value="5" min="0.001" max="1000000" step="0.1"><span class="unit">mm</span></div>
+    <div class="row"><label title="Cắt xuyên hết body, không giới hạn độ sâu" data-en-title="Right through the body, whatever the depth"><input type="checkbox" id="qcThru" checked> <span data-en="Through all">Xuyên hết</span></label><label title="Khung, Lasso, Cọ quét: cắt luôn khi thả chuột. Tắt: quét nhiều lần rồi bấm Cắt" data-en-title="Box, Lasso, Brush: cut as soon as the button is let go. Off: sweep as often as needed, then press Cut"><input type="checkbox" id="qcAuto" checked> <span data-en="Cut on release">Thả chuột là cắt</span></label></div>
+    <div class="row"><label title="Không xoay góc nhìn khi đang vẽ; chuột phải để dời, lăn để zoom" data-en-title="The view does not turn while drawing; right button: pan, wheel: zoom"><input type="checkbox" id="qcLock" checked> <span data-en="Lock view">Khóa góc nhìn</span></label><button id="qcNorm" title="Nhìn thẳng theo trục gần nhất (X / Y / Z)" data-en-title="Look straight along the nearest axis (X / Y / Z)" data-en="Straight view">Nhìn thẳng</button></div>
+    <div class="segtools">
+      <button id="qcFlip" title="Biên dạng hở: đổi sang cắt phía bên kia" data-en-title="Open profile: cut the other side" data-en="Other side">Đổi phía</button>
+      <button id="qcBack" title="Bỏ điểm cuối / lần quét cuối (Ctrl+Z)" data-en-title="Last point / last sweep away (Ctrl+Z)" data-en="↶ Undo">↶ Lùi</button>
+      <button id="qcDel" title="Xoá biên dạng đang vẽ (Esc)" data-en-title="Clear the outline (Esc)" data-en="Clear">Xoá nét</button>
+    </div>
+    <div class="btns"><button class="primary" id="qcRun" title="Enter" data-en="Cut">Cắt</button><button class="popx" data-pop="qct" data-en="Close">Đóng</button></div>
+    <div class="box" id="qcRes"></div>
   </div></div>
    <div class="pop mpop" id="pop_ext"><div class="pophd"><b>Extrude to plane</b><span class="grow"></span><button class="popx" data-pop="ext">✕</button></div><div class="c" id="extSec">
     <div class="row" title="Mặt phẳng mà body kéo tới" data-en-title="The plane the body runs on to"><span class="lbl" data-en="Plane">Mặt phẳng</span><select id="exPl" style="width:120px"><option value="xy">XY (Top)</option><option value="xz">XZ (Front)</option><option value="yz">YZ (Right)</option><option value="pick" data-en="Picked face">Mặt đã chọn</option></select><button id="exPick" title="Bấm một mặt trên mesh, một Plane của Geometry hoặc mặt gốc" data-en-title="Click a face on a mesh, a Geometry plane or a base plane" data-en="Pick">Chọn mặt</button></div>
@@ -4418,6 +4441,217 @@ function MeshCore() {
     return { solids: solids, levels: lv, flat: flat, tris: nt };
   }
 
+  // ================= Quick cut: outlines drawn on the screen, and the cut through a mesh that is not a closed solid =================
+  // All outlines are lists of [u, v] in the plane of the view (mm). Closed solids are cut by Manifold (qcSolid in qcut.js);
+  // qcTrim cuts any triangle list along the same outline, without closing it: exact borders, no cracks between triangles.
+  function qcArea(P) { let a = 0; for (let i = 0, j = P.length - 1; i < P.length; j = i++) a += P[j][0] * P[i][1] - P[i][0] * P[j][1]; return a / 2; }
+  // fewer points, none of the dropped ones further than tol from the line
+  function qcSimplify(P, tol) {
+    if (P.length < 3) return P.slice();
+    const keep = new Uint8Array(P.length), st = [[0, P.length - 1]]; keep[0] = keep[P.length - 1] = 1;
+    while (st.length) {
+      const q = st.pop(), a = P[q[0]], b = P[q[1]], dx = b[0] - a[0], dy = b[1] - a[1], l = dx * dx + dy * dy; let m = tol, k = -1;
+      for (let i = q[0] + 1; i < q[1]; i++) {
+        const t = l > 0 ? Math.max(0, Math.min(1, ((P[i][0] - a[0]) * dx + (P[i][1] - a[1]) * dy) / l)) : 0, d = Math.hypot(P[i][0] - a[0] - t * dx, P[i][1] - a[1] - t * dy);
+        if (d > m) { m = d; k = i; }
+      }
+      if (k > 0) { keep[k] = 1; st.push([q[0], k], [k, q[1]]); }
+    }
+    return P.filter(function (p, i) { return keep[i]; });
+  }
+  // the shake of the hand taken out of a closed outline: even steps, then `amount` 0..1 of smoothing
+  function qcSmooth(P, amount, step) {
+    if (!(amount > 0) || P.length < 4) return P.slice();
+    let Q = []; const n0 = P.length; let len = 0; for (let i = 0; i < n0; i++) { const a = P[i], b = P[(i + 1) % n0]; len += Math.hypot(b[0] - a[0], b[1] - a[1]); }
+    const n = Math.max(8, Math.min(2000, Math.round(len / step))), s = len / n; let left = 0;
+    for (let i = 0; i < n0; i++) {
+      const a = P[i], b = P[(i + 1) % n0], l = Math.hypot(b[0] - a[0], b[1] - a[1]); let d = left;
+      for (; d < l && Q.length < n; d += s) Q.push([a[0] + (b[0] - a[0]) * d / l, a[1] + (b[1] - a[1]) * d / l]);
+      left = d - l;
+    }
+    const it = 3 + Math.round(60 * amount), blur = function (A) {
+      for (let k = 0; k < it; k++) A = A.map(function (p, i) { const a = A[(i + A.length - 1) % A.length], b = A[(i + 1) % A.length]; return [(a[0] + b[0] + 2 * p[0]) / 4, (a[1] + b[1] + 2 * p[1]) / 4]; });
+      return A;
+    };
+    const B = blur(Q); Q = blur(Q.map(function (p, i) { return [2 * p[0] - B[i][0], 2 * p[1] - B[i][1]]; }));     // what the first pass shrinks is given back
+    return Q;
+  }
+  // a smooth curve through the points (centripetal Catmull-Rom: no loops, no overshoot), seg pieces between two points
+  function qcSpline(P, closed, seg) {
+    P = P.filter(function (p, i) { const q = P[i - 1]; return !i || Math.hypot(p[0] - q[0], p[1] - q[1]) > 1e-9; });
+    const n = P.length; if (n < 3) return P.slice();
+    const at = function (i) {
+      if (closed) return P[(i + n) % n];
+      if (i < 0) return [2 * P[0][0] - P[1][0], 2 * P[0][1] - P[1][1]];
+      if (i >= n) return [2 * P[n - 1][0] - P[n - 2][0], 2 * P[n - 1][1] - P[n - 2][1]];
+      return P[i];
+    };
+    const O = [], m = closed ? n : n - 1;
+    for (let i = 0; i < m; i++) {
+      const p = [at(i - 1), at(i), at(i + 1), at(i + 2)], t = [0]; for (let k = 1; k < 4; k++) t[k] = t[k - 1] + Math.sqrt(Math.max(1e-12, Math.hypot(p[k][0] - p[k - 1][0], p[k][1] - p[k - 1][1])));
+      for (let j = 0; j < seg; j++) {
+        const x = t[1] + (t[2] - t[1]) * j / seg, mix = function (a, b, ta, tb) { const w = (x - ta) / (tb - ta); return [a[0] + (b[0] - a[0]) * w, a[1] + (b[1] - a[1]) * w]; };
+        const a1 = mix(p[0], p[1], t[0], t[1]), a2 = mix(p[1], p[2], t[1], t[2]), a3 = mix(p[2], p[3], t[2], t[3]);
+        O.push(mix(mix(a1, a2, t[0], t[2]), mix(a2, a3, t[1], t[3]), t[1], t[2]));
+      }
+    }
+    if (!closed) O.push(P[n - 1].slice());
+    return O;
+  }
+  // what a round brush of radius r went over: closed outlines that overlap (their union is the stroke)
+  function qcStroke(P, r) {
+    const O = [], N = 24, cap = function (c, a0, a1, L) { for (let k = 0; k <= N / 2; k++) { const w = a0 + (a1 - a0) * k / (N / 2); L.push([c[0] + r * Math.cos(w), c[1] + r * Math.sin(w)]); } };
+    if (P.length < 2) { const L = []; for (let k = 0; k < 2 * N; k++) L.push([P[0][0] + r * Math.cos(Math.PI * k / N), P[0][1] + r * Math.sin(Math.PI * k / N)]); return [L]; }
+    for (let i = 1; i < P.length; i++) {
+      const a = P[i - 1], b = P[i], w = Math.atan2(b[1] - a[1], b[0] - a[0]), L = [];
+      cap(b, w - Math.PI / 2, w + Math.PI / 2, L); cap(a, w + Math.PI / 2, w + 1.5 * Math.PI, L); O.push(L);
+    }
+    return O;
+  }
+  // an open profile runs on straight at both ends and becomes the outline of everything on one side of it.
+  // c, R: a circle around all that is to be cut
+  function qcKnife(P, c, R, flip) {
+    for (const p of P) R = Math.max(R, 1.05 * Math.hypot(p[0] - c[0], p[1] - c[1]));
+    const out = function (p, q) {                            // from p away from q to the circle
+      const l = Math.hypot(p[0] - q[0], p[1] - q[1]) || 1, d = [(p[0] - q[0]) / l, (p[1] - q[1]) / l], x = p[0] - c[0], y = p[1] - c[1], b = x * d[0] + y * d[1], s = -b + Math.sqrt(Math.max(0, b * b - (x * x + y * y - R * R)));
+      return [p[0] + s * d[0], p[1] + s * d[1]];
+    };
+    const n = P.length, A = out(P[0], P[1]), B = out(P[n - 1], P[n - 2]), O = [A].concat(P, [B]), a = Math.atan2(A[1] - c[1], A[0] - c[0]), b = Math.atan2(B[1] - c[1], B[0] - c[0]);
+    let w = a - b; if (flip) { while (w <= 0) w += 2 * Math.PI; } else while (w >= 0) w -= 2 * Math.PI;
+    const m = Math.max(4, Math.ceil(Math.abs(w) / 0.1)), R2 = 1.02 * R;  // a little outside, so that the chords stay clear of the bodies
+    for (let k = 1; k < m; k++) O.push([c[0] + R2 * Math.cos(b + w * k / m), c[1] + R2 * Math.sin(b + w * k / m)]);
+    return O;
+  }
+  // mesh: { positions, indices }; F: its coordinates -> the view (u, v, towards the eye); depth: 0 = right through, else only so
+  // deep, from the nearest place inside the outline. Gives { in, out, top }: the two parts as meshes
+  function qcTrim(mesh, contours, F, depth, prog) {
+    const P = mesh.positions, W = smPrep(P, mesh.indices), J = W.J, nt = W.nt, nv = P.length / 3, V = new Float64Array(3 * nv);
+    let ext = 0; const lo = [Infinity, Infinity], hi = [-Infinity, -Infinity];
+    for (let i = 0; i < 3 * nv; i += 3) for (let k = 0; k < 3; k++) { V[i + k] = F[k] * P[i] + F[4 + k] * P[i + 1] + F[8 + k] * P[i + 2] + F[12 + k]; ext = Math.max(ext, Math.abs(V[i + k])); }
+    const S = [];
+    for (const c of contours) for (let i = 0, j = c.length - 1; i < c.length; j = i++) {
+      const a = c[j], b = c[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (!(l > 0)) continue;
+      S.push({ a: a, b: b, l: l, dx: (b[0] - a[0]) / l, dy: (b[1] - a[1]) / l });
+      for (const p of [a, b]) for (let k = 0; k < 2; k++) { lo[k] = Math.min(lo[k], p[k]); hi[k] = Math.max(hi[k], p[k]); }
+    }
+    const eps = 1e-7 * (1 + ext);
+    // the pieces of the outline by rows of v
+    const nr = Math.max(1, Math.min(2000, S.length)), rh = (hi[1] - lo[1]) / nr || 1, rows = Array.from({ length: nr }, function () { return []; }), rowOf = function (y) { return Math.max(0, Math.min(nr - 1, Math.floor((y - lo[1]) / rh))); };
+    S.forEach(function (s, i) { for (let r = rowOf(Math.min(s.a[1], s.b[1]) - eps), e = rowOf(Math.max(s.a[1], s.b[1]) + eps); r <= e; r++) rows[r].push(i); });
+    const inside = function (x, y) {
+      if (!(x > lo[0] && x < hi[0] && y > lo[1] && y < hi[1])) return false;
+      let w = 0;
+      for (const i of rows[rowOf(y)]) { const a = S[i].a, b = S[i].b; if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) w += b[1] > a[1] ? 1 : -1; }
+      return w !== 0;
+    };
+    // a triangle that is cut: L = its points as weights of its corners, f = its pieces (convex, lists of points), i = which side
+    const cut = new Map(), side = new Uint8Array(nt), seen = new Int32Array(S.length).fill(-1);
+    const xyz = function (t, w) { const o = [0, 0, 0]; for (let k = 0; k < 3; k++) if (w[k]) { const v = 3 * J[3 * t + k]; for (let c = 0; c < 3; c++) o[c] += w[k] * V[v + c]; } return o; };
+    // the piece q parted where d changes sign; ok(p1, p2): is the cut line inside the piece one to keep?
+    const part = function (T, t, q, d, ok) {
+      let p = false, m = false; for (const x of d) { if (x > 0) p = true; if (x < 0) m = true; } if (!p || !m) return null;
+      const A = [], B = [], on = [], mk = [];
+      for (let i = 0; i < q.length; i++) {
+        const j = (i + 1) % q.length;
+        if (d[i] >= 0) A.push(q[i]); if (d[i] <= 0) B.push(q[i]); if (d[i] === 0) on.push(T.X[q[i]]);
+        if (d[i] * d[j] < 0) {
+          const s = d[i] / (d[i] - d[j]), a = T.L[q[i]], b = T.L[q[j]], w = [0, 1, 2].map(function (k) { return a[k] === 0 && b[k] === 0 ? 0 : a[k] + (b[k] - a[k]) * s; }), x = xyz(t, w);
+          const id = T.L.length + mk.length; mk.push([w, x]); on.push(x); A.push(id); B.push(id);
+        }
+      }
+      if (on.length < 2 || !ok(on[0], on[on.length - 1])) return null;
+      for (const x of mk) { T.L.push(x[0]); T.X.push(x[1]); }
+      return [A, B];
+    };
+    const start = function (t) { const L = [[1, 0, 0], [0, 1, 0], [0, 0, 1]]; return { L: L, X: L.map(function (w) { return xyz(t, w); }), f: [[0, 1, 2]], i: [0] }; };
+    const mid = function (T, q) { const o = [0, 0, 0]; for (const i of q) for (let c = 0; c < 3; c++) o[c] += T.X[i][c] / q.length; return o; };
+    let top = -Infinity;
+    for (let t = 0; t < nt; t++) {
+      if (prog && !(t & 65535)) prog(0.7 * t / nt);
+      const a = 3 * J[3 * t], b = 3 * J[3 * t + 1], c = 3 * J[3 * t + 2], x0 = Math.min(V[a], V[b], V[c]), x1 = Math.max(V[a], V[b], V[c]), y0 = Math.min(V[a + 1], V[b + 1], V[c + 1]), y1 = Math.max(V[a + 1], V[b + 1], V[c + 1]);
+      if (x0 >= hi[0] || x1 <= lo[0] || y0 >= hi[1] || y1 <= lo[1]) continue;
+      let T = null;
+      for (let r = rowOf(y0), e = rowOf(y1); r <= e; r++) for (const i of rows[r]) {
+        if (seen[i] === t) continue; seen[i] = t; const s = S[i];
+        if (Math.max(s.a[0], s.b[0]) < x0 || Math.min(s.a[0], s.b[0]) > x1 || Math.max(s.a[1], s.b[1]) < y0 || Math.min(s.a[1], s.b[1]) > y1) continue;
+        const far = function (x, y) { const d = (y - s.a[1]) * s.dx - (x - s.a[0]) * s.dy; return Math.abs(d) < eps ? 0 : d; };
+        const da = far(V[a], V[a + 1]), db = far(V[b], V[b + 1]), dc = far(V[c], V[c + 1]); if ((da >= 0 && db >= 0 && dc >= 0) || (da <= 0 && db <= 0 && dc <= 0)) continue;
+        if (!T) T = start(t);
+        const along = function (p) { return (p[0] - s.a[0]) * s.dx + (p[1] - s.a[1]) * s.dy; };
+        const ok = function (p, q) { const u = along(p), v = along(q); return Math.max(u, v) > -eps && Math.min(u, v) < s.l + eps; };
+        const f = []; for (const q of T.f) { const h = part(T, t, q, q.map(function (k) { return far(T.X[k][0], T.X[k][1]); }), ok); if (h) f.push(h[0], h[1]); else f.push(q); }
+        T.f = f;
+      }
+      if (T && T.f.length > 1) {
+        T.i = T.f.map(function (q) { const m = mid(T, q); const r = inside(m[0], m[1]) ? 1 : 0; if (r) for (const k of q) top = Math.max(top, T.X[k][2]); return r; });
+        if (T.i.every(function (x) { return x === T.i[0]; })) side[t] = T.i[0]; else cut.set(t, T);
+      } else if ((side[t] = inside((V[a] + V[b] + V[c]) / 3, (V[a + 1] + V[b + 1] + V[c + 1]) / 3) ? 1 : 0)) top = Math.max(top, V[a + 2], V[b + 2], V[c + 2]);
+    }
+    if (depth > 0 && top > -Infinity) {                      // not right through: the floor of the cut parts the pieces again
+      const z = top - depth, dz = function (v) { const d = v - z; return Math.abs(d) < eps ? 0 : d; }, yes = function () { return true; };
+      for (let t = 0; t < nt; t++) {
+        let T = cut.get(t); if (!T && !side[t]) continue;
+        const d = [0, 1, 2].map(function (k) { return dz(V[3 * J[3 * t + k] + 2]); });
+        if (d.every(function (x) { return x >= 0; })) continue;
+        if (!T) { side[t] = 0; if (d.every(function (x) { return x <= 0; })) continue; T = start(t); T.i = [1]; cut.set(t, T); }
+        const f = [], s = [];
+        T.f.forEach(function (q, k) {
+          if (!T.i[k]) { f.push(q); s.push(0); return; }
+          const e = q.map(function (i) { return dz(T.X[i][2]); }), h = part(T, t, q, e, yes);
+          if (h) { f.push(h[0], h[1]); s.push(1, 0); } else { f.push(q); s.push(e.some(function (x) { return x < 0; }) ? 0 : 1); }
+        });
+        T.f = f; T.i = s;
+      }
+    }
+    // points on the edges of the mesh: the same ones for both triangles of an edge
+    const X = [], E = new Map(), ekey = function (a, b) { return a < b ? a * nv + b : b * nv + a; }, pos = function (v) { return [P[3 * v], P[3 * v + 1], P[3 * v + 2]]; };
+    const lerp = function (a, b, s) { return [0, 1, 2].map(function (k) { return a[k] + (b[k] - a[k]) * s; }); }, dist = function (a, b) { return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); };
+    const sc = Math.cbrt(Math.abs(F[0] * (F[5] * F[10] - F[6] * F[9]) - F[4] * (F[1] * F[10] - F[2] * F[9]) + F[8] * (F[1] * F[6] - F[2] * F[5]))) || 1, tol = 20 * eps / sc;
+    const add = function (p) { X.push(p[0], p[1], p[2]); return nv + X.length / 3 - 1; };
+    for (const [t, T] of cut) {
+      const c = [0, 1, 2].map(function (k) { return J[3 * t + k]; }), Q = c.map(pos);
+      T.id = T.L.map(function (w) {
+        const z = [0, 1, 2].filter(function (k) { return w[k] !== 0; });
+        if (z.length === 1) return c[z[0]];
+        if (z.length === 3) { const p = [0, 1, 2].map(function (k) { return w[0] * Q[0][k] + w[1] * Q[1][k] + w[2] * Q[2][k]; }); for (const o of T.own || []) if (dist(o.p, p) < tol) return o.i; const i = add(p); (T.own = T.own || []).push({ p: p, i: i }); return i; }
+        let a = z[0], b = z[1]; if (c[a] > c[b]) { a = z[1]; b = z[0]; }
+        const s = w[b] / (w[a] + w[b]), p = lerp(Q[a], Q[b], s), l = dist(Q[a], Q[b]);
+        if (s * l < tol) return c[a]; if ((1 - s) * l < tol) return c[b];
+        const k = ekey(c[a], c[b]); let e = E.get(k); if (!e) E.set(k, e = []);
+        for (const o of e) if (Math.abs(o.s - s) * l < tol) return o.i;
+        const i = add(p); e.push({ s: s, i: i, p: p }); return i;
+      });
+    }
+    const at = function (i) { return i < nv ? pos(i) : [X[3 * (i - nv)], X[3 * (i - nv) + 1], X[3 * (i - nv) + 2]]; };
+    // triangles of a convex piece; points that lie on its edges belong to its outline
+    const I = [], sel = [];
+    const emit = function (ids, near, s) {
+      let q = ids.filter(function (v, i) { return v !== ids[(i + ids.length - 1) % ids.length]; }); if (q.length < 3) return;
+      const o = [], corner = [];
+      for (let i = 0; i < q.length; i++) {
+        const a = at(q[i]), b = at(q[(i + 1) % q.length]), l = dist(a, b), on = []; o.push(q[i]); corner.push(1);
+        for (const v of near) { if (q.indexOf(v) >= 0) continue; const p = at(v), u = l > 0 ? ((p[0] - a[0]) * (b[0] - a[0]) + (p[1] - a[1]) * (b[1] - a[1]) + (p[2] - a[2]) * (b[2] - a[2])) / l : 0; if (u > 0 && u < l && dist(lerp(a, b, u / l), p) < 2 * tol) on.push([u, v]); }
+        on.sort(function (x, y) { return x[0] - y[0]; }); for (const x of on) { o.push(x[1]); corner.push(0); }
+      }
+      if (o.length === 3) { I.push(o[0], o[1], o[2]); sel.push(s); return; }
+      const c = [0, 0, 0]; for (const v of o) { const p = at(v); for (let k = 0; k < 3; k++) c[k] += p[k] / o.length; }
+      if (o.length === 4 && corner.every(Boolean)) {         // the shorter diagonal
+        const k = dist(at(o[0]), at(o[2])) <= dist(at(o[1]), at(o[3])) ? 0 : 1; I.push(o[k], o[k + 1], o[k + 2], o[k], o[k + 2], o[(k + 3) % 4]); sel.push(s, s); return;
+      }
+      const m = add(c); for (let i = 0; i < o.length; i++) { I.push(m, o[i], o[(i + 1) % o.length]); sel.push(s); }
+    };
+    for (let t = 0; t < nt; t++) {
+      if (prog && !(t & 65535)) prog(0.7 + 0.3 * t / nt);
+      const c = [J[3 * t], J[3 * t + 1], J[3 * t + 2]], T = cut.get(t); if (c[0] === c[1] || c[1] === c[2] || c[0] === c[2]) continue;
+      let near = null; if (E.size) for (let k = 0; k < 3; k++) { const e = E.get(ekey(c[k], c[(k + 1) % 3])); if (e) for (const o of e) (near = near || []).push(o.i); }
+      if (!T) { if (near) emit(c, near, side[t]); else { I.push(c[0], c[1], c[2]); sel.push(side[t]); } continue; }
+      const all = Array.from(new Set(T.id.concat(near || [])));
+      T.f.forEach(function (q, k) { emit(q.map(function (i) { return T.id[i]; }), all, T.i[k]); });
+    }
+    const PP = new Float32Array(P.length + X.length); PP.set(P); PP.set(X, P.length);
+    const r = msSplit({ positions: PP, indices: Uint32Array.from(I) }, sel);
+    return { in: r[0], out: r[1], top: top };
+  }
 
   // ---------- BVH + ray casting ----------
   function buildBVH(P, I) {
@@ -6888,7 +7122,7 @@ function MeshCore() {
   return { replaceFaceVerts: replaceFaceVerts, replaceCurvedVerts: replaceCurvedVerts, edgeTool: edgeTool, facePrism: facePrism, shellMesh: shellMesh, moveCylFace: moveCylFace, skModel: skModel, skSolve: skSolve, skAnalyse: skAnalyse, skCurValue: skCurValue, skCompact: skCompact, skDeleteEnts: skDeleteEnts, skMerge: skMerge, skFlat: skFlat, skFromFlat: skFromFlat, skRes: skRes, skVarMap: skVarMap, skGetX: skGetX, skScale: skScale, SK_DIMS: SK_DIMS,
     parse: parse, weld: weld, decimate: decimate, split: split, triangulate: triangulate, offsetLoop: offsetLoop, extrudeSolid: extrudeSolid, revolveSolid: revolveSolid, boolean: boolean, borderEdges: borderEdges, borderLoops: borderLoops, stitch: stitch, fillHoles: fillHoles, features: features, boundary: boundary, fillHoles: fillHoles, featEdges: featEdges, fitFace: fitFace, splitAdv: splitAdv, edgeAdjacency: edgeAdjacency, writeSTL: writeSTL, writeOBJ: writeOBJ, zipStore: zipStore,
     buildBVH: buildBVH, raycast: raycast, undercut: undercut, collide: collide, stats: stats, topology: topology, deviation: deviation, rigidFit: rigidFit, icp: icp,
-    undercutMerge: undercutMerge, collideMerge: collideMerge, collideContain: collideContain, deviationMerge: deviationMerge, featuresPut: featuresPut, featuresFresh: featuresNow, meshKey: meshKey, drawPrep: drawPrep, segment: segment, segFit: segFit, segNeighbours: segNeighbours, dynamesh: dynamesh, smooth: smooth, smPrep: smPrep, smDab: smDab, scDab: scDab, scMask: scMask, scGrab: scGrab, scPull: scPull, msBrush: msBrush, msFlood: msFlood, msGrow: msGrow, msOffset: msOffset, msSmooth: msSmooth, msSplit: msSplit, curvAt: curvAt, refitBVH: refitBVH, extrudePlane: extrudePlane };
+    undercutMerge: undercutMerge, collideMerge: collideMerge, collideContain: collideContain, deviationMerge: deviationMerge, featuresPut: featuresPut, featuresFresh: featuresNow, meshKey: meshKey, drawPrep: drawPrep, segment: segment, segFit: segFit, segNeighbours: segNeighbours, dynamesh: dynamesh, smooth: smooth, smPrep: smPrep, smDab: smDab, scDab: scDab, scMask: scMask, scGrab: scGrab, scPull: scPull, msBrush: msBrush, msFlood: msFlood, msGrow: msGrow, msOffset: msOffset, msSmooth: msSmooth, msSplit: msSplit, qcArea: qcArea, qcSimplify: qcSimplify, qcSmooth: qcSmooth, qcSpline: qcSpline, qcStroke: qcStroke, qcKnife: qcKnife, qcTrim: qcTrim, curvAt: curvAt, refitBVH: refitBVH, extrudePlane: extrudePlane };
 }
 /*CORE_END*/
 </script>
@@ -7113,6 +7347,7 @@ var wasm_bindgen = (function(exports) {
     if (cmd === 'msSmooth') return c.msSmooth(p.mesh, p.sel, p.strength, p.iter, p.soft, prog);
     if (cmd === 'msOffset') return c.msOffset(p.mesh, p.sel, p.dist, p.soft);
     if (cmd === 'extrudePlane') return c.extrudePlane(p.mesh, p.opt, prog);
+    if (cmd === 'qcTrim') return c.qcTrim(p.mesh, p.contours, p.F, p.depth, prog);
     if (cmd === 'bool') return c.boolean(p.a, p.b, p.op, prog);
     if (cmd === 'undercut') return c.undercut(p.mesh, p.dir, p.minDraft, prog, p.r);
     if (cmd === 'collide') return c.collide(p.a, p.b, p.r, prog);
@@ -7752,6 +7987,7 @@ var wasm_bindgen = (function(exports) {
   }
   function frame() { requestAnimationFrame(frame); if (!dirty || busyHold()) return; dirty = false; render(); busyDrawn(); }
   function render() {
+    qcSync();
     const dpr = window.devicePixelRatio || 1;
     W = Math.max(1, canvas.clientWidth); H = Math.max(1, canvas.clientHeight);
     const pw = Math.round(W * dpr), ph = Math.round(H * dpr);
@@ -8075,7 +8311,7 @@ var wasm_bindgen = (function(exports) {
       }
     }
     if (S.show.box && tick.length) drawBBox(tick);
-    drawSla(); drawRd(); drawSeg(); drawSmooth(); drawMselOv(); drawSculpt(); drawExt(); drawUcHov(); drawGeos(); drawUcDir(); drawMeasures(); updGeoVisBtn();
+    drawSla(); drawRd(); drawSeg(); drawSmooth(); drawMselOv(); drawSculpt(); drawQcut(); drawExt(); drawUcHov(); drawGeos(); drawUcDir(); drawMeasures(); updGeoVisBtn();
     drawSketch(); drawDlgSel();
     for (const p of S.tmp) dot2(project(p), '#ffcf5a', 4.5);
     drawSkHov();
@@ -8596,7 +8832,7 @@ var wasm_bindgen = (function(exports) {
   // body list columns: drag the edge of a header cell to widen / narrow it (double-click: default width)
   // version of the app: shown next to the name, in the Drawing Workspace header and the window title; raised with every
   // published fix (patch number) or feature set (minor number)
-  const APP_VER = '1.33.0';
+  const APP_VER = '1.34.0';
   (function () { const v = 'v' + APP_VER; $('appVer').textContent = v; document.title = 'MeshExpert ' + v; })();
   const BL_DEF = { cn: 200, ct: 58, cm: 58 };
   let blCols = Object.assign({}, BL_DEF);
@@ -11482,11 +11718,12 @@ var wasm_bindgen = (function(exports) {
   function mfWorker() {
     if (mfW || !mfWok) return mfW;
     try {
-      const src = ManifoldModule.toString() + ';const MF_B64=' + JSON.stringify(MANIFOLD_WASM_B64) + ';let lib=null;' + solidsUnion.toString() + ';' +
+      const src = ManifoldModule.toString() + ';const MF_B64=' + JSON.stringify(MANIFOLD_WASM_B64) + ';let lib=null;' + solidsUnion.toString() + ';' + qcSolid.toString() + ';' +
         'async function getLib(){if(lib)return lib;const bin=Uint8Array.from(atob(MF_B64),function(c){return c.charCodeAt(0);});const w=await ManifoldModule({wasmBinary:bin,locateFile:function(f){return f;}});w.setup();lib=w;return w;}' +
         'onmessage=async function(e){const m=e.data,made=[];let w=null;try{w=await getLib();' +
         'const toM=function(x){const mesh=new w.Mesh({numProp:3,vertProperties:new Float32Array(x.positions),triVerts:new Uint32Array(x.indices)});mesh.merge();let s;try{s=new w.Manifold(mesh);}catch(er){throw {mf:1};}made.push(s);return s;};' +
         'if(m.list){const g=solidsUnion(w,m.list,function(s){made.push(s);return s;});postMessage({id:m.id,r:g},[g.positions.buffer,g.indices.buffer]);return;}' +
+        'if(m.qc){postMessage({id:m.id,r:qcSolid(w,m.qc,toM,function(s){made.push(s);return s;})});return;}' +
         'const A=toM(m.a),B=toM(m.b),R=m.op==="union"?A.add(B):m.op==="subtract"?A.subtract(B):A.intersect(B);made.push(R);' +
         'const out=R.getMesh(),n=out.numProp,V0=out.vertProperties,nv=V0.length/n,P=new Float32Array(3*nv);for(let i=0;i<nv;i++){P[3*i]=V0[n*i];P[3*i+1]=V0[n*i+1];P[3*i+2]=V0[n*i+2];}' +
         'const I=new Uint32Array(out.triVerts);postMessage({id:m.id,r:{positions:P,indices:I}},[P.buffer,I.buffer]);}' +
@@ -12375,7 +12612,7 @@ var wasm_bindgen = (function(exports) {
     let zTop = 9;
     document.querySelectorAll('.mpop').forEach(function (p, n) {
       const hd = p.querySelector('.pophd'), key = 'mx.mpop.' + p.id;
-      const at = p.id === 'pop_draw' || p.id === 'pop_msel' ? 0 : p.id === 'pop_scu' ? 1 : p.id === 'pop_ext' ? 2 : n, home = function () { p.style.left = (10 + at * 28) + 'px'; p.style.top = (44 + at * 28) + 'px'; fit(); };
+      const at = p.id === 'pop_draw' || p.id === 'pop_msel' ? 0 : p.id === 'pop_scu' ? 1 : p.id === 'pop_ext' ? 2 : p.id === 'pop_qct' ? 1 : n, home = function () { p.style.left = (10 + at * 28) + 'px'; p.style.top = (44 + at * 28) + 'px'; fit(); };
       // never taller than the room left under its top edge (the session tabs stay free): the rest scrolls
       const fit = function () { p.style.maxHeight = 'max(30px, calc(100% - ' + (parseFloat(p.style.top) || 0) + 'px - 6px))'; };
       home();
@@ -16237,7 +16474,7 @@ var wasm_bindgen = (function(exports) {
   }
   function smBrushSet(on) {
     SM.on = on; SM.at = null;
-    if (on) { segSetMode(null); msSet(null); scSet(null); if (S.tool !== 'select') setTool('select'); }
+    if (on) { segSetMode(null); msSet(null); scSet(null); qcSet(null); if (S.tool !== 'select') setTool('select'); }
     smShow();
   }
   [['smStrR', 'smStr'], ['smItR', 'smIt'], ['smAngR', 'smAng'], ['smDevR', 'smDev'], ['smPxR', 'smPx']].forEach(function (p) {
@@ -16247,7 +16484,7 @@ var wasm_bindgen = (function(exports) {
   });
   ['smMode', 'smSharp'].forEach(function (id) { $(id).addEventListener('change', smShow); });
   $('smBrush').addEventListener('click', function () { smBrushSet(!SM.on); });
-  document.querySelectorAll('#segSec .segm').forEach(function (b) { b.addEventListener('click', function () { if (!S.seg.mode) return; if (SM.on) smBrushSet(false); msSet(null); scSet(null); }); });
+  document.querySelectorAll('#segSec .segm').forEach(function (b) { b.addEventListener('click', function () { if (!S.seg.mode) return; if (SM.on) smBrushSet(false); msSet(null); scSet(null); qcSet(null); }); });
   window.addEventListener('keydown', function (e) { if (e.key === 'Escape' && SM.on && !SM.st) smBrushSet(false); });
 
   function smNewGeo(old, positions) { const g = makeGeo(positions, old.indices); if (old.surf) g.surf = true; return g; }
@@ -16433,7 +16670,7 @@ var wasm_bindgen = (function(exports) {
   function msSet(m) {
     if (!m && !MS.mode) return;
     MS.mode = m; MS.at = null; MS.drag = null;
-    if (m) { segSetMode(null); if (SM.on) smBrushSet(false); scSet(null); if (S.tool !== 'select') setTool('select'); smReady(selBodies()); }
+    if (m) { segSetMode(null); if (SM.on) smBrushSet(false); scSet(null); qcSet(null); if (S.tool !== 'select') setTool('select'); smReady(selBodies()); }
     msShow();
   }
   [['msPxR', 'msPx'], ['msAngR', 'msAng'], ['msSoftR', 'msSoft'], ['msDistR', 'msDist'], ['msStrR', 'msStr']].forEach(function (p) {
@@ -16634,7 +16871,7 @@ var wasm_bindgen = (function(exports) {
     SC.brush = k; SC.at = SC.twin = null;
     if (k) {
       $('scStr').value = $('scStrR').value = SC.str[k];
-      segSetMode(null); if (SM.on) smBrushSet(false); msSet(null); if (S.tool !== 'select') setTool('select'); smReady(selBodies());
+      segSetMode(null); if (SM.on) smBrushSet(false); msSet(null); qcSet(null); if (S.tool !== 'select') setTool('select'); smReady(selBodies());
     }
     scShow();
   }
@@ -16725,6 +16962,278 @@ var wasm_bindgen = (function(exports) {
     if (SC.twin) dot2(project(SC.twin), '#ffb347', 4);
   }
   scShow(); msShow();
+  // ================= Quick cut: sweep (box, lasso, brush) or draw (line, spline) on the view, cut straight along the eye =================
+  // The outline lies in the plane of the view: QC.V = { R, o } (the view it was drawn on), points are [u, v] mm from o, so it
+  // follows zoom and pan. The view does not turn while a tool is on (Lock view); other views can be chosen when nothing is drawn.
+  // Closed solids: Manifold cuts them with the outline pushed through (qcSolid, in its worker), the cut is closed by flat walls.
+  // Everything else: core.qcTrim cuts the triangles, the border stays open.
+  // item = { k: 'rect'|'lasso'|'brush'|'line'|'spline', p: points, w: brush radius mm, closed }
+  const QC = { mode: null, items: [], cur: null, V: null, cam: null, drag: null, at: null, flip: false, note: '', tmp: null };
+  const qcOpen = function () { return document.body.classList.contains('tabMesh') && $('pop_qct').classList.contains('on') && !S.sk && !S.cmp && !S.sla.env; };
+  const qcLive = function () { return !!QC.mode && qcOpen() && S.tool === 'select' && !busy; };
+  const qcSweep = function (k) { return k === 'rect' || k === 'lasso' || k === 'brush'; };
+  const qcTiny = function (n) { return n * 2 * mainCam.zoom / H; };       // n pixels in mm
+  const qcAll = function () { return QC.cur ? QC.items.concat([QC.cur]) : QC.items; };
+  function qcTo(px, py) { const d = V.sub(screenRay(px, py).o, QC.V.o), R = QC.V.R; return [R[0] * d[0] + R[1] * d[1] + R[2] * d[2], R[3] * d[0] + R[4] * d[1] + R[5] * d[2]]; }
+  function qcScr(p) { const R = QC.V.R; return project([0, 1, 2].map(function (i) { return QC.V.o[i] + R[i] * p[0] + R[3 + i] * p[1]; })); }
+  function qcView() { QC.V = { R: mainCam.R.slice(), o: mainCam.target.slice() }; }
+  function qcClear(quiet) { QC.items = []; QC.cur = null; QC.drag = null; QC.flip = false; dirty = true; if (!quiet) qcShow(); }
+  function qcSet(m) {
+    if (!m && !QC.mode) return;
+    QC.mode = m; QC.at = null; qcClear(true); QC.note = '';
+    if (m) { segSetMode(null); if (SM.on) smBrushSet(false); msSet(null); scSet(null); if (S.tool !== 'select') setTool('select'); qcView(); }
+    else canvas.style.cursor = toolCursor();
+    qcShow();
+  }
+  // ---------- the outline ----------
+  function qcLine(it) {                                      // the points of an item as they are cut
+    if (it.k === 'spline') return core.qcSpline(it.p, it.closed, Math.round(smNum('qcSeg', 2, 100, 24)));
+    if (it.k === 'lasso') {
+      const t = it.u, sm = smNum('qcSm', 0, 100, 30), key = it.p.length + '_' + sm;       // t: a pixel when it was drawn
+      if (it.key !== key) { it.key = key; it.line = core.qcSimplify(core.qcSmooth(it.p, sm / 100, 3 * t), 0.15 * t); }
+      return it.line;
+    }
+    if (it.k === 'brush') return core.qcSimplify(it.p, 0.02 * it.w);
+    return it.p;
+  }
+  const qcShape = function (it) { return it.k === 'brush' ? it.p.length > 0 : it.closed ? it.p.length > 2 && Math.abs(core.qcArea(it.p)) > 1e-9 : it.p.length > 1; };
+  const qcIsOpen = function (l) { return l.some(function (it) { return !qcSweep(it.k) && !it.closed; }); };
+  // circle around all visible bodies, in the plane of the view
+  function qcCircle() {
+    const bb = unionBox(visibleBodies(), true), d = V.sub(boxCenter(bb), QC.V.o), R = QC.V.R;
+    return { c: [R[0] * d[0] + R[1] * d[1] + R[2] * d[2], R[3] * d[0] + R[4] * d[1] + R[5] * d[2]], r: 3 * V.len(V.sub(bb.max, bb.min)) + qcTiny(10) };
+  }
+  function qcContours(l) {                                   // closed outlines, all turning the same way; what they cover together is "inside"
+    const O = [];
+    for (const it of l) {
+      if (!qcShape(it)) continue; const p = qcLine(it);
+      if (it.k === 'brush') { for (const c of core.qcStroke(p, it.w)) O.push(c); continue; }
+      if (it.closed || it.k === 'rect' || it.k === 'lasso') { O.push(p); continue; }
+      if (!visibleBodies().length) continue;
+      const c = qcCircle(); O.push(core.qcKnife(p, c.c, c.r, QC.flip));
+    }
+    return O.map(function (c) { return core.qcArea(c) < 0 ? c.slice().reverse() : c; });
+  }
+  // ---------- the cut ----------
+  // in the Manifold worker (feat.js) and on the page: q = { mesh, contours, F: body -> view, B: view -> body, z: [from, to], depth }
+  function qcSolid(w, q, toM, keep) {
+    const cs = keep(w.CrossSection.ofPolygons(q.contours, 'NonZero')), clean = cs.toPolygons(); if (!q.mesh) return { contours: clean };
+    const A = toM(q.mesh), prism = function (z0, z1) { return keep(keep(keep(cs.extrude(z1 - z0)).translate([0, 0, z0])).transform(q.B)); };
+    const mesh = function (s) {
+      const o = s.getMesh(), n = o.numProp, V0 = o.vertProperties, nv = V0.length / n, P = new Float32Array(3 * nv);
+      for (let i = 0; i < nv; i++) { P[3 * i] = V0[n * i]; P[3 * i + 1] = V0[n * i + 1]; P[3 * i + 2] = V0[n * i + 2]; }
+      return { positions: P, indices: new Uint32Array(o.triVerts), volume: s.volume() };
+    };
+    const cut = function (z0) { const r = A.split(prism(z0, q.z[1])); keep(r[0]); keep(r[1]); return r; };
+    let r = cut(q.z[0]);
+    if (q.depth > 0 && !r[0].isEmpty()) { const top = keep(r[0].transform(q.F)).boundingBox().max[2]; if (top - q.depth > q.z[0]) r = cut(top - q.depth); }
+    return { in: mesh(r[0]), out: mesh(r[1]) };
+  }
+  async function qcManifold(q) {
+    const wk = mfWorker();
+    if (wk) {
+      const m = await new Promise(function (res) { const id = mfSeq++; mfJobs[id] = res; wk.postMessage({ id: id, qc: q }); });
+      if (m.r) { mfUsedW = true; return m.r; }
+      if (!m.init) { if (m.mf) throw MF_ERR(); throw new Error(m.err); }
+      mfWok = false; mfW = null;
+    }
+    return withMF(function (w, toM, fromM, keep) { return qcSolid(w, q, toM, keep); });
+  }
+  function qcTargets() { const s = selBodies().filter(function (b) { return b.visible && !b.geo.walls; }); return s.length ? s : visibleBodies().filter(function (b) { return !b.geo.walls; }); }
+  async function qcCut() {
+    if (blocked() || !QC.V) return;
+    const l = qcAll().filter(qcShape); if (!l.length) { flash(L('Hãy quét hoặc vẽ biên dạng trước', 'Sweep or draw an outline first')); return; }
+    let cont = qcContours(l); const all = qcTargets(), op = $('qcOp').value, depth = $('qcThru').checked ? 0 : smNum('qcDep', 0.001, 1e6, 5), R = QC.V.R, o = QC.V.o;
+    const W0 = [R[0], R[3], R[6], 0, R[1], R[4], R[7], 0, R[2], R[5], R[8], 0, -(R[0] * o[0] + R[1] * o[1] + R[2] * o[2]), -(R[3] * o[0] + R[4] * o[1] + R[5] * o[2]), -(R[6] * o[0] + R[7] * o[1] + R[8] * o[2]), 1];   // world -> view
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity; for (const c of cont) for (const p of c) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }
+    // only bodies whose box comes under the outline
+    const jobs = [];
+    for (const b of all) {
+      const F = M.mul(W0, dispMatrix(b)), g = b.geo, bb = [[Infinity, -Infinity], [Infinity, -Infinity], [Infinity, -Infinity]];
+      for (let k = 0; k < 8; k++) { const p = M.point(F, [k & 1 ? g.max[0] : g.min[0], k & 2 ? g.max[1] : g.min[1], k & 4 ? g.max[2] : g.min[2]]); for (let c = 0; c < 3; c++) { bb[c][0] = Math.min(bb[c][0], p[c]); bb[c][1] = Math.max(bb[c][1], p[c]); } }
+      if (g.indices.length && bb[0][0] < x1 && bb[0][1] > x0 && bb[1][0] < y1 && bb[1][1] > y0) jobs.push({ b: b, F: F, z: bb[2] });
+    }
+    const free = new Set(lockSkip(jobs.map(function (j) { return j.b; }))), list = jobs.filter(function (j) { return free.has(j.b); });
+    if (!list.length) { if (!jobs.length) flash(L('Biên dạng không chạm body nào', 'The outline does not touch a body')); if (QC.auto) qcClear(); return; }
+    showError(null); setBusy(true, 'Quick cut...');
+    const out = [], t0 = performance.now(); let open = 0, whole = 0, cad = 0;
+    try {
+      await busyPaint();
+      try { cont = (await qcManifold({ contours: cont })).contours; } catch (e) { console.warn('Quick cut:', e.message || e); }
+      for (let i = 0; i < list.length; i++) {
+        const j = list[i], g = j.b.geo, mesh = { positions: g.positions, indices: g.indices }, m = 1 + 0.01 * (j.z[1] - j.z[0]); let r = null;
+        if (!g.surf) try { r = await qcManifold({ mesh: mesh, contours: cont, F: j.F, B: M.inv(j.F), z: [j.z[0] - m, j.z[1] + m], depth: depth }); } catch (e) { r = null; }
+        if (!r) { r = await run('qcTrim', { mesh: mesh, contours: cont, F: j.F, depth: depth }, function (p) { setProgress((i + p) / list.length); }); r.open = !g.surf; }
+        setProgress((i + 1) / list.length);
+        if (!r.in.indices.length) continue;                  // beside the body
+        if (!r.out.indices.length) { if (op !== 'in') whole++; continue; }
+        if (r.open) open++; if (j.b.solid || g.step || g.brep) cad++;
+        out.push({ b: j.b, r: r, surf: g.surf });
+      }
+    } catch (e) { setBusy(false); showError(e); return; }
+    setBusy(false);
+    if (!out.length) {
+      flash(whole ? L('Biên dạng trùm hết body: không cắt gì', 'The outline covers the whole body: nothing was cut') : op === 'in' ? L('Không có gì phải cắt', 'There is nothing to cut') : L('Biên dạng không chạm body nào', 'The outline does not touch a body'));
+      if (QC.auto) qcClear(); return;
+    }
+    pushUndo();
+    for (const x of out) {
+      const b = x.b, mk = function (m) { const g = makeGeo(m.positions, m.indices); if (x.surf) g.surf = true; return g; };
+      setGeo(b, mk(op === 'in' ? x.r.in : x.r.out)); b.orig = b.geo;
+      if (op === 'split') { const nb = addBody(b.name + '_cut', mk(x.r.in), { matrix: b.matrix, matrix0: b.matrix0, material: b.material, density: b.density, noDrw: b.noDrw, index: S.bodies.indexOf(b) + 1 }); if (S.sel.has(b)) S.sel.add(nb); }
+    }
+    qcClear(true); geomChanged();
+    QC.note = L('Đã cắt ', 'Cut ') + '<b>' + out.length + '</b> body · ' + f2((performance.now() - t0) / 1000, 1) + L(' giây', ' s') +
+      (open ? '<br>' + L(open + ' mesh hở hoặc lỗi: mép cắt để hở, dùng Vá lưới để bịt', open + ' open or faulty mesh(es): the cut is left open, close it with Repair') : '') +
+      (cad ? '<br>' + L(cad + ' khối CAD nay là mesh', cad + ' CAD solid(s) are now meshes') : '');
+    qcShow();
+    flash('Quick cut: ' + out.length + ' body' + (open ? L(' · mép cắt để hở', ' · the cut is left open') : ''));
+  }
+  const qcGo = function (auto) { QC.auto = !!auto; qcCut().catch(function (e) { setBusy(false); showError(e); }); };
+  // ---------- panel ----------
+  function qcShow() {
+    const m = QC.mode, l = qcAll(), any = l.some(qcShape), dim = function (id, on) { $(id).style.opacity = on ? 1 : 0.45; };
+    document.querySelectorAll('#qctSec .qcm').forEach(function (b) { b.classList.toggle('on', b.dataset.m === m); });
+    dim('qcBrRow', m === 'brush'); dim('qcSmRow', m === 'lasso'); dim('qcSegRow', m === 'spline'); dim('qcDepRow', !$('qcThru').checked);
+    $('qcRun').disabled = !any; $('qcDel').disabled = !l.length; $('qcBack').disabled = !l.length; $('qcFlip').disabled = !qcIsOpen(l.filter(qcShape));
+    $('qcRes').innerHTML = QC.note; dirty = true;
+  }
+  function qcBack() {                                        // the last point, or the last sweep, away
+    if (QC.cur) { if (QC.cur.closed) QC.cur.closed = false; else QC.cur.p.pop(); QC.cur.done = false; if (!QC.cur.p.length) QC.cur = null; } else QC.items.pop();
+    qcShow();
+  }
+  function qcRange() {                                       // the depth slider reaches through the bodies at hand
+    const l = qcTargets(); if (!l.length) return; const bb = unionBox(l, false), d = V.len(V.sub(bb.max, bb.min)), g = Math.pow(10, Math.floor(Math.log10(d))), r = $('qcDepR');
+    r.max = Math.max(Math.ceil(d / g) * g, smNum('qcDep', 0, 1e6, 5)); r.min = r.step = +(g / 100).toPrecision(1); r.value = $('qcDep').value;
+  }
+  [['qcPxR', 'qcPx'], ['qcSmR', 'qcSm'], ['qcSegR', 'qcSeg'], ['qcDepR', 'qcDep']].forEach(function (p) {
+    const r = $(p[0]), n = $(p[1]), f = function () { if (p[1] === 'qcDep') $('qcThru').checked = false; QC.note = ''; qcShow(); };
+    r.addEventListener('input', function () { n.value = r.value; f(); });
+    n.addEventListener('input', function () { r.value = n.value; f(); });
+  });
+  document.querySelectorAll('#qctSec .qcm').forEach(function (b) { b.addEventListener('click', function () { qcSet(QC.mode === b.dataset.m ? null : b.dataset.m); b.blur(); }); });
+  ['qcThru', 'qcOp', 'qcLock', 'qcAuto'].forEach(function (id) { $(id).addEventListener('change', function () { this.blur(); qcShow(); }); });
+  $('qcFlip').addEventListener('click', function () { QC.flip = !QC.flip; dirty = true; this.blur(); });
+  $('qcDel').addEventListener('click', function () { qcClear(); this.blur(); });
+  $('qcBack').addEventListener('click', function () { qcBack(); this.blur(); });
+  $('qcRun').addEventListener('click', function () { this.blur(); qcGo(false); });
+  $('qcNorm').addEventListener('click', function () { this.blur(); if (qcAll().length) qcClear(); $('bNormal').click(); });
+  new MutationObserver(function () { if ($('pop_qct').classList.contains('on')) { qcRange(); QC.note = ''; qcShow(); } else qcSet(null); }).observe($('pop_qct'), { attributes: true, attributeFilter: ['class'] });
+  // before every frame: the view stays the one that was drawn on
+  function qcSync() {
+    if (!QC.mode) return;
+    if (!qcOpen()) { if (qcAll().length) qcClear(); return; }
+    const same = QC.V.R.every(function (v, i) { return Math.abs(v - mainCam.R[i]) < 1e-9; });
+    if (!same) {
+      if (qcAll().length && $('qcLock').checked && QC.cam) { mainCam.R = QC.cam.R.slice(); mainCam.target = QC.cam.t.slice(); mainCam.zoom = QC.cam.z; flash(L('Góc nhìn đang khóa theo biên dạng: cắt, xoá nét hoặc tắt Khóa góc nhìn trước', 'The view is locked to the outline: cut, clear it or turn Lock view off first')); }
+      else { if (qcAll().length) qcClear(); qcView(); }
+    }
+    QC.cam = { R: mainCam.R.slice(), t: mainCam.target.slice(), z: mainCam.zoom };
+  }
+  // ---------- mouse ----------
+  function qcSnap(p, from, on) {                              // Shift: steps of 15 degrees
+    if (!on || !from) return p; const a = qcScr(from), dx = p[0] - a[0], dy = p[1] - a[1], s = Math.PI / 12, w = Math.round(Math.atan2(dy, dx) / s) * s, l = dx * Math.cos(w) + dy * Math.sin(w);
+    return [a[0] + l * Math.cos(w), a[1] + l * Math.sin(w)];
+  }
+  function qcNear(p) { const c = QC.cur; if (c) for (let i = c.p.length - 1; i >= 0; i--) { const q = qcScr(c.p[i]); if (Math.hypot(q[0] - p[0], q[1] - p[1]) < 9) return i; } return -1; }
+  const qcEat = function (e) { e.stopImmediatePropagation(); e.preventDefault(); };
+  canvas.addEventListener('pointerdown', function (e) {
+    if (!qcLive()) return;
+    const p = evPos(e);
+    if (e.button === 2 && ($('qcLock').checked || QC.drag)) {   // the view must not turn: the right button moves it
+      qcEat(e); closeMenu(); if (QC.drag) return; try { canvas.setPointerCapture(e.pointerId); } catch (er) { /* pointer gone */ }
+      drag = { type: 'pan', x: p[0], y: p[1], x0: p[0], y0: p[1], cam: mainCam, qc: true }; return;
+    }
+    if (e.button !== 0) return;
+    qcEat(e); closeMenu(); if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
+    try { canvas.setPointerCapture(e.pointerId); } catch (er) { /* pointer gone */ }
+    const m = QC.mode, q = qcTo(p[0], p[1]); QC.note = '';
+    if (qcSweep(m)) {
+      if (qcIsOpen(QC.items)) QC.items = [];
+      QC.cur = { k: m, p: [q], closed: m !== 'brush', u: qcTiny(1), w: qcTiny(smNum('qcPx', 1, 1000, 20)) }; QC.drag = { k: m, last: p }; qcShow(); return;
+    }
+    const c = QC.cur, i = qcNear(p);
+    if (c && i >= 0) {
+      if (e.altKey) { c.p.splice(i, 1); if (c.p.length < 3) c.closed = false; if (!c.p.length) QC.cur = null; qcShow(); return; }
+      QC.drag = { k: 'pt', i: i, p0: p, close: i === 0 && !c.closed && !c.done && c.p.length > 2 }; return;
+    }
+    if (c && (c.closed || c.done)) { if (c.closed) QC.items.push(c); QC.cur = null; }      // a further outline
+    if (!QC.cur) { if (qcIsOpen(QC.items)) QC.items = []; QC.cur = { k: m, p: [], closed: false }; }
+    const s = QC.cur.p, sp = qcSnap(p, s[s.length - 1], e.shiftKey); s.push(qcTo(sp[0], sp[1]));
+    QC.drag = { k: 'pt', i: s.length - 1, p0: p, first: s.length === 1 }; qcShow();
+  }, true);
+  canvas.addEventListener('pointermove', function (e) {
+    if (!qcLive()) { if (QC.at) { QC.at = null; dirty = true; } return; }
+    const p = evPos(e), d = QC.drag; QC.shift = e.shiftKey; QC.at = p; dirty = true;
+    if (drag) return;                                        // the view is being moved
+    e.stopImmediatePropagation(); canvas.style.cursor = !d && QC.cur && !qcSweep(QC.mode) && qcNear(p) >= 0 ? 'grab' : 'crosshair';
+    if (!d) return;
+    const c = QC.cur; if (!c) return;
+    if (d.k === 'rect') {
+      let q = p; const a = qcScr(c.p[0]); if (e.shiftKey) { const s = Math.max(Math.abs(p[0] - a[0]), Math.abs(p[1] - a[1])); q = [a[0] + (p[0] < a[0] ? -s : s), a[1] + (p[1] < a[1] ? -s : s)]; }
+      c.p = [c.p[0], qcTo(q[0], a[1]), qcTo(q[0], q[1]), qcTo(a[0], q[1])];
+    } else if (d.k === 'lasso' || d.k === 'brush') {
+      for (const ev of (e.getCoalescedEvents && e.getCoalescedEvents().length ? e.getCoalescedEvents() : [e])) { const x = evPos(ev); if (Math.hypot(x[0] - d.last[0], x[1] - d.last[1]) >= 1.5) { d.last = x; c.p.push(qcTo(x[0], x[1])); } }
+    } else {
+      if (!d.moved && Math.hypot(p[0] - d.p0[0], p[1] - d.p0[1]) < 4) return;
+      d.moved = true;
+      if (d.first) { c.p.push(c.p[0]); d.i = 1; d.first = false; }     // pressed and pulled: a line in one go
+      const s = qcSnap(p, c.p[d.i - 1] || c.p[d.i + 1], e.shiftKey); c.p[d.i] = qcTo(s[0], s[1]); qcShow();
+    }
+  }, true);
+  window.addEventListener('pointerup', function (e) {
+    const d = QC.drag; if (!d || e.button !== 0) return; QC.drag = null;
+    const c = QC.cur; if (!c) return;
+    if (d.k === 'pt') { if (d.close && !d.moved) c.closed = c.done = true; qcShow(); return; }
+    QC.cur = null; const xs = c.p.map(function (p) { return p[0]; }), ys = c.p.map(function (p) { return p[1]; }), t = qcTiny(3);
+    if (qcShape(c) && (c.k === 'brush' || (Math.max.apply(null, xs) - Math.min.apply(null, xs) > t && Math.max.apply(null, ys) - Math.min.apply(null, ys) > t))) { QC.items.push(c); qcShow(); if ($('qcAuto').checked) qcGo(true); }
+    else qcShow();
+  });
+  // a right click (not a pull) or a double click ends the profile
+  canvas.addEventListener('pointerup', function (e) {
+    if (!drag || !drag.qc || e.button !== 2) return; const p = evPos(e); if (Math.hypot(p[0] - drag.x0, p[1] - drag.y0) < 4 && QC.cur) { QC.cur.done = true; qcShow(); }
+  }, true);
+  canvas.addEventListener('dblclick', function (e) { if (!qcLive()) return; qcEat(e); if (QC.cur && QC.cur.p.length > 1) { QC.cur.done = true; qcShow(); } }, true);
+  window.addEventListener('pointercancel', function () { if (QC.drag) { if (qcSweep(QC.drag.k)) QC.cur = null; QC.drag = null; qcShow(); } });
+  canvas.addEventListener('pointerleave', function () { if (QC.at) { QC.at = null; dirty = true; } });
+  window.addEventListener('keydown', function (e) {
+    if (!qcLive()) return; const t = e.target || {}; if (/TEXTAREA|SELECT/.test(t.tagName || '') || (t.tagName === 'INPUT' && t.type !== 'range' && t.type !== 'checkbox')) return;
+    const l = qcAll().length;
+    if (e.key === 'Escape') { qcEat(e); if (l) qcClear(); else qcSet(null); }
+    else if (e.key === 'Enter' && l) { qcEat(e); if (!QC.drag) qcGo(false); }
+    else if (l && (e.key === 'Backspace' || e.key === 'Delete' || ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.code === 'KeyZ'))) { qcEat(e); if (!QC.drag) qcBack(); }
+  }, true);
+  // ---------- picture ----------
+  function qcPath(g, P, closed) { g.beginPath(); P.forEach(function (p, i) { const q = qcScr(p); if (i) g.lineTo(q[0], q[1]); else g.moveTo(q[0], q[1]); }); if (closed) g.closePath(); }
+  function drawQcut() {
+    if (!QC.mode || !qcOpen() || S.tool !== 'select') return;
+    const op = $('qcOp').value, l = qcAll(), c = QC.cur, live = qcLive();
+    // what the cut takes away (red) or splits off (blue)
+    if (l.some(qcShape)) {
+      const dpr = window.devicePixelRatio || 1, cv = QC.tmp || (QC.tmp = document.createElement('canvas')), w = Math.max(1, Math.round(W * dpr)), h = Math.max(1, Math.round(H * dpr)); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+      const g = cv.getContext('2d'), col = op === 'split' ? '#2f9bff' : '#ff3b30'; g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, w, h); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      g.fillStyle = g.strokeStyle = col; g.lineCap = g.lineJoin = 'round';
+      for (const it of l) {
+        if (!qcShape(it)) continue;
+        if (it.k === 'brush') { g.lineWidth = 2 * it.w / qcTiny(1); const p = it.p.length > 1 ? it.p : [it.p[0], it.p[0]]; qcPath(g, p); g.stroke(); }
+        else for (const k of qcContours([it])) { qcPath(g, k, true); g.fill('nonzero'); }
+      }
+      if (op === 'in') { g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-out'; g.fillRect(0, 0, w, h); }
+      ctx.globalAlpha = 0.28; ctx.drawImage(cv, 0, 0, W, H); ctx.globalAlpha = 1;
+    }
+    ctx.setLineDash([]); ctx.lineWidth = 2; ctx.strokeStyle = '#ffd23f'; ctx.lineJoin = 'round';
+    for (const it of l) if (it.k !== 'brush' && it.p.length > 1) { qcPath(ctx, qcLine(it), it.closed); ctx.stroke(); }
+    if (c && !qcSweep(c.k)) {
+      if (live && QC.at && !QC.drag && !drag && !c.closed && !c.done) {     // to the mouse
+        const s = c.p[c.p.length - 1], q = qcNear(QC.at) === 0 && c.p.length > 2 ? c.p[0] : (function () { const x = qcSnap(QC.at, s, QC.shift); return qcTo(x[0], x[1]); })(), t = c.k === 'spline' && c.p.length > 1 ? core.qcSpline(c.p.concat([q]), false, 16).slice(-17) : [s, q];
+        ctx.setLineDash([6, 4]); ctx.lineWidth = 1.4; qcPath(ctx, t); ctx.stroke(); ctx.setLineDash([]);
+        const a = qcScr(s), b = qcScr(q); if (Math.hypot(a[0] - b[0], a[1] - b[1]) > 40) label((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, f2(Math.hypot(q[0] - s[0], q[1] - s[1])) + ' mm', '#ffe9a0');
+      }
+      c.p.forEach(function (p, i) { const q = qcScr(p); dot2(q, '#14181d', 5.5); dot2(q, i ? '#ffd23f' : '#ffffff', 3.8); });
+    }
+    if (live && QC.mode === 'brush' && QC.at && !drag) { ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(QC.at[0], QC.at[1], smNum('qcPx', 1, 1000, 20), 0, 7); ctx.stroke(); }
+  }
+  qcShow();
   // ================= Extrude to plane: the ticked bodies run on down to a plane, straight or with a draft angle =================
   // Mesh: core.extrudePlane (worker) gives closed solids whose union (Manifold, in its worker) is the result.
   // B-rep bodies are built again in the B-rep engine: at each level where the walls start, the body's own section is
@@ -23172,7 +23681,7 @@ var wasm_bindgen = (function(exports) {
 
   applyLang(); updateHistBtns(); sceneChanged(true); tbInit(); sesShow();
   requestAnimationFrame(frame);
-  window.__mrt = { run: run, sec: { capAt: function (x, y) { const h = secCapAt(x, y); return h && { i: h.i, uid: h.body.uid, p: h.p }; }, giz: function () { return S.secGiz; }, hatch: function (b) { return secHatch(b); } }, tabs: function () { return TB; }, tabGo: function (i) { return tbGo(TB.list[i]); }, draw: function () { return MK; }, pool: function () { return { size: POOL_N, live: pool.length, ok: poolOK }; }, S: S, core: core, geoAt: function (x, y) { return geoAt(x, y); }, skPlaneEnt: function (x, y) { return skPlaneEnt(x, y); }, originGeos: function () { return originGeos(); }, originLn: function () { return originLn(); }, ray: function (x, y) { return screenRay(x, y); }, boolEngine: function () { return mfLib || mfUsedW ? 'manifold' : mfTried ? 'built-in' : 'not started'; }, boolRun: boolRun, project: project, arc: { r: GIZ_XR.r, a0: GIZ_XR.a0, a1: GIZ_XR.a1, n: GIZ_ARC.n }, rdSetBody: rdSetBody, rdChanged: rdChanged, brepSolid: brepSolid, brCall: brCall, v6: function () { return V6S; }, v6Dump: function () { return v6Dump(); }, v6Load: function (d) { v6Load(d); }, v6Mode: function (m) { v6SetMode(m); }, v6Totals: function () { return v6Totals(v6Bodies()); }, v6Scr: function (r) { return v6Scr(r); }, v6Comb: function (id) { v6CombStart(id); }, dw: function () { return DW; }, dwu: function () { return DWU; }, dwPdf: function (ids) { return dwExportPdf(ids || [DW.doc.active], 'test').then(function (b) { return b.arrayBuffer(); }).then(function (a) { return Array.from(new Uint8Array(a)); }); }, dwOpen: function () { dwOpen(); }, setGeo: function (b, P, I) { setGeo(b, makeGeo(P, I)); refresh(); sceneChanged(false); }, delBodies: function (list) { select(list, false); deleteSelected(); }, openMenu: function (x, y, b) { openMenu(x, y, b); }, v6DimVal: function (id) { return v6DimVal(id); }, dwClose: function () { dwClose(); }, dwAct: function (k) { DW_ACT[k](); }, dwType: function (m) { dwTabSet(m); }, dwLoad: function (d) { dwLoad(d); }, v6Paint: function () { v6Paint(); }, v6Png: function () { return v6Full('png').then(function (r) { return new Promise(function (ok) { const fr = new FileReader(); fr.onload = function () { ok(fr.result); }; fr.readAsDataURL(r.blob); }); }); }, holesOf: holesOf, dlgRole: dlgRole, zs: function () { return ZS; }, zsSet: function (k, v) { zsSet(k, v); }, zsTab: function (k) { zsTab(k); }, cam: function () { return mainCam; }, sesRoundTrip: function () { return new Blob(sessionParts()).arrayBuffer().then(function (b) { loadSession(b); return b.byteLength; }); }, segCut: function (a, b) { segCutApply(a, b); }, projectWith: function (c, p) { const s0 = cam; cam = c; const q = project(p); cam = s0; return q; } }; // for debugging from the console
+  window.__mrt = { run: run, qc: function () { return { mode: QC.mode, items: QC.items, cur: QC.cur, scr: function (i) { return qcScr(QC.cur.p[i]); } }; }, sec: { capAt: function (x, y) { const h = secCapAt(x, y); return h && { i: h.i, uid: h.body.uid, p: h.p }; }, giz: function () { return S.secGiz; }, hatch: function (b) { return secHatch(b); } }, tabs: function () { return TB; }, tabGo: function (i) { return tbGo(TB.list[i]); }, draw: function () { return MK; }, pool: function () { return { size: POOL_N, live: pool.length, ok: poolOK }; }, S: S, core: core, geoAt: function (x, y) { return geoAt(x, y); }, skPlaneEnt: function (x, y) { return skPlaneEnt(x, y); }, originGeos: function () { return originGeos(); }, originLn: function () { return originLn(); }, ray: function (x, y) { return screenRay(x, y); }, boolEngine: function () { return mfLib || mfUsedW ? 'manifold' : mfTried ? 'built-in' : 'not started'; }, boolRun: boolRun, project: project, arc: { r: GIZ_XR.r, a0: GIZ_XR.a0, a1: GIZ_XR.a1, n: GIZ_ARC.n }, rdSetBody: rdSetBody, rdChanged: rdChanged, brepSolid: brepSolid, brCall: brCall, v6: function () { return V6S; }, v6Dump: function () { return v6Dump(); }, v6Load: function (d) { v6Load(d); }, v6Mode: function (m) { v6SetMode(m); }, v6Totals: function () { return v6Totals(v6Bodies()); }, v6Scr: function (r) { return v6Scr(r); }, v6Comb: function (id) { v6CombStart(id); }, dw: function () { return DW; }, dwu: function () { return DWU; }, dwPdf: function (ids) { return dwExportPdf(ids || [DW.doc.active], 'test').then(function (b) { return b.arrayBuffer(); }).then(function (a) { return Array.from(new Uint8Array(a)); }); }, dwOpen: function () { dwOpen(); }, setGeo: function (b, P, I) { setGeo(b, makeGeo(P, I)); refresh(); sceneChanged(false); }, delBodies: function (list) { select(list, false); deleteSelected(); }, openMenu: function (x, y, b) { openMenu(x, y, b); }, v6DimVal: function (id) { return v6DimVal(id); }, dwClose: function () { dwClose(); }, dwAct: function (k) { DW_ACT[k](); }, dwType: function (m) { dwTabSet(m); }, dwLoad: function (d) { dwLoad(d); }, v6Paint: function () { v6Paint(); }, v6Png: function () { return v6Full('png').then(function (r) { return new Promise(function (ok) { const fr = new FileReader(); fr.onload = function () { ok(fr.result); }; fr.readAsDataURL(r.blob); }); }); }, holesOf: holesOf, dlgRole: dlgRole, zs: function () { return ZS; }, zsSet: function (k, v) { zsSet(k, v); }, zsTab: function (k) { zsTab(k); }, cam: function () { return mainCam; }, sesRoundTrip: function () { return new Blob(sessionParts()).arrayBuffer().then(function (b) { loadSession(b); return b.byteLength; }); }, segCut: function (a, b) { segCutApply(a, b); }, projectWith: function (c, p) { const s0 = cam; cam = c; const q = project(p); cam = s0; return q; } }; // for debugging from the console
 })();
 </script>
 </body>

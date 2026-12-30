@@ -25,7 +25,7 @@ with sync_playwright() as p:
     info=lambda i=0: pg.evaluate(INFO,i)
     near=lambda a,b,r: abs(a-b)<=r*abs(b)
     pg.goto('file://'+os.path.abspath(PAGE))
-    ok('Version 1.33.0',J("document.getElementById('appVer').textContent")=='v1.33.0')
+    ok('Version 1.34.0',J("document.getElementById('appVer').textContent")=='v1.34.0')
     # ---- B-rep ball, as in Onshape
     pg.set_input_files('#file',[S+'/ball.step']); pg.wait_for_function("__mrt.S.bodies.length==1",timeout=90000); idle()
     pg.click('#rtabs [data-tab=mesh]'); pg.click('#ribbon .mtb[data-pop=ext]'); J("document.getElementById('bSelAll')&&document.getElementById('bSelAll').click()"); pg.wait_for_timeout(500)

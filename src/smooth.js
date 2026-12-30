@@ -19,7 +19,7 @@
   }
   function smBrushSet(on) {
     SM.on = on; SM.at = null;
-    if (on) { segSetMode(null); msSet(null); scSet(null); if (S.tool !== 'select') setTool('select'); }
+    if (on) { segSetMode(null); msSet(null); scSet(null); qcSet(null); if (S.tool !== 'select') setTool('select'); }
     smShow();
   }
   [['smStrR', 'smStr'], ['smItR', 'smIt'], ['smAngR', 'smAng'], ['smDevR', 'smDev'], ['smPxR', 'smPx']].forEach(function (p) {
@@ -29,7 +29,7 @@
   });
   ['smMode', 'smSharp'].forEach(function (id) { $(id).addEventListener('change', smShow); });
   $('smBrush').addEventListener('click', function () { smBrushSet(!SM.on); });
-  document.querySelectorAll('#segSec .segm').forEach(function (b) { b.addEventListener('click', function () { if (!S.seg.mode) return; if (SM.on) smBrushSet(false); msSet(null); scSet(null); }); });
+  document.querySelectorAll('#segSec .segm').forEach(function (b) { b.addEventListener('click', function () { if (!S.seg.mode) return; if (SM.on) smBrushSet(false); msSet(null); scSet(null); qcSet(null); }); });
   window.addEventListener('keydown', function (e) { if (e.key === 'Escape' && SM.on && !SM.st) smBrushSet(false); });
 
   function smNewGeo(old, positions) { const g = makeGeo(positions, old.indices); if (old.surf) g.surf = true; return g; }

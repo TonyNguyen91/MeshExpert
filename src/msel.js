@@ -27,7 +27,7 @@
   function msSet(m) {
     if (!m && !MS.mode) return;
     MS.mode = m; MS.at = null; MS.drag = null;
-    if (m) { segSetMode(null); if (SM.on) smBrushSet(false); scSet(null); if (S.tool !== 'select') setTool('select'); smReady(selBodies()); }
+    if (m) { segSetMode(null); if (SM.on) smBrushSet(false); scSet(null); qcSet(null); if (S.tool !== 'select') setTool('select'); smReady(selBodies()); }
     msShow();
   }
   [['msPxR', 'msPx'], ['msAngR', 'msAng'], ['msSoftR', 'msSoft'], ['msDistR', 'msDist'], ['msStrR', 'msStr']].forEach(function (p) {

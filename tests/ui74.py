@@ -1,4 +1,4 @@
-# Browser test (v1.33.0): padlock of the 3D body list (b.lock): a locked body is neither moved nor edited.
+# Browser test (v1.34.0): padlock of the 3D body list (b.lock): a locked body is neither moved nor edited.
 # Run: python3 ui74.py <fixtures folder> [path to index.html] [folder for pictures]
 import sys,os
 from playwright.sync_api import sync_playwright
@@ -20,7 +20,7 @@ with sync_playwright() as p:
     pg.goto('file://'+os.path.abspath(PAGE))
     J("(()=>{const g=new WeakMap();let n=0;window.__st=()=>__mrt.S.bodies.map(b=>{if(!g.has(b.geo))g.set(b.geo,++n);return b.uid+'|'+g.get(b.geo)+'|'+b.matrix.map(v=>v.toFixed(5)).join()})})()")
     st=lambda: J("__st()"); lk=lambda: J("__mrt.S.bodies.map(b=>!!b.lock)"); msg=lambda: J("document.getElementById('status').textContent")
-    ok('Version 1.33.0',J("document.getElementById('appVer').textContent")=='v1.33.0')
+    ok('Version 1.34.0',J("document.getElementById('appVer').textContent")=='v1.34.0')
     pg.set_input_files('#file',[S+'/steps.stl',S+'/boss.stl',S+'/stp_part.step']); pg.wait_for_function("__mrt.S.bodies.length==3",timeout=90000); idle()
     ok('A padlock on every row, all open',pg.locator('#bodyList button.lckI').count()==3 and pg.locator('#bodyList button.lckI.on').count()==0)
     ok('It stands right before the name',J("[...document.querySelectorAll('#bodyList .brow')].every(r=>{const l=r.querySelector('.lckI');return l.nextElementSibling.matches('.nm,.rzc')})"))

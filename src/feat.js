@@ -87,11 +87,12 @@
   function mfWorker() {
     if (mfW || !mfWok) return mfW;
     try {
-      const src = ManifoldModule.toString() + ';const MF_B64=' + JSON.stringify(MANIFOLD_WASM_B64) + ';let lib=null;' + solidsUnion.toString() + ';' +
+      const src = ManifoldModule.toString() + ';const MF_B64=' + JSON.stringify(MANIFOLD_WASM_B64) + ';let lib=null;' + solidsUnion.toString() + ';' + qcSolid.toString() + ';' +
         'async function getLib(){if(lib)return lib;const bin=Uint8Array.from(atob(MF_B64),function(c){return c.charCodeAt(0);});const w=await ManifoldModule({wasmBinary:bin,locateFile:function(f){return f;}});w.setup();lib=w;return w;}' +
         'onmessage=async function(e){const m=e.data,made=[];let w=null;try{w=await getLib();' +
         'const toM=function(x){const mesh=new w.Mesh({numProp:3,vertProperties:new Float32Array(x.positions),triVerts:new Uint32Array(x.indices)});mesh.merge();let s;try{s=new w.Manifold(mesh);}catch(er){throw {mf:1};}made.push(s);return s;};' +
         'if(m.list){const g=solidsUnion(w,m.list,function(s){made.push(s);return s;});postMessage({id:m.id,r:g},[g.positions.buffer,g.indices.buffer]);return;}' +
+        'if(m.qc){postMessage({id:m.id,r:qcSolid(w,m.qc,toM,function(s){made.push(s);return s;})});return;}' +
         'const A=toM(m.a),B=toM(m.b),R=m.op==="union"?A.add(B):m.op==="subtract"?A.subtract(B):A.intersect(B);made.push(R);' +
         'const out=R.getMesh(),n=out.numProp,V0=out.vertProperties,nv=V0.length/n,P=new Float32Array(3*nv);for(let i=0;i<nv;i++){P[3*i]=V0[n*i];P[3*i+1]=V0[n*i+1];P[3*i+2]=V0[n*i+2];}' +
         'const I=new Uint32Array(out.triVerts);postMessage({id:m.id,r:{positions:P,indices:I}},[P.buffer,I.buffer]);}' +
@@ -980,7 +981,7 @@
     let zTop = 9;
     document.querySelectorAll('.mpop').forEach(function (p, n) {
       const hd = p.querySelector('.pophd'), key = 'mx.mpop.' + p.id;
-      const at = p.id === 'pop_draw' || p.id === 'pop_msel' ? 0 : p.id === 'pop_scu' ? 1 : p.id === 'pop_ext' ? 2 : n, home = function () { p.style.left = (10 + at * 28) + 'px'; p.style.top = (44 + at * 28) + 'px'; fit(); };
+      const at = p.id === 'pop_draw' || p.id === 'pop_msel' ? 0 : p.id === 'pop_scu' ? 1 : p.id === 'pop_ext' ? 2 : p.id === 'pop_qct' ? 1 : n, home = function () { p.style.left = (10 + at * 28) + 'px'; p.style.top = (44 + at * 28) + 'px'; fit(); };
       // never taller than the room left under its top edge (the session tabs stay free): the rest scrolls
       const fit = function () { p.style.maxHeight = 'max(30px, calc(100% - ' + (parseFloat(p.style.top) || 0) + 'px - 6px))'; };
       home();

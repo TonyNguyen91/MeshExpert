@@ -31,9 +31,9 @@ with sync_playwright() as p:
     ctx=b.new_context(viewport={'width':1600,'height':900},offline=True); pg=ctx.new_page(); J=pg.evaluate
     errs=[]; pg.on('pageerror',lambda e: errs.append(str(e))); pg.on('console',lambda m: errs.append(m.text) if m.type in('error','warning') and 'GL' in m.text and 'ReadPixels' not in m.text else None)
     pg.goto('file://'+os.path.abspath(PAGE))
-    ok('Version 1.33.0',J("document.getElementById('appVer').textContent")=='v1.33.0')
+    ok('Version 1.34.0',J("document.getElementById('appVer').textContent")=='v1.34.0')
     pg.click('#rtabs [data-tab=mesh]')
-    ok('Modify group: Select mesh, Sculpt, Extrude to plane',J("[...document.querySelectorAll('#ribbon .rpage[data-page=mesh] .rgrp')].find(g=>g.querySelector('.rtitle').textContent=='Modify').querySelectorAll('.mtb').length")==3)
+    ok('Modify group: Select mesh, Sculpt, Quick cut, Extrude to plane',J("[...document.querySelectorAll('#ribbon .rpage[data-page=mesh] .rgrp')].find(g=>g.querySelector('.rtitle').textContent=='Modify').querySelectorAll('.mtb').length")==4)
     pg.click('#ribbon .mtb[data-pop=msel]')
     for s in ('mselSec','scuSec'): ok('Every number has a slider: '+s,J("s=>[...document.querySelectorAll('#'+s+' input[type=number]')].every(n=>document.getElementById(n.id+'R').type=='range')",s))
     pg.set_input_files('#file',TMP+'/ball.stl'); pg.wait_for_function("__mrt.S.bodies.length==1"); pg.wait_for_timeout(500)
