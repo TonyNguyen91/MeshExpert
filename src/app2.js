@@ -23,6 +23,7 @@
     if (cmd === 'smooth') return c.smooth(p.mesh, p.opt, prog);
     if (cmd === 'msSmooth') return c.msSmooth(p.mesh, p.sel, p.strength, p.iter, p.soft, prog);
     if (cmd === 'msOffset') return c.msOffset(p.mesh, p.sel, p.dist, p.soft);
+    if (cmd === 'extrudePlane') return c.extrudePlane(p.mesh, p.opt, prog);
     if (cmd === 'bool') return c.boolean(p.a, p.b, p.op, prog);
     if (cmd === 'undercut') return c.undercut(p.mesh, p.dir, p.minDraft, prog, p.r);
     if (cmd === 'collide') return c.collide(p.a, p.b, p.r, prog);
@@ -985,7 +986,7 @@
       }
     }
     if (S.show.box && tick.length) drawBBox(tick);
-    drawSla(); drawRd(); drawSeg(); drawSmooth(); drawMselOv(); drawSculpt(); drawUcHov(); drawGeos(); drawUcDir(); drawMeasures(); updGeoVisBtn();
+    drawSla(); drawRd(); drawSeg(); drawSmooth(); drawMselOv(); drawSculpt(); drawExt(); drawUcHov(); drawGeos(); drawUcDir(); drawMeasures(); updGeoVisBtn();
     drawSketch(); drawDlgSel();
     for (const p of S.tmp) dot2(project(p), '#ffcf5a', 4.5);
     drawSkHov();
@@ -1206,7 +1207,7 @@
   }
   // the faces of a body for the tools that light up what is under the mouse: null while a big body is not recognised yet
   function featSoon(b) {
-    if (featKnown(b) || b.geo.indices.length < FEAT_BIG || (!poolOK && S.tool !== 'secpick')) return featOf(b);   // no workers: a sketch needs the flat face, a section can do without
+    if (featKnown(b) || b.geo.indices.length < FEAT_BIG || (!poolOK && S.tool !== 'secpick' && S.tool !== 'extpick')) return featOf(b);   // no workers: a sketch needs the flat face, a section can do without
     featStart(b); if (b.featJob) { b.featJob.ask = true; featNote(); } return null;
   }
   // a tool is waiting for the faces: say so
@@ -1450,6 +1451,7 @@
       radius: L('Rê chuột để đọc R, bấm để ghim. Mặt phẳng / Alt: bấm 3 điểm trên cung', 'Move to read R, click to keep it. Flat / Alt: click 3 points on an arc'),
       thick: L('Bấm vào một điểm trên mesh để đo bề dày tại đó', 'Click a point on the mesh to measure the wall thickness there'),
       secpick: L('Snap mặt cắt: bấm một mặt trên mesh, một Plane của Geometry hoặc mặt gốc XY / XZ / YZ', 'Section snap: click a face on a mesh, a Geometry plane or a base plane XY / XZ / YZ'),
+      extpick: L('Extrude to plane: bấm một mặt phẳng trên mesh, một Plane của Geometry hoặc mặt gốc XY / XZ / YZ', 'Extrude to plane: click a flat face on a mesh, a Geometry plane or a base plane XY / XZ / YZ'),
       mate: L('Bấm mặt phẳng / mặt trụ / cạnh / điểm trên body cần dời, rồi bấm đích trên body khác hoặc geometry: mặt áp mặt, trục trùng trục, điểm vào điểm / mặt / trục', 'Click a face / cylinder / edge / point on the body to move, then the target on another body or a geometry: face to face, axis on axis, point onto point / face / axis'),
       gpoint: L('Bấm để đặt điểm: đỉnh, tâm, trung điểm hoặc điểm trên mesh (theo bộ lọc). Esc để thôi', 'Click to place a point: corner, centre or a point on the mesh (as the filter allows). Esc to stop'),
       gline: L('Line: chọn kiểu ở bảng nhỏ, bấm trên màn hình để điền từng ô (ô viền cam là ô đang nhận), rồi bấm Tạo line hoặc Enter', 'Line: pick the kind in the small panel, click in the view to fill each box (the orange box takes the click), then Create line or Enter'),
@@ -1505,7 +1507,7 @@
   // body list columns: drag the edge of a header cell to widen / narrow it (double-click: default width)
   // version of the app: shown next to the name, in the Drawing Workspace header and the window title; raised with every
   // published fix (patch number) or feature set (minor number)
-  const APP_VER = '1.32.0';
+  const APP_VER = '1.33.0';
   (function () { const v = 'v' + APP_VER; $('appVer').textContent = v; document.title = 'MeshExpert ' + v; })();
   const BL_DEF = { cn: 200, ct: 58, cm: 58 };
   let blCols = Object.assign({}, BL_DEF);
@@ -1951,7 +1953,7 @@
   function hover(px, py) {
     cam = camAt(px);
     if (S.sk) { skHover(px, py); cam = mainCam; return; }
-    if (S.tool === 'secpick' || S.tool === 'skplane') { skHovSet(px, py); cam = mainCam; canvas.style.cursor = 'crosshair'; dirty = true; return; }
+    if (S.tool === 'secpick' || S.tool === 'extpick' || S.tool === 'skplane') { skHovSet(px, py); cam = mainCam; canvas.style.cursor = 'crosshair'; dirty = true; return; }
     const lh = labAt(px, py);
     if (lh || S.hovLab) {
       if (!lh || !S.hovLab || lh.i !== S.hovLab.i || lh.row !== S.hovLab.row) { S.hovLab = lh; dirty = true; }
@@ -2101,6 +2103,7 @@
     if (S.tool === 'skplane') { skPickPlane(px, py); return; }
     if (S.ucPick) { ucPickClick(px, py); return; }
     if (S.tool === 'secpick') { secSnapClick(px, py); return; }
+    if (S.tool === 'extpick') { exPickClick(px, py); return; }
     if (S.secItem) { secItemClick(px, py); return; }
     if (modelClick(px, py, e)) return;
     if (S.cmp && S.cmp.split) {

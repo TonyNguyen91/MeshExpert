@@ -1,4 +1,4 @@
-# Browser test (v1.32.0): solids opened from a STEP file can be saved as STEP again (src/brep.js, src/pat.js).
+# Browser test (v1.33.0): solids opened from a STEP file can be saved as STEP again (src/brep.js, src/pat.js).
 # - one part and an assembly: STEP written, opened again it has the same volume, box and number of faces
 # - a moved body goes out where it stands; a mirrored copy goes out mirrored; a session file keeps the STEP data
 # - a solid with a missing face is still opened, and the export says it is open
@@ -21,7 +21,7 @@ with sync_playwright() as p:
     pg=b.new_context(viewport={'width':1600,'height':900},offline=True,accept_downloads=True).new_page(); pg.set_default_timeout(40000); J=pg.evaluate
     errs=[]; pg.on('pageerror',lambda e: errs.append(str(e)))
     pg.add_init_script("window.showDirectoryPicker=undefined"); pg.goto('file://'+os.path.abspath(PAGE)); pg.wait_for_timeout(300)
-    ok('Version 1.32.0',pg.inner_text('#appVer')=='v1.32.0')
+    ok('Version 1.33.0',pg.inner_text('#appVer')=='v1.33.0')
     idle=lambda: (pg.wait_for_timeout(150),pg.wait_for_function("document.getElementById('busy').style.display!='flex'"),pg.wait_for_timeout(150))
     def load(f):
         J("()=>{const S=__mrt.S;if(S.bodies.length)__mrt.delBodies(S.bodies.slice())}"); pg.set_input_files('#file',[f]); pg.wait_for_function("__mrt.S.bodies.length>0"); idle(); return J(INFO)

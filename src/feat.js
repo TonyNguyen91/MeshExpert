@@ -87,10 +87,11 @@
   function mfWorker() {
     if (mfW || !mfWok) return mfW;
     try {
-      const src = ManifoldModule.toString() + ';const MF_B64=' + JSON.stringify(MANIFOLD_WASM_B64) + ';let lib=null;' +
+      const src = ManifoldModule.toString() + ';const MF_B64=' + JSON.stringify(MANIFOLD_WASM_B64) + ';let lib=null;' + solidsUnion.toString() + ';' +
         'async function getLib(){if(lib)return lib;const bin=Uint8Array.from(atob(MF_B64),function(c){return c.charCodeAt(0);});const w=await ManifoldModule({wasmBinary:bin,locateFile:function(f){return f;}});w.setup();lib=w;return w;}' +
         'onmessage=async function(e){const m=e.data,made=[];let w=null;try{w=await getLib();' +
         'const toM=function(x){const mesh=new w.Mesh({numProp:3,vertProperties:new Float32Array(x.positions),triVerts:new Uint32Array(x.indices)});mesh.merge();let s;try{s=new w.Manifold(mesh);}catch(er){throw {mf:1};}made.push(s);return s;};' +
+        'if(m.list){const g=solidsUnion(w,m.list,function(s){made.push(s);return s;});postMessage({id:m.id,r:g},[g.positions.buffer,g.indices.buffer]);return;}' +
         'const A=toM(m.a),B=toM(m.b),R=m.op==="union"?A.add(B):m.op==="subtract"?A.subtract(B):A.intersect(B);made.push(R);' +
         'const out=R.getMesh(),n=out.numProp,V0=out.vertProperties,nv=V0.length/n,P=new Float32Array(3*nv);for(let i=0;i<nv;i++){P[3*i]=V0[n*i];P[3*i+1]=V0[n*i+1];P[3*i+2]=V0[n*i+2];}' +
         'const I=new Uint32Array(out.triVerts);postMessage({id:m.id,r:{positions:P,indices:I}},[P.buffer,I.buffer]);}' +
@@ -111,6 +112,30 @@
       mfWok = false; mfW = null;                       // Manifold did not start in the worker: the page tries it below
     }
     return boolRunPage(a, b, op);
+  }
+  // the union of closed solids that overlap each other; slivers that hang loose beside it (rounding, a rough mesh) are left out
+  function solidsUnion(w, list, keep) {
+    const S1 = list.map(function (x) { return keep(new w.Manifold(new w.Mesh({ numProp: 3, vertProperties: x.positions, triVerts: x.indices }))); });
+    let R = S1.length > 1 ? keep(w.Manifold.union(S1)) : S1[0];
+    const parts = R.decompose(); for (const p of parts) keep(p);
+    if (parts.length > 1) {
+      const bb = R.boundingBox(), d = Math.max(bb.max[0] - bb.min[0], bb.max[1] - bb.min[1], bb.max[2] - bb.min[2]);
+      const fat = parts.filter(function (p) { return p.volume() > 2e-4 * d * p.surfaceArea(); });
+      if (fat.length && fat.length < parts.length) R = fat.length > 1 ? keep(w.Manifold.compose(fat)) : fat[0];
+    }
+    const o = R.getMesh(), n = o.numProp, V0 = o.vertProperties, nv = V0.length / n, P = new Float32Array(3 * nv);
+    for (let i = 0; i < nv; i++) { P[3 * i] = V0[n * i]; P[3 * i + 1] = V0[n * i + 1]; P[3 * i + 2] = V0[n * i + 2]; }
+    return { positions: P, indices: new Uint32Array(o.triVerts) };
+  }
+  async function mfUnion(list) {
+    const wk = mfWorker();
+    if (wk) {
+      const m = await new Promise(function (res) { const id = mfSeq++; mfJobs[id] = res; wk.postMessage({ id: id, list: list }); });
+      if (m.r) return m.r;
+      if (!m.init) { if (m.mf) throw MF_ERR(); throw new Error(m.err); }
+      mfWok = false; mfW = null;
+    }
+    return withMF(function (w, toM, fromM, keep) { return solidsUnion(w, list, keep); });
   }
   async function boolRunPage(a, b, op) {
     const w = await manifoldLib();
@@ -955,7 +980,7 @@
     let zTop = 9;
     document.querySelectorAll('.mpop').forEach(function (p, n) {
       const hd = p.querySelector('.pophd'), key = 'mx.mpop.' + p.id;
-      const at = p.id === 'pop_draw' || p.id === 'pop_msel' ? 0 : p.id === 'pop_scu' ? 1 : n, home = function () { p.style.left = (10 + at * 28) + 'px'; p.style.top = (44 + at * 28) + 'px'; fit(); };
+      const at = p.id === 'pop_draw' || p.id === 'pop_msel' ? 0 : p.id === 'pop_scu' ? 1 : p.id === 'pop_ext' ? 2 : n, home = function () { p.style.left = (10 + at * 28) + 'px'; p.style.top = (44 + at * 28) + 'px'; fit(); };
       // never taller than the room left under its top edge (the session tabs stay free): the rest scrolls
       const fit = function () { p.style.maxHeight = 'max(30px, calc(100% - ' + (parseFloat(p.style.top) || 0) + 'px - 6px))'; };
       home();

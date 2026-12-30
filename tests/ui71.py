@@ -1,4 +1,4 @@
-# Browser test (v1.32.0): exports go into one chosen folder and replace the files of the same name there (src/out.js).
+# Browser test (v1.33.0): exports go into one chosen folder and replace the files of the same name there (src/out.js).
 # Real file handles (the browser's own private folder stands in for the picked one), page served as http://localhost.
 # - asked for the folder once, kept after a reload; the folder button changes it; cancel = nothing exported
 # - Drawing (this sheet, per sheet, all in one PDF), STL, ZIP, merged STL, SLC: a second export leaves one file, new content
@@ -29,7 +29,7 @@ with sync_playwright() as p:
     ls=lambda d='Ban ve': J("d=>__ls(d)",d)
     act=lambda a: (J("a=>{document.querySelector('#dwsRibbon button[data-act='+a+']').click()}",a),idle())
     msg=lambda: J("document.body.innerText")
-    go(); ok('Version 1.32.0',pg.inner_text('#appVer')=='v1.32.0')
+    go(); ok('Version 1.33.0',pg.inner_text('#appVer')=='v1.33.0')
     J("()=>__put('Ban ve','keep.txt','mine')")
     J("()=>{__pick.cancel=true}"); J("bZip.click()"); idle(); ok('Picker cancelled: nothing written, nothing downloaded',list(ls())==['keep.txt'] and not dl)
     J("()=>{__pick.cancel=false;__pick.n=0}")

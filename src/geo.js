@@ -563,12 +563,12 @@
   // a big body has just been recognised in the background: look again at what is under the mouse
   function skHovAgain() {
     const e = S.skHov;
-    if (!e || !e.m || drag || (S.tool !== 'secpick' && S.tool !== 'skplane')) return;
+    if (!e || !e.m || drag || (S.tool !== 'secpick' && S.tool !== 'extpick' && S.tool !== 'skplane')) return;
     skHovSet(e.m[0], e.m[1]);
   }
   function skHovSet(px, py) {
     const s0 = cam; cam = camAt(px);
-    const e = S.skHov = S.tool === 'secpick' ? secSnapEnt(px, py) : skPlaneEnt(px, py);
+    const e = S.skHov = S.tool === 'secpick' || S.tool === 'extpick' ? secSnapEnt(px, py) : skPlaneEnt(px, py);
     if (e) e.m = [px, py];
     cam = s0; dirty = true;
   }
