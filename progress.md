@@ -1,6 +1,6 @@
 # MeshExpert — bàn giao tiến độ
 
-Cập nhật: 02/01/2027 · Phiên bản hiện tại: **v1.35.0** (v1.35.0: làm lại đo khoảng cách và đo góc; v1.34.0: Quick cut; v1.33.0: Extrude to plane; v1.32.0: ổ khóa body; v1.31.0: nhóm Modify: Chọn mesh và Sculpt; v1.30.1: khối mở từ file STEP xuất lại được STEP; v1.30.0: export ghi thẳng vào thư mục đã chọn, tự ghi đè file trùng tên; v1.29.0: vật liệu tùy ý trong Drawing; v1.28.0: progress cho mọi lệnh chạy lâu; v1.27.0: Revert HS và icon ẩn / hiện body trong Drawing; v1.26.0: Mặt cắt kiểu Onshape; v1.25.0: Draw, vẽ lên màn hình 3D và chép ảnh kèm hình vẽ; v1.24.3: nút Back to Original Mesh ngoài cùng bên phải tab Xử lý Mesh; v1.24.2: Tách body một lần ra hết shell kín; v1.24.1: sửa đơ khi Snap mặt cắt trên mesh Dynamesh; v1.24.0: đo bán kính kiểu rê chuột, R min / R max kèm vector; v1.23.0: Smooth / Polish cả body và cọ bôi trong tab Xử lý Mesh; v1.22.0: Cài đặt ▸ Giới thiệu ▸ Giấy phép; v1.21.1: thông báo lỗi ra khung nổi có nút ✕; v1.21.0: STP → STL trong tab Xử lý Mesh; v1.19.2: cập nhật không tự tải lại khi còn tab phiên chưa lưu; v1.19.1: cập nhật tự ghi đè file đang mở + tự tải lại; nhiều tab phiên trong 3D; v1.17.3: Mesh → STEP: mesh thành solid mặt giải tích, sửa tay theo vùng Segment, so sánh mesh | solid; v1.16.0: nút kiểm tra / cập nhật app) ( nhánh `main`, repo `TonyNguyen91/MeshExpert`)
+Cập nhật: 02/01/2027 · Phiên bản hiện tại: **v1.36.0** (v1.36.0: phím tắt cho mọi lệnh, cả trên chuột; v1.35.0: làm lại đo khoảng cách và đo góc; v1.34.0: Quick cut; v1.33.0: Extrude to plane; v1.32.0: ổ khóa body; v1.31.0: nhóm Modify: Chọn mesh và Sculpt; v1.30.1: khối mở từ file STEP xuất lại được STEP; v1.30.0: export ghi thẳng vào thư mục đã chọn, tự ghi đè file trùng tên; v1.29.0: vật liệu tùy ý trong Drawing; v1.28.0: progress cho mọi lệnh chạy lâu; v1.27.0: Revert HS và icon ẩn / hiện body trong Drawing; v1.26.0: Mặt cắt kiểu Onshape; v1.25.0: Draw, vẽ lên màn hình 3D và chép ảnh kèm hình vẽ; v1.24.3: nút Back to Original Mesh ngoài cùng bên phải tab Xử lý Mesh; v1.24.2: Tách body một lần ra hết shell kín; v1.24.1: sửa đơ khi Snap mặt cắt trên mesh Dynamesh; v1.24.0: đo bán kính kiểu rê chuột, R min / R max kèm vector; v1.23.0: Smooth / Polish cả body và cọ bôi trong tab Xử lý Mesh; v1.22.0: Cài đặt ▸ Giới thiệu ▸ Giấy phép; v1.21.1: thông báo lỗi ra khung nổi có nút ✕; v1.21.0: STP → STL trong tab Xử lý Mesh; v1.19.2: cập nhật không tự tải lại khi còn tab phiên chưa lưu; v1.19.1: cập nhật tự ghi đè file đang mở + tự tải lại; nhiều tab phiên trong 3D; v1.17.3: Mesh → STEP: mesh thành solid mặt giải tích, sửa tay theo vùng Segment, so sánh mesh | solid; v1.16.0: nút kiểm tra / cập nhật app) ( nhánh `main`, repo `TonyNguyen91/MeshExpert`)
 
 ## Quy ước dự án (bắt buộc)
 - App là **một file `index.html` chạy offline** (máy công ty không có mạng): không tải gì từ internet hay mạng nội bộ. Ngoại lệ duy nhất (v1.16.0): nút Kiểm tra cập nhật gọi `raw.githubusercontent.com` (CSP connect-src chỉ mở địa chỉ này), chỉ khi người dùng bấm.
@@ -13,6 +13,7 @@ Cập nhật: 02/01/2027 · Phiên bản hiện tại: **v1.35.0** (v1.35.0: là
 - Trả lời người dùng bằng tiếng Việt.
 
 ## Chạy test
+- v1.36.0: `tests/ui78.py [index] [thư mục ảnh]` (tự tạo mesh).
 - v1.35.0: `tests/ui77.py [index] [thư mục ảnh]` (tự tạo mesh).
 - v1.34.0: `node src/test_qcut.js`, `tests/ui76.py [index] [thư mục ảnh]`.
 - v1.33.0: `tests/ui75.py tests/fixtures [index] [thư mục ảnh]` và `node src/test_ext.js`.
@@ -216,6 +217,14 @@ Yêu cầu: công cụ giống Auto Segment / Region của Geomagic Design X, đ
 - **B-rep** (`exBrep`): đọc chữ STEP để lấy độ cao chính xác (`exHeights`: mặt phẳng, cầu, xuyến đứng, trụ nằm) và biên dạng tiết diện (`exCaps`: đoạn thẳng, cung tròn). Phần body trên mức thấp nhất + `extrude` / `extrudeTapered` tiết diện ở từng mức, hợp lại. Cắt body tại đúng mức rồi mới hợp, vì hợp hai mặt tiếp xúc nhau dễ lỗi. Kết quả phải khớp kết quả mesh (thể tích 0,4 %, khoảng cách 0,5 % cỡ khối), không thì dùng mesh và báo.
 - Chưa có với B-rep: đường bao không nằm ngang (trụ nằm có draft, body nghiêng), elip / spline.
 - Xem trước tới `EX_PRE` = 60 nghìn tam giác. Công cụ bấm mặt: `S.tool = 'extpick'`, dùng chung `secSnapEnt` với Mặt cắt.
+
+## Phím tắt bàn phím và chuột (v1.36.0) — `src/keys.js`
+- Danh sách lệnh `CMDS` đọc từ các nút trên trang (ribbon, `#tools`, `#sktools`, Draw, ribbon Drawing): **nút mới có `id`, `data-tool`, `data-pop`… tự có dòng trong bảng**, không cần khai báo. Lệnh không có nút thêm bằng `add(...)`. Phím mặc định ở `KB_DEF` (`id: [phím, chuột]`).
+- `ctx`: `g` mọi nơi, `v` góc nhìn (3D + sketch), `3d`, `sk`, `mk` (Draw), `dw` (Drawing). Cùng một phím chỉ trùng nhau khi hai lệnh có lúc cùng hoạt động (`kbMeet`).
+- Phím đi qua `kbKey(e)`, gọi từ `modelKey`, `sketchKey`, bộ nghe phím của Draw và Drawing. Esc, Enter, Delete, Backspace, Space, Tab là cố định, nằm ở từng công cụ. Lùi theo chỗ đang làm: `kbUndo`.
+- Chuột: `Mouse2` phải, `Mouse3` giữa, `Mouse4` Back, `Mouse5` Forward, `WheelUp` / `WheelDown`; nút phải và lăn chỉ nhận khi kèm Ctrl / Alt / Shift. Nút bên luôn bị chặn `preventDefault` để trình duyệt không rời trang. Trình duyệt không thấy nút DPI, nên phải gán phím cho nó trong G HUB.
+- Lưu `localStorage mx.keys` = chỉ những lệnh người dùng đã đổi, nên đổi mặc định vẫn tới được người dùng; `mrt_keys` cũ được đọc một lần. Chú thích nút: không ghi phím trong `title`, `tipKeys()` tự thêm `[phím]`.
+- Test `tests/ui78.py [index] [thư mục ảnh]`.
 
 ## Đo khoảng cách / góc (v1.35.0) — `src/meas.js`
 - Tên hàm bắt đầu bằng `mz`, trạng thái `MZ` (`ms` / `MS` đã thuộc về Chọn mesh ở `src/msel.js`). Chỉ chạy khi `S.tool` là `dist` hoặc `angle` (`mzOn()`); Radius và Bề dày vẫn như cũ.

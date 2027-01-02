@@ -1,4 +1,4 @@
-# Browser test (v1.35.0): own materials in the Drawing (name + density typed by the user)
+# Browser test (v1.36.0): own materials in the Drawing (name + density typed by the user)
 # Run: python3 ui70.py <fixtures folder> [path to index.html] [folder for pictures]
 import sys,os
 from playwright.sync_api import sync_playwright
@@ -17,7 +17,7 @@ with sync_playwright() as p:
         pg.set_input_files('#file',[S+'/steps.stl',S+'/boss.stl',S+'/cyl.stl']); pg.wait_for_function("__mrt.S.bodies.length==3"); pg.wait_for_timeout(400)
     def dws():
         pg.click('#b_dws'); pg.wait_for_function("(__mrt.v6().nprev||0)>=1",timeout=60000); J("__mrt.dwType('exp')"); pg.wait_for_timeout(3000)
-    pg.goto('file://'+os.path.abspath(PAGE)); ok('Version 1.35.0',J("document.getElementById('appVer').textContent")=='v1.35.0')
+    pg.goto('file://'+os.path.abspath(PAGE)); ok('Version 1.36.0',J("document.getElementById('appVer').textContent")=='v1.36.0')
     opn(); dws()
     R='#dwsRibbon .rpage.on '; sel=R+'select[data-bind=v6PMat]'
     mats=lambda: J("__mrt.S.bodies.map(b=>[b.material,b.density])")

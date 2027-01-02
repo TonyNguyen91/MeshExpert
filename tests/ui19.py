@@ -77,7 +77,7 @@ with sync_playwright() as p:
     pg.evaluate("(()=>{const c=__mrt.cam();c.zoom=60;c.target=[20,15,0];})()"); pg.uncheck('#skGrid')
     pg.click('#sktools [data-sk=rect]'); skclick(0,0); skclick(40,30)
     pg.keyboard.press('Escape'); pg.click('#skOk'); pg.wait_for_timeout(200)
-    pg.click('#sketchList .srow:nth-child(1)'); pg.keyboard.press('e'); pg.wait_for_timeout(200)
+    pg.click('#sketchList .srow:nth-child(1)'); pg.keyboard.press('3'); pg.wait_for_timeout(200)
     pg.fill('#fDepth','20'); pg.dispatch_event('#fDepth','input'); pg.wait_for_timeout(200); pg.click('#fOk'); idle()
     B=pg.evaluate(BOX)[0]; mn,mx=B[1],B[2]; W=mx[0]-mn[0]
     pg.evaluate("document.getElementById('bFit').click()"); pg.evaluate("document.getElementById('bIso').click()"); pg.wait_for_timeout(200)

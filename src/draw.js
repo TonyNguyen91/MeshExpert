@@ -351,21 +351,18 @@
     canvas.dispatchEvent(new WheelEvent('wheel', { deltaY: e.deltaY, clientX: e.clientX, clientY: e.clientY, cancelable: true }));
   }, { passive: false });
   // ---------- keys: the shortcuts of the 3D view rest while drawing (Delete must not remove a body)
-  const MK_KEY = { v: 'sel', p: 'pen', h: 'hl', e: 'er', l: 'line', a: 'arrow', r: 'rect', o: 'ell', t: 'text', f: 'fill', i: 'pick' };
   window.addEventListener('keydown', function (e) {
     if (!MK.on || DW.open || $('licdlg').style.display === 'flex') return;
     const k = (e.key || '').toLowerCase(), tg = e.target, tag = tg && tg.tagName;
     if (tag === 'TEXTAREA' || tag === 'SELECT' || (tag === 'INPUT' && ['checkbox', 'radio', 'range', 'color', 'button'].indexOf(tg.type) < 0)) return;
-    if (/^f\d+$/.test(k)) return;
-    if (e.ctrlKey || e.metaKey) {
-      if (k === 's') return;
-      if (k === 'z' || k === 'y') { e.preventDefault(); mkUndo(k === 'y' || e.shiftKey); }
-      else if (k === 'c') { e.preventDefault(); shot(); }
-    } else if (!e.altKey) {
-      if (k === 'escape') { if (MK.d) mkCancel(); else if (MK.sel) { MK.sel = null; mkRows(); mkDraw(); } else mkSet(false); }
-      else if (k === 'delete' || k === 'backspace') mkDel();
-      else if ((k === '[' || k === ']') && MK.tool !== 'sel') { mkPutVal(0, mkVal(0) + (k === ']' ? 1 : -1)); mkDraw(); }
-      else if (MK_KEY[k] && !MK.d) mkTool(MK_KEY[k]);
+    if (tg.classList && tg.classList.contains('keyin')) return;
+    if (!kbKey(e)) {
+      if (/^f\d+$/.test(k)) return;
+      if (!e.ctrlKey && !e.metaKey && !e.altKey) {
+        if (k === 'escape') { if (MK.d) mkCancel(); else if (MK.sel) { MK.sel = null; mkRows(); mkDraw(); } else mkSet(false); }
+        else if (k === 'delete' || k === 'backspace') mkDel();
+        else if ((k === '[' || k === ']') && MK.tool !== 'sel') { mkPutVal(0, mkVal(0) + (k === ']' ? 1 : -1)); mkDraw(); }
+      }
     }
     e.stopPropagation();
   }, true);

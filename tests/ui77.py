@@ -1,4 +1,4 @@
-# Browser test (v1.35.0): Distance / Angle made new (src/meas.js).
+# Browser test (v1.36.0): Distance / Angle made new (src/meas.js).
 # - points, edges, round edges, cylinders, planes light up under the mouse; the result follows the mouse before the second click
 # - nearest / centre / farthest, supplement, X Y Z steps; where nothing is caught: point, line, plane, circle, fitted plane by hand
 # Run: python3 ui77.py [path to index.html] [folder for screenshots]
@@ -31,7 +31,7 @@ with sync_playwright() as p:
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
     pg=b.new_context(viewport={'width':1600,'height':900},offline=True).new_page(); J=pg.evaluate
     errs=[]; pg.on('pageerror',lambda e: errs.append(str(e))); pg.on('console',lambda m: errs.append(m.text) if m.type=='error' else None)
-    pg.goto('file://'+os.path.abspath(PAGE)); ok('Version 1.35.0',J("document.getElementById('appVer').textContent")=='v1.35.0')
+    pg.goto('file://'+os.path.abspath(PAGE)); ok('Version 1.36.0',J("document.getElementById('appVer').textContent")=='v1.36.0')
     pg.set_input_files('#file',[TMP+'/'+n for n in('a.stl','b.stl','wedge.stl','dome.stl')]); pg.wait_for_function("__mrt.S.bodies.length==4"); pg.wait_for_timeout(500)
     J("(()=>{const e=document.getElementById('cInfo');if(e&&e.checked!==false)e.click();})()")
     def scr(q): return J("(q)=>{const c=__mrt.cam(),H=document.getElementById('gl').clientHeight,d=[0,1,2].map(k=>q[k]-c.target[k]),R=c.R,x=R[0]*d[0]+R[1]*d[1]+R[2]*d[2],y=R[3]*d[0]+R[4]*d[1]+R[5]*d[2],r=document.getElementById('gl').getBoundingClientRect();return [r.left+c.x+(x/(c.zoom*c.w/H)+1)/2*c.w,r.top+(1-y/c.zoom)/2*H]}",list(q))

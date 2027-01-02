@@ -103,7 +103,7 @@ with sync_playwright() as p:
     pg.keyboard.press('y'); pg.wait_for_timeout(60)
     # ===== extrude with sketch choice, preview ghost =====
     pg.click('#sketchList .srow:nth-child(1)')
-    pg.keyboard.press('e'); pg.wait_for_timeout(200)
+    pg.keyboard.press('3'); pg.wait_for_timeout(200)
     ok('E opens Extrude on the selected sketch with a see-through preview',pg.is_visible('#fdlg') and pg.evaluate("__mrt.S.fd.sketchId===__mrt.S.sketches[0].id&&__mrt.S.ghosts.length===1"))
     opts=pg.evaluate("Array.from(document.getElementById('fSketch').options).map(o=>o.textContent)")
     ok('feature dialog lists the sketches',len(opts)==2,opts)
@@ -184,7 +184,7 @@ with sync_playwright() as p:
     pg.click('#skOk'); idle(); pg.wait_for_timeout(300); B=body(0)
     ok('sketch change replays the solid history',B['border']==0 and B['feats']>=4,[B['feats'],pg.inner_text('#status')])
     # ===== Boolean dialog with tools / targets =====
-    pg.click('#sketchList .srow:nth-child(2)'); pg.keyboard.press('e'); pg.wait_for_timeout(150)
+    pg.click('#sketchList .srow:nth-child(2)'); pg.keyboard.press('3'); pg.wait_for_timeout(150)
     pg.fill('#fDepth','40'); pg.check('#fSym'); pg.dispatch_event('#fDepth','input'); pg.wait_for_timeout(100)
     pg.click('#fOk'); idle()
     ok('second solid made',pg.evaluate("__mrt.S.bodies.length")==2)
@@ -208,8 +208,8 @@ with sync_playwright() as p:
     # ===== settings: shortcut change =====
     pg.click('#bSet'); pg.click('#setTabs button[data-k=keys]'); pg.wait_for_timeout(80)
     ok('settings panel lists the commands',pg.is_visible('#setdlg') and pg.locator('#keyTbl tr').count()>=13)
-    pg.click('#keyTbl tr:nth-child(1) input'); pg.keyboard.press('Shift+G'); pg.wait_for_timeout(50)
-    ok('Move shortcut changed to Shift+G',pg.input_value('#keyTbl tr:nth-child(1) input')=='Shift+G')
+    pg.click('#keyTbl tr[data-id=move] input'); pg.keyboard.press('Shift+G'); pg.wait_for_timeout(50)
+    ok('Move shortcut changed to Shift+G',pg.input_value('#keyTbl tr[data-id=move] input')=='Shift+G')
     pg.click('#setClose'); pg.keyboard.press('Space'); pg.click(row(1)); pg.keyboard.press('Shift+G'); pg.wait_for_timeout(80)
     ok('the new shortcut runs Move',pg.evaluate("__mrt.S.tool")=='move')
     pg.keyboard.press('Escape')

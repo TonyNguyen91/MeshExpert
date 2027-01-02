@@ -26,7 +26,7 @@ with sync_playwright() as p:
     pg.click('#sktools [data-sk=circle]'); pg.fill('#skD','10'); click(15,15); pg.fill('#skD','6'); click(45,15)
     pg.keyboard.press('Escape'); pg.click('#skOk'); pg.wait_for_timeout(200)
     C=pg.evaluate("(()=>{const f=__mrt.core.skFlat(__mrt.S.sketches[0].m);return f.filter(e=>e.t==='circle').map(e=>[e.c[0],e.c[1],e.r])})()")
-    pg.click('#sketchList .srow:nth-child(1)'); pg.keyboard.press('e'); pg.wait_for_timeout(200)
+    pg.click('#sketchList .srow:nth-child(1)'); pg.keyboard.press('3'); pg.wait_for_timeout(200)
     pg.fill('#fDepth','10'); pg.dispatch_event('#fDepth','input'); pg.click('#fOk'); idle()
     ok('extruded plate is B-rep',pg.evaluate("!!__mrt.S.bodies[0].geo.brep"))
     pg.click('[data-tool=select]'); pg.mouse.move(800,700); pg.keyboard.press('Space'); pg.wait_for_timeout(150)

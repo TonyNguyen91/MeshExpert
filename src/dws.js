@@ -466,7 +466,7 @@
     const w = document.createElement('div'); w.id = 'dws';
     w.innerHTML =
       '<div id="dwsHd"><span class="dwsLogo">' + dwIco('drawing', 20) + 'Drawing Workspace<small class="appVer">v' + APP_VER + '</small></span><span class="dwsDoc" id="dwsDocName"></span><span class="grow"></span>' +
-      '<button id="dwsSaveDoc"' + dwTip('Lưu tài liệu: ghi cả phiên (.mrtl) gồm mọi Sheet — Ctrl+Shift+S để lưu thành file khác', 'Save document: writes the session (.mrtl) with every sheet — Ctrl+Shift+S saves as another file') + '>' + dwIco('save') + dwT('Lưu tài liệu', 'Save Document') + '</button>' +
+      '<button id="dwsSaveDoc"' + dwTip('Lưu tài liệu: ghi cả phiên (.mrtl) gồm mọi Sheet', 'Save document: writes the session (.mrtl) with every sheet') + '>' + dwIco('save') + dwT('Lưu tài liệu', 'Save Document') + '</button>' +
       '<button id="dwsBack" class="primary"' + dwTip('Quay lại 3D Workspace (bản vẽ vẫn giữ nguyên)', 'Back to the 3D workspace (the drawing stays as it is)') + '>' + dwIco('back') + dwT('3D Workspace', '3D Workspace') + '</button></div>' +
       '<div id="dwsTop"><div id="dwsTabs"><button class="rtab" data-k="draw">Drawing</button><button class="rtab" data-k="fx" data-en="Effects">Hiệu ứng</button><button class="rtab" data-k="set">Export</button></div>' +
       '<div id="dwsRibbon" class="ribfit">' + dwRibbonHtml() + '</div></div>' +
@@ -475,7 +475,7 @@
       '<div class="dwsPh">' + dwIco('drawing', 14) + dwT('Drawing Tree', 'Drawing Tree') + '<span class="grow"></span><button id="dwsTreeAdd"' + dwTip('Sheet mới', 'New sheet') + '>+</button></div>' +
       '<div id="dwsTree"></div><div id="dwsProps"></div></div></div>' +
       '<div id="dwsBar"><div id="dwsTabsS"></div><span id="dwsState"></span><div class="dwsBtns">' +
-      '<button id="dwsDup"' + dwTip('Nhân bản Sheet hiện tại (Ctrl+D)', 'Duplicate the current sheet (Ctrl+D)') + '>' + dwIco('dup') + dwT('Duplicate', 'Duplicate') + '</button></div></div>';
+      '<button id="dwsDup"' + dwTip('Nhân bản Sheet hiện tại', 'Duplicate the current sheet') + '>' + dwIco('dup') + dwT('Duplicate', 'Duplicate') + '</button></div></div>';
     document.body.appendChild(w);
     // the drawing engine's sheet window lives in the middle; its old settings panel stays hidden (every setting is on
     // the ribbon, bound to it) and keeps being the one place the engine reads its settings from
@@ -874,17 +874,13 @@
     window.addEventListener('mousemove', function (e) { if (!dr) return; DW.side = Math.max(220, Math.min(window.innerWidth * 0.5, dr.w - (e.clientX - dr.x))); $('dwsSide').style.width = DW.side + 'px'; });
     window.addEventListener('mouseup', function () { if (!dr) return; dr = null; try { localStorage.setItem('mx.dwsSide', DW.side); } catch (e) { } v6Preview(); ribFit($('dwsRibbon')); });
   })();
-  // keys while drawing: Ctrl+S = save the session, Ctrl+Shift+S = save it as another file, Ctrl+D = duplicate sheet;
+  // keys while drawing: the shortcuts of the Drawing Workspace and those that work everywhere (keys.js);
   // the 3D workspace's shortcuts do not act (its undo would change the model behind the drawing)
   window.addEventListener('keydown', function (e) {
     if (!DW.open) return;
-    const k = (e.key || '').toLowerCase(), tag = e.target && e.target.tagName;
+    const tag = e.target && e.target.tagName;
     const typing = tag === 'TEXTAREA' || tag === 'SELECT' || (tag === 'INPUT' && ['checkbox', 'radio', 'range', 'color', 'button'].indexOf(e.target.type) < 0);
-    if ((e.ctrlKey || e.metaKey) && !e.altKey) {
-      if (k === 's') { e.preventDefault(); e.stopPropagation(); dwCapture(); (e.shiftKey ? saveSessionAs() : saveSession()).catch(showError); return; }
-      if (k === 'd') { e.preventDefault(); e.stopPropagation(); dwDupSheet(); return; }
-      if ((k === 'z' || k === 'y') && !typing) { e.preventDefault(); e.stopPropagation(); dwUndo(k === 'y' || (k === 'z' && e.shiftKey)); return; }
-    }
+    if (kbKey(e)) { e.stopPropagation(); return; }
     if (typing) return;
     e.stopPropagation();
   }, true);

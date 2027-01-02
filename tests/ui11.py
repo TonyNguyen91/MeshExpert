@@ -30,7 +30,7 @@ with sync_playwright() as p:
     pg.click('#sktools [data-sk=circle]'); pg.fill('#skD','12'); click(20,15)
     pg.keyboard.press('Escape'); pg.click('#skOk'); pg.wait_for_timeout(200)
     sz=pg.evaluate("(()=>{const s=__mrt.S.sketches[0];const f=__mrt.core.skFlat(s.m);const l=f.filter(e=>e.t==='line');const xs=l.flatMap(e=>[e.a[0],e.b[0]]),ys=l.flatMap(e=>[e.a[1],e.b[1]]);return [Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys),f.filter(e=>e.t==='circle').map(e=>e.r)]})()")
-    pg.click('#sketchList .srow:nth-child(1)'); pg.keyboard.press('e'); pg.wait_for_timeout(200)
+    pg.click('#sketchList .srow:nth-child(1)'); pg.keyboard.press('3'); pg.wait_for_timeout(200)
     pg.fill('#fDepth','20'); pg.dispatch_event('#fDepth','input'); pg.wait_for_timeout(200)
     pg.click('#fOk'); idle(); B=body()
     W,H,R=sz[0],sz[1],sz[2][0]
@@ -75,7 +75,7 @@ with sync_playwright() as p:
     ok('double-click again: every kind on',all(pg.evaluate("Object.values(__mrt.S.flt)")))
     # extrude with draft, a top round and a wall: still B-rep
     pg.click('#bodyList .brow:nth-child(1)'); pg.evaluate("__mrt.S.sel=new Set()")
-    pg.click('#sketchList .srow:nth-child(1)'); pg.keyboard.press('e'); pg.wait_for_timeout(200)
+    pg.click('#sketchList .srow:nth-child(1)'); pg.keyboard.press('3'); pg.wait_for_timeout(200)
     pg.fill('#fDepth','20'); pg.fill('#fDraft','3'); pg.dispatch_event('#fDraft','input'); pg.wait_for_timeout(200)
     pg.click('#fOk'); idle(); B2=body(1)
     ok('extrude with 3° draft is B-rep, smaller than the straight one',B2 and B2['brep'] and B2['border']==0 and B2['vol']<exact-100,[B2,exact])

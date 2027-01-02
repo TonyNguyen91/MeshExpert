@@ -230,7 +230,10 @@
   .selbox .sbt { color: var(--muted); font-size: 11.5px; } .selbox .cnt { color: var(--accent); }
   .selbox .sbi { display: flex; justify-content: space-between; gap: 6px; padding: 1px 0; white-space: nowrap; overflow: hidden; }
   .selbox .sbi span { color: var(--bad); cursor: pointer; } .selbox .sbe { color: #5e6b7a; font-style: italic; }
-  #keyTbl { width: 100%; margin: 6px 0; } #keyTbl td { padding: 2px 3px; } #keyTbl input { width: 110px; text-align: center; cursor: pointer; }
+  #setdlg:has(.setPg[data-k=keys]:not([style*="none"])) { width: 470px; }
+  #keyFind { flex: 1; } #keyBox { max-height: min(58vh, 560px); overflow-y: auto; margin: 6px 0; border: 1px solid var(--line); border-radius: 4px; }
+  #keyTbl { width: 100%; border-collapse: collapse; } #keyTbl td { padding: 2px 6px; } #keyTbl input { width: 122px; height: 24px; margin: 0; text-align: center; cursor: pointer; } #keyTbl input:focus { outline: 2px solid var(--accent); }
+  #keyTbl .kg td { position: sticky; top: 0; background: var(--surface-deep); color: var(--accent); font-weight: 600; z-index: 1; } #keyTbl .kg td + td { text-align: center; color: var(--muted); font-weight: 400; }
   .tabgrp { display: inline-flex; flex-direction: column; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: var(--surface-deep); }
   .tabhd { font-size: 10px; letter-spacing: .06em; text-transform: uppercase; color: var(--accent-ink); background: var(--accent); padding: 1px 8px; font-weight: 700; }
   .tabbody { display: flex; align-items: center; gap: 2px; padding: 3px 4px; }

@@ -237,7 +237,7 @@
     const l = qcAll().length;
     if (e.key === 'Escape') { qcEat(e); if (l) qcClear(); else qcSet(null); }
     else if (e.key === 'Enter' && l) { qcEat(e); if (!QC.drag) qcGo(false); }
-    else if (l && (e.key === 'Backspace' || e.key === 'Delete' || ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.code === 'KeyZ'))) { qcEat(e); if (!QC.drag) qcBack(); }
+    else if (l && (e.key === 'Backspace' || e.key === 'Delete')) { qcEat(e); if (!QC.drag) qcBack(); }
   }, true);
   // ---------- picture ----------
   function qcPath(g, P, closed) { g.beginPath(); P.forEach(function (p, i) { const q = qcScr(p); if (i) g.lineTo(q[0], q[1]); else g.moveTo(q[0], q[1]); }); if (closed) g.closePath(); }

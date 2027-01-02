@@ -931,20 +931,14 @@
       (reg.regions.length ? '   ·   ' + reg.regions.length + L(' biên dạng kín', ' closed profiles') : '') + (reg.open ? '   ·   ' + reg.open + L(' nét hở', ' open') : ''));
   }
   // ---------- keys ----------
-  const SK_KEYS = { KeyL: 'line', KeyR: 'rect', KeyC: 'circle', KeyA: 'arc', KeyG: 'tarc', KeyP: 'point', KeyT: 'trim', KeyO: 'offset', KeyD: 'dim', KeyS: 'select' };
-  const SK_CKEYS = { KeyI: 'coinc', KeyH: 'h', KeyV: 'v', KeyE: 'eq', KeyB: 'par' };
   function sketchKey(e, typing) {
     const sk = S.sk;
     if (e.key === 'Escape') { skDimEditEnd(false); if (sk.pts.length || sk.pend.length) { skFlush(); sk.pend = []; sk.dimPrev = null; sk.sel.clear(); } else if (sk.cmode) { sk.cmode = null; skSetTool('select'); } else if (sk.sel.size) sk.sel.clear(); else skSetTool('select'); dirty = true; return true; }
     if (e.key === 'Enter') { if (e.target === $('skDimIn')) { e.preventDefault(); skDimEditEnd(true); return true; } if (sk.mouse && sk.pts.length) skClick(sk.mouse[0], sk.mouse[1], e); if (typing) e.target.blur(); return true; }
-    if (typing) return false;
+    if (typing) return kbKey(e);
     if (e.key === 'Delete' || e.key === 'Backspace') { skDeleteSel(); return true; }
-    if ((e.ctrlKey || e.metaKey) && e.code === 'KeyZ') { e.preventDefault(); $('skUndo').click(); return true; }
+    if (kbKey(e)) return true;
     if (e.ctrlKey || e.metaKey || e.altKey) return false;
-    if (keymap.normal && comboOf(e) === keymap.normal) { normalView(); return true; }
-    if (e.code === 'KeyQ') { skToggleCons(); return true; }
-    if (!e.shiftKey && SK_KEYS[e.code]) { skSetTool(SK_KEYS[e.code]); return true; }
-    if (!e.shiftKey && SK_CKEYS[e.code]) { skConsButton(SK_CKEYS[e.code]); return true; }
     if (e.code === 'Space') { e.preventDefault(); sk.sel.clear(); dirty = true; return true; }
     return false;
   }

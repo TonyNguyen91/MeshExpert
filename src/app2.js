@@ -1461,7 +1461,7 @@
   // body list columns: drag the edge of a header cell to widen / narrow it (double-click: default width)
   // version of the app: shown next to the name, in the Drawing Workspace header and the window title; raised with every
   // published fix (patch number) or feature set (minor number)
-  const APP_VER = '1.35.0';
+  const APP_VER = '1.36.0';
   (function () { const v = 'v' + APP_VER; $('appVer').textContent = v; document.title = 'MeshExpert ' + v; })();
   const BL_DEF = { cn: 200, ct: 58, cm: 58 };
   let blCols = Object.assign({}, BL_DEF);
@@ -1621,7 +1621,7 @@
     $('bVi').classList.toggle('on', lang === 'vi'); $('bEn').classList.toggle('on', lang === 'en');
     $('lMax').textContent = modeValue() === 'edge' ? L('Edge Length (tối thiểu)', 'Edge Length (minimum)') : 'Maximum';
     $('ucRes').innerHTML = ucLegend();
-    matSync(); updateMeasList(); refresh(); updateCmpUI(); updateSplitUI(); updateHoleUI(); updateSketchList(); secUI(); tipKeys();
+    matSync(); updateMeasList(); refresh(); updateCmpUI(); updateSplitUI(); updateHoleUI(); updateSketchList(); secUI(); tipKeys(); if ($('setdlg').style.display === 'block') buildSettings();
     if (S.col) renderCollisions();
     outShow(); flash('');
   }
@@ -1964,7 +1964,7 @@
     if (d.type === 'giz') { if (d.moved) { commitTransform(d.list); flash(toolHint(S.tool), true); } dirty = true; }
     else if (d.type === 'box') { S.box = null; cam = mainCam; if (!(S.flt.body && boxSelect(d.x0, d.y0, p[0], p[1], true)) && !geoBoxSelect(d.x0, d.y0, p[0], p[1])) { dirty = true; if (!S.flt.body) flash(L('Bộ lọc đang tắt Body', 'The filter is off for bodies')); } }
     else if (d.type === 'click' && still) onClick(p[0], p[1], e);
-    else if (d.type === 'rot' && still && e.button === 2 && !(S.cmp && S.cmp.split)) {
+    else if (d.type === 'rot' && still && e.button === 2 && !(S.cmp && S.cmp.split) && !kbFind(kbMods(e) && kbBtn(e))) {
       const h = pick(p[0], p[1]), gg = h ? null : geoAt(p[0], p[1]);
       if (gg && gg.geo && !gg.geo.origin && !S.sk && !busy) geoMenu(gg.geo, e.clientX, e.clientY); else openMenu(e.clientX, e.clientY, h ? h.body : null);
     }
@@ -2101,7 +2101,7 @@
       const id = gg.geo.id;
       if (S.geoSet.has(id) || S.geoSel === id) { S.geoSet.delete(id); if (S.geoSel === id) S.geoSel = null; } else { S.geoSet.add(id); S.geoSel = id; S.skSel = null; }
       updateSketchList(); dirty = true;
-      flash(gg.geo.name + L(': Delete để xóa, Y để ẩn, chuột phải để xem thêm', ': Delete removes, Y hides, right-click for more'), false); return;
+      flash(gg.geo.name + L(': Delete để xóa, ' + kbText('hide') + ' để ẩn, chuột phải để xem thêm', ': Delete removes, ' + kbText('hide') + ' hides, right-click for more'), false); return;
     }
     if (h) { flash(L('Bộ lọc đang tắt Body: bật nút "Body" ở thanh Lọc để chọn body', 'The filter is off for bodies: turn on "Body" in the Filter bar to pick bodies')); return; }
     select([], false);
@@ -2120,23 +2120,8 @@
       return;
     }
     if (tag === 'input' || tag === 'select' || tag === 'textarea') return;
-    const ctrl = e.ctrlKey || e.metaKey;
     if (e.key === 'Escape') { if (mzEsc()) return; if (S.secItem) secItemMode(false); S.secMan = false; setTool('select'); flash(''); }
     else if (e.key === 'Delete') { if (S.measFocus && S.measures[S.measSel]) deleteMeasure(S.measSel); else if (!S.sel.size && geoSelList().length) deleteGeos(geoSelList().map(function (g) { return g.id; })); else deleteSelected(); }
-    else if (ctrl && e.code === 'KeyZ') { e.preventDefault(); if (e.shiftKey) redo(); else undo(); }
-    else if (ctrl && e.code === 'KeyY') { e.preventDefault(); redo(); }
-    else if (ctrl && e.code === 'KeyC') { copySel(); if (S.clip.length) flash(L('Đã chép ' + S.clip.length + ' body', S.clip.length + ' bodies copied')); }
-    else if (ctrl && e.code === 'KeyV') { e.preventDefault(); paste(); }
-    else if (ctrl && e.code === 'KeyA') { e.preventDefault(); if (!blocked()) select(visibleBodies(), false); }
-    else if (ctrl) return;
-    else if (e.code === 'KeyF') sceneChanged(true);
-    else if (e.shiftKey && /^Digit[1-7]$/.test(e.code)) setView(['front', 'back', 'left', 'right', 'top', 'bottom', 'iso'][+e.code.slice(5) - 1]);
-    else if (e.code === 'ArrowLeft') rotateView(-0.2618, 0);
-    else if (e.code === 'ArrowRight') rotateView(0.2618, 0);
-    else if (e.code === 'ArrowUp') rotateView(0, -0.2618);
-    else if (e.code === 'ArrowDown') rotateView(0, 0.2618);
-    else return;
-    if (e.code.indexOf('Arrow') === 0) e.preventDefault();
   });
   window.addEventListener('keyup', function (e) {            // a focused button must not fire on the Space that unticked
     const tag = (e.target.tagName || '').toLowerCase();
@@ -3049,10 +3034,6 @@
   $('bSaveSes').addEventListener('click', function () { saveSession().catch(showError); });
   $('bSaveAs').addEventListener('click', function () { saveSessionAs().catch(showError); });
   $('bNew').addEventListener('click', function () { tbNew(); });      // a new tab (stabs.js)
-  window.addEventListener('keydown', function (e) {
-    if (!(e.ctrlKey || e.metaKey) || e.altKey || (e.key || '').toLowerCase() !== 's') return;
-    e.preventDefault(); (e.shiftKey ? saveSessionAs() : saveSession()).catch(showError);
-  });
   async function openFiles() {
     if (!window.showOpenFilePicker) { $('file').click(); return; }
     let hs;

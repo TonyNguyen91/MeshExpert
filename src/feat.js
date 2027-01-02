@@ -820,32 +820,7 @@
   }
   ['boolean', 'fillet', 'chamfer', 'moveface', 'replace', 'shell', 'draft'].forEach(function (c) { const el = $('b_' + c); if (el) el.addEventListener('click', function () { openDlg(c); }); });
 
-  // ---------- shortcuts (Settings ⚙) ----------
-  const CMDS = [['move', 'Di chuyển / Xoay', 'Move / Rotate', 'M'], ['scale', 'Tỉ lệ', 'Scale', 'S'], ['sketch', 'Sketch', 'Sketch', 'Shift+S'],
-    ['extrude', 'Extrude', 'Extrude', 'E'], ['revolve', 'Revolve', 'Revolve', 'Shift+R'], ['boolean', 'Boolean', 'Boolean', 'B'], ['fillet', 'Fillet', 'Fillet', 'Shift+F'],
-    ['chamfer', 'Chamfer', 'Chamfer', 'Shift+C'], ['moveface', 'Move face', 'Move face', 'Shift+M'], ['replace', 'Replace face', 'Replace face', ''], ['shell', 'Shell', 'Shell', 'Shift+L'],
-    ['draft', 'Draft', 'Draft', 'Shift+D'], ['normal', 'Normal view (nhìn thẳng hướng gần nhất)', 'Normal view (nearest straight view)', 'N'], ['hide', 'Ẩn / hiện body, sketch đang chọn', 'Hide / show the selected bodies, sketch', 'Y'],
-    ['tabprev', 'Tab phiên trước', 'Previous session tab', 'Alt+PageUp'], ['tabnext', 'Tab phiên kế tiếp', 'Next session tab', 'Alt+PageDown']];
-  let keymap = {};
-  function loadKeys() {
-    keymap = {}; for (const c of CMDS) keymap[c[0]] = c[3];
-    try { const s = JSON.parse(localStorage.getItem('mrt_keys') || '{}'); for (const k in s) if (k in keymap) keymap[k] = s[k]; } catch (e) { /* storage blocked: defaults */ }
-  }
-  function saveKeys() { try { localStorage.setItem('mrt_keys', JSON.stringify(keymap)); } catch (e) { /* not kept */ } }
-  function comboOf(e) {
-    if (['Shift', 'Control', 'Alt', 'Meta'].indexOf(e.key) >= 0) return '';
-    let k = e.code.indexOf('Key') === 0 ? e.code.slice(3) : e.code.indexOf('Digit') === 0 ? e.code.slice(5) : e.key.length === 1 ? e.key.toUpperCase() : e.key;
-    return (e.ctrlKey || e.metaKey ? 'Ctrl+' : '') + (e.altKey ? 'Alt+' : '') + (e.shiftKey ? 'Shift+' : '') + k;
-  }
-  function runShortcut(c) {
-    if (c === 'move' || c === 'rotate' || c === 'scale') setTool(c);
-    else if (c === 'sketch') startSketchCmd();
-    else if (c === 'extrude' || c === 'revolve') openFeature(c);
-    else if (c === 'hide') toggleHide();
-    else if (c === 'normal') normalView();
-    else if (c === 'tabprev' || c === 'tabnext') tbStep(c === 'tabnext' ? 1 : -1);
-    else openDlg(c);
-  }
+  // ---------- keys (the shortcuts themselves: keys.js) ----------
   function toggleHide() {
     if (blocked()) return;
     const sel = selBodies();
@@ -853,7 +828,7 @@
       pushUndo();
       const anyShown = sel.some(function (b) { return b.visible; });
       for (const b of sel) b.visible = !anyShown;
-      if (anyShown) { S.sel.clear(); flash(L('Đã ẩn ', 'Hidden: ') + sel.length + L(' body. Bấm tên body trong danh sách rồi nhấn Y để hiện lại.', ' bodies. Click a body in the list and press Y to show it again.')); }
+      if (anyShown) { S.sel.clear(); flash(L('Đã ẩn ', 'Hidden: ') + sel.length + L(' body. Bấm tên body trong danh sách rồi nhấn ' + kbText('hide') + ' để hiện lại.', ' bodies. Click a body in the list and press ' + kbText('hide') + ' to show it again.')); }
       updateExplode(); sceneChanged(false); refresh(); return;
     }
     const s = sketchById(S.skSel);
@@ -862,28 +837,6 @@
     if (gl.length) { hideGeos(gl); return; }
     flash(L('Hãy chọn body (hoặc sketch) cần ẩn / hiện', 'Select the bodies (or sketch) to hide / show'));
   }
-  function buildSettings() {
-    const t = $('keyTbl'); t.innerHTML = '';
-    for (const c of CMDS) {
-      const tr = t.insertRow(), a = tr.insertCell(), b = tr.insertCell(), inp = document.createElement('input');
-      a.textContent = L(c[1], c[2]); inp.type = 'text'; inp.readOnly = true; inp.value = keymap[c[0]] || ''; inp.placeholder = L('(không)', '(none)'); inp.className = 'keyin';
-      inp.addEventListener('keydown', function (e) {
-        e.preventDefault(); e.stopPropagation();
-        if (e.key === 'Backspace' || e.key === 'Delete') { keymap[c[0]] = ''; inp.value = ''; saveKeys(); return; }
-        if (e.key === 'Escape' || e.key === 'Tab') { inp.blur(); return; }
-        const k = comboOf(e); if (!k) return;
-        const clash = CMDS.filter(function (o) { return o[0] !== c[0] && keymap[o[0]] === k; })[0];
-        if (clash) keymap[clash[0]] = '';
-        keymap[c[0]] = k; saveKeys(); buildSettings();
-        if (clash) flash(L('Phím ' + k + ' đã chuyển từ "' + clash[1] + '" sang lệnh này', k + ' moved from "' + clash[2] + '" to this command'));
-      });
-      b.appendChild(inp);
-    }
-  }
-  $('bSet').addEventListener('click', function () { const el = $('setdlg'); if (el.style.display === 'block') { el.style.display = 'none'; return; } buildSettings(); el.style.display = 'block'; });
-  $('setClose').addEventListener('click', function () { $('setdlg').style.display = 'none'; });
-  $('setReset').addEventListener('click', function () { try { localStorage.removeItem('mrt_keys'); } catch (e) { /* ignore */ } loadKeys(); buildSettings(); });
-  loadKeys();
   // keys: sketch first, then the open dialogs, then the shortcuts
   function modelKey(e) {
     const tag = (e.target.tagName || '').toLowerCase(), typing = tag === 'textarea' || (tag === 'input' && ['checkbox', 'radio', 'range', 'color', 'button', 'file'].indexOf(e.target.type) < 0) || tag === 'select';
@@ -897,10 +850,8 @@
       if (e.key === 'Enter') { e.preventDefault(); dlgOk(); return true; }
       if (e.key === 'Escape') { closeDlg(); return true; }
     }
+    if (kbKey(e)) return true;
     if (typing) return false;
-    const k = comboOf(e);
-    if (!k) return false;
-    for (const c of CMDS) if (keymap[c[0]] && keymap[c[0]] === k) { e.preventDefault(); runShortcut(c[0]); return true; }
     if (e.key === 'Delete' && S.skSel && !S.sel.size && !S.measFocus) { const s = sketchById(S.skSel); if (s) { deleteSketch(s); return true; } }
     return false;
   }
@@ -911,12 +862,6 @@
     return false;
   }
   function modelHover(px, py) { if (S.od) return dlgHover(px, py); return false; }
-  function tipKeys() {                                       // show the shortcuts in the button tooltips
-    const map = { normal: '#bNormal', move: '[data-tool=move]', rotate: '[data-tool=rotate]', scale: '[data-tool=scale]', sketch: '#bSketch', extrude: '#bExtrude', revolve: '#bRevolve' };
-    for (const c of CMDS) { const el = map[c[0]] ? document.querySelector(map[c[0]]) : $('b_' + c[0]); if (el && keymap[c[0]]) el.title = (el.title || '').replace(/ \[.*\]$/, '') + ' [' + keymap[c[0]] + ']'; }
-  }
-  tipKeys();
-
   // ---------- Normal view: glide to the nearest straight view (or onto the sketch plane) ----------
   let viewAnim = 0;
   function normalView() {
