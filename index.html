@@ -2,7 +2,7 @@
 <html lang="vi" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="mx-version" content="1.34.0">
+<meta name="mx-version" content="1.35.0">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https://raw.githubusercontent.com; media-src 'none'; object-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MeshExpert</title>
@@ -536,6 +536,20 @@ button.primary:hover:not(:disabled), button.on:hover:not(:disabled) {
   #bOut { grid-column: 1 / -1; }
   button.outBtn:not(.lb) { max-width: 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   #dwsRibbon .outBtn .outNm { max-width: 92px; }
+
+  .mzb { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin: 4px 0; } .mzb.four { grid-template-columns: repeat(4, 1fr); }
+  .mzb button { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 4px 2px; font-size: 11px; line-height: 1.2; white-space: nowrap; height: auto; }
+  #mzChips button { opacity: .45; } #mzChips button.on { opacity: 1; background: #24313f; border-color: #3d6fa8; color: var(--text); }
+  #mzChips button.hit { background: #ffe14a; border-color: #ffe14a; color: #14181d; box-shadow: 0 0 10px rgba(255,225,74,.65); }
+  #mzMan button.on { background: rgba(240,160,48,.2); border-color: var(--accent); color: var(--accent); }
+  .mzT { color: var(--muted); font-size: 11.5px; margin-top: 8px; }
+  #mzSlots .gslot { min-width: 0; margin: 4px 0; padding: 4px 6px; cursor: default; } #mzSlots .gn { width: 18px; height: 18px; font-weight: 700; } #mzSlots .gx { cursor: pointer; }
+  .mzVal { font-size: 28px; font-weight: 700; line-height: 1.15; margin: 6px 0 4px; font-variant-numeric: tabular-nums; color: var(--text); } .mzVal i { font-style: normal; font-size: 14px; font-weight: 400; color: var(--muted); margin-left: 5px; }
+  #mzAsk { display: none; position: absolute; z-index: 8; width: 268px; background: var(--popover); border: 1px solid var(--accent); border-radius: 6px; padding: 6px 8px; box-shadow: 0 6px 18px rgba(0,0,0,.45); } #mzAsk.on { display: block; }
+  #mzAskT { font-size: 12px; color: var(--accent); font-weight: 600; }
+  #mzSlots .gv.none { color: #6f7f92; font-style: italic; }
+  .mzAlt button { display: flex; flex-direction: column; align-items: center; height: auto; padding: 3px 2px; font-size: 11px; line-height: 1.25; } .mzAlt button b { font-size: 13px; color: inherit; font-variant-numeric: tabular-nums; }
+  .mzD { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; font-variant-numeric: tabular-nums; font-size: 12.5px; } .mzD span { background: var(--surface-input); border: 1px solid var(--line); border-radius: 4px; padding: 3px 5px; white-space: nowrap; overflow: hidden; } .mzD i { font-style: normal; font-weight: 700; margin-right: 4px; font-size: 11px; }
 </style>
 <style>
   /* ---------- Drawing Workspace: full-window work area over the 3D workspace (which stays as it is underneath) ---------- */
@@ -882,6 +896,11 @@ html.light .segtools button.on { color: #6b6b6b; }
 html.light .updMsg { color: var(--muted, #475b70); }
 html.light .updMsg.ok { color: #3f9343; }
 html.light .updMsg.warn { color: #c1770e; }
+html.light #mzChips button.on { background: #c0cddb; border-color: #3d6fa8; }
+html.light #mzChips button.hit { background: #ffe14a; border-color: #ffe14a; color: #57697f; box-shadow: 0 0 10px rgba(255,225,74,0.65); }
+html.light #mzMan button.on { background: rgba(240,160,48,0.2); }
+html.light #mzAsk { box-shadow: 0 6px 18px rgba(0,0,0,0.158); }
+html.light #mzSlots .gv.none { color: #5c6a7a; }
 html.light #dws { background: var(--bg, #e4e8ed); }
 html.light #dwsHd .dwsDoc { color: #3c4d60; }
 html.light #dwsRibbon .rcol .dwsRow > span { color: #2b3846; }
@@ -1084,6 +1103,7 @@ html.light .dwsNode .eye { color: #3f74ad; } html.light .dwsNode .eye.off { colo
 <div id="main">
   <canvas id="gl"></canvas>
   <canvas id="ov"></canvas>
+  <div id="mzAsk"><div id="mzAskT"></div><div class="mzb"><button data-mzm="point" title="Điểm bất kỳ trên mesh" data-en-title="Any point on the mesh"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v4M12 16v4M4 12h4M16 12h4" stroke="#9cc4ee"/><circle cx="12" cy="12" r="3" fill="#f0a030" stroke="#ffd28a"/></svg><span data-en="Point">Điểm</span></button><button data-mzm="line" title="Đường qua 2 điểm" data-en-title="Line through 2 points"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19L19 5" stroke="#9cc4ee"/><circle cx="5" cy="19" r="2.2" fill="#f0a030" stroke="none"/><circle cx="19" cy="5" r="2.2" fill="#f0a030" stroke="none"/></svg><span data-en="Line, 2 pts">Line 2 điểm</span></button><button data-mzm="plane" title="Mặt phẳng qua 3 điểm" data-en-title="Plane through 3 points"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16l7-9h11l-7 9z" stroke="#9cc4ee"/><circle cx="6" cy="14" r="2" fill="#f0a030" stroke="none"/><circle cx="12" cy="8.5" r="2" fill="#f0a030" stroke="none"/><circle cx="14.5" cy="14" r="2" fill="#f0a030" stroke="none"/></svg><span data-en="Plane, 3 pts">Plane 3 điểm</span></button><button data-mzm="circle" title="Đường tròn qua 3 điểm" data-en-title="Circle through 3 points"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8" stroke="#9cc4ee"/><circle cx="12" cy="4" r="2.2" fill="#f0a030" stroke="none"/><circle cx="5" cy="16" r="2.2" fill="#f0a030" stroke="none"/><circle cx="19" cy="16" r="2.2" fill="#f0a030" stroke="none"/></svg><span data-en="Circle, 3 pts">Tròn 3 điểm</span></button><button data-mzm="fit" title="Mặt phẳng khớp với vùng mesh dưới chuột" data-en-title="Plane fitted to the mesh around the mouse"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17c3-4 5 1 8-2s5-1 10-4" stroke="#9cc4ee"/><path d="M3 15L21 9" stroke="#f0a030" stroke-width="2" stroke-dasharray="3 2.5"/></svg><span data-en="Fitted plane">Plane khớp</span></button></div></div>
   <canvas id="mk"></canvas>
   <div id="m2sDivH" title="Kéo để dời vách chia: bên trái mesh, bên phải khối solid" data-en-title="Drag to move the divider: the mesh on the left, the solid on the right"></div>
   <div id="tools">
@@ -1400,7 +1420,7 @@ html.light .dwsNode .eye { color: #3f74ad; } html.light .dwsNode .eye.off { colo
     <div class="note" data-en="Wheel: zoom · middle or right drag: pan · Esc: close">Lăn chuột: zoom · kéo chuột giữa / phải: dời · Esc: đóng</div>
   </div></div>
   <div id="dock">
-   <div class="pop" id="pop_measure"><div class="pophd"><b data-en="Measure">Đo đạc</b><span class="grow"></span><button class="popx" data-pop="measure">✕</button></div><div class="c" id="radOpt" style="display:none"><div class="row" title="Số vòng tam giác quanh điểm dùng để tính R: nhỏ = đúng tại chỗ, lớn = ổn định trên mesh scan nhiễu" data-en-title="Rings of triangles around the point used for R: few = right at the spot, many = steady on a noisy scan"><span class="lbl" data-en="Area used">Vùng đo</span><input type="range" id="rdRingR" min="1" max="15" step="1" style="flex:1;min-width:60px"><input type="number" id="rdRing" class="s" min="1" max="15" step="1"><span class="unit" data-en="rings">vòng</span></div><div class="row" title="R lớn hơn mức này coi là thẳng (∞)" data-en-title="A radius above this counts as straight (∞)"><span class="lbl" data-en="Flat from R ≥">Phẳng khi R ≥</span><input type="range" id="rdFlatR" min="1" max="5" step="0.05" style="flex:1;min-width:60px"><input type="number" id="rdFlat" class="s" style="width:84px" min="10" max="100000" step="any"><span class="unit">mm</span></div><div class="row" title="Chiều dài mũi tên trên màn hình" data-en-title="Length of the arrows on the screen"><span class="lbl" data-en="Vector size">Cỡ vector</span><input type="range" id="rdVecR" min="20" max="250" step="5" style="flex:1;min-width:60px"><input type="number" id="rdVec" class="s" min="20" max="250" step="any"><span class="unit">px</span></div></div><div class="c" id="measPanel"></div></div>
+   <div class="pop" id="pop_measure"><div class="pophd"><b data-en="Measure">Đo đạc</b><span class="grow"></span><button class="popx" data-pop="measure">✕</button></div><div class="c" id="radOpt" style="display:none"><div class="row" title="Số vòng tam giác quanh điểm dùng để tính R: nhỏ = đúng tại chỗ, lớn = ổn định trên mesh scan nhiễu" data-en-title="Rings of triangles around the point used for R: few = right at the spot, many = steady on a noisy scan"><span class="lbl" data-en="Area used">Vùng đo</span><input type="range" id="rdRingR" min="1" max="15" step="1" style="flex:1;min-width:60px"><input type="number" id="rdRing" class="s" min="1" max="15" step="1"><span class="unit" data-en="rings">vòng</span></div><div class="row" title="R lớn hơn mức này coi là thẳng (∞)" data-en-title="A radius above this counts as straight (∞)"><span class="lbl" data-en="Flat from R ≥">Phẳng khi R ≥</span><input type="range" id="rdFlatR" min="1" max="5" step="0.05" style="flex:1;min-width:60px"><input type="number" id="rdFlat" class="s" style="width:84px" min="10" max="100000" step="any"><span class="unit">mm</span></div><div class="row" title="Chiều dài mũi tên trên màn hình" data-en-title="Length of the arrows on the screen"><span class="lbl" data-en="Vector size">Cỡ vector</span><input type="range" id="rdVecR" min="20" max="250" step="5" style="flex:1;min-width:60px"><input type="number" id="rdVec" class="s" min="20" max="250" step="any"><span class="unit">px</span></div></div><div class="c" id="mzOpt" style="display:none"><div id="mzChips" class="mzb four"><button data-mzt="point" title="Bắt đỉnh, tâm, trung điểm" data-en-title="Snap to corners, centres, midpoints"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v4M12 16v4M4 12h4M16 12h4" stroke="#9cc4ee"/><circle cx="12" cy="12" r="3" fill="#f0a030" stroke="#ffd28a"/></svg><span data-en="Point">Điểm</span></button><button data-mzt="edge" title="Bắt cạnh" data-en-title="Snap to edges"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8l8-4 8 4v8l-8 4-8-4z" stroke="#9cc4ee" stroke-width="1.1"/><path d="M12 11v9" stroke="#f0a030" stroke-width="2.6"/></svg><span data-en="Edge">Cạnh</span></button><button data-mzt="radius" title="Bắt cung tròn, mặt trụ, mặt cầu" data-en-title="Snap to arcs, cylinders, spheres"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8" stroke="#9cc4ee"/><path d="M12 12l5.6-5.6" stroke="#f0a030" stroke-width="2"/><circle cx="12" cy="12" r="1.4" fill="#f0a030" stroke="none"/></svg><span data-en="Radius">Radius</span></button><button data-mzt="plane" title="Bắt mặt phẳng" data-en-title="Snap to planes"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15l7-8h11l-7 8z" fill="#f0a030" fill-opacity=".45" stroke="#f0a030"/></svg><span data-en="Plane">Plane</span></button></div><div id="mzSlots"></div></div><div class="c" id="measPanel"></div><div class="c" id="mzOpt2" style="display:none"><div class="mzT" data-en="Make by hand">Tạo thủ công</div><div id="mzMan" class="mzb"><button data-mzm="point" title="Điểm bất kỳ trên mesh" data-en-title="Any point on the mesh"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v4M12 16v4M4 12h4M16 12h4" stroke="#9cc4ee"/><circle cx="12" cy="12" r="3" fill="#f0a030" stroke="#ffd28a"/></svg><span data-en="Point">Điểm</span></button><button data-mzm="line" title="Đường qua 2 điểm" data-en-title="Line through 2 points"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19L19 5" stroke="#9cc4ee"/><circle cx="5" cy="19" r="2.2" fill="#f0a030" stroke="none"/><circle cx="19" cy="5" r="2.2" fill="#f0a030" stroke="none"/></svg><span data-en="Line, 2 pts">Line 2 điểm</span></button><button data-mzm="plane" title="Mặt phẳng qua 3 điểm" data-en-title="Plane through 3 points"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16l7-9h11l-7 9z" stroke="#9cc4ee"/><circle cx="6" cy="14" r="2" fill="#f0a030" stroke="none"/><circle cx="12" cy="8.5" r="2" fill="#f0a030" stroke="none"/><circle cx="14.5" cy="14" r="2" fill="#f0a030" stroke="none"/></svg><span data-en="Plane, 3 pts">Plane 3 điểm</span></button><button data-mzm="circle" title="Đường tròn qua 3 điểm" data-en-title="Circle through 3 points"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8" stroke="#9cc4ee"/><circle cx="12" cy="4" r="2.2" fill="#f0a030" stroke="none"/><circle cx="5" cy="16" r="2.2" fill="#f0a030" stroke="none"/><circle cx="19" cy="16" r="2.2" fill="#f0a030" stroke="none"/></svg><span data-en="Circle, 3 pts">Tròn 3 điểm</span></button><button data-mzm="fit" title="Mặt phẳng khớp với vùng mesh dưới chuột" data-en-title="Plane fitted to the mesh around the mouse"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17c3-4 5 1 8-2s5-1 10-4" stroke="#9cc4ee"/><path d="M3 15L21 9" stroke="#f0a030" stroke-width="2" stroke-dasharray="3 2.5"/></svg><span data-en="Fitted plane">Plane khớp</span></button></div><div class="row" id="mzFitRow"><span class="lbl" data-en="Fit area">Vùng khớp</span><input type="range" id="mzFitR" min="8" max="200" step="1" style="flex:1;min-width:60px"><input type="number" id="mzFit" class="s" min="8" max="200" step="any"><span class="unit">px</span></div><div class="row"><label class="mini"><input type="checkbox" id="mzKeep"><span data-en="Keep as Geometry">Giữ thành Geometry</span></label><label class="mini"><input type="checkbox" id="mzXyz" checked><span>ΔX ΔY ΔZ</span></label></div><div class="row"><span class="lbl" data-en="Snap range">Tầm bắt</span><input type="range" id="mzTolR" min="4" max="30" step="1" style="flex:1;min-width:60px"><input type="number" id="mzTol" class="s" min="4" max="30" step="any"><span class="unit">px</span></div><div class="row"><span class="lbl" data-en="Glow">Độ sáng</span><input type="range" id="mzGlowR" min="10" max="100" step="5" style="flex:1;min-width:60px"><input type="number" id="mzGlow" class="s" min="10" max="100" step="any"><span class="unit">%</span></div><div class="row"><span class="lbl" data-en="Text size">Cỡ chữ</span><input type="range" id="mzTxtR" min="10" max="28" step="1" style="flex:1;min-width:60px"><input type="number" id="mzTxt" class="s" min="10" max="28" step="any"><span class="unit">px</span></div></div></div>
    <div class="pop" id="pop_split"><div class="pophd"><b data-en="Split / merge bodies">Tách / gộp body</b><span class="grow"></span><button class="popx" data-pop="split">✕</button></div><div class="c">
     <div class="row"><span class="lbl" data-en="Ignore pieces smaller than">Bỏ qua mảnh nhỏ hơn</span><input type="number" id="vMin" class="s" value="1" min="1" step="1"><span class="unit" data-en="tris">tam giác</span></div>
     <div class="row"><label><input type="checkbox" id="cKeep" checked> <span data-en="Group small pieces into one body">Gom các mảnh nhỏ thành 1 body riêng</span></label></div>
@@ -7594,7 +7614,7 @@ var wasm_bindgen = (function(exports) {
     gl.deleteVertexArray(g.gl.vao); gl.deleteVertexArray(g.gl.vaoL);
     gl.deleteBuffer(g.gl.pos); gl.deleteBuffer(g.gl.idx); if (g.gl.line) gl.deleteBuffer(g.gl.line);
     if (g.holes && g.holes.vao) { gl.deleteVertexArray(g.holes.vao); gl.deleteBuffer(g.holes.buf); g.holes.vao = null; g.holes.buf = null; }
-    if (g.gl.hl) { gl.deleteVertexArray(g.gl.hl.vao); gl.deleteBuffer(g.gl.hl.buf); }
+    for (const k in g.gl.hl || {}) { gl.deleteVertexArray(g.gl.hl[k].vao); gl.deleteBuffer(g.gl.hl[k].buf); }
     if (g.gl.vaoB) { gl.deleteVertexArray(g.gl.vaoB); gl.deleteBuffer(g.gl.bufB); }
     zsFree(g);
     g.gl = null; g.bz = null;
@@ -8011,7 +8031,7 @@ var wasm_bindgen = (function(exports) {
           const x0 = Math.round(cam.x * dpr), w0 = Math.round(cam.w * dpr);
           gl.viewport(x0, 0, w0, ph); gl.scissor(x0, 0, w0, ph);
           setCamUniforms();
-          drawBody(i ? S.cmp.b : S.cmp.a, edges, !(i && S.cmp.dev)); drawSkFace(i ? S.cmp.b : S.cmp.a);
+          drawBody(i ? S.cmp.b : S.cmp.a, edges, !(i && S.cmp.dev)); drawSkFace(i ? S.cmp.b : S.cmp.a); drawMsFaces(i ? S.cmp.b : S.cmp.a);
         }
         gl.disable(gl.SCISSOR_TEST);
       } else {
@@ -8032,7 +8052,7 @@ var wasm_bindgen = (function(exports) {
           for (const b of trans) drawBody(b, edges, false);
           gl.depthMask(true); gl.disable(gl.BLEND);
         }
-        if (!m2sSplitOn()) drawSkFace(null);
+        if (!m2sSplitOn()) { drawSkFace(null); drawMsFaces(null); }
         drawGhosts();
       }
       gl.bindVertexArray(null);
@@ -8066,19 +8086,27 @@ var wasm_bindgen = (function(exports) {
     return { v: v, u: u, t: t, th: th, R: R, at: function (a, r) { return V.add(v, V.add(V.mul(u, Math.cos(a) * (r || R)), V.mul(t, Math.sin(a) * (r || R)))); } };
   }
   function measAnchor(m) {
-    if (m.type === 'dist' || m.type === 'thick') return V.mul(V.add(m.pts[0], m.pts[1]), 0.5);
+    if (m.type === 'dist') { const q = measMain(m).seg; return V.mul(V.add(q[0], q[1]), 0.5); }
+    if (m.type === 'thick') return V.mul(V.add(m.pts[0], m.pts[1]), 0.5);
     if (m.type === 'len') return m.pts[m.pts.length >> 1];
     if (m.type === 'angle') { const A = angArc(m); return A.at(A.th / 2); }
     return m.cv ? m.cv.p : m.c;
   }
+  // the distances of a measurement: min = nearest, cen = between centres / axes, max = farthest; the chosen one comes first
+  function measAlts(m) {
+    const R = [], put = function (k, q) { if (q) R.push({ k: k, seg: q, v: V.len(V.sub(q[1], q[0])) }); };
+    put(m.ax ? 'cen' : 'min', m.pts); put('min', m.mn); put('max', m.mx); put('cen', m.cd);
+    const i = R.findIndex(function (r) { return r.k === m.show; });
+    if (i > 0) R.unshift(R.splice(i, 1)[0]);
+    return R;
+  }
+  const measMain = function (m) { return measAlts(m)[0]; };
   // the rows of a callout: text, colour and (if any) the 3D segment it stands for
   function measCallRows(m) {
     const R = [];
     if (m.type === 'dist') {
-      const many = !!(m.mx || m.cd);
-      R.push({ k: 'min', t: (many ? 'Min  ' : '') + f2(m.v) + ' mm', seg: m.pts });
-      if (m.mx) R.push({ k: 'max', t: 'Max  ' + f2(V.len(V.sub(m.mx[1], m.mx[0]))) + ' mm', seg: m.mx });
-      if (m.cd) R.push({ k: 'cen', t: L('Tâm  ', 'Ctr  ') + f2(V.len(V.sub(m.cd[1], m.cd[0]))) + ' mm', seg: m.cd });
+      const A = measAlts(m), N = { min: 'Min  ', max: 'Max  ', cen: L('Tâm  ', 'Ctr  ') };
+      for (const a of A) R.push({ k: a.k, t: (A.length > 1 || m.ax ? N[a.k] : '') + f2(a.v) + ' mm', seg: a.seg });
     } else if (m.type === 'thick') R.push({ k: 'thick', t: 't = ' + f2(m.v) + ' mm', seg: m.pts });
     else if (m.type === 'len') { R.push({ k: 'len', t: 'L  ' + f2(m.v) + ' mm', poly: m.pts }); if (m.sub === 'arc' && m.r) R.push({ k: 'r', t: 'R  ' + f2(m.r) + ' mm', poly: m.pts }); }
     else if (m.type === 'angle') { R.push({ k: 'ang', t: f2(m.v, 2) + '°', arc: true }); R.push({ k: 'sup', t: L('bù ', 'supp ') + f2(180 - m.v, 2) + '°', arc: 'sup' }); }
@@ -8091,28 +8119,44 @@ var wasm_bindgen = (function(exports) {
     ctx.setLineDash(dash || []); line2(a, b, col, w); ctx.setLineDash([]);
     dot2(a, '#14181d', 4.5); dot2(a, col, 3); dot2(b, '#14181d', 4.5); dot2(b, col, 3);
   }
+  // a distance as a dimension line with arrows; its steps along X / Y / Z, and thin lines to the places that were picked
+  function dimDraw(m, sel, ghost) {
+    const c = measMain(m), a = project(c.seg[0]), b = project(c.seg[1]), l = Math.hypot(b[0] - a[0], b[1] - a[1]), col = ROWC[c.k] || MC;
+    if (sel && m.an) { ctx.setLineDash([2, 4]); for (let k = 0; k < 2; k++) { const q = project(m.an[k]), e = k ? b : a; if (Math.hypot(q[0] - e[0], q[1] - e[1]) > 6) line2(e, q, 'rgba(200,225,240,0.6)', 1); } ctx.setLineDash([]); }
+    if (sel && $('mzXyz').checked) {
+      const d = V.sub(c.seg[1], c.seg[0]), tol = 1e-4 * V.len(d);
+      if (d.filter(function (x) { return Math.abs(x) > tol; }).length > 1) { let p = c.seg[0]; ctx.setLineDash([6, 3]); for (let k = 0; k < 3; k++) { if (Math.abs(d[k]) <= tol) continue; const q = V.add(p, V.mul(AXES[k], d[k])); line2(project(p), project(q), AXC[k], 2); p = q; } ctx.setLineDash([]); }
+    }
+    line2(a, b, 'rgba(8,10,14,0.75)', 5); if (ghost) ctx.setLineDash([9, 4]); line2(a, b, col, sel ? 2.8 : 2); ctx.setLineDash([]);
+    if (l > 34) { arrow2(a, b, col, 12, 4.5, 'rgba(8,10,14,0.75)'); arrow2(b, a, col, 12, 4.5, 'rgba(8,10,14,0.75)'); }
+    else { dot2(a, '#14181d', 4.5); dot2(a, col, 3); dot2(b, '#14181d', 4.5); dot2(b, col, 3); }
+  }
+  // the measured thing itself
+  function measShape(m, sel, hl, ghost) {
+    if (m.type === 'dist') dimDraw(m, sel, ghost);
+    else if (m.type === 'thick') segDraw(m.pts, ROWC.thick, sel ? 2.6 : 2);
+    else if (m.type === 'len') { poly2(m.pts.map(project), ROWC.len, sel ? 4 : 3); dot2(project(m.pts[0]), '#ffffff', 3); dot2(project(m.pts[m.pts.length - 1]), '#ffffff', 3); }
+    else if (m.type === 'angle') {
+      const A = angArc(m), q = [];
+      for (let k = 0; k <= 40; k++) q.push(project(A.at(A.th * k / 40)));
+      const L1 = Math.max(V.len(V.sub(m.pts[0], A.v)), A.R * 1.35), L2 = Math.max(V.len(V.sub(m.pts[2], A.v)), A.R * 1.35);
+      line2(project(A.v), project(A.at(0, L1)), MC, 2); line2(project(A.v), project(A.at(A.th, L2)), MC, 2);
+      ctx.fillStyle = 'rgba(95,224,255,0.16)'; ctx.beginPath(); const c0 = project(A.v); ctx.moveTo(c0[0], c0[1]); for (const p of q) ctx.lineTo(p[0], p[1]); ctx.closePath(); ctx.fill();
+      poly2(q, MC, sel || hl === 0 ? 3 : 2);
+      for (const e of [q[0], q[q.length - 1]]) dot2(e, MC, 2.5);
+      dot2(c0, '#ffffff', 3);
+    } else if (m.type === 'radius' && m.cv) radDraw(m.cv, sel);
+    else if (m.type === 'radius') {
+      const u = V.norm(V.sub(m.pts[0], m.c)), v = V.cross(m.n, u), q = [];
+      for (let k = 0; k <= 64; k++) { const a = k / 64 * 6.2832; q.push(project(V.add(m.c, V.add(V.mul(u, Math.cos(a) * m.r), V.mul(v, Math.sin(a) * m.r))))); }
+      poly2(q, MC, sel ? 2.2 : 1.5); const c = project(m.c); line2(c, project(m.pts[0]), MC, 1.5); dot2(c, MC, 3);
+    }
+  }
   function drawMeasures() {
     S.labBoxes = [];
     S.measures.forEach(function (m, i) {
       const sel = i === S.measSel && S.measFocus, hl = S.hovLab && S.hovLab.i === i ? S.hovLab.row : -1, rows = measCallRows(m);
-      // the measured thing itself
-      if (m.type === 'dist' || m.type === 'thick') segDraw(m.pts, m.type === 'thick' ? ROWC.thick : MC, sel ? 2.6 : 2);
-      else if (m.type === 'len') { poly2(m.pts.map(project), ROWC.len, sel ? 4 : 3); dot2(project(m.pts[0]), '#ffffff', 3); dot2(project(m.pts[m.pts.length - 1]), '#ffffff', 3); }
-      else if (m.type === 'angle') {
-        const A = angArc(m), q = [];
-        for (let k = 0; k <= 40; k++) q.push(project(A.at(A.th * k / 40)));
-        const L1 = Math.max(V.len(V.sub(m.pts[0], A.v)), A.R * 1.35), L2 = Math.max(V.len(V.sub(m.pts[2], A.v)), A.R * 1.35);
-        line2(project(A.v), project(A.at(0, L1)), MC, 2); line2(project(A.v), project(A.at(A.th, L2)), MC, 2);
-        ctx.fillStyle = 'rgba(95,224,255,0.16)'; ctx.beginPath(); const c0 = project(A.v); ctx.moveTo(c0[0], c0[1]); for (const p of q) ctx.lineTo(p[0], p[1]); ctx.closePath(); ctx.fill();
-        poly2(q, MC, sel || hl === 0 ? 3 : 2);
-        for (const e of [q[0], q[q.length - 1]]) dot2(e, MC, 2.5);
-        dot2(c0, '#ffffff', 3);
-      } else if (m.type === 'radius' && m.cv) radDraw(m.cv, sel);
-      else if (m.type === 'radius') {
-        const u = V.norm(V.sub(m.pts[0], m.c)), v = V.cross(m.n, u), q = [];
-        for (let k = 0; k <= 64; k++) { const a = k / 64 * 6.2832; q.push(project(V.add(m.c, V.add(V.mul(u, Math.cos(a) * m.r), V.mul(v, Math.sin(a) * m.r))))); }
-        poly2(q, MC, sel ? 2.2 : 1.5); const c = project(m.c); line2(c, project(m.pts[0]), MC, 1.5); dot2(c, MC, 3);
-      }
+      measShape(m, sel, hl);
       // the row under the cursor shows its own line (max / centre distance only while hovered)
       if (hl >= 0 && rows[hl]) {
         const r = rows[hl], col = ROWC[r.k] || MC;
@@ -8122,9 +8166,10 @@ var wasm_bindgen = (function(exports) {
       }
       // the callout box, offset from its anchor by m.lo (pixels), with a leader line
       const an = project(measAnchor(m)), lo = m.lo || [26, -34];
-      ctx.font = '12px "Segoe UI", Arial, sans-serif';
+      const fs = mzSet(2), fn = 'px "Segoe UI", Arial, sans-serif';
+      ctx.font = '600 ' + fs + fn;
       let w = 0; for (const r of rows) w = Math.max(w, ctx.measureText(r.t).width);
-      w += 16; const rh = 17, h = rows.length * rh + 4, x = an[0] + lo[0], y = an[1] + lo[1] - h / 2;
+      w += 18; const rh = Math.round(fs * 1.42), h = rows.length * rh + 4, x = an[0] + lo[0], y = an[1] + lo[1] - h / 2;
       const ex = Math.max(x, Math.min(an[0], x + w)), ey = Math.max(y, Math.min(an[1], y + h));
       ctx.setLineDash([3, 3]); line2(an, [ex, ey], sel ? '#ffffff' : 'rgba(200,225,240,0.7)', 1); ctx.setLineDash([]);
       dot2(an, sel ? '#ffffff' : MC, 2.5);
@@ -8134,7 +8179,7 @@ var wasm_bindgen = (function(exports) {
         const ry = y + 2 + k * rh;
         if (k === hl) { ctx.fillStyle = 'rgba(95,224,255,0.18)'; ctx.fillRect(x + 1, ry, w - 2, rh); }
         ctx.fillStyle = ROWC[r.k] || '#e8f6ff'; ctx.fillRect(x + 4, ry + 5, 3, rh - 10);
-        ctx.fillStyle = k === hl ? '#ffffff' : '#e8f6ff'; ctx.fillText(r.t, x + 11, ry + 13);
+        ctx.font = (k ? '' : '600 ') + fs + fn; ctx.fillStyle = k === hl || !k ? '#ffffff' : '#b9c9d8'; ctx.fillText(r.t, x + 12, ry + rh * 0.5 + fs * 0.36);
       });
       S.labBoxes.push({ i: i, x: x, y: y, w: w, h: h, rh: rh, n: rows.length });
     });
@@ -8313,9 +8358,10 @@ var wasm_bindgen = (function(exports) {
     if (S.show.box && tick.length) drawBBox(tick);
     drawSla(); drawRd(); drawSeg(); drawSmooth(); drawMselOv(); drawSculpt(); drawQcut(); drawExt(); drawUcHov(); drawGeos(); drawUcDir(); drawMeasures(); updGeoVisBtn();
     drawSketch(); drawDlgSel();
-    for (const p of S.tmp) dot2(project(p), '#ffcf5a', 4.5);
+    for (const p of S.tmp) if (!p.e) dot2(project(p), '#ffcf5a', 4.5);
     drawSkHov();
-    if (S.hovEnt) {                                          // what a click would take, in the measuring tools
+    drawMs();
+    if (S.hovEnt && !mzOn()) {                               // what a click would take, in the measuring tools
       const e = S.hovEnt, HC = '#ffe14a';
       for (const pl of e.lines || []) poly2(pl.map(project), HC, e.kind === 'edge' ? 4.5 : 2.5);
       if (e.kind === 'point') { const q = project(e.p); dot2(q, '#14181d', 8); dot2(q, HC, 6); }
@@ -8527,7 +8573,7 @@ var wasm_bindgen = (function(exports) {
       if (b.geo !== job.geo || b.matrix.join() !== key) return;
       if (!featKnown(b)) b.feat = { key: key, geo: job.geo, f: f };
       core.featuresPut(wm, undefined, b.feat.f);
-      skHovAgain();
+      skHovAgain(); if (mzOn() && MZ.hov && MZ.hov.wait && !drag) { cam = mainCam; S.hovEnt = mzHover(MZ.at[0], MZ.at[1]); }
     }, function () { if (b.featJob === job) b.featJob = null; featNote(); });
   }
   // the faces of a body for the tools that light up what is under the mouse: null while a big body is not recognised yet
@@ -8557,7 +8603,7 @@ var wasm_bindgen = (function(exports) {
     }, 1500);
   }
   // The thing under the cursor that a measuring tool would take: a corner, an edge, a recognised face, or a free point.
-  function entityAt(h, px, py, freeOnly) {
+  function entityAt(h, px, py, freeOnly, tol) {
     const b = h.body, off = S.cmp ? [0, 0, 0] : b.off, mv = function (p) { return V.add(p, off); };
     const free = { kind: 'point', p: snapPoint(h, px, py), at: h.point, free: true };
     if (freeOnly) return free;
@@ -8567,13 +8613,13 @@ var wasm_bindgen = (function(exports) {
     const chains = R.chains.map(function (i) { return f.chains[i]; });
     // an edge or corner that lies well behind the surface under the cursor is hidden by it: not a candidate
     const w = viewer(), depth = V.dot(h.point, w) - 30 * 2 * cam.zoom / H;
-    let best = null, bd = 11;
+    let best = null, bd = tol || 11;
     if (F.point) for (const c of chains) {
       if (c.closed) continue;
       for (const p of [c.pts[0], c.pts[c.pts.length - 1]]) { const wp = mv(p), q = project(wp), d = Math.hypot(q[0] - px, q[1] - py); if (d < bd && V.dot(wp, w) > depth) { bd = d; best = wp; } }
     }
     if (best) return { kind: 'point', p: best, at: best, text: L('Đỉnh', 'Corner') };
-    let ec = null, ed = 8;
+    let ec = null, ed = tol ? tol * 0.75 : 8;
     for (const c of chains) {
       if (c.type === 'line' ? !F.line : c.type === 'arc' ? !(F.circle || F.center) : !(F.line || F.circle)) continue;
       let p0 = mv(c.pts[0]), prev = project(p0);
@@ -8587,7 +8633,7 @@ var wasm_bindgen = (function(exports) {
     if (ec && ec.type === 'arc' && !F.circle && ec.c) { const cc = mv(ec.c); return { kind: 'point', p: cc, at: cc, text: L('Tâm cung R', 'Arc centre R') + f2(ec.r), lines: [ec.pts.map(mv)] }; }
     if (ec) {
       const pts = ec.pts.map(mv);
-      return { kind: 'edge', sub: ec.type, pts: pts, len: ec.len, r: ec.r, c: ec.c ? mv(ec.c) : null, n: ec.n, dir: ec.dir, p: pts[0], at: h.point, lines: [pts],
+      return { kind: 'edge', sub: ec.type, closed: !!ec.closed, pts: pts, len: ec.len, r: ec.r, c: ec.c ? mv(ec.c) : null, n: ec.n, dir: ec.dir, p: pts[0], at: h.point, lines: [pts],
         text: ec.type === 'line' ? L('Cạnh thẳng ', 'Straight edge ') + f2(ec.len) + ' mm' : ec.type === 'arc' ? (ec.closed ? L('Đường tròn R ', 'Circle R ') : L('Cung R ', 'Arc R ')) + f2(ec.r) : L('Cạnh cong ', 'Curved edge ') + f2(ec.len) + ' mm' };
     }
     const lines = chains.map(function (c) { return c.pts.map(mv); });
@@ -8622,68 +8668,20 @@ var wasm_bindgen = (function(exports) {
     if (Math.abs(V.dot(ln.d, pl.n)) > 0.0175) return null;
     return a.t === 'line' ? [ln.p, footPlane(ln.p, pl)] : [footPlane(ln.p, pl), ln.p];
   }
-  // angle between two lines / planes, drawn as two legs from where the second one was picked
-  function entAngle(a, b, at) {
-    let u, w;
-    if (a.t === 'line' && b.t === 'line') { u = a.d; w = V.dot(a.d, b.d) < 0 ? V.mul(b.d, -1) : b.d; }
-    else if (a.t === 'plane' && b.t === 'plane') {
-      const ax = V.cross(a.n, b.n);
-      if (V.len(ax) < 1e-6) { flash(L('Hai mặt phẳng song song: góc 0°', 'The two planes are parallel: 0°')); return; }
-      // the vertex sits on the line where the two planes meet, the legs run into each face
-      const ax2 = V.dot(ax, ax), X = V.mul(V.add(V.mul(V.cross(b.n, ax), V.dot(a.n, a.p)), V.mul(V.cross(ax, a.n), V.dot(b.n, b.p))), 1 / ax2), axn = V.norm(ax);
-      at = V.add(X, V.mul(axn, V.dot(V.sub(at, X), axn)));
-      u = V.norm(V.cross(ax, a.n)); if (V.dot(u, V.sub(a.p, at)) < 0) u = V.mul(u, -1);
-      w = V.norm(V.cross(ax, b.n)); if (V.dot(w, V.sub(b.p, at)) < 0) w = V.mul(w, -1);
-    } else {
-      const ln = a.t === 'line' ? a : b, pl = a.t === 'line' ? b : a, k = V.dot(ln.d, pl.n);
-      u = k < 0 ? V.mul(ln.d, -1) : ln.d;
-      const pr = V.sub(u, V.mul(pl.n, Math.abs(k)));
-      w = V.len(pr) < 1e-6 ? V.norm(V.cross(pl.n, Math.abs(pl.n[0]) < 0.9 ? [1, 0, 0] : [0, 1, 0])) : V.norm(pr);
-    }
-    const s = mainCam.radius * 0.18;
-    addMeasure('angle', [V.add(at, V.mul(u, s)), at, V.add(at, V.mul(w, s))]);
-  }
   function pushMeasure(m) { if (!S.cmp) pushUndo(); S.measures.push(m); S.measSel = S.measures.length - 1; updateMeasList(); dirty = true; }
   // ---------- measurement details (like a CAD measure panel) ----------
   function entLabel(e) { return (e.text || (e.free ? L('Điểm', 'Point') : e.kind === 'plane' ? L('Mặt phẳng', 'Plane') : L('Điểm', 'Point'))) + (e.bname ? ' · ' + e.bname : ''); }
-  function entCentre(e) {
-    if (e.kind === 'edge') { if (e.sub === 'arc' && e.c) return e.c; let c = [0, 0, 0]; for (const q of e.pts) c = V.add(c, q); return V.mul(c, 1 / e.pts.length); }
-    if (e.kind === 'sphere') return e.c;
-    if (e.kind === 'cyl') return footLine(e.at, { p: e.c, d: e.dir });
-    return e.kind === 'point' ? e.p : e.at;
-  }
   function entPoints(e) { return e.kind === 'edge' ? e.pts : e.kind === 'point' ? [e.p] : null; }
-  function distExtras(m, e1, e2) {
-    m.ents = [entLabel(e1), entLabel(e2)];
-    m.dv = V.sub(m.pts[1], m.pts[0]);
-    const c1 = entCentre(e1), c2 = entCentre(e2);
-    if (e1.kind !== 'point' || e2.kind !== 'point') m.cd = [c1, c2];
-    const p1 = entPoints(e1), p2 = entPoints(e2);
-    if (p1 && p2 && (p1.length > 1 || p2.length > 1)) {
-      let best = -1, pr = null;
-      for (const a of p1) for (const b of p2) { const d = V.len(V.sub(b, a)); if (d > best) { best = d; pr = [a, b]; } }
-      m.mx = pr;
-      // the true shortest gap between the two (point sets and the segments between them), not between centres
-      const near = function (p, l) { let bd = Infinity, bp = l[0]; for (let i = 0; i < l.length; i++) { const a = l[i], b = l[Math.min(i + 1, l.length - 1)], ab = V.sub(b, a), t2 = V.dot(ab, ab), t = t2 > 0 ? Math.max(0, Math.min(1, V.dot(V.sub(p, a), ab) / t2)) : 0, q = V.add(a, V.mul(ab, t)), d = V.len(V.sub(q, p)); if (d < bd) { bd = d; bp = q; } } return [bd, bp]; };
-      let bm = Infinity, pm = null;
-      for (const a of p1) { const r = near(a, p2); if (r[0] < bm) { bm = r[0]; pm = [a, r[1]]; } }
-      for (const b of p2) { const r = near(b, p1); if (r[0] < bm) { bm = r[0]; pm = [r[1], b]; } }
-      if (pm && bm < m.v - 1e-9) { m.pts = [pm[0], pm[1]]; m.v = bm; m.dv = V.sub(pm[1], pm[0]); m.d = m.dv.map(Math.abs); }
-    }
-    const lens = [e1, e2].filter(function (e) { return e.kind === 'edge'; }).map(function (e) { return e.len; });
-    if (lens.length) m.lens = lens;
-  }
   function measRows(m) {                                     // [label, value, unit, delta xyz or null]
     const rows = [], dl = function (a, b) { return V.sub(b, a); };
     if (m.type === 'dist') {
-      if (m.cd) rows.push([L('Khoảng cách tâm', 'Centre dist'), V.len(dl(m.cd[0], m.cd[1])), 'mm', dl(m.cd[0], m.cd[1])]);
-      if (m.mx) rows.push([L('Khoảng cách lớn nhất', 'Max dist'), V.len(dl(m.mx[0], m.mx[1])), 'mm', dl(m.mx[0], m.mx[1])]);
-      rows.push([L('Khoảng cách nhỏ nhất', 'Min dist'), m.v, 'mm', m.dv || dl(m.pts[0], m.pts[1])]);
+      const N = { min: L('Khoảng cách nhỏ nhất', 'Min dist'), cen: L('Khoảng cách tâm', 'Centre dist'), max: L('Khoảng cách lớn nhất', 'Max dist') };
+      for (const a of measAlts(m)) rows.push([N[a.k], a.v, 'mm', dl(a.seg[0], a.seg[1])]);
       if (m.lens) rows.push([L('Chiều dài', 'Length'), m.lens.reduce(function (a, b) { return a + b; }, 0), 'mm', null]);
     } else if (m.type === 'len') {
       rows.push([L('Chiều dài', 'Length'), m.v, 'mm', null]);
       if (m.sub === 'arc') { rows.push([L('Bán kính', 'Radius'), m.r, 'mm', null], [L('Đường kính', 'Diameter'), 2 * m.r, 'mm', null]); if (m.c) rows.push([L('Tâm', 'Centre'), null, '', m.c]); }
-      const a = m.pts[0], b = m.pts[m.pts.length - 1]; rows.push([L('Hai đầu mút', 'End to end'), V.len(dl(a, b)), 'mm', dl(a, b)]);
+      const a = m.pts[0], b = m.pts[m.pts.length - 1]; if (V.len(dl(a, b)) > 1e-6 * m.v) rows.push([L('Hai đầu mút', 'End to end'), V.len(dl(a, b)), 'mm', dl(a, b)]);
     } else if (m.type === 'radius' && m.cv) return radRows(m.cv);
     else if (m.type === 'radius') {
       rows.push([L('Bán kính', 'Radius'), m.r, 'mm', null], [L('Đường kính', 'Diameter'), 2 * m.r, 'mm', null], [L('Tâm', 'Centre'), null, '', m.c]);
@@ -8695,54 +8693,28 @@ var wasm_bindgen = (function(exports) {
     const el = $('measPanel');
     if (!el) return;
     $('radOpt').style.display = S.tool === 'radius' ? 'block' : 'none';
-    const hv = S.tool === 'radius' && S.radHov, m = hv ? { solo: true } : S.measures[S.measSel], AX = [['X', '#ff5a52'], ['Y', '#52d06a'], ['Z', '#4f9bff']];
+    mzShow();
+    const ms = mzOn(), hv = S.tool === 'radius' && S.radHov, m = hv ? { solo: true } : ms ? mzShown() : S.measures[S.measSel], AX = [['X', '#ff5a52'], ['Y', '#52d06a'], ['Z', '#4f9bff']];
     let h = '<div class="selbox on"><div class="sbt">' + L('Đối tượng được đo', 'Measured entities') + '</div>';
-    const ents = S.tmp.length && S.tmp[0].e && !(m && m.solo && S.tmp.length === 1) ? S.tmp.map(function (p) { return entLabel(p.e); }) : m && m.ents ? m.ents : [];
+    const ents = m && m.ents ? m.ents : [];
     h += ents.length ? ents.map(function (t) { return '<div class="sbi">' + t.replace(/</g, '&lt;') + '</div>'; }).join('') : '<div class="sbe">' + L('bấm vào mesh để chọn', 'click on the mesh to pick') + '</div>';
-    h += '</div>'; if (S.tool === 'radius' && !ents.length) h = '';      // the Radius tool needs no picking
-    if (m && (hv || !S.tmp.length || (m.solo && S.tmp.length === 1))) {
+    h += '</div>'; if (ms || (S.tool === 'radius' && !ents.length)) h = '';      // the Radius tool needs no picking, Distance / Angle have their boxes
+    if (m && (hv || !S.tmp.length || m === MZ.prev || (m.solo && S.tmp.length === 1))) {
+      if (!hv && m.type !== 'radius') h += mzHead(m);
       h += '<table class="mtab">';
-      for (const r of hv ? radRows(hv.cv, hv.edge) : measRows(m)) {
+      const R = hv ? radRows(hv.cv, hv.edge) : measRows(m);
+      for (const r of !hv && m.type === 'dist' ? R.slice(measAlts(m).length) : !hv && m.type === 'angle' ? [] : !hv && m.type !== 'radius' ? R.filter(function (r, i) { return i !== (m.sub === 'arc' ? 1 : 0); }) : R) {   // the rest stands above already
         h += '<tr class="mh"><td>' + r[0] + ':</td><td>' + (r[1] === null ? '' : '<b>' + (typeof r[1] === 'string' ? r[1] : f2(r[1], 3)) + '</b> ' + r[2]) + '</td></tr>';
         if (r[3]) AX.forEach(function (a, k) { h += '<tr><td class="ax"><span style="color:' + a[1] + '">' + a[0] + '</span></td><td>' + f2(r[3][k], 3) + ' mm</td></tr>'; });
       }
       h += '</table>';
     }
-    el.innerHTML = h;
+    if (el.dataset.h !== h) { el.dataset.h = h; el.innerHTML = h; }
   }
-  // one click on an entity in a measuring tool
+  // a centre-of-mass mark clicked with the Radius tool: one of 3 points
   function measurePick(t, e) {
-    const g = entGeo(e), n = S.tmp.length, mark = function () { const p = (e.kind === 'edge' || e.kind === 'plane' || e.kind === 'cyl' || e.kind === 'sphere' ? e.at : e.p).slice(); p.g = g; p.e = e; S.tmp.push(p); dirty = true; updateMeasPanel(); };
-    if (t === 'radius') {
-      S.tmp.push((e.kind === 'point' ? e.p : e.at).slice()); dirty = true;
-      if (S.tmp.length === 3) { addMeasure('radius', S.tmp); S.tmp = []; }
-      return;
-    }
-    if (t === 'dist') {
-      if (!n && e.kind === 'edge') {                         // an edge alone: its length; a second pick turns it into a distance
-        pushMeasure({ type: 'len', pts: e.pts, v: e.len, sub: e.sub, r: e.r, c: e.c, ents: [entLabel(e)], solo: true });
-        mark(); S.lenFirst = S.measures.length - 1; updateMeasPanel(); return;
-      }
-      mark();
-      if (S.tmp.length < 2) return;
-      const a = S.tmp[0].g, b = S.tmp[1].g, d = entDist(a, b), e1 = S.tmp[0].e, e2 = S.tmp[1].e;
-      S.tmp = [];
-      if (S.lenFirst !== undefined && S.measures[S.lenFirst] && S.measures[S.lenFirst].solo) { S.measures.splice(S.lenFirst, 1); hist.undo.pop(); updateHistBtns(); }
-      S.lenFirst = undefined;
-      if (d) { addMeasure('dist', d); const m = S.measures[S.measures.length - 1]; if (m) { distExtras(m, e1, e2); S.measSel = S.measures.length - 1; updateMeasList(); } return; }
-      flash(L('Hai đối tượng cắt nhau (khoảng cách 0): hiện góc giữa chúng', 'The two cross each other (distance 0): showing the angle between them'));
-      return entAngle(a, b, e.at);
-    }
-    // angle: two lines / planes, or three points
-    const dirPick = g.t !== 'point', first = n ? S.tmp[0].g : null;
-    if (first && first.t !== 'point') {
-      if (!dirPick) { flash(L('Hãy bấm thêm một mặt phẳng, cạnh thẳng hoặc mặt trụ', 'Now click a plane, a straight edge or a cylinder')); return; }
-      S.tmp = [];
-      return entAngle(first, g, e.at);
-    }
-    if (!n && dirPick) { mark(); flash(L('Bấm mặt phẳng / cạnh thẳng thứ hai', 'Click the second plane / straight edge'), true); return; }
-    S.tmp.push((e.kind === 'point' ? e.p : e.at).slice()); dirty = true;
-    if (S.tmp.length === 3) { addMeasure('angle', S.tmp); S.tmp = []; }
+    S.tmp.push(e.p.slice()); dirty = true;
+    if (S.tmp.length === 3) { addMeasure('radius', S.tmp); S.tmp = []; }
   }
   function snapPoint(h, px, py) {
     let bestD = 10, p = h.point;
@@ -8771,8 +8743,8 @@ var wasm_bindgen = (function(exports) {
       move: L('Kéo mũi tên để dời dọc trục, ô vuông để dời trong mặt phẳng, cung để xoay quanh trục cùng màu, chấm giữa để dời tự do (giữ Shift: số nguyên mm / độ), hoặc nhập số ở bảng nhỏ', 'Drag an arrow to move along its axis, a square to move in its plane, an arc to turn about the axis of its colour, the centre dot to move freely (hold Shift: whole mm / degrees), or type numbers in the small panel'),
       rotate: L('Kéo một mũi tên cong để xoay quanh trục cùng màu (giữ Shift: bước 1°), hoặc nhập số ở bảng nhỏ', 'Drag a curved arrow to rotate about the axis of the same colour (hold Shift: 1° steps), or type values in the small panel'),
       scale: L('Kéo tay nắm X / Y / Z để đổi tỉ lệ theo trục, chấm giữa để đổi đồng đều (giữ Shift: tỉ lệ nguyên), hoặc nhập số ở bảng nhỏ', 'Drag an X / Y / Z handle to scale along that axis, the centre dot to scale uniformly (hold Shift: whole factors), or type values in the small panel'),
-      dist: L('Bấm 1 cạnh để lấy chiều dài, hoặc bấm 2 đối tượng (đỉnh, mặt phẳng, mặt trụ = trục, điểm) để đo khoảng cách. Giữ Alt để lấy điểm tự do', 'Click one edge for its length, or two things (corner, plane, cylinder = its axis, point) for the distance. Hold Alt for a free point'),
-      angle: L('Bấm 2 mặt phẳng / cạnh thẳng, hoặc 3 điểm (điểm thứ hai là đỉnh góc)', 'Click 2 planes / straight edges, or 3 points (the second is the vertex)'),
+      dist: L('Bấm 1 cạnh để lấy chiều dài, hoặc 2 đối tượng để đo khoảng cách. Alt: điểm tự do. Esc: bỏ chọn', 'Click one edge for its length, or two things for the distance. Alt: free point. Esc: clear'),
+      angle: L('Bấm 2 mặt / cạnh / trục, hoặc 3 điểm (điểm thứ hai là đỉnh góc). Alt: điểm tự do. Esc: bỏ chọn', 'Click 2 planes / edges / axes, or 3 points (the second is the vertex). Alt: free point. Esc: clear'),
       radius: L('Rê chuột để đọc R, bấm để ghim. Mặt phẳng / Alt: bấm 3 điểm trên cung', 'Move to read R, click to keep it. Flat / Alt: click 3 points on an arc'),
       thick: L('Bấm vào một điểm trên mesh để đo bề dày tại đó', 'Click a point on the mesh to measure the wall thickness there'),
       secpick: L('Snap mặt cắt: bấm một mặt trên mesh, một Plane của Geometry hoặc mặt gốc XY / XZ / YZ', 'Section snap: click a face on a mesh, a Geometry plane or a base plane XY / XZ / YZ'),
@@ -8787,7 +8759,7 @@ var wasm_bindgen = (function(exports) {
   function setTool(t) {
     if (t === 'rotate') t = 'move';                          // Move and Rotate are one command (one handle)
     if (S.cmp && S.cmp.split) t = 'select';
-    S.tool = t; S.tmp = [];
+    S.tool = t; S.tmp = []; mzReset();
     document.querySelectorAll('[data-tool]').forEach(function (b) { b.classList.toggle('on', b.dataset.tool === t); });
     const geoT = t === 'gpoint' || t === 'gline' || t === 'gplane' || t === 'gaxis', xf = t === 'move' || t === 'rotate' || t === 'scale';
     $('tpop').style.display = (xf || t === 'mate' || geoT) ? 'block' : 'none';
@@ -8832,7 +8804,7 @@ var wasm_bindgen = (function(exports) {
   // body list columns: drag the edge of a header cell to widen / narrow it (double-click: default width)
   // version of the app: shown next to the name, in the Drawing Workspace header and the window title; raised with every
   // published fix (patch number) or feature set (minor number)
-  const APP_VER = '1.34.0';
+  const APP_VER = '1.35.0';
   (function () { const v = 'v' + APP_VER; $('appVer').textContent = v; document.title = 'MeshExpert ' + v; })();
   const BL_DEF = { cn: 200, ct: 58, cm: 58 };
   let blCols = Object.assign({}, BL_DEF);
@@ -9282,7 +9254,7 @@ var wasm_bindgen = (function(exports) {
     const lh = labAt(px, py);
     if (lh || S.hovLab) {
       if (!lh || !S.hovLab || lh.i !== S.hovLab.i || lh.row !== S.hovLab.row) { S.hovLab = lh; dirty = true; }
-      if (lh) { if (S.hovEnt || S.radHov) { S.hovEnt = null; S.radHov = null; updateMeasPanel(); } canvas.style.cursor = 'move'; cam = mainCam; return; }
+      if (lh) { if (S.hovEnt || S.radHov || MZ.hov) { S.hovEnt = null; S.radHov = null; MZ.hov = MZ.prev = null; dirty = true; updateMeasPanel(); } canvas.style.cursor = 'move'; cam = mainCam; return; }
     }
     if (secHover(px, py)) { cam = mainCam; canvas.style.cursor = 'grab'; return; }
     if (S.od && modelHover(px, py)) { cam = mainCam; canvas.style.cursor = 'crosshair'; return; }
@@ -9295,14 +9267,14 @@ var wasm_bindgen = (function(exports) {
     else if (S.pivPick) ent = pivotSnap(px, py);
     else if (t === 'mate') { const g = S.mate && S.mate.a ? geoAt(px, py) : null, hit = g ? { body: null, geoEnt: g } : pickNear(px, py); if (hit) { ent = mateEnt(hit, px, py); } }
     else if (t === 'radius') { if (!c) ent = radHover(px, py); else if (S.radHov) { S.radHov = null; updateMeasPanel(); } }
-    else if (meas && !c) { const g = geoAt(px, py, { thru: false }); if (g) ent = g; else { const hit = pickNear(px, py); if (hit) { ent = entityAt(hit, px, py, false); if (ent.free) ent = null; } } }
+    else if (meas) ent = mzHover(px, py);
     cam = mainCam;
     if (h !== S.hov || c !== S.hovCom || ent || S.hovEnt) { S.hov = h; S.hovCom = c; S.hovEnt = ent; dirty = true; }
     canvas.style.cursor = h !== null ? 'grab' : S.secItem ? 'crosshair' : toolCursor();
   }
-  canvas.addEventListener('pointerleave', function () { if (!drag && (S.hov !== null || S.hovCom || S.hovEnt || S.radHov || S.hovLab || S.secHov)) { S.hov = null; S.secHov = null; S.hovCom = null; S.hovEnt = null; S.hovLab = null; S.skHov = null; if (S.radHov) { S.radHov = null; updateMeasPanel(); } dirty = true; } });
+  canvas.addEventListener('pointerleave', function () { if (!drag && MZ.hov) { MZ.hov = MZ.prev = null; updateMeasPanel(); dirty = true; } if (!drag && (S.hov !== null || S.hovCom || S.hovEnt || S.radHov || S.hovLab || S.secHov)) { S.hov = null; S.secHov = null; S.hovCom = null; S.hovEnt = null; S.hovLab = null; S.skHov = null; if (S.radHov) { S.radHov = null; updateMeasPanel(); } dirty = true; } });
   canvas.addEventListener('pointermove', function (e) {
-    const p = evPos(e);
+    const p = evPos(e); MZ.alt = e.altKey;
     if (!drag) { hover(p[0], p[1]); ucHover(p[0], p[1]); return; }
     cam = drag.cam;
     if (drag.type === 'rot') {
@@ -9448,22 +9420,18 @@ var wasm_bindgen = (function(exports) {
       flash(L('Tâm xoay: ', 'Rotation centre: ') + sp.text + ' (' + sp.p.map(function (v) { return f2(v); }).join(', ') + ')', false); dirty = true; return;
     }
     if (t === 'mate') { mateClick(px, py); return; }
-    if (t === 'dist' || t === 'angle' || t === 'radius' || t === 'thick' || t === 'secpick') {
-      const cm = t === 'dist' || t === 'angle' || t === 'radius' ? comAt(px, py) : null;
-      if (cm) { measurePick(t, { kind: 'point', p: cm, at: cm, text: L('Trọng tâm', 'Centre of mass') }); return; }   // a centre-of-mass mark is a point like any other
+    if (mzOn()) { mzClick(px, py, e.altKey); return; }
+    if (t === 'radius' || t === 'thick') {
+      const cm = t === 'radius' ? comAt(px, py) : null;
+      if (cm) { measurePick(t, { kind: 'point', p: cm, at: cm }); return; }
       if (t === 'radius' && radClick(px, py, e.altKey)) return;
-      const gh = t === 'dist' || t === 'angle' ? geoAt(px, py, { thru: false }) : null;
-      if (gh) { gh.bname = ''; measurePick(t, gh); return; }
       const h = pickNear(px, py);
       if (!h) {                                              // a click on empty space drops what is waiting to be measured
-        if (S.tmp.length) { S.tmp = []; S.lenFirst = undefined; updateMeasPanel(); dirty = true; flash(L('Đã bỏ các đối tượng đang chọn để đo', 'Cleared the picked entities')); }
+        if (S.tmp.length) { S.tmp = []; updateMeasPanel(); dirty = true; flash(L('Đã bỏ các đối tượng đang chọn để đo', 'Cleared the picked entities')); }
         else flash(L('Không trúng mesh nào', 'No mesh under the cursor'));
         return;
       }
-      if (t === 'thick') { measureThickness(h); return; }
-      const en = entityAt(h, px, py, e.altKey);
-      if (en.blocked && !e.altKey) { flash(L('Không có gì hợp bộ lọc ở chỗ này (xem thanh Lọc)', 'Nothing here matches the filter (see the Filter bar)')); return; }
-      en.bname = h.body.name; measurePick(t, en);
+      if (t === 'thick') measureThickness(h);
       return;
     }
     if (S.cmp) return;
@@ -9496,7 +9464,7 @@ var wasm_bindgen = (function(exports) {
     }
     if (tag === 'input' || tag === 'select' || tag === 'textarea') return;
     const ctrl = e.ctrlKey || e.metaKey;
-    if (e.key === 'Escape') { if (S.secItem) secItemMode(false); S.secMan = false; setTool('select'); flash(''); }
+    if (e.key === 'Escape') { if (mzEsc()) return; if (S.secItem) secItemMode(false); S.secMan = false; setTool('select'); flash(''); }
     else if (e.key === 'Delete') { if (S.measFocus && S.measures[S.measSel]) deleteMeasure(S.measSel); else if (!S.sel.size && geoSelList().length) deleteGeos(geoSelList().map(function (g) { return g.id; })); else deleteSelected(); }
     else if (ctrl && e.code === 'KeyZ') { e.preventDefault(); if (e.shiftKey) redo(); else undo(); }
     else if (ctrl && e.code === 'KeyY') { e.preventDefault(); redo(); }
@@ -9525,7 +9493,7 @@ var wasm_bindgen = (function(exports) {
   function showFlt() {
     document.querySelectorAll('[data-flt]').forEach(function (b) { b.classList.toggle('on', !!S.flt[b.dataset.flt]); });
     try { localStorage.setItem('mrt_flt', JSON.stringify(S.flt)); } catch (e) { /* no storage */ }
-    S.hovEnt = null; dirty = true;
+    S.hovEnt = null; dirty = true; if (S.mzOK) mzShow();
   }
   let fltTimer = 0;
   document.querySelectorAll('[data-flt]').forEach(function (b) {
@@ -9677,36 +9645,39 @@ var wasm_bindgen = (function(exports) {
   });
   // ================= measuring =================
   function measLabel(m) {
-    if (m.type === 'dist' || m.type === 'len') return f2(m.v) + ' mm';
+    if (m.type === 'dist') return f2(measMain(m).v) + ' mm';
+    if (m.type === 'len') return f2(m.v) + ' mm';
     if (m.type === 'angle') return f2(m.v, 1) + '°';
     if (m.type === 'radius') return m.cv && !radSame(m.cv) && m.cv.src !== 'cyl' ? 'R ' + f2(m.r) + ' / ' + (m.cv.r2 ? f2(m.cv.r2) : '∞') : 'R ' + f2(m.r);
     return 't = ' + f2(m.v) + ' mm';
   }
   function measText(m) {
-    if (m.type === 'dist') return L('Khoảng cách: ', 'Distance: ') + f2(m.v) + ' mm (ΔX ' + f2(m.d[0]) + ', ΔY ' + f2(m.d[1]) + ', ΔZ ' + f2(m.d[2]) + ')';
+    if (m.type === 'dist') { const c = measMain(m), d = V.sub(c.seg[1], c.seg[0]).map(Math.abs); return L('Khoảng cách: ', 'Distance: ') + f2(c.v) + ' mm (ΔX ' + f2(d[0]) + ', ΔY ' + f2(d[1]) + ', ΔZ ' + f2(d[2]) + ')'; }
     if (m.type === 'len') return L('Chiều dài cạnh: ', 'Edge length: ') + f2(m.v) + ' mm' + (m.sub === 'arc' ? ' (R ' + f2(m.r) + ')' : '');
     if (m.type === 'angle') return L('Góc: ', 'Angle: ') + f2(m.v) + '°';
     if (m.type === 'radius' && m.cv && !radSame(m.cv) && m.cv.src !== 'cyl') return 'R min ' + f2(m.cv.r1) + ' · R max ' + (m.cv.r2 ? f2(m.cv.r2) + ' mm' : '∞');
     if (m.type === 'radius') return L('Bán kính: ', 'Radius: ') + f2(m.r) + ' mm (Ø ' + f2(2 * m.r) + ')';
     return L('Bề dày: ', 'Wall thickness: ') + f2(m.v) + ' mm';
   }
-  function addMeasure(type, pts) {
+  function measNew(type, pts) {                              // a measurement of these points, not in the list yet
     const m = { type: type, pts: pts.map(function (p) { return p.slice(); }) };
     if (type === 'dist' || type === 'thick') {
       const d = V.sub(pts[1], pts[0]);
       m.v = V.len(d); m.d = d.map(Math.abs);
     } else if (type === 'angle') {
       const a = V.norm(V.sub(pts[0], pts[1])), b = V.norm(V.sub(pts[2], pts[1]));
-      m.v = Math.acos(Math.max(-1, Math.min(1, V.dot(a, b)))) * 180 / Math.PI;
+      m.v = Math.atan2(V.len(V.cross(a, b)), V.dot(a, b)) * 180 / Math.PI;
     } else {
       const a = V.sub(pts[1], pts[0]), b = V.sub(pts[2], pts[0]), n = V.cross(a, b), n2 = V.dot(n, n);
-      if (n2 < 1e-18 * V.dot(a, a) * V.dot(b, b) || n2 === 0) { flash(L('3 điểm thẳng hàng, không xác định được bán kính', 'The 3 points are collinear: no radius')); return; }
+      if (n2 < 1e-18 * V.dot(a, a) * V.dot(b, b) || n2 === 0) { return null; }
       m.c = V.add(pts[0], V.mul(V.add(V.mul(V.cross(b, n), V.dot(a, a)), V.mul(V.cross(n, a), V.dot(b, b))), 1 / (2 * n2)));
       m.n = V.norm(n); m.r = V.len(V.sub(pts[0], m.c));
     }
-    if (!S.cmp) pushUndo();
-    S.measures.push(m); S.measSel = S.measures.length - 1;
-    updateMeasList(); dirty = true;
+    return m;
+  }
+  function addMeasure(type, pts) {
+    const m = measNew(type, pts);
+    if (m) pushMeasure(m); else flash(L('3 điểm thẳng hàng, không xác định được bán kính', 'The 3 points are collinear: no radius'));
   }
   function measureThickness(h) {
     const b = h.body, mi = M.inv(h.dm), eps = Math.max(mainCam.radius * 1e-6, 1e-9), inward = V.mul(h.normal, -1);
@@ -9729,7 +9700,7 @@ var wasm_bindgen = (function(exports) {
       row.appendChild(nm); row.appendChild(x); box.appendChild(row);
     });
   }
-  $('bMeasClr').addEventListener('click', function () { if (S.measures.length && !S.cmp) pushUndo(); S.measures = []; S.tmp = []; updateMeasList(); dirty = true; });
+  $('bMeasClr').addEventListener('click', function () { if (S.measures.length && !S.cmp) pushUndo(); S.measures = []; S.tmp = []; mzClear(); updateMeasList(); dirty = true; });
 
   // ================= decimate =================
   function modeValue() { return document.querySelector('input[name=mode]:checked').value; }
@@ -13624,23 +13595,30 @@ var wasm_bindgen = (function(exports) {
   function drawSkFace(only) {
     const e = S.skHov, b = e && e.body;
     if (!b || !e.tris || !e.tris.length || !b.visible || (only && only !== b) || S.bodies.indexOf(b) < 0) return;
+    hlTris(b, e.tris, [1, 0.88, 0.29, 0.45], 0);
+  }
+  // light up these triangles of a body; slot: one buffer each for the things that can be lit at the same time
+  function hlTris(b, tris, c, slot) {
+    if (!tris.length) return;
     const g = ensureGL(b.geo);
-    if (!g.hl) {
-      g.hl = { vao: gl.createVertexArray(), buf: gl.createBuffer(), tris: null };
-      gl.bindVertexArray(g.hl.vao); gl.bindBuffer(gl.ARRAY_BUFFER, g.pos);
+    if (!g.hl) g.hl = {};
+    let q = g.hl[slot];
+    if (!q) {
+      q = g.hl[slot] = { vao: gl.createVertexArray(), buf: gl.createBuffer(), tris: null };
+      gl.bindVertexArray(q.vao); gl.bindBuffer(gl.ARRAY_BUFFER, g.pos);
       gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
-      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, g.hl.buf);
-    } else gl.bindVertexArray(g.hl.vao);
-    if (g.hl.tris !== e.tris) {
-      const T = e.tris, I = b.geo.indices, X = new Uint32Array(3 * T.length);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, q.buf);
+    } else gl.bindVertexArray(q.vao);
+    if (q.tris !== tris) {
+      const T = tris, I = b.geo.indices, X = new Uint32Array(3 * T.length);
       for (let i = 0; i < T.length; i++) { X[3 * i] = I[3 * T[i]]; X[3 * i + 1] = I[3 * T[i] + 1]; X[3 * i + 2] = I[3 * T[i] + 2]; }
-      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, X, gl.DYNAMIC_DRAW); g.hl.tris = T;
+      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, X, gl.DYNAMIC_DRAW); q.tris = T;
     }
     gl.useProgram(prog); setCamUniforms();
-    gl.uniformMatrix4fv(U.uM, false, dispMatrix(b)); secBody(b); gl.uniform1i(U.uMode, 3); gl.uniform4f(U.uColor, 1, 0.88, 0.29, 0.45);
+    gl.uniformMatrix4fv(U.uM, false, dispMatrix(b)); secBody(b); gl.uniform1i(U.uMode, 3); gl.uniform4f(U.uColor, c[0], c[1], c[2], c[3]);
     gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
     gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-1, -2);
-    gl.drawElements(gl.TRIANGLES, 3 * e.tris.length, gl.UNSIGNED_INT, 0);
+    gl.drawElements(gl.TRIANGLES, 3 * tris.length, gl.UNSIGNED_INT, 0);
     gl.disable(gl.POLYGON_OFFSET_FILL); gl.depthMask(true); gl.disable(gl.BLEND); gl.bindVertexArray(null);
   }
   // a big body has just been recognised in the background: look again at what is under the mouse
@@ -16453,6 +16431,419 @@ var wasm_bindgen = (function(exports) {
     ctx.fillStyle = 'rgba(14,18,22,0.93)'; ctx.fillRect(x, y, w, h); ctx.strokeStyle = 'rgba(255,225,74,0.8)'; ctx.lineWidth = 1; ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
     rows.forEach(function (r, k) { const ry = y + 3 + k * rh; ctx.fillStyle = ROWC[r.k] || '#e8f6ff'; ctx.fillRect(x + 5, ry + 4, 4, rh - 8); ctx.fillStyle = '#ffffff'; ctx.fillText(r.t, x + 14, ry + 13.5); });
   }
+  // ================= Distance / Angle: snapping, lit-up entities, live preview, entities made by hand =================
+  // What the mouse is over (point, edge, round edge / cylinder / sphere, plane) lights up before the click; picked things
+  // stay lit in the colour of their box (1 orange, 2 cyan, 3 green). With one thing picked the result follows the mouse.
+  // Where nothing is recognised a small menu offers to make a point, line, plane or circle by hand.
+  // An entity is what entityAt() gives; here it also carries body / geo / key / tris (to light the face on the graphics card).
+  // S.tmp holds the picks that wait: points with .e (entity) and .g (point / line / plane it stands for).
+  const MZ = { man: null, once: false, pts: [], last: null, hov: null, prev: null, ask: null, at: [0, 0], alt: false };
+  const MZ_COL = ['#ffa52e', '#35d0ff', '#9ee37d'], MZ_RGB = [[1, 0.6, 0.12], [0.16, 0.78, 1], [0.6, 0.9, 0.45]], MZ_HOT = '#ffe14a';
+  const MZ_NEED = { point: 1, line: 2, plane: 3, circle: 3, fit: 1 };
+  const MZ_CHIP = { point: ['point', 'center'], edge: ['line'], radius: ['circle', 'axis', 'face'], plane: ['plane'] };
+  const MZ_SET = [['mzTol', 12, 4, 30], ['mzGlow', 60, 10, 100], ['mzTxt', 14, 10, 28], ['mzFit', 30, 8, 200]];
+  MZ_SET.forEach(function (q) {
+    const n = $(q[0]), r = $(q[0] + 'R');
+    let v = q[1]; try { const t = parseFloat(localStorage.getItem('mx.' + q[0])); if (t >= q[2] && t <= q[3]) v = t; } catch (e) { /* no storage */ }
+    n.value = r.value = v;
+    const put = function (x, from) { x = Math.max(q[2], Math.min(q[3], isFinite(x) ? x : q[1])); if (from !== n) n.value = x; if (from !== r) r.value = x; try { localStorage.setItem('mx.' + q[0], x); } catch (e) { /* no storage */ } dirty = true; };
+    r.addEventListener('input', function () { put(+r.value, r); });
+    n.addEventListener('input', function () { put(parseFloat(n.value), n); });
+    n.addEventListener('change', function () { put(parseFloat(n.value)); });
+    r.addEventListener('dblclick', function () { put(q[1]); });
+  });
+  const mzSet = function (i) { const q = MZ_SET[i], v = parseFloat($(q[0]).value); return isFinite(v) ? Math.max(q[2], Math.min(q[3], v)) : q[1]; };
+  const mzOn = function () { return S.tool === 'dist' || S.tool === 'angle'; };
+  const mzMid = function (e) { return V.mul(V.add(e.pts[0], e.pts[e.pts.length - 1]), 0.5); };
+  const isArc = function (e) { return e.kind === 'edge' && e.sub === 'arc' && !!e.c; };
+  const isRound = function (e) { return e.kind === 'cyl' || e.kind === 'sphere'; };
+
+  // ---------- what is under the mouse ----------
+  function mzTag(e, h) {                                     // remember the body, so the light goes out when it is moved or changed
+    const b = h.body; e.body = b; e.geo3 = b.geo; e.key = b.matrix.join() + '|' + b.off.join(); e.bname = b.name;
+    if ((e.kind === 'plane' || isRound(e)) && featKnown(b)) e.tris = skRegTris(b, b.feat.f, b.feat.f.reg[h.tri]);
+    return e;
+  }
+  const mzLive = function (e) { const b = e.body; return !b || (b.visible && S.bodies.indexOf(b) >= 0 && b.geo === e.geo3 && b.matrix.join() + '|' + b.off.join() === e.key); };
+  // centres of round edges and middles of straight edges near the cursor; a hole has its centre in empty space, so every body counts
+  function mzCentre(px, py) {
+    const F = S.flt, tol = mzSet(0) * 0.8, pxw = 2 * cam.zoom / H, w = viewer(), mids = F.point && (MZ.man || S.tmp.length); let best = null, bd = tol;     // the first click in the middle of an edge takes the edge
+    for (const b of S.bodies) {
+      if (!b.visible || !featKnown(b)) continue;
+      const off = S.cmp ? [0, 0, 0] : b.off;
+      for (const c of b.feat.f.chains) {
+        let q, t;
+        if (c.type === 'arc' && c.c && F.center) { if (c.r < 9 * pxw) continue; q = V.add(c.c, off); t = 'c'; }
+        else if (c.type === 'line' && mids) { if (c.len < 50 * pxw) continue; q = V.add(V.mul(V.add(c.pts[0], c.pts[c.pts.length - 1]), 0.5), off); t = 'm'; }
+        else continue;
+        const s = project(q), d = Math.hypot(s[0] - px, s[1] - py);
+        if (d > bd + 0.01 || (t === 'm' && d > tol * 0.5) || (best && d > bd - 0.01 && V.dot(q, w) <= V.dot(best.p, w))) continue;
+        const o = pick(s[0], s[1]); if (o && V.dot(o.point, w) > V.dot(q, w) + 6 * pxw) continue;   // behind something
+        bd = d; best = { kind: 'point', p: q, at: q, lines: [c.pts.map(function (x) { return V.add(x, off); })], text: t === 'c' ? L('Tâm R ', 'Centre R ') + f2(c.r) : L('Trung điểm', 'Midpoint'), body: b };
+      }
+    }
+    if (best) { const b = best.body; best.geo3 = b.geo; best.key = b.matrix.join() + '|' + b.off.join(); best.bname = b.name; best.d = bd; }
+    return best;
+  }
+  function mzRaw(px, py, alt) {
+    const cm = comAt(px, py); if (cm) return { kind: 'point', p: cm, at: cm, text: L('Trọng tâm', 'Centre of mass') };
+    const h = pickNear(px, py), fk = !alt && h ? featSoon(h.body) : null, ct = alt ? null : mzCentre(px, py), g = alt ? null : geoAt(px, py, { thru: false });
+    let e = null;
+    if (h && alt) { const p = snapPoint(h, px, py); return mzTag({ kind: 'point', p: p, at: p, free: true, alt: true }, h); }
+    if (fk) {
+      e = entityAt(h, px, py, false, mzSet(0));
+      if (e.free) e.p = e.at = h.point;
+      if (ct && !(e.kind === 'point' && !e.free && Math.hypot(project(e.p)[0] - px, project(e.p)[1] - py) <= ct.d)) e = ct;
+    } else if (!g) e = ct;
+    if (g && !(g.kind !== 'point' && e && e.kind === 'point' && !e.free)) { g.bname = ''; return g; }      // a corner, centre or midpoint goes before a line or plane of the Geometry
+    if (!h || e === ct) return e || (h ? mzTag({ kind: 'point', p: h.point, at: h.point, free: true, wait: true }, h) : null);
+    return mzTag(e, h);
+  }
+  // nearest point of a polyline to p
+  function mzOnPoly(p, l) {
+    let bd = Infinity, bp = l[0];
+    for (let i = 0; i + 1 < l.length; i++) { const a = l[i], ab = V.sub(l[i + 1], a), t2 = V.dot(ab, ab), t = t2 > 0 ? Math.max(0, Math.min(1, V.dot(V.sub(p, a), ab) / t2)) : 0, q = V.add(a, V.mul(ab, t)), d = V.len(V.sub(q, p)); if (d < bd) { bd = d; bp = q; } }
+    return [bd, bp];
+  }
+  const mzDirs = function () { return S.tool === 'angle' && S.tmp.length > 0 && S.tmp[0].g.t !== 'point'; };     // the angle waits for a second line / plane
+  const mzPts = function () { return S.tool === 'angle' && S.tmp.length > 0 && S.tmp[0].g.t === 'point'; };      // the angle waits for points
+  function mzEnt(px, py, alt) {
+    if (MZ.man === 'fit') return mzFit(px, py);
+    const wantP = MZ.man || mzPts(), wantD = !wantP && mzDirs(), f0 = S.flt;
+    if (wantD) S.flt = Object.assign({}, f0, { point: false, center: false });      // corners must not get in the way of edges
+    let e; try { e = mzRaw(px, py, alt && !wantD); } finally { S.flt = f0; }
+    if (!e || e.wait) return e;
+    if (wantD && mzGeo(e).t === 'point') { e.free = true; e.no = true; return e; }
+    if (wantP && e.kind !== 'point') {
+      const p = e.kind === 'edge' ? mzOnPoly(e.at, e.pts)[1] : e.at;
+      return { kind: 'point', p: p, at: p, lines: e.kind === 'edge' ? e.lines : null, text: e.kind === 'edge' ? L('Điểm trên cạnh', 'Point on edge') : L('Điểm trên mặt', 'Point on face'), body: e.body, geo3: e.geo3, key: e.key, bname: e.bname };
+    }
+    if (wantP && e.free) { e.free = false; e.text = L('Điểm trên mặt', 'Point on face'); }
+    return e;
+  }
+  // best flat plane through the mesh around the cursor: heights over the face under the mouse, weighted by area
+  function mzFit(px, py) {
+    const h = pickNear(px, py); if (!h) return null;
+    const g = h.body.geo, P = g.positions, I = g.indices, m = h.dm, R = mzSet(3) * 2 * cam.zoom / H, T = [], W = [], o = h.point;
+    const X = function (i) { const v = 3 * i, x = P[v], y = P[v + 1], z = P[v + 2]; return [m[0] * x + m[4] * y + m[8] * z + m[12] - o[0], m[1] * x + m[5] * y + m[9] * z + m[13] - o[1], m[2] * x + m[6] * y + m[10] * z + m[14] - o[2]]; };
+    const fl = M.det3(m) < 0 ? -1 : 1, nh = h.normal, t3 = function (t) { return [X(I[t]), X(I[t + 1]), X(I[t + 2])]; };
+    const q0 = t3(3 * h.tri), side = V.dot(V.cross(V.sub(q0[1], q0[0]), V.sub(q0[2], q0[0])), nh) * fl < 0 ? -fl : fl;
+    const far = 4 * R;
+    for (let t = 0; t < I.length; t += 3) {
+      if (t !== 3 * h.tri) {                                 // far triangles go out before anything is allocated
+        const v = 3 * I[t], x = P[v], y = P[v + 1], z = P[v + 2];
+        if (Math.abs(m[0] * x + m[4] * y + m[8] * z + m[12] - o[0]) > far || Math.abs(m[1] * x + m[5] * y + m[9] * z + m[13] - o[1]) > far || Math.abs(m[2] * x + m[6] * y + m[10] * z + m[14] - o[2]) > far) continue;
+      }
+      const a = X(I[t]);
+      const b = X(I[t + 1]), c = X(I[t + 2]), x = (a[0] + b[0] + c[0]) / 3, y = (a[1] + b[1] + c[1]) / 3, z = (a[2] + b[2] + c[2]) / 3;
+      if (t !== 3 * h.tri && x * x + y * y + z * z > R * R) continue;
+      const k = V.cross(V.sub(b, a), V.sub(c, a)), l = V.len(k); if (!(l > 0) || side * V.dot(k, nh) < 0.5 * l) continue;
+      T.push(t / 3); W.push([a, b, c, l]);
+    }
+    let n = nh, c0 = [0, 0, 0], rms = 0;
+    if (T.length > 2) for (let it = 0; it < 4; it++) {
+      const u = anyPerp(n), v = V.cross(n, u); let s = 0, x = 0, y = 0, z = 0, xx = 0, xy = 0, yy = 0, xz = 0, yz = 0, zz = 0;
+      for (const w of W) for (let k = 0; k < 3; k++) { const q = w[k], g3 = w[3], a = V.dot(q, u), b = V.dot(q, v), d = V.dot(q, n); s += g3; x += g3 * a; y += g3 * b; z += g3 * d; xx += g3 * a * a; xy += g3 * a * b; yy += g3 * b * b; xz += g3 * a * d; yz += g3 * b * d; zz += g3 * d * d; }
+      x /= s; y /= s; z /= s; xx = xx / s - x * x; xy = xy / s - x * y; yy = yy / s - y * y; xz = xz / s - x * z; yz = yz / s - y * z; zz = zz / s - z * z;
+      const det = xx * yy - xy * xy; if (!(det > 1e-12 * xx * yy)) break;
+      const A = (xz * yy - yz * xy) / det, B = (yz * xx - xz * xy) / det;
+      c0 = V.add(V.add(V.mul(u, x), V.mul(v, y)), V.mul(n, z)); rms = Math.sqrt(Math.max(0, zz - A * xz - B * yz) / (1 + A * A + B * B));
+      n = V.norm(V.sub(n, V.add(V.mul(u, A), V.mul(v, B))));
+    }
+    const at = V.add(o, V.mul(n, V.dot(c0, n))), u = anyPerp(n), v = V.cross(n, u), ring = [];
+    for (let k = 0; k <= 48; k++) ring.push(V.add(at, V.add(V.mul(u, R * Math.cos(k / 48 * 6.2832)), V.mul(v, R * Math.sin(k / 48 * 6.2832)))));
+    const e = mzTag({ kind: 'plane', n: n, p: at, at: at, lines: [ring], fill: true, text: L('Mặt khớp ±', 'Fitted plane ±') + f2(rms, 3) }, h);
+    e.tris = T; return e;
+  }
+
+  // ---------- from picks to a result ----------
+  function mzGeo(e) {
+    if (e.kind === 'cyl') return { t: 'line', p: footLine(e.at, { p: e.c, d: e.dir }), d: e.dir };
+    if (S.tool === 'angle' && isArc(e) && e.n) return { t: 'line', p: e.c, d: V.norm(e.n) };
+    return entGeo(e);
+  }
+  // two round things with centres (or axes) at A and B: nearest and farthest places of their surfaces
+  function mzSurf(A, B, r1, r2, perp, nest, far) {
+    const w = V.sub(B, A), d = V.len(w), u = d > 1e-7 * (1 + r1 + r2) ? V.mul(w, 1 / d) : perp, at = function (p, k) { return V.add(p, V.mul(u, k)); }, out = {};
+    if (d >= r1 + r2) out.mn = [at(A, r1), at(B, -r2)];
+    else if (nest && d <= Math.abs(r1 - r2)) out.mn = r1 > r2 ? [at(A, r1), at(B, r2)] : [at(A, -r1), at(B, -r2)];
+    if (far) out.mx = [at(A, -r1), at(B, r2)];
+    return out;
+  }
+  function mzDist(e1, e2) {
+    const a = mzGeo(e1), b = mzGeo(e2), d = entDist(a, b); if (!d) return null;
+    const m = measNew('dist', d), put = function (s) { m.pts = [s[0].slice(), s[1].slice()]; const w = V.sub(s[1], s[0]); m.v = V.len(w); m.dv = w; m.d = w.map(Math.abs); };
+    put(d); m.ents = [entLabel(e1), entLabel(e2)]; m.an = [e1.at.slice(), e2.at.slice()];
+    if (isRound(e1) || isRound(e2)) {
+      m.ax = true;
+      if (!isArc(e1) && !isArc(e2) && !(e1.kind === 'edge' && e1.sub !== 'line') && !(e2.kind === 'edge' && e2.sub !== 'line')) {
+        const r1 = isRound(e1) ? e1.r : 0, r2 = isRound(e2) ? e2.r : 0, c = e1.kind === 'cyl' ? e1 : e2.kind === 'cyl' ? e2 : null, pl = e1.kind === 'plane' || e2.kind === 'plane';
+        const par = !(a.t === 'line' && b.t === 'line') || Math.abs(V.dot(a.d, b.d)) > 1 - 1e-6;
+        const s = mzSurf(d[0], d[1], r1, r2, c ? anyPerp(c.dir) : pl ? (e1.kind === 'plane' ? e1 : e2).n : [1, 0, 0], par && !pl, par);
+        if (s.mn) m.mn = s.mn; if (s.mx) m.mx = s.mx;
+      }
+    } else if (isArc(e1) || isArc(e2)) {
+      const p1 = entPoints(e1), p2 = entPoints(e2);
+      if (!p1 || !p2) m.ax = true;                           // centre to a plane
+      else {
+        m.cd = [m.pts[0], m.pts[1]]; m.show = 'cen';
+        const k = isArc(e1) && isArc(e2) && e1.closed && e2.closed && e1.n && e2.n && Math.abs(V.dot(V.norm(e1.n), V.norm(e2.n))) > 1 - 1e-6 && Math.abs(V.dot(V.sub(e2.c, e1.c), V.norm(e1.n))) < 1e-5 * (e1.r + e2.r);
+        const s = k ? mzSurf(e1.c, e2.c, e1.r, e2.r, anyPerp(V.norm(e1.n)), true, true) : {};
+        m.mx = s.mx || mzFar(p1, p2); put(s.mn || mzNear(p1, p2));
+      }
+    } else {
+      const p1 = entPoints(e1), p2 = entPoints(e2);
+      if (p1 && p2 && (p1.length > 1 || p2.length > 1)) { m.mx = mzFar(p1, p2); const s = mzNear(p1, p2); if (V.len(V.sub(s[1], s[0])) < m.v - 1e-9 || (e1.sub === 'curve' || e2.sub === 'curve')) put(s); }
+    }
+    const lens = [e1, e2].filter(function (e) { return e.kind === 'edge'; }).map(function (e) { return e.len; });
+    if (lens.length) m.lens = lens;
+    return m;
+  }
+  function mzFar(p1, p2) { let best = -1, pr = null; for (const a of p1) for (const b of p2) { const d = V.len(V.sub(b, a)); if (d > best) { best = d; pr = [a, b]; } } return pr; }
+  function mzNear(p1, p2) {
+    let bm = Infinity, pm = null;
+    for (const a of p1) { const r = mzOnPoly(a, p2); const d = V.len(V.sub(r[1], a)); if (d < bm) { bm = d; pm = [a, r[1]]; } }
+    for (const b of p2) { const r = mzOnPoly(b, p1); const d = V.len(V.sub(r[1], b)); if (d < bm) { bm = d; pm = [r[1], b]; } }
+    return pm;
+  }
+  // the angle between two lines / planes: the vertex where they meet, the legs towards what was picked
+  function mzAngle(e1, e2) {
+    const a = mzGeo(e1), b = mzGeo(e2), far = 2 * mainCam.radius, neg = function (v) { return V.mul(v, -1); }; let at = e2.at, u, w;
+    if (a.t === 'line' && b.t === 'line') {
+      const k = V.dot(a.d, b.d), D = entDist(a, b); u = a.d; w = k < 0 ? neg(b.d) : b.d;
+      if (Math.abs(k) < 1 - 1e-9) {
+        if (V.len(V.sub(D[1], at)) < far) at = D[1];
+        const s1 = e1.kind === 'edge' && e1.sub === 'line' ? V.sub(mzMid(e1), D[0]) : null, s2 = e2.kind === 'edge' && e2.sub === 'line' ? V.sub(mzMid(e2), D[1]) : null;
+        if (s1 && s2 && V.len(V.sub(D[0], D[1])) < 0.01 * (e1.len + e2.len) && V.len(s1) > 0.05 * e1.len && V.len(s2) > 0.05 * e2.len) { u = V.dot(s1, a.d) < 0 ? neg(a.d) : a.d; w = V.dot(s2, b.d) < 0 ? neg(b.d) : b.d; }   // two edges that meet: the angle as seen
+      }
+    } else if (a.t === 'plane' && b.t === 'plane') {
+      const ax = V.cross(a.n, b.n);
+      if (V.len(ax) < 1e-6) u = w = anyPerp(a.n);
+      else {
+        const X = V.mul(V.add(V.mul(V.cross(b.n, ax), V.dot(a.n, a.p)), V.mul(V.cross(ax, a.n), V.dot(b.n, b.p))), 1 / V.dot(ax, ax)), axn = V.norm(ax), v = V.add(X, V.mul(axn, V.dot(V.sub(at, X), axn)));
+        u = V.norm(V.cross(ax, a.n)); if (V.dot(u, V.sub(a.p, v)) < 0) u = neg(u);
+        w = V.norm(V.cross(ax, b.n)); if (V.dot(w, V.sub(b.p, v)) < 0) w = neg(w);
+        if (V.len(V.sub(v, at)) < far) at = v;
+      }
+    } else {
+      const ln = a.t === 'line' ? a : b, pl = a.t === 'line' ? b : a, k = V.dot(ln.d, pl.n);
+      u = k < 0 ? neg(ln.d) : ln.d;
+      const pr = V.sub(u, V.mul(pl.n, Math.abs(k)));
+      w = V.len(pr) < 1e-6 ? anyPerp(pl.n) : V.norm(pr);
+      if (Math.abs(k) > 1e-4) { const x = V.add(ln.p, V.mul(ln.d, V.dot(V.sub(pl.p, ln.p), pl.n) / k)); if (V.len(V.sub(x, at)) < far) at = x; }
+      if (a.t !== 'line') { const q = u; u = w; w = q; }
+    }
+    const s0 = mainCam.radius * 0.18, leg = function (p) { return Math.max(0.5 * s0, Math.min(1.6 * s0, V.len(V.sub(p, at)))); };
+    const m = measNew('angle', [V.add(at, V.mul(u, leg(e1.at))), at, V.add(at, V.mul(w, leg(e2.at)))]);
+    m.ents = [entLabel(e1), entLabel(e2)];
+    return m;
+  }
+  // the result of these entities, null while something is missing
+  function mzCalc(E) {
+    if (S.tool === 'dist') return E.length < 2 ? null : mzDist(E[0], E[1]) || mzAngle(E[0], E[1]);
+    if (E.length < 2) return null;
+    if (mzGeo(E[0]).t !== 'point') return mzGeo(E[1]).t !== 'point' ? mzAngle(E[0], E[1]) : null;
+    if (E.length < 3) return null;
+    const m = measNew('angle', E.slice(0, 3).map(function (e) { return e.kind === 'point' ? e.p : e.at; })); m.ents = E.map(entLabel); return m;
+  }
+
+  // ---------- clicks ----------
+  function mzClear() { S.tmp = []; S.lenFirst = undefined; MZ.pts = []; MZ.last = null; MZ.prev = null; }
+  function mzReset() { MZ.man = null; MZ.pts = []; MZ.last = null; MZ.hov = null; MZ.prev = null; mzAskClose(); mzShow(); }
+  function mzEsc() {
+    if (!mzOn()) return false;
+    if (MZ.ask) mzAskClose(); else if (MZ.man) { MZ.man = null; MZ.pts = []; } else if (S.tmp.length) mzClear(); else return false;
+    MZ.prev = null; dirty = true; updateMeasPanel(); return true;
+  }
+  function mzHover(px, py) {
+    MZ.at = [px, py];
+    let e = mzEnt(px, py, MZ.alt);
+    MZ.hov = e; MZ.prev = null;
+    if (e && !e.no && !e.wait && !MZ.man && S.tmp.length && !(e.free && !e.alt)) MZ.prev = mzCalc(S.tmp.map(function (p) { return p.e; }).concat([e]));
+    updateMeasPanel(); dirty = true;
+    return e && !(e.free && !e.alt) ? e : null;
+  }
+  function mzClick(px, py, alt) {
+    const asked = !!MZ.ask; mzAskClose();
+    const e = mzEnt(px, py, alt);
+    if (!e) {
+      if (asked) return;
+      if (S.tmp.length || MZ.pts.length || MZ.last) { mzClear(); updateMeasPanel(); dirty = true; } else flash(L('Không trúng mesh nào', 'No mesh under the cursor'));
+      return;
+    }
+    if (e.wait && featWait(e.body, function () { if (mzOn()) mzClick(px, py, alt); })) return;
+    if (MZ.man && MZ.man !== 'fit') { mzManPt(e.p); return; }
+    if (e.free && !e.alt) { mzAskOpen(px, py, e); return; }
+    if (MZ.man === 'fit') { MZ.man = null; mzKeepGeo(e); }
+    mzPick(e);
+  }
+  function mzPick(e) {
+    const t = S.tool, g = mzGeo(e), p = (e.kind === 'point' ? e.p : e.at).slice(); p.g = g; p.e = e;
+    MZ.last = null; MZ.prev = null; if (!S.tmp.length) S.lenFirst = undefined;
+    if (t === 'angle' && S.tmp.length && (S.tmp[0].g.t === 'point') !== (g.t === 'point')) S.tmp = [];       // points and lines do not mix: start again with this one
+    if (S.tmp.some(function (q) { return e.kind === 'point' && q.e.kind === 'point' && V.len(V.sub(q.e.p, e.p)) < 1e-9; })) { flash(L('Điểm này đã chọn rồi', 'This point is picked already')); return; }
+    if (t === 'dist' && !S.tmp.length && e.kind === 'edge') {  // an edge alone: its length; a second pick turns it into a distance
+      pushMeasure({ type: 'len', pts: e.pts, v: e.len, sub: e.sub, r: e.r, c: e.c, ents: [entLabel(e)], solo: true });
+      S.lenFirst = S.measures.length - 1; MZ.lenU = hist.undo[hist.undo.length - 1];
+    }
+    S.tmp.push(p);
+    const E = S.tmp.map(function (q) { return q.e; }), m = mzCalc(E);
+    if (m) {
+      const s = S.measures[S.lenFirst];
+      if (s && s.solo) { S.measures.splice(S.lenFirst, 1); if (MZ.lenU && MZ.lenU === hist.undo[hist.undo.length - 1]) { hist.undo.pop(); updateHistBtns(); } }
+      if (t === 'dist' && m.type === 'angle') flash(L('Hai đối tượng cắt nhau (khoảng cách 0): hiện góc giữa chúng', 'The two cross each other (distance 0): showing the angle between them'));
+      S.tmp = []; S.lenFirst = undefined; MZ.man = null; MZ.last = E; pushMeasure(m);
+    }
+    updateMeasPanel(); dirty = true;
+  }
+
+  // ---------- made by hand ----------
+  function mzMan(k, once) { MZ.man = MZ.man === k && !once ? null : k; MZ.once = !!once || k !== 'point'; MZ.pts = []; MZ.prev = null; mzAskClose(); updateMeasPanel(); dirty = true; }
+  function mzManPt(p) {
+    const k = MZ.man; MZ.pts.push(p.slice()); dirty = true;
+    if (MZ.pts.length < MZ_NEED[k]) { updateMeasPanel(); return; }
+    const P = MZ.pts, e = mzMake(k, P); MZ.pts = [];
+    if (!e) { flash(k === 'line' ? L('Hai điểm trùng nhau', 'The two points are the same') : L('3 điểm thẳng hàng', 'The 3 points are in a line')); updateMeasPanel(); return; }
+    if (MZ.once) MZ.man = null;
+    mzKeepGeo(e); mzPick(e);
+  }
+  function mzMake(k, P) {
+    if (k === 'point') return { kind: 'point', p: P[0], at: P[0], text: L('Điểm tự tạo', 'Own point') };
+    const d = V.sub(P[1], P[0]); if (V.len(d) < 1e-9) return null;
+    if (k === 'line') return { kind: 'edge', sub: 'line', pts: [P[0], P[1]], len: V.len(d), dir: V.norm(d), p: P[0], at: V.mul(V.add(P[0], P[1]), 0.5), lines: [[P[0], P[1]]], text: L('Đường tự tạo', 'Own line') };
+    const f = V.sub(P[2], P[0]), n0 = V.cross(d, f); if (V.len(n0) < 1e-6 * V.len(d) * V.len(f) || V.len(f) < 1e-9) return null;
+    const n = V.norm(n0);
+    if (k === 'plane') {
+      const c = V.mul(V.add(V.add(P[0], P[1]), P[2]), 1 / 3), u = V.norm(d), v = V.cross(n, u); let s = 0; for (const q of P) s = Math.max(s, V.len(V.sub(q, c)));
+      const sq = [[-1, -1], [1, -1], [1, 1], [-1, 1], [-1, -1]].map(function (k2) { return V.add(c, V.add(V.mul(u, k2[0] * s), V.mul(v, k2[1] * s))); });
+      return { kind: 'plane', n: n, p: c, at: c, size: 2 * s, u: u, lines: [sq], fill: true, text: L('Mặt tự tạo', 'Own plane') };
+    }
+    const m = measNew('radius', P); if (!m) return null;
+    const u = V.norm(V.sub(P[0], m.c)), v = V.cross(m.n, u), pts = []; for (let i = 0; i <= 96; i++) { const a = i / 96 * 2 * Math.PI; pts.push(V.add(m.c, V.add(V.mul(u, m.r * Math.cos(a)), V.mul(v, m.r * Math.sin(a))))); }
+    return { kind: 'edge', sub: 'arc', closed: true, c: m.c, n: m.n, r: m.r, pts: pts, len: 2 * Math.PI * m.r, p: pts[0], at: P[0], lines: [pts], text: L('Tròn tự tạo R ', 'Own circle R ') + f2(m.r) };
+  }
+  function mzKeepGeo(e) {                                    // as a Geometry too, when asked
+    if (!$('mzKeep').checked) return;
+    if (e.kind === 'point') geoAdd({ type: 'point', p: e.p.slice() });
+    else if (e.kind === 'plane') geoAdd({ type: 'plane', p: e.p.slice(), n: e.n.slice(), u: anyPerp(e.n), size: e.size || sceneSize() });
+    else if (e.sub === 'line') geoAdd({ type: 'line', p: e.pts[0].slice(), p2: e.pts[1].slice() });
+    else { const w = V.mul(e.n, Math.max(e.r, sceneSize() * 0.15)); geoAdd({ type: 'axis', p: V.sub(e.c, w), p2: V.add(e.c, w) }); }
+  }
+  // nothing recognised where the click fell: make something there
+  function mzAskOpen(px, py, e) {
+    const el = $('mzAsk'); MZ.ask = e; MZ.askXY = [px, py];
+    $('mzAskT').textContent = e.no ? L('Cần cạnh, trục hoặc mặt', 'Needs an edge, axis or plane') : L('Không bắt được, tạo:', 'Nothing caught, make:');
+    el.querySelector('[data-mzm=point]').style.display = e.no || mzDirs() ? 'none' : '';
+    el.classList.add('on');
+    const dk = $('pop_measure').getBoundingClientRect(), right = dk.width ? Math.min(W, dk.left - canvas.getBoundingClientRect().left) : W;      // not over the Measure panel
+    el.style.left = Math.max(4, px + 14 + el.offsetWidth > right - 4 ? Math.min(right - 4, px - 14) - el.offsetWidth : px + 14) + 'px'; el.style.top = Math.max(4, Math.min(H - el.offsetHeight - 4, py + 14)) + 'px';
+    dirty = true;
+  }
+  function mzAskClose() { if (MZ.ask) { MZ.ask = null; dirty = true; } $('mzAsk').classList.remove('on'); }
+  $('mzAsk').addEventListener('click', function (ev) {
+    const b = ev.target.closest('[data-mzm]'); if (!b || !MZ.ask) return;
+    const k = b.dataset.mzm, e = MZ.ask, q = MZ.askXY; mzMan(k, true);
+    if (k === 'fit') { cam = mainCam; mzClick(q[0], q[1], false); } else mzManPt(e.p);
+  });
+  $('mzMan').addEventListener('click', function (ev) { const b = ev.target.closest('[data-mzm]'); if (b) mzMan(b.dataset.mzm, false); });
+
+  // ---------- panel ----------
+  document.querySelectorAll('#mzChips [data-mzt]').forEach(function (b) {
+    b.addEventListener('click', function () { const K = MZ_CHIP[b.dataset.mzt], on = K.some(function (k) { return S.flt[k]; }); K.forEach(function (k) { S.flt[k] = !on; }); showFlt(); });
+  });
+  const mzKind = function (e) { return !e || (e.free && !e.alt) ? '' : e.kind === 'plane' ? 'plane' : isRound(e) || isArc(e) ? 'radius' : e.kind === 'edge' ? 'edge' : 'point'; };
+  function mzShow() {
+    const on = mzOn(), hk = on && !MZ.man ? mzKind(MZ.hov) : '';
+    $('mzOpt').style.display = $('mzOpt2').style.display = on ? 'block' : 'none';
+    document.querySelectorAll('#mzChips [data-mzt]').forEach(function (b) { b.classList.toggle('on', MZ_CHIP[b.dataset.mzt].some(function (k) { return S.flt[k]; })); b.classList.toggle('hit', b.dataset.mzt === hk); });
+    document.querySelectorAll('#mzMan [data-mzm]').forEach(function (b) { b.classList.toggle('on', on && b.dataset.mzm === MZ.man); if (b.dataset.mzm === 'point') b.disabled = on && mzDirs(); });
+    $('mzFitRow').style.display = MZ.man === 'fit' ? '' : 'none';
+    if (!on) return;
+    const wait = S.tmp.length > 0, E = wait ? S.tmp.map(function (p) { return p.e; }) : MZ.last || [], n = S.tool === 'angle' && E.length && mzGeo(E[0]).t === 'point' ? 3 : 2, hv = MZ.hov && !MZ.man && (wait || !MZ.last) && mzKind(MZ.hov) ? MZ.hov : null;
+    let h = '';
+    for (let i = 0; i < n; i++) {
+      const e = E[i], act = i === (wait || !MZ.last ? E.length : -1), t = e ? entLabel(e) : act && MZ.man && MZ.pts.length ? MZ.pts.length + ' / ' + MZ_NEED[MZ.man] : act && hv ? entLabel(hv) : '';
+      h += '<div class="gslot' + (act ? ' act' : '') + '" data-i="' + i + '"><span class="gn" style="background:' + (e ? MZ_COL[i] : 'transparent') + ';border:2px solid ' + MZ_COL[i] + ';color:' + (e ? '#111' : 'inherit') + '">' + (i + 1) + '</span><span class="gv' + (e ? '' : ' none') + '">' + (t ? t.replace(/</g, '&lt;') : '…') + '</span>' + (e && wait ? '<span class="gx">✕</span>' : '') + '</div>';
+    }
+    const el = $('mzSlots'); if (el.dataset.h !== h) { el.dataset.h = h; el.innerHTML = h; }
+  }
+  $('mzSlots').addEventListener('click', function (ev) {
+    const x = ev.target.closest('.gx'); if (!x) return;
+    S.tmp.splice(+x.parentNode.dataset.i, 1); S.lenFirst = undefined; MZ.prev = null; updateMeasPanel(); dirty = true;
+  });
+  const mzShown = function () { return mzOn() && MZ.prev ? MZ.prev : S.measures[S.measSel]; };
+  // the big number and its choices, over the detail rows
+  function mzHead(m) {
+    if (m.type === 'dist') {
+      const A = measAlts(m), c = A[0], N = { min: L('Nhỏ nhất', 'Min'), cen: L('Tâm', 'Centre'), max: L('Lớn nhất', 'Max') }, d = V.sub(c.seg[1], c.seg[0]);
+      return '<div class="mzVal">' + f2(c.v, 3) + '<i>mm</i></div>' + (A.length > 1 ? '<div class="seg mzAlt">' + ['min', 'cen', 'max'].map(function (k) { const a = A.find(function (x) { return x.k === k; }); return a ? '<button data-show="' + k + '"' + (k === c.k ? ' class="on"' : '') + '>' + N[k] + '<b>' + f2(a.v) + '</b></button>' : ''; }).join('') + '</div>' : '') +
+        '<div class="mzD">' + d.map(function (v, k) { return '<span><i style="color:' + AXC[k] + '">Δ' + AXN[k] + '</i>' + f2(Math.abs(v), 3) + '</span>'; }).join('') + '</div>';
+    }
+    if (m.type === 'angle') return '<div class="mzVal">' + f2(m.v, 2) + '<i>°</i></div><div class="seg"><button data-flip="1">' + L('Đổi sang góc bù ', 'Use the supplement ') + f2(180 - m.v, 2) + '°</button></div>';
+    if (m.type === 'len' && m.sub === 'arc') return '<div class="mzVal">R ' + f2(m.r, 3) + '<i>mm</i></div>';
+    return '<div class="mzVal">' + f2(m.v, 3) + '<i>mm</i></div>';
+  }
+  $('measPanel').addEventListener('click', function (ev) {
+    const b = ev.target.closest('[data-show],[data-flip]'), m = S.measures[S.measSel]; if (!b || !m) return;
+    if (b.dataset.show) m.show = b.dataset.show; else { m.pts[2] = V.sub(V.mul(m.pts[1], 2), m.pts[2]); m.v = 180 - m.v; }
+    updateMeasList(); dirty = true;
+  });
+
+  // ---------- drawing ----------
+  function drawMsFaces(only) {
+    if (!mzOn()) return;
+    const k = mzSet(1) / 100 * 0.75, put = function (e, rgb, slot) { if (e && e.tris && !e.free && mzLive(e) && (!only || only === e.body)) hlTris(e.body, e.tris, [rgb[0], rgb[1], rgb[2], k], slot); };
+    (S.tmp.length ? S.tmp.map(function (p) { return p.e; }) : MZ.last || []).forEach(function (e, i) { put(e, MZ_RGB[i], i + 2); });
+    put(MZ.hov, [1, 0.88, 0.29], 1);
+  }
+  function mzGlow(e, col, num) {
+    const k = mzSet(1) / 100, line = function (q, w) { ctx.globalAlpha = 0.45 * k; poly2(q, col, w + 9); ctx.globalAlpha = 1; poly2(q, 'rgba(8,10,14,0.7)', w + 2); poly2(q, col, w); };
+    const face = e.kind === 'plane' || isRound(e);
+    for (const l of e.lines || []) line(l.map(project), face ? 1.8 : e.kind === 'point' ? 1.5 : 3.5);
+    if ((e.fill || e.geo) && e.kind === 'plane') { ctx.globalAlpha = 0.45 * k; ctx.fillStyle = col; ctx.beginPath(); e.lines[0].map(project).forEach(function (p, i) { if (i) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); }); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1; }
+    if (e.kind === 'cyl') {                                  // the axis that is measured from
+      const ax = { p: e.c, d: e.dir }, f = footLine(e.at, ax); let a = Infinity, b = -Infinity;
+      for (const l of e.lines || []) for (const q of l) { const s = V.dot(V.sub(q, f), e.dir); if (s < a) a = s; if (s > b) b = s; }
+      if (!(b > a)) { a = -e.r; b = e.r; } const x = (b - a) * 0.12;
+      ctx.setLineDash([12, 4, 2, 4]); line2(project(V.add(f, V.mul(e.dir, a - x))), project(V.add(f, V.mul(e.dir, b + x))), col, 1.8); ctx.setLineDash([]);
+    }
+    if (isArc(e) || e.kind === 'sphere') { const c = project(e.c); line2([c[0] - 6, c[1]], [c[0] + 6, c[1]], col, 1.6); line2([c[0], c[1] - 6], [c[0], c[1] + 6], col, 1.6); }
+    if (e.kind === 'point') { const q = project(e.p); ctx.globalAlpha = 0.45 * k; dot2(q, col, 14); ctx.globalAlpha = 1; dot2(q, '#14181d', 7.5); dot2(q, col, 5.5); }
+    if (num) { const q = project(e.kind === 'point' ? e.p : e.at), x = q[0] - (e.kind === 'point' ? 17 : 0), y = q[1] + (e.kind === 'point' ? 15 : 0); dot2([x, y], '#14181d', 10.5); dot2([x, y], col, 9); ctx.font = 'bold 12px "Segoe UI", Arial'; ctx.fillStyle = '#14181d'; ctx.textAlign = 'center'; ctx.fillText(String(num), x, y + 4.2); ctx.textAlign = 'left'; }
+  }
+  // text on a dark plate beside the cursor, kept off the Measure panel
+  function mzPlate(x, y, t, col, px) {
+    ctx.font = '600 ' + px + 'px "Segoe UI", Arial, sans-serif';
+    const w = ctx.measureText(t).width + 14, h = px * 1.6; if (x + w > W - 6) x -= w + 36;
+    ctx.fillStyle = 'rgba(14,18,22,0.93)'; ctx.fillRect(x, y, w, h); ctx.fillStyle = col; ctx.fillRect(x, y, 3, h); ctx.fillStyle = '#ffffff'; ctx.fillText(t, x + 9, y + h * 0.69);
+    return h;
+  }
+  function drawMs() {
+    if (!mzOn()) return;
+    const n0 = S.tmp.length; S.tmp = S.tmp.filter(function (p) { return !p.e || mzLive(p.e); }); if (S.tmp.length !== n0) S.lenFirst = undefined;
+    if (MZ.last && !MZ.last.every(mzLive)) MZ.last = null;
+    (S.tmp.length ? S.tmp.map(function (p) { return p.e; }) : MZ.last || []).forEach(function (e, i) { mzGlow(e, MZ_COL[i], i + 1); });
+    const e = MZ.hov && mzLive(MZ.hov) ? MZ.hov : null, col = MZ_COL[Math.min(2, S.tmp.length)], fs = mzSet(2);
+    const P = MZ.pts.concat(MZ.man && MZ.pts.length && e && !e.free && MZ.man !== 'fit' ? [e.p] : []);
+    if (P.length > 1) { const ghost = P.length === MZ_NEED[MZ.man] ? mzMake(MZ.man, P) : null; if (ghost) for (const l of ghost.lines || []) { ctx.setLineDash([7, 4]); poly2(l.map(project), col, 2.2); ctx.setLineDash([]); } else poly2(P.map(project), col, 1.6); }
+    MZ.pts.forEach(function (p) { const q = project(p); dot2(q, '#14181d', 7); dot2(q, col, 5); });
+    if (MZ.ask) { const q = project(MZ.ask.at); ctx.strokeStyle = MZ_HOT; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(q[0], q[1], 9, 0, 6.2832); ctx.stroke(); dot2(q, MZ_HOT, 3); }
+    if (!e || drag) return;
+    if (S.tool === 'angle' && S.tmp.length && mzPts() && !e.free) { ctx.setLineDash([6, 4]); line2(project(S.tmp[S.tmp.length - 1]), project(e.p), col, 1.6); ctx.setLineDash([]); }
+    if (MZ.prev) measShape(MZ.prev, true, -1, true);
+    const c = MZ.at;
+    if (e.free && !e.alt) {
+      if (MZ.ask) return;
+      ctx.setLineDash([3, 3]); ctx.strokeStyle = '#c8d2de'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(c[0], c[1], mzSet(0), 0, 6.2832); ctx.stroke(); ctx.setLineDash([]);
+      if (e.wait) mzPlate(c[0] + 20, c[1] + 18, L('Đang nhận diện...', 'Recognising...'), '#c8d2de', 12);
+      return;
+    }
+    mzGlow(e, MZ_HOT, 0);
+    let y = c[1] + 18;
+    if (MZ.prev) y += mzPlate(c[0] + 20, y, MZ.prev.type === 'angle' ? f2(MZ.prev.v, 2) + '°' : f2(measMain(MZ.prev).v) + ' mm', col, Math.round(fs * 1.3)) + 3;
+    mzPlate(c[0] + 20, y, e.text || L('Điểm tự do', 'Free point'), MZ_HOT, 12);
+  }
+  S.mzOK = true; mzShow();
   // ================= Smooth / Polish: smooth the ticked bodies at once, or by hand with a brush =================
   // The whole body: core.smooth in a worker, one Undo step for all ticked bodies. The brush: core.smDab moves the vertices
   // under it right here while the button is down (the picture is updated in place: only the changed vertices go to the
@@ -23681,7 +24072,7 @@ var wasm_bindgen = (function(exports) {
 
   applyLang(); updateHistBtns(); sceneChanged(true); tbInit(); sesShow();
   requestAnimationFrame(frame);
-  window.__mrt = { run: run, qc: function () { return { mode: QC.mode, items: QC.items, cur: QC.cur, scr: function (i) { return qcScr(QC.cur.p[i]); } }; }, sec: { capAt: function (x, y) { const h = secCapAt(x, y); return h && { i: h.i, uid: h.body.uid, p: h.p }; }, giz: function () { return S.secGiz; }, hatch: function (b) { return secHatch(b); } }, tabs: function () { return TB; }, tabGo: function (i) { return tbGo(TB.list[i]); }, draw: function () { return MK; }, pool: function () { return { size: POOL_N, live: pool.length, ok: poolOK }; }, S: S, core: core, geoAt: function (x, y) { return geoAt(x, y); }, skPlaneEnt: function (x, y) { return skPlaneEnt(x, y); }, originGeos: function () { return originGeos(); }, originLn: function () { return originLn(); }, ray: function (x, y) { return screenRay(x, y); }, boolEngine: function () { return mfLib || mfUsedW ? 'manifold' : mfTried ? 'built-in' : 'not started'; }, boolRun: boolRun, project: project, arc: { r: GIZ_XR.r, a0: GIZ_XR.a0, a1: GIZ_XR.a1, n: GIZ_ARC.n }, rdSetBody: rdSetBody, rdChanged: rdChanged, brepSolid: brepSolid, brCall: brCall, v6: function () { return V6S; }, v6Dump: function () { return v6Dump(); }, v6Load: function (d) { v6Load(d); }, v6Mode: function (m) { v6SetMode(m); }, v6Totals: function () { return v6Totals(v6Bodies()); }, v6Scr: function (r) { return v6Scr(r); }, v6Comb: function (id) { v6CombStart(id); }, dw: function () { return DW; }, dwu: function () { return DWU; }, dwPdf: function (ids) { return dwExportPdf(ids || [DW.doc.active], 'test').then(function (b) { return b.arrayBuffer(); }).then(function (a) { return Array.from(new Uint8Array(a)); }); }, dwOpen: function () { dwOpen(); }, setGeo: function (b, P, I) { setGeo(b, makeGeo(P, I)); refresh(); sceneChanged(false); }, delBodies: function (list) { select(list, false); deleteSelected(); }, openMenu: function (x, y, b) { openMenu(x, y, b); }, v6DimVal: function (id) { return v6DimVal(id); }, dwClose: function () { dwClose(); }, dwAct: function (k) { DW_ACT[k](); }, dwType: function (m) { dwTabSet(m); }, dwLoad: function (d) { dwLoad(d); }, v6Paint: function () { v6Paint(); }, v6Png: function () { return v6Full('png').then(function (r) { return new Promise(function (ok) { const fr = new FileReader(); fr.onload = function () { ok(fr.result); }; fr.readAsDataURL(r.blob); }); }); }, holesOf: holesOf, dlgRole: dlgRole, zs: function () { return ZS; }, zsSet: function (k, v) { zsSet(k, v); }, zsTab: function (k) { zsTab(k); }, cam: function () { return mainCam; }, sesRoundTrip: function () { return new Blob(sessionParts()).arrayBuffer().then(function (b) { loadSession(b); return b.byteLength; }); }, segCut: function (a, b) { segCutApply(a, b); }, projectWith: function (c, p) { const s0 = cam; cam = c; const q = project(p); cam = s0; return q; } }; // for debugging from the console
+  window.__mrt = { run: run, mz: MZ, qc: function () { return { mode: QC.mode, items: QC.items, cur: QC.cur, scr: function (i) { return qcScr(QC.cur.p[i]); } }; }, sec: { capAt: function (x, y) { const h = secCapAt(x, y); return h && { i: h.i, uid: h.body.uid, p: h.p }; }, giz: function () { return S.secGiz; }, hatch: function (b) { return secHatch(b); } }, tabs: function () { return TB; }, tabGo: function (i) { return tbGo(TB.list[i]); }, draw: function () { return MK; }, pool: function () { return { size: POOL_N, live: pool.length, ok: poolOK }; }, S: S, core: core, geoAt: function (x, y) { return geoAt(x, y); }, skPlaneEnt: function (x, y) { return skPlaneEnt(x, y); }, originGeos: function () { return originGeos(); }, originLn: function () { return originLn(); }, ray: function (x, y) { return screenRay(x, y); }, boolEngine: function () { return mfLib || mfUsedW ? 'manifold' : mfTried ? 'built-in' : 'not started'; }, boolRun: boolRun, project: project, arc: { r: GIZ_XR.r, a0: GIZ_XR.a0, a1: GIZ_XR.a1, n: GIZ_ARC.n }, rdSetBody: rdSetBody, rdChanged: rdChanged, brepSolid: brepSolid, brCall: brCall, v6: function () { return V6S; }, v6Dump: function () { return v6Dump(); }, v6Load: function (d) { v6Load(d); }, v6Mode: function (m) { v6SetMode(m); }, v6Totals: function () { return v6Totals(v6Bodies()); }, v6Scr: function (r) { return v6Scr(r); }, v6Comb: function (id) { v6CombStart(id); }, dw: function () { return DW; }, dwu: function () { return DWU; }, dwPdf: function (ids) { return dwExportPdf(ids || [DW.doc.active], 'test').then(function (b) { return b.arrayBuffer(); }).then(function (a) { return Array.from(new Uint8Array(a)); }); }, dwOpen: function () { dwOpen(); }, setGeo: function (b, P, I) { setGeo(b, makeGeo(P, I)); refresh(); sceneChanged(false); }, delBodies: function (list) { select(list, false); deleteSelected(); }, openMenu: function (x, y, b) { openMenu(x, y, b); }, v6DimVal: function (id) { return v6DimVal(id); }, dwClose: function () { dwClose(); }, dwAct: function (k) { DW_ACT[k](); }, dwType: function (m) { dwTabSet(m); }, dwLoad: function (d) { dwLoad(d); }, v6Paint: function () { v6Paint(); }, v6Png: function () { return v6Full('png').then(function (r) { return new Promise(function (ok) { const fr = new FileReader(); fr.onload = function () { ok(fr.result); }; fr.readAsDataURL(r.blob); }); }); }, holesOf: holesOf, dlgRole: dlgRole, zs: function () { return ZS; }, zsSet: function (k, v) { zsSet(k, v); }, zsTab: function (k) { zsTab(k); }, cam: function () { return mainCam; }, sesRoundTrip: function () { return new Blob(sessionParts()).arrayBuffer().then(function (b) { loadSession(b); return b.byteLength; }); }, segCut: function (a, b) { segCutApply(a, b); }, projectWith: function (c, p) { const s0 = cam; cam = c; const q = project(p); cam = s0; return q; } }; // for debugging from the console
 })();
 </script>
 </body>

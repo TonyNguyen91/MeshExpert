@@ -1,4 +1,4 @@
-# Browser test (v1.34.0): Quick cut (Mesh Tools > Modify): box, lasso, brush, line, spline, cut along the view.
+# Browser test (v1.35.0): Quick cut (Mesh Tools > Modify): box, lasso, brush, line, spline, cut along the view.
 # - closed solids stay closed, open meshes are cut without filling; remove / keep / split; depth; one Undo step each
 # - the view is locked while drawing: right button pans, views cannot be chosen while an outline is there; locked bodies stay
 # Run: python3 ui76.py [path to index.html] [folder for screenshots]
@@ -22,7 +22,7 @@ with sync_playwright() as p:
     ctx=b.new_context(viewport={'width':1600,'height':900},offline=True); pg=ctx.new_page(); J=pg.evaluate
     errs=[]; pg.on('pageerror',lambda e: errs.append(str(e))); pg.on('console',lambda m: errs.append(m.text) if m.type=='error' else None)
     pg.goto('file://'+os.path.abspath(PAGE))
-    ok('Version 1.34.0',J("document.getElementById('appVer').textContent")=='v1.34.0')
+    ok('Version 1.35.0',J("document.getElementById('appVer').textContent")=='v1.35.0')
     pg.click('#rtabs [data-tab=mesh]'); pg.click('#ribbon .mtb[data-pop=qct]')
     ok('Every number has a slider',J("[...document.querySelectorAll('#qctSec input[type=number]')].every(n=>document.getElementById(n.id+'R').type=='range')"))
     ok('Five tools',J("[...document.querySelectorAll('#qctSec .qcm')].map(b=>b.dataset.m).join()")=='rect,lasso,brush,line,spline')

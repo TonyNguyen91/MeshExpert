@@ -541,23 +541,30 @@
   function drawSkFace(only) {
     const e = S.skHov, b = e && e.body;
     if (!b || !e.tris || !e.tris.length || !b.visible || (only && only !== b) || S.bodies.indexOf(b) < 0) return;
+    hlTris(b, e.tris, [1, 0.88, 0.29, 0.45], 0);
+  }
+  // light up these triangles of a body; slot: one buffer each for the things that can be lit at the same time
+  function hlTris(b, tris, c, slot) {
+    if (!tris.length) return;
     const g = ensureGL(b.geo);
-    if (!g.hl) {
-      g.hl = { vao: gl.createVertexArray(), buf: gl.createBuffer(), tris: null };
-      gl.bindVertexArray(g.hl.vao); gl.bindBuffer(gl.ARRAY_BUFFER, g.pos);
+    if (!g.hl) g.hl = {};
+    let q = g.hl[slot];
+    if (!q) {
+      q = g.hl[slot] = { vao: gl.createVertexArray(), buf: gl.createBuffer(), tris: null };
+      gl.bindVertexArray(q.vao); gl.bindBuffer(gl.ARRAY_BUFFER, g.pos);
       gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
-      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, g.hl.buf);
-    } else gl.bindVertexArray(g.hl.vao);
-    if (g.hl.tris !== e.tris) {
-      const T = e.tris, I = b.geo.indices, X = new Uint32Array(3 * T.length);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, q.buf);
+    } else gl.bindVertexArray(q.vao);
+    if (q.tris !== tris) {
+      const T = tris, I = b.geo.indices, X = new Uint32Array(3 * T.length);
       for (let i = 0; i < T.length; i++) { X[3 * i] = I[3 * T[i]]; X[3 * i + 1] = I[3 * T[i] + 1]; X[3 * i + 2] = I[3 * T[i] + 2]; }
-      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, X, gl.DYNAMIC_DRAW); g.hl.tris = T;
+      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, X, gl.DYNAMIC_DRAW); q.tris = T;
     }
     gl.useProgram(prog); setCamUniforms();
-    gl.uniformMatrix4fv(U.uM, false, dispMatrix(b)); secBody(b); gl.uniform1i(U.uMode, 3); gl.uniform4f(U.uColor, 1, 0.88, 0.29, 0.45);
+    gl.uniformMatrix4fv(U.uM, false, dispMatrix(b)); secBody(b); gl.uniform1i(U.uMode, 3); gl.uniform4f(U.uColor, c[0], c[1], c[2], c[3]);
     gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
     gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-1, -2);
-    gl.drawElements(gl.TRIANGLES, 3 * e.tris.length, gl.UNSIGNED_INT, 0);
+    gl.drawElements(gl.TRIANGLES, 3 * tris.length, gl.UNSIGNED_INT, 0);
     gl.disable(gl.POLYGON_OFFSET_FILL); gl.depthMask(true); gl.disable(gl.BLEND); gl.bindVertexArray(null);
   }
   // a big body has just been recognised in the background: look again at what is under the mouse
